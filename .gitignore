@@ -1,0 +1,45 @@
+## 1. Cấu hình môi trường chứa Secret (Rất quan trọng)
+appsettings.Development.json
+appsettings.*.local.json
+
+## 2. Thư mục Build và Biên dịch của .NET / C#
+[Bb]in/
+[Oo]bj/
+*.user
+*.userosscache
+*.sln.docstates
+
+## 3. Thư mục và File của IDE (Visual Studio, VS Code, Rider)
+.vs/
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+*.suo
+*.userprefs
+
+## 4. Entity Framework & Database cục bộ
+*.db
+*.db-shm
+*.db-wal
+
+## 5. File Log và Tạm thời
+*.log
+*.tmp
+_ReSharper*/
+
+## 6. Hệ điều hành (Windows / macOS)
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+
+## 7. Node / Frontend (Nếu để thư mục client cùng repo)
+node_modules/
+.next/
+dist/
+out/
+.env.local
+.env.*.local
+.env

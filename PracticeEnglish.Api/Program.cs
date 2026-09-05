@@ -1,21 +1,22 @@
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using PracticeEnglish.Api.Data;
+using PracticeEnglish.Api.DTOs.Common;
 using PracticeEnglish.Api.Entities;
 using PracticeEnglish.Api.Interfaces;
+using PracticeEnglish.Api.Middlewares;
 using PracticeEnglish.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Cấu hình DbContext với PostgreSQL
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(connectionString));
 
-// Cấu hình ASP.NET Core Identity Core
 builder.Services.AddIdentityCore<AppUser>(opt =>
 {
     opt.Password.RequireDigit = false;
@@ -28,11 +29,9 @@ builder.Services.AddIdentityCore<AppUser>(opt =>
 })
 .AddEntityFrameworkStores<AppDbContext>();
 
-// Đăng ký các Service xử lý nghiệp vụ 
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 
-// Cấu hình Authentication & JWT Bearer
 var jwtSettings = builder.Configuration.GetSection("JwtSettings");
 var secretKey = Encoding.UTF8.GetBytes(
     jwtSettings["Key"] ?? throw new InvalidOperationException("JwtSettings:Key is missing in appsettings.json"));
@@ -53,33 +52,44 @@ builder.Services.AddAuthentication(options =>
         ValidateAudience = true,
         ValidAudience = jwtSettings["Audience"],
         ValidateLifetime = true,
-        ClockSkew = TimeSpan.Zero // Bỏ độ trễ 5 phút mặc định
+        ClockSkew = TimeSpan.Zero
     };
 });
 
-// 5. Cấu hình CORS 
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("CorsPolicy", policy =>
     {
         policy
-            .WithOrigins("http://localhost:4200", "http://localhost:3000", "http://localhost:5173") // Port ứng dụng Frontend lúc dev
+            .WithOrigins("http://localhost:4200", "http://localhost:3000", "http://localhost:5173")
             .AllowAnyHeader()
             .AllowAnyMethod()
-            .AllowCredentials(); // Bắt buộc để truyền cookie
+            .AllowCredentials();
     });
 });
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .ConfigureApiBehaviorOptions(options =>
+    {
+        options.InvalidModelStateResponseFactory = context =>
+        {
+            var errors = context.ModelState
+                .Where(e => e.Value?.Errors.Count > 0)
+                .SelectMany(x => x.Value!.Errors)
+                .Select(x => x.ErrorMessage)
+                .ToList();
+
+            var response = ApiResponse.FailureResult("Dữ liệu gửi lên không hợp lệ.", errors);
+            return new BadRequestObjectResult(response);
+        };
+    });
 
 var app = builder.Build();
 
-// Thứ tự Middleware bắt buộc:
+app.UseMiddleware<ExceptionMiddleware>();
 app.UseCors("CorsPolicy");
-
-app.UseAuthentication(); // 1. Xác thực danh tính
-app.UseAuthorization();  // 2. Kiểm tra quyền truy cập
-
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapControllers();
 
 app.Run();

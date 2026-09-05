@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import axios from "axios";
+import { toast } from "sonner";
 import { authService } from "@/services/auth-service";
 import { useAuthStore } from "@/store/use-auth-store";
 import { CredentialResponse } from "@react-oauth/google";
 
 export function useAuth() {
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
   const setUser = useAuthStore((state) => state.setUser);
   const logoutState = useAuthStore((state) => state.logoutState);
   const router = useRouter();
@@ -16,12 +16,11 @@ export function useAuth() {
     credentialResponse: CredentialResponse,
   ) => {
     if (!credentialResponse.credential) {
-      setError("Không nhận được Google ID Token hợp lệ.");
+      toast.error("Không nhận được Google ID Token hợp lệ.");
       return;
     }
 
     setLoading(true);
-    setError(null);
 
     try {
       const user = await authService.loginWithGoogle(
@@ -29,23 +28,31 @@ export function useAuth() {
       );
 
       setUser(user);
+      toast.success(`Đăng nhập thành công! Chào mừng ${user.fullName}`);
       router.push("/dashboard");
-    } catch (err) {
+    } catch (err: unknown) {
       console.error("Google Login Error:", err);
-      setError("Đăng nhập thất bại! Vui lòng thử lại sau.");
+      if (!axios.isAxiosError(err)) {
+        const message =
+          err instanceof Error
+            ? err.message
+            : "Đăng nhập thất bại! Vui lòng thử lại sau.";
+        toast.error(message);
+      }
     } finally {
       setLoading(false);
     }
   };
 
   const handleGoogleError = () => {
-    setError("Xác thực Google bị hủy hoặc gặp lỗi.");
+    toast.error("Đăng nhập bằng Google thất bại hoặc bị hủy.");
   };
 
   const handleLogout = async () => {
     setLoading(true);
     try {
       await authService.logout();
+      toast.success("Đã đăng xuất thành công.");
     } catch (err) {
       console.error("Logout Error:", err);
     } finally {
@@ -60,6 +67,5 @@ export function useAuth() {
     handleGoogleError,
     handleLogout,
     loading,
-    error,
   };
 }

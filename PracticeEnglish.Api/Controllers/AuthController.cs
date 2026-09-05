@@ -1,55 +1,48 @@
-using Google.Apis.Auth;
 using Microsoft.AspNetCore.Mvc;
 using PracticeEnglish.Api.DTOs;
 using PracticeEnglish.Api.DTOs.Auth;
+using PracticeEnglish.Api.DTOs.Common;
+using PracticeEnglish.Api.Exceptions;
 using PracticeEnglish.Api.Interfaces;
 
 namespace PracticeEnglish.Api.Controllers;
 
-
 public class AuthController(
-   IAuthService authService) : BaseApiController
+    IAuthService authService) : BaseApiController
 {
     [HttpPost("google")]
-    public async Task<ActionResult<UserDto>> LoginWithGoogle([FromBody] GoogleLoginDto request)
+    public async Task<ActionResult<ApiResponse<UserDto>>> LoginWithGoogle([FromBody] GoogleLoginDto request)
     {
-        try
-        {
-            var (user, refreshToken, expiry) = await authService.LoginWithGoogleAsync(request.IdToken);
-            SetRefreshTokenCookie(refreshToken, expiry);
-            return Ok(user);
-        }
-        catch (InvalidJwtException)
-        {
-            return Unauthorized("Token Google không hợp lệ hoặc đã hết hạn.");
-        }
+        var (user, refreshToken, expiry) = await authService.LoginWithGoogleAsync(request.IdToken);
+        SetRefreshTokenCookie(refreshToken, expiry);
+        return Ok(ApiResponse<UserDto>.SuccessResult(user, "Đăng nhập thành công."));
     }
 
     [HttpPost("refresh-token")]
-    public async Task<ActionResult<UserDto>> RefreshToken()
+    public async Task<ActionResult<ApiResponse<UserDto>>> RefreshToken()
     {
         var oldRefreshToken = Request.Cookies["refreshToken"];
 
         if (string.IsNullOrEmpty(oldRefreshToken))
         {
-            return Unauthorized("Không tìm thấy refresh token trong cookie.");
+            throw new UnauthorizedException("Không tìm thấy refresh token trong cookie.");
         }
 
         try
         {
             var (user, newRefreshToken, newExpiry) = await authService.RefreshTokenAsync(oldRefreshToken);
             SetRefreshTokenCookie(newRefreshToken, newExpiry);
-            return Ok(user);
+            return Ok(ApiResponse<UserDto>.SuccessResult(user, "Làm mới token thành công."));
         }
-        catch (UnauthorizedAccessException ex)
+        catch (UnauthorizedAccessException)
         {
             Response.Cookies.Delete("refreshToken");
-            return Unauthorized(ex.Message);
+            throw;
         }
     }
 
     [HttpPost("logout")]
-    public async Task<IActionResult> Logout()
+    public async Task<ActionResult<ApiResponse>> Logout()
     {
         var refreshToken = Request.Cookies["refreshToken"];
 
@@ -65,7 +58,7 @@ public class AuthController(
             SameSite = SameSiteMode.None
         });
 
-        return NoContent();
+        return Ok(ApiResponse.SuccessResult("Đăng xuất thành công."));
     }
 
     private void SetRefreshTokenCookie(string refreshToken, DateTime expires)

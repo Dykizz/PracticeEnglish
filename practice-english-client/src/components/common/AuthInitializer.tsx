@@ -15,7 +15,6 @@ export default function AuthInitializer({
   const isInitialized = useRef(false);
 
   useEffect(() => {
-    // Tránh việc React Strict Mode trong môi trường Dev kích hoạt useEffect 2 lần làm lặp request
     if (isInitialized.current) return;
     isInitialized.current = true;
 

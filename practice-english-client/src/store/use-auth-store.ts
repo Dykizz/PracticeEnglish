@@ -15,7 +15,7 @@ interface AuthState {
 export const useAuthStore = create<AuthState>((set) => ({
   user: null,
   isAuthenticated: false,
-  isLoading: true, // Mặc định true để chờ kiểm tra Silent Refresh Token khi mở trang
+  isLoading: true,
 
   setUser: (user) => {
     if (user?.token) {

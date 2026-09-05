@@ -1,6 +1,9 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
+import { toast } from 'sonner';
+import { ApiResponse } from '@/types/api';
+import { UserDto } from '@/types/auth';
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5176/api';
 
 export const apiClient = axios.create({
   baseURL: BASE_URL,
@@ -29,7 +32,6 @@ const processQueue = (error: unknown, token: string | null = null) => {
   failedQueue = [];
 };
 
-// 1. Request Interceptor
 apiClient.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
     if (accessToken && config.headers) {
@@ -40,63 +42,75 @@ apiClient.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// 2. Response Interceptor
 apiClient.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
     const originalRequest = error.config as InternalAxiosRequestConfig & { _retry?: boolean };
 
-    // Không xử lý nếu không có config hoặc lỗi không phải 401
-    if (!originalRequest || error.response?.status !== 401) {
-      return Promise.reject(error);
-    }
+    if (originalRequest && error.response?.status === 401) {
+      const isAuthRoute =
+        originalRequest.url?.includes('/auth/refresh-token') ||
+        originalRequest.url?.includes('/auth/logout');
 
-    // Tránh loop: Bỏ qua nếu lỗi 401 đến từ chính các API Auth
-    const isAuthRoute = originalRequest.url?.includes('/auth/refresh-token') || 
-                        originalRequest.url?.includes('/auth/login');
-    if (isAuthRoute || originalRequest._retry) {
-      return Promise.reject(error);
-    }
+      if (!isAuthRoute && !originalRequest._retry) {
+        if (isRefreshing) {
+          return new Promise<string>((resolve, reject) => {
+            failedQueue.push({ resolve, reject });
+          }).then((newToken) => {
+            originalRequest.headers.Authorization = `Bearer ${newToken}`;
+            return apiClient(originalRequest);
+          });
+        }
 
-    // Nếu đang refresh, đưa request vào hàng đợi
-    if (isRefreshing) {
-      return new Promise<string>((resolve, reject) => {
-        failedQueue.push({ resolve, reject });
-      }).then((newToken) => {
-        originalRequest.headers.Authorization = `Bearer ${newToken}`;
-        return apiClient(originalRequest);
-      });
-    }
+        originalRequest._retry = true;
+        isRefreshing = true;
 
-    originalRequest._retry = true;
-    isRefreshing = true;
+        try {
+          const response = await axios.post<ApiResponse<UserDto>>(
+            `${BASE_URL}/auth/refresh-token`,
+            {},
+            { withCredentials: true }
+          );
 
-    try {
-      // Dùng instance riêng lẻ để tránh kích hoạt lại interceptor
-      const response = await axios.post<{ token: string }>(
-        `${BASE_URL}/auth/refresh-token`,
-        {},
-        { withCredentials: true }
-      );
+          const newAccessToken = response.data.data?.token;
+          if (!newAccessToken) {
+            throw new Error('Không nhận được access token mới.');
+          }
 
-      const newAccessToken = response.data.token;
-      setAccessToken(newAccessToken);
-      processQueue(null, newAccessToken);
+          setAccessToken(newAccessToken);
+          processQueue(null, newAccessToken);
 
-      originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
-      return apiClient(originalRequest);
-    } catch (refreshError) {
-      processQueue(refreshError, null);
-      setAccessToken(null);
+          originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
+          return apiClient(originalRequest);
+        } catch (refreshError) {
+          processQueue(refreshError, null);
+          setAccessToken(null);
 
-      // Chỉ điều hướng nếu đang ở browser và chưa ở màn hình login
-      if (typeof window !== 'undefined' && window.location.pathname !== '/dashboard') {
-        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-        window.location.href = '/dashboard';
+          if (typeof window !== 'undefined' && window.location.pathname !== '/dashboard') {
+            // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+            window.location.href = '/dashboard';
+          }
+          return Promise.reject(refreshError);
+        } finally {
+          isRefreshing = false;
+        }
       }
-      return Promise.reject(refreshError);
-    } finally {
-      isRefreshing = false;
     }
+
+    if (typeof window !== 'undefined') {
+      const apiResponse = error.response?.data as ApiResponse | undefined;
+      const errorMessage =
+        apiResponse?.errors?.[0] ||
+        apiResponse?.message ||
+        error.message ||
+        'Đã xảy ra lỗi, vui lòng thử lại sau.';
+
+      const isInitialSilentCheck = originalRequest?.url?.includes('/auth/refresh-token');
+      if (!isInitialSilentCheck) {
+        toast.error(errorMessage);
+      }
+    }
+
+    return Promise.reject(error);
   }
 );

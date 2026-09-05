@@ -10,7 +10,8 @@ import { GoogleLogin } from "@react-oauth/google";
 export default function Header() {
   const user = useAuthStore((state) => state.user);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-  const { handleGoogleSuccess, handleGoogleError, handleLogout, loading, error } = useAuth();
+  const { handleGoogleSuccess, handleGoogleError, handleLogout, loading } =
+    useAuth();
 
   return (
     <header className="h-16 border-b bg-background/95 backdrop-blur px-6 flex items-center justify-between sticky top-0 z-10">
@@ -25,10 +26,6 @@ export default function Header() {
       </div>
 
       <div className="flex items-center gap-3">
-        {error && (
-          <span className="text-xs text-destructive hidden md:inline-block">{error}</span>
-        )}
-
         <Button variant="ghost" size="icon" aria-label="Thông báo">
           <Bell className="h-5 w-5" />
         </Button>
@@ -67,7 +64,9 @@ export default function Header() {
         ) : (
           <div className="flex items-center">
             {loading ? (
-              <span className="text-xs text-muted-foreground">Đang xử lý...</span>
+              <span className="text-xs text-muted-foreground">
+                Đang xử lý...
+              </span>
             ) : (
               <GoogleLogin
                 onSuccess={handleGoogleSuccess}

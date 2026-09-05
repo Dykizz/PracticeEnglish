@@ -11,4 +11,6 @@ public class AppUser : IdentityUser
     public bool IsActive { get; set; } = true;
     public string? RefreshToken { get; set; }
     public DateTime? RefreshTokenExpiryTime { get; set; }
+
+    public ICollection<UserEssayProgress> EssayProgresses { get; set; } = [];
 }

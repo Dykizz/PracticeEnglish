@@ -1,0 +1,13 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "PracticeEnglish DB",
+      "Group": "Servers",
+      "Port": 5432,
+      "Username": "dev_user",
+      "Host": "postgres-db",
+      "SSLMode": "prefer",
+      "MaintenanceDB": "practice_english_db"
+    }
+  }
+}

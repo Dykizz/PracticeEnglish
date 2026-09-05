@@ -1,0 +1,1070 @@
+[
+  {
+    "id": "11111111-1111-1111-1111-111111111111",
+    "name": "Giáo dục & Nghề nghiệp",
+    "slug": "education-employment",
+    "description": "Các chủ đề xoay quanh trường đại học, phương pháp học tập hiện đại và định hướng sự nghiệp tương lai.",
+    "essays": [
+      {
+        "id": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0001",
+        "topicId": "11111111-1111-1111-1111-111111111111",
+        "title": "Mục đích của Giáo dục Đại học",
+        "englishPrompt": "Some people think that universities should provide graduates with the knowledge and skills needed in the workplace. Others think that the true function of a university should be to give access to knowledge for its own sake. Discuss both views and give your opinion.",
+        "vietnamesePrompt": "Một số người cho rằng các trường đại học nên cung cấp cho sinh viên tốt nghiệp kiến thức và kỹ năng cần thiết cho công việc. Những người khác cho rằng chức năng thực sự của trường đại học là cung cấp kiến thức vì lợi ích học thuật thuần túy. Hãy thảo luận cả hai quan điểm và đưa ra ý kiến của bạn.",
+        "fullEnglishEssay": "It is often argued whether universities should focus on vocational training or academic scholarship. Proponents of practical training argue that higher education must prepare students for their future careers to boost employability. On the other hand, many scholars maintain that universities exist to foster critical thinking and advance pure knowledge regardless of economic utility. In my opinion, modern universities ought to strike a balance between theoretical inquiry and practical competence.",
+        "fullVietnameseEssay": "Người ta thường tranh luận liệu các trường đại học nên tập trung vào đào tạo nghề hay nghiên cứu học thuật. Những người ủng hộ việc đào tạo thực tiễn cho rằng giáo dục bậc cao phải chuẩn bị cho sinh viên sự nghiệp tương lai để gia tăng cơ hội việc làm. Mặt khác, nhiều học giả duy trì quan điểm rằng các trường đại học tồn tại để nuôi dưỡng tư duy phản biện và phát triển tri thức thuần túy bất kể lợi ích kinh tế. Theo quan điểm của tôi, các trường đại học hiện đại nên tạo ra sự cân bằng giữa nghiên cứu lý thuyết và năng lực thực hành.",
+        "totalSentences": 4,
+        "createdAt": "2026-09-05T14:49:48.4962093Z",
+        "sentences": [
+          {
+            "id": "080b93a9-6dbf-4afe-87ca-fc35a1dc6ead",
+            "essayId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0001",
+            "orderIndex": 1,
+            "vietnameseText": "Người ta thường tranh luận liệu các trường đại học nên tập trung vào đào tạo nghề hay nghiên cứu học thuật.",
+            "englishText": "It is often argued whether universities should focus on vocational training or academic scholarship.",
+            "alternativeAnswers": [
+              "People often debate whether higher education institutions ought to concentrate on job preparation or academic knowledge.",
+              "There is an ongoing debate about whether universities should prioritize practical career skills or theoretical learning."
+            ],
+            "vocabularyHints": [
+              {
+                "word": "vocational training",
+                "meaning": "đào tạo nghề thực tiễn",
+                "type": "noun phrase"
+              },
+              {
+                "word": "academic scholarship",
+                "meaning": "nghiên cứu học thuật chuyên sâu",
+                "type": "noun phrase"
+              }
+            ],
+            "grammarHints": [
+              {
+                "pattern": "It is often argued whether + S + V",
+                "usage": "Dùng để mở đầu chủ đề tranh luận khách quan"
+              }
+            ]
+          },
+          {
+            "id": "00985104-ed1c-46ff-896b-2981976a1ed2",
+            "essayId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0001",
+            "orderIndex": 2,
+            "vietnameseText": "Những người ủng hộ việc đào tạo thực tiễn cho rằng giáo dục bậc cao phải chuẩn bị cho sinh viên sự nghiệp tương lai để gia tăng cơ hội việc làm.",
+            "englishText": "Proponents of practical training argue that higher education must prepare students for their future careers to boost employability.",
+            "alternativeAnswers": [
+              "Advocates of career-oriented education believe universities need to equip learners with job skills to improve their employment prospects.",
+              "Those supporting practical education argue that colleges must prepare graduates for the job market to increase hiring opportunities."
+            ],
+            "vocabularyHints": [
+              {
+                "word": "proponents of",
+                "meaning": "những người ủng hộ quan điểm nào đó",
+                "type": "noun phrase"
+              },
+              {
+                "word": "boost employability",
+                "meaning": "gia tăng cơ hội tìm kiếm việc làm",
+                "type": "verb phrase"
+              }
+            ],
+            "grammarHints": [
+              {
+                "pattern": "Proponents of X argue that + S + V",
+                "usage": "Nêu lập luận của một phe ủng hộ"
+              }
+            ]
+          },
+          {
+            "id": "ed8ec460-7c01-4628-81fe-0b4b15ee1a6a",
+            "essayId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0001",
+            "orderIndex": 3,
+            "vietnameseText": "Mặt khác, nhiều học giả duy trì quan điểm rằng các trường đại học tồn tại để nuôi dưỡng tư duy phản biện và phát triển tri thức thuần túy bất kể lợi ích kinh tế.",
+            "englishText": "On the other hand, many scholars maintain that universities exist to foster critical thinking and advance pure knowledge regardless of economic utility.",
+            "alternativeAnswers": [
+              "Conversely, several academics believe that the core purpose of higher education is to promote analytical thinking and expand knowledge irrespective of commercial value.",
+              "On the contrary, thinkers assert that academic institutions should cultivate independent thinking without focusing solely on financial gains."
+            ],
+            "vocabularyHints": [
+              {
+                "word": "foster critical thinking",
+                "meaning": "nuôi dưỡng, phát triển tư duy phản biện",
+                "type": "verb phrase"
+              },
+              {
+                "word": "economic utility",
+                "meaning": "lợi ích, giá trị thực tiễn về mặt kinh tế",
+                "type": "noun phrase"
+              }
+            ],
+            "grammarHints": [
+              {
+                "pattern": "On the other hand, + S + maintain that...",
+                "usage": "Chuyển ý sang luận điểm đối nghịch"
+              },
+              {
+                "pattern": "... regardless of + Noun",
+                "usage": "Bất kể / không màng đến yếu tố nào đó"
+              }
+            ]
+          },
+          {
+            "id": "fb5bbbbe-cda1-4754-bb32-3b66e593c5e8",
+            "essayId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0001",
+            "orderIndex": 4,
+            "vietnameseText": "Theo quan điểm của tôi, các trường đại học hiện đại nên tạo ra sự cân bằng giữa nghiên cứu lý thuyết và năng lực thực hành.",
+            "englishText": "In my opinion, modern universities ought to strike a balance between theoretical inquiry and practical competence.",
+            "alternativeAnswers": [
+              "From my perspective, contemporary academic institutions should balance theoretical understanding with hands-on skills.",
+              "I believe that universities today need to combine deep academic knowledge with real-world professional abilities."
+            ],
+            "vocabularyHints": [
+              {
+                "word": "strike a balance between A and B",
+                "meaning": "tạo ra sự cân bằng hài hòa giữa A và B",
+                "type": "idiom"
+              },
+              {
+                "word": "practical competence",
+                "meaning": "năng lực thực hành chuyên môn",
+                "type": "noun phrase"
+              }
+            ],
+            "grammarHints": [
+              {
+                "pattern": "In my opinion, S + ought to / should + V",
+                "usage": "Khẳng định lập trường quan điểm cá nhân trong kết bài"
+              }
+            ]
+          }
+        ],
+        "userProgresses": []
+      },
+      {
+        "id": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0002",
+        "topicId": "11111111-1111-1111-1111-111111111111",
+        "title": "Học Trực Tuyến và Học Truyền Thống",
+        "englishPrompt": "Online learning has become increasingly popular in recent years. Do you think the advantages of distance learning outweigh its disadvantages?",
+        "vietnamesePrompt": "Học trực tuyến ngày càng trở nên phổ biến trong những năm gần đây. Bạn có nghĩ rằng những ưu điểm của việc học từ xa vượt trội hơn so với những nhược điểm của nó?",
+        "fullEnglishEssay": "E-learning platforms have transformed how education is delivered globally. Distance learning offers unprecedented flexibility, allowing students to study from anywhere at their own pace. However, the lack of face-to-face social interaction and peer collaboration can hinder the development of essential soft skills. Ultimately, I believe that the convenience and accessibility of online education significantly outweigh its potential drawbacks.",
+        "fullVietnameseEssay": "Các nền tảng học trực tuyến đã biến đổi cách giáo dục được truyền tải trên toàn cầu. Học từ xa mang lại sự linh hoạt chưa từng có, cho phép học sinh học ở bất cứ đâu theo tốc độ riêng của bản thân. Tuy nhiên, sự thiếu hụt tương tác xã hội trực tiếp và sự hợp tác bạn bè có thể cản trở sự phát triển của các kỹ năng mềm thiết yếu. Xét đến cùng, tôi tin rằng sự thuận tiện và khả năng tiếp cận của giáo dục trực tuyến vượt trội đáng kể so với những nhược điểm tiềm ẩn của nó.",
+        "totalSentences": 4,
+        "createdAt": "2026-09-05T14:49:48.4974424Z",
+        "sentences": [
+          {
+            "id": "fffb7fe1-811e-492e-860d-7168d2a2ec4b",
+            "essayId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0002",
+            "orderIndex": 1,
+            "vietnameseText": "Các nền tảng học trực tuyến đã biến đổi cách giáo dục được truyền tải trên toàn cầu.",
+            "englishText": "E-learning platforms have transformed how education is delivered globally.",
+            "alternativeAnswers": [
+              "Online learning systems have revolutionized the delivery of global education.",
+              "Digital education tools have fundamentally changed how people learn worldwide."
+            ],
+            "vocabularyHints": [
+              {
+                "word": "transform",
+                "meaning": "chuyển đổi, biến đổi mạnh mẽ",
+                "type": "verb"
+              },
+              {
+                "word": "deliver education",
+                "meaning": "truyền đạt, cung cấp kiến thức giáo dục",
+                "type": "collocation"
+              }
+            ],
+            "grammarHints": [
+              {
+                "pattern": "S + have/has transformed how + S + V",
+                "usage": "Nhấn mạnh sự thay đổi mang tính cách mạng"
+              }
+            ]
+          },
+          {
+            "id": "3ffc5953-6a65-48c4-ae2c-97fc9ff348f8",
+            "essayId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0002",
+            "orderIndex": 2,
+            "vietnameseText": "Học từ xa mang lại sự linh hoạt chưa từng có, cho phép học sinh học ở bất cứ đâu theo tốc độ riêng của bản thân.",
+            "englishText": "Distance learning offers unprecedented flexibility, allowing students to study from anywhere at their own pace.",
+            "alternativeAnswers": [
+              "Studying online provides great flexibility, enabling learners to absorb knowledge at their preferred speed.",
+              "Virtual education gives individuals maximum convenience by letting them study whenever and wherever they choose."
+            ],
+            "vocabularyHints": [
+              {
+                "word": "unprecedented flexibility",
+                "meaning": "sự linh hoạt chưa từng có trước đây",
+                "type": "collocation"
+              },
+              {
+                "word": "at one's own pace",
+                "meaning": "theo nhịp độ/tốc độ riêng của từng người",
+                "type": "phrase"
+              }
+            ],
+            "grammarHints": [
+              {
+                "pattern": "..., allowing / enabling + Object + to V",
+                "usage": "Mệnh đề phân từ rút gọn diễn tả kết quả"
+              }
+            ]
+          },
+          {
+            "id": "4438d207-59ab-4557-b2db-ef5d4cc37430",
+            "essayId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0002",
+            "orderIndex": 3,
+            "vietnameseText": "Tuy nhiên, sự thiếu hụt tương tác xã hội trực tiếp và sự hợp tác bạn bè có thể cản trở sự phát triển của các kỹ năng mềm thiết yếu.",
+            "englishText": "However, the lack of face-to-face social interaction and peer collaboration can hinder the development of essential soft skills.",
+            "alternativeAnswers": [
+              "Nevertheless, limited in-person contact with classmates may impede interpersonal skill improvement.",
+              "On the other hand, missing out on real-life group activities might prevent students from enhancing communication abilities."
+            ],
+            "vocabularyHints": [
+              {
+                "word": "peer collaboration",
+                "meaning": "sự hợp tác giữa bạn bè đồng trang lứa",
+                "type": "noun phrase"
+              },
+              {
+                "word": "hinder the development of",
+                "meaning": "cản trở, kìm hãm sự phát triển của...",
+                "type": "collocation"
+              }
+            ],
+            "grammarHints": [
+              {
+                "pattern": "However, the lack of X can hinder Y",
+                "usage": "Nêu mặt hạn chế tiêu cực của vấn đề"
+              }
+            ]
+          },
+          {
+            "id": "411231be-4ba6-4b1b-92a0-b4a630a4c90e",
+            "essayId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0002",
+            "orderIndex": 4,
+            "vietnameseText": "Xét đến cùng, tôi tin rằng sự thuận tiện và khả năng tiếp cận của giáo dục trực tuyến vượt trội đáng kể so với những nhược điểm tiềm ẩn của nó.",
+            "englishText": "Ultimately, I believe that the convenience and accessibility of online education significantly outweigh its potential drawbacks.",
+            "alternativeAnswers": [
+              "In conclusion, the merits of remote study in terms of access and ease are far greater than its shortcomings.",
+              "All things considered, the advantages provided by online learning surpass its associated disadvantages."
+            ],
+            "vocabularyHints": [
+              {
+                "word": "outweigh",
+                "meaning": "vượt trội hơn, có trọng lượng hơn",
+                "type": "verb"
+              },
+              {
+                "word": "potential drawbacks",
+                "meaning": "những mặt hạn chế tiềm ẩn",
+                "type": "noun phrase"
+              }
+            ],
+            "grammarHints": [
+              {
+                "pattern": "Ultimately, I believe that X significantly outweigh Y",
+                "usage": "Dạng câu chốt cho bài thi IELTS Writing Task 2 Outweigh"
+              }
+            ]
+          }
+        ],
+        "userProgresses": []
+      },
+      {
+        "id": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0003",
+        "topicId": "11111111-1111-1111-1111-111111111111",
+        "title": "Bằng Đại Học Hay Đào Tạo Nghề?",
+        "englishPrompt": "Many school leavers choose to pursue vocational training instead of going to university. Discuss the reasons and evaluate this trend.",
+        "vietnamesePrompt": "Nhiều học sinh tốt nghiệp phổ thông chọn theo học nghề thay vì vào đại học. Hãy thảo luận về các lý do và đánh giá xu hướng này.",
+        "fullEnglishEssay": "Vocational education has become an increasingly viable pathway for secondary school graduates. Learning a specific trade often requires lower tuition fees and allows young people to enter the labor market much faster. Furthermore, skilled technicians are in high demand across many industrial sectors. Therefore, this pragmatic choice deserves encouragement as it promotes a balanced and skilled workforce.",
+        "fullVietnameseEssay": "Đào tạo nghề đã trở thành một con đường ngày càng khả thi cho các học sinh tốt nghiệp trung học. Học một nghề cụ thể thường đòi hỏi học phí thấp hơn và cho phép người trẻ tham gia thị trường lao động nhanh hơn nhiều. Hơn nữa, các kỹ thuật viên lành nghề đang có nhu cầu tuyển dụng rất cao ở nhiều lĩnh vực công nghiệp. Do đó, lựa chọn thực tế này xứng đáng được khuyến khích vì nó thúc đẩy một lực lượng lao động cân bằng và lành nghề.",
+        "totalSentences": 4,
+        "createdAt": "2026-09-05T14:49:48.4974485Z",
+        "sentences": [
+          {
+            "id": "bd6ce488-4dbb-4522-a0c9-c7abeda18f82",
+            "essayId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0003",
+            "orderIndex": 1,
+            "vietnameseText": "Đào tạo nghề đã trở thành một con đường ngày càng khả thi cho các học sinh tốt nghiệp trung học.",
+            "englishText": "Vocational education has become an increasingly viable pathway for secondary school graduates.",
+            "alternativeAnswers": [
+              "Trade schools have emerged as a practical alternative for high school leavers.",
+              "Learning a trade is now considered an attractive option for students completing high school."
+            ],
+            "vocabularyHints": [
+              {
+                "word": "viable pathway",
+                "meaning": "con đường khả thi, có triển vọng",
+                "type": "collocation"
+              },
+              {
+                "word": "secondary school graduates",
+                "meaning": "học sinh tốt nghiệp trung học",
+                "type": "noun phrase"
+              }
+            ],
+            "grammarHints": [
+              {
+                "pattern": "X has become an increasingly viable pathway for Y",
+                "usage": "Mô tả một xu hướng mới đang ngày càng được đón nhận"
+              }
+            ]
+          },
+          {
+            "id": "ff3f6cfb-62b6-4529-b6c5-ff6253571c17",
+            "essayId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0003",
+            "orderIndex": 2,
+            "vietnameseText": "Học một nghề cụ thể thường đòi hỏi học phí thấp hơn và cho phép người trẻ tham gia thị trường lao động nhanh hơn nhiều.",
+            "englishText": "Learning a specific trade often requires lower tuition fees and allows young people to enter the labor market much faster.",
+            "alternativeAnswers": [
+              "Acquiring hands-on trade skills is generally cheaper and helps young adults secure employment earlier.",
+              "Vocational programs usually cost less money and enable students to start working sooner."
+            ],
+            "vocabularyHints": [
+              {
+                "word": "specific trade",
+                "meaning": "ngành nghề cụ thể, nghề thủ công/kỹ thuật",
+                "type": "noun phrase"
+              },
+              {
+                "word": "enter the labor market",
+                "meaning": "gia nhập thị trường lao động",
+                "type": "collocation"
+              }
+            ],
+            "grammarHints": [
+              {
+                "pattern": "V-ing + requires X and allows Y to V",
+                "usage": "Chủ ngữ danh động từ ghép song hành"
+              }
+            ]
+          },
+          {
+            "id": "7b662edd-e5d7-4a54-adb7-b8112eb95188",
+            "essayId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0003",
+            "orderIndex": 3,
+            "vietnameseText": "Hơn nữa, các kỹ thuật viên lành nghề đang có nhu cầu tuyển dụng rất cao ở nhiều lĩnh vực công nghiệp.",
+            "englishText": "Furthermore, skilled technicians are in high demand across many industrial sectors.",
+            "alternativeAnswers": [
+              "In addition, qualified technical workers are sought after in numerous production fields.",
+              "Moreover, industries frequently experience a shortage of skilled trade professionals."
+            ],
+            "vocabularyHints": [
+              {
+                "word": "skilled technicians",
+                "meaning": "kỹ thuật viên lành nghề, có tay nghề cao",
+                "type": "noun phrase"
+              },
+              {
+                "word": "in high demand",
+                "meaning": "có nhu cầu tuyển dụng rất lớn",
+                "type": "phrase"
+              }
+            ],
+            "grammarHints": [
+              {
+                "pattern": "Furthermore, S + be + in high demand across + N",
+                "usage": "Bổ sung luận cứ mang tính số liệu/thị trường"
+              }
+            ]
+          },
+          {
+            "id": "862390d0-2a96-41e0-a7a4-81db641f41e0",
+            "essayId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0003",
+            "orderIndex": 4,
+            "vietnameseText": "Do đó, lựa chọn thực tế này xứng đáng được khuyến khích vì nó thúc đẩy một lực lượng lao động cân bằng và lành nghề.",
+            "englishText": "Therefore, this pragmatic choice deserves encouragement as it promotes a balanced and skilled workforce.",
+            "alternativeAnswers": [
+              "Hence, choosing vocational training should be supported because it helps build a diverse economy.",
+              "Consequently, society should embrace this practical approach to ensure sufficient skilled labor."
+            ],
+            "vocabularyHints": [
+              {
+                "word": "pragmatic choice",
+                "meaning": "lựa chọn thực tế, thực dụng và hiệu quả",
+                "type": "collocation"
+              },
+              {
+                "word": "skilled workforce",
+                "meaning": "lực lượng lao động có tay nghề",
+                "type": "noun phrase"
+              }
+            ],
+            "grammarHints": [
+              {
+                "pattern": "Therefore, this pragmatic choice deserves encouragement as + Clause",
+                "usage": "Kết luận mang tính khuyến nghị tích cực"
+              }
+            ]
+          }
+        ],
+        "userProgresses": []
+      }
+    ]
+  },
+  {
+    "id": "22222222-2222-2222-2222-222222222222",
+    "name": "Công nghệ & Kỷ nguyên số",
+    "slug": "technology-digital-age",
+    "description": "Bàn luận về Trí tuệ nhân tạo (AI), mạng xã hội, làm việc từ xa và tác động của công nghệ số.",
+    "essays": [
+      {
+        "id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbb0001",
+        "topicId": "22222222-2222-2222-2222-222222222222",
+        "title": "Tác Động Của Trí Tuệ Nhân Tạo Đến Việc Làm",
+        "englishPrompt": "Artificial intelligence and automation are developing rapidly. Will AI replace human workers, or will it create new opportunities? Give your opinion.",
+        "vietnamesePrompt": "Trí tuệ nhân tạo và tự động hóa đang phát triển với tốc độ chóng mặt. Liệu AI sẽ thay thế người lao động hay sẽ tạo ra những cơ hội mới? Hãy đưa ra ý kiến của bạn.",
+        "fullEnglishEssay": "The rapid evolution of artificial intelligence has sparked widespread anxiety regarding massive job displacement. Routine and repetitive jobs are indeed vulnerable to automation. However, history demonstrates that technological revolutions consistently generate novel employment sectors that demand creative problem-solving. Overall, AI is more likely to augment human productivity than render human workers obsolete.",
+        "fullVietnameseEssay": "Sự phát triển nhanh chóng của trí tuệ nhân tạo đã làm dấy lên sự lo lắng lan rộng liên quan đến việc mất việc làm hàng loạt. Các công việc mang tính rập khuôn và lặp đi lặp lại quả thực rất dễ bị tự động hóa. Tuy nhiên, lịch sử chứng minh rằng các cuộc cách mạng công nghệ luôn tạo ra những lĩnh vực việc làm mới mẻ đòi hỏi khả năng giải quyết vấn đề sáng tạo. Nhìn chung, AI có nhiều khả năng sẽ nâng cao năng suất của con người hơn là khiến người lao động trở nên lỗi thời.",
+        "totalSentences": 4,
+        "createdAt": "2026-09-05T14:49:48.4974535Z",
+        "sentences": [
+          {
+            "id": "d8ba44f5-d607-451a-a0c8-5260eb3f59c3",
+            "essayId": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbb0001",
+            "orderIndex": 1,
+            "vietnameseText": "Sự phát triển nhanh chóng của trí tuệ nhân tạo đã làm dấy lên sự lo lắng lan rộng liên quan đến việc mất việc làm hàng loạt.",
+            "englishText": "The rapid evolution of artificial intelligence has sparked widespread anxiety regarding massive job displacement.",
+            "alternativeAnswers": [
+              "Fast advancement in AI technologies has triggered widespread fears about unemployment on a large scale.",
+              "The dramatic rise of intelligent systems causes serious concerns about workers losing their occupations."
+            ],
+            "vocabularyHints": [
+              {
+                "word": "spark anxiety",
+                "meaning": "làm dấy lên, khơi mào nỗi sợ hãi/lo âu",
+                "type": "collocation"
+              },
+              {
+                "word": "job displacement",
+                "meaning": "sự mất việc làm do công nghệ/thay đổi cơ cấu",
+                "type": "noun phrase"
+              }
+            ],
+            "grammarHints": [
+              {
+                "pattern": "The rapid evolution of X has sparked widespread anxiety regarding Y",
+                "usage": "Mở bài hấp dẫn về hiện tượng công nghệ gây tranh cãi"
+              }
+            ]
+          },
+          {
+            "id": "d0b65df3-bd12-4268-a8ad-9c31c6445940",
+            "essayId": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbb0001",
+            "orderIndex": 2,
+            "vietnameseText": "Các công việc mang tính rập khuôn và lặp đi lặp lại quả thực rất dễ bị tự động hóa.",
+            "englishText": "Routine and repetitive jobs are indeed vulnerable to automation.",
+            "alternativeAnswers": [
+              "Tasks that are predictable and manual are particularly susceptible to machine replacement.",
+              "Standardized administrative duties face the highest risk of being automated."
+            ],
+            "vocabularyHints": [
+              {
+                "word": "vulnerable to",
+                "meaning": "dễ bị tổn thương, dễ bị ảnh hưởng bởi...",
+                "type": "adjective phrase"
+              },
+              {
+                "word": "automation",
+                "meaning": "sự tự động hóa bằng máy móc",
+                "type": "noun"
+              }
+            ],
+            "grammarHints": [
+              {
+                "pattern": "S + be + indeed vulnerable to + N",
+                "usage": "Dùng 'indeed' để thừa nhận một sự thật hiển nhiên trước khi phản biện"
+              }
+            ]
+          },
+          {
+            "id": "303b005b-289f-44fb-a053-cfaf2125c776",
+            "essayId": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbb0001",
+            "orderIndex": 3,
+            "vietnameseText": "Tuy nhiên, lịch sử chứng minh rằng các cuộc cách mạng công nghệ luôn tạo ra những lĩnh vực việc làm mới mẻ đòi hỏi khả năng giải quyết vấn đề sáng tạo.",
+            "englishText": "However, history demonstrates that technological revolutions consistently generate novel employment sectors that demand creative problem-solving.",
+            "alternativeAnswers": [
+              "Nevertheless, past industrial changes show that new types of work emerge, requiring critical thinking and innovation.",
+              "Yet, historical evidence proves that new technologies end up opening fresh career fields for creative individuals."
+            ],
+            "vocabularyHints": [
+              {
+                "word": "consistently generate",
+                "meaning": "luôn luôn, kiên định tạo ra...",
+                "type": "collocation"
+              },
+              {
+                "word": "novel employment sectors",
+                "meaning": "các ngành nghề, lĩnh vực việc làm mới lạ",
+                "type": "noun phrase"
+              }
+            ],
+            "grammarHints": [
+              {
+                "pattern": "History demonstrates that + S + V",
+                "usage": "Dùng dẫn chứng lịch sử để củng cố sức thuyết phục"
+              }
+            ]
+          },
+          {
+            "id": "f520fb06-e07e-4273-99e9-696b855c941c",
+            "essayId": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbb0001",
+            "orderIndex": 4,
+            "vietnameseText": "Nhìn chung, AI có nhiều khả năng sẽ nâng cao năng suất của con người hơn là khiến người lao động trở nên lỗi thời.",
+            "englishText": "Overall, AI is more likely to augment human productivity than render human workers obsolete.",
+            "alternativeAnswers": [
+              "In conclusion, intelligent software will empower employee output rather than replace humans entirely.",
+              "To sum up, automated algorithms are expected to assist workers instead of making them redundant."
+            ],
+            "vocabularyHints": [
+              {
+                "word": "augment productivity",
+                "meaning": "gia tăng, bổ trợ nâng cao năng suất",
+                "type": "collocation"
+              },
+              {
+                "word": "render obsolete",
+                "meaning": "khiến cho thứ gì đó trở nên lỗi thời, vô dụng",
+                "type": "collocation"
+              }
+            ],
+            "grammarHints": [
+              {
+                "pattern": "S + is more likely to X than Y",
+                "usage": "So sánh xác suất xảy ra giữa 2 xu hướng"
+              }
+            ]
+          }
+        ],
+        "userProgresses": []
+      },
+      {
+        "id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbb0002",
+        "topicId": "22222222-2222-2222-2222-222222222222",
+        "title": "Trẻ Em Và Mạng Xã Hội",
+        "englishPrompt": "Some people think that social media platforms have a negative impact on children and teenagers. To what extent do you agree or disagree?",
+        "vietnamesePrompt": "Một số người cho rằng các nền tảng mạng xã hội có tác động tiêu cực đến trẻ em và thanh thiếu niên. Bạn đồng ý hay không đồng ý ở mức độ nào?",
+        "fullEnglishEssay": "Social media usage among adolescents has skyrocketed over the past decade. Excessive screen time can lead to digital addiction and sleep deprivation among young individuals. Additionally, online cyberbullying and unrealistic beauty standards often undermine teenagers' self-esteem. For these reasons, I completely agree that unfiltered social media consumption poses significant risks to adolescent well-being.",
+        "fullVietnameseEssay": "Việc sử dụng mạng xã hội ở lứa tuổi thanh thiếu niên đã tăng vọt trong thập kỷ qua. Thời gian nhìn màn hình quá mức có thể dẫn đến chứng nghiện kỹ thuật số và tình trạng thiếu ngủ ở những người trẻ. Ngoài ra, nạn bắt nạt trên mạng và các tiêu chuẩn sắc đẹp phi thực tế thường làm suy giảm lòng tự trọng của thanh thiếu niên. Vì những lý do này, tôi hoàn toàn đồng ý rằng việc tiếp cận mạng xã hội không qua chọn lọc gây ra những rủi ro đáng kể đối với sức khỏe tinh thần của trẻ vị thành niên.",
+        "totalSentences": 4,
+        "createdAt": "2026-09-05T14:49:48.4974572Z",
+        "sentences": [
+          {
+            "id": "d0fe444e-7774-48d0-8ccb-683d5b81a66e",
+            "essayId": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbb0002",
+            "orderIndex": 1,
+            "vietnameseText": "Việc sử dụng mạng xã hội ở lứa tuổi thanh thiếu niên đã tăng vọt trong thập kỷ qua.",
+            "englishText": "Social media usage among adolescents has skyrocketed over the past decade.",
+            "alternativeAnswers": [
+              "The consumption of social networking services by young people has expanded dramatically in recent years.",
+              "Teenagers have increasingly spent huge amounts of time on online social platforms."
+            ],
+            "vocabularyHints": [
+              {
+                "word": "adolescents",
+                "meaning": "thanh thiếu niên (12-18 tuổi)",
+                "type": "noun"
+              },
+              {
+                "word": "skyrocket",
+                "meaning": "tăng vọt với tốc độ chóng mặt",
+                "type": "verb"
+              }
+            ],
+            "grammarHints": [
+              {
+                "pattern": "S + has skyrocketed over the past decade",
+                "usage": "Diễn tả sự tăng trưởng đột biến trong thời gian qua"
+              }
+            ]
+          },
+          {
+            "id": "83daeb4d-ee19-41cf-a6ef-208981a449a1",
+            "essayId": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbb0002",
+            "orderIndex": 2,
+            "vietnameseText": "Thời gian nhìn màn hình quá mức có thể dẫn đến chứng nghiện kỹ thuật số và tình trạng thiếu ngủ ở những người trẻ.",
+            "englishText": "Excessive screen time can lead to digital addiction and sleep deprivation among young individuals.",
+            "alternativeAnswers": [
+              "Spending too many hours in front of screens causes device dependence and sleep disorders in youth.",
+              "Immoderate online exposure is likely to result in phone addiction and insufficient rest."
+            ],
+            "vocabularyHints": [
+              {
+                "word": "excessive screen time",
+                "meaning": "thời gian sử dụng màn hình quá mức",
+                "type": "collocation"
+              },
+              {
+                "word": "sleep deprivation",
+                "meaning": "tình trạng thiếu ngủ, mất ngủ mãn tính",
+                "type": "collocation"
+              }
+            ],
+            "grammarHints": [
+              {
+                "pattern": "X can lead to / result in Y",
+                "usage": "Nguyên nhân dẫn đến hệ quả tiêu cực"
+              }
+            ]
+          },
+          {
+            "id": "68ee36b7-34fa-40f4-8eb0-2c42d9559325",
+            "essayId": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbb0002",
+            "orderIndex": 3,
+            "vietnameseText": "Ngoài ra, nạn bắt nạt trên mạng và các tiêu chuẩn sắc đẹp phi thực tế thường làm suy giảm lòng tự trọng của thanh thiếu niên.",
+            "englishText": "Additionally, online cyberbullying and unrealistic beauty standards often undermine teenagers' self-esteem.",
+            "alternativeAnswers": [
+              "Furthermore, cyber harassment and artificial lifestyle portrayals erode youths' self-confidence.",
+              "Moreover, toxic online comments and idealized photos hurt adolescents' psychological health."
+            ],
+            "vocabularyHints": [
+              {
+                "word": "undermine self-esteem",
+                "meaning": "làm xói mòn, giảm sút lòng tự trọng/sự tự tin",
+                "type": "collocation"
+              },
+              {
+                "word": "unrealistic beauty standards",
+                "meaning": "tiêu chuẩn sắc đẹp phi thực tế, ảo tưởng",
+                "type": "noun phrase"
+              }
+            ],
+            "grammarHints": [
+              {
+                "pattern": "Additionally, X often undermine Y",
+                "usage": "Bổ sung tác hại thứ 2 trong thân bài"
+              }
+            ]
+          },
+          {
+            "id": "637f2a5e-e4e7-47de-aa8f-7a8b78e2d2a0",
+            "essayId": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbb0002",
+            "orderIndex": 4,
+            "vietnameseText": "Vì những lý do này, tôi hoàn toàn đồng ý rằng việc tiếp cận mạng xã hội không qua chọn lọc gây ra những rủi ro đáng kể đối với sức khỏe tinh thần của trẻ vị thành niên.",
+            "englishText": "For these reasons, I completely agree that unfiltered social media consumption poses significant risks to adolescent well-being.",
+            "alternativeAnswers": [
+              "In conclusion, I firmly support the view that unmonitored digital networking is detrimental to teenage health.",
+              "Therefore, I share the opinion that excessive online exposure brings major threats to youngsters."
+            ],
+            "vocabularyHints": [
+              {
+                "word": "pose significant risks to",
+                "meaning": "đặt ra, mang đến những hiểm họa/rủi ro lớn cho...",
+                "type": "collocation"
+              },
+              {
+                "word": "adolescent well-being",
+                "meaning": "sự an lành, sức khỏe toàn diện của thanh thiếu niên",
+                "type": "noun phrase"
+              }
+            ],
+            "grammarHints": [
+              {
+                "pattern": "For these reasons, I completely agree that + Clause",
+                "usage": "Khẳng định mức độ đồng tình 100% trong IELTS"
+              }
+            ]
+          }
+        ],
+        "userProgresses": []
+      },
+      {
+        "id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbb0003",
+        "topicId": "22222222-2222-2222-2222-222222222222",
+        "title": "Làm Việc Từ Xa Trong Kỷ Nguyên Số",
+        "englishPrompt": "Working from home has become common for many companies. What are the advantages and disadvantages of this arrangement?",
+        "vietnamesePrompt": "Làm việc tại nhà đã trở nên phổ biến đối với nhiều công ty. Những thuận lợi và khó khăn của hình thức sắp xếp này là gì?",
+        "fullEnglishEssay": "The telecommuting model has gained immense popularity following advancements in internet communication. Employees save considerable commuting time and enjoy greater work-life balance in domestic environments. Nevertheless, working remotely can blur boundaries between professional commitments and personal life, potentially causing burnout. On balance, a hybrid working model offers the most sustainable compromise for modern enterprises.",
+        "fullVietnameseEssay": "Mô hình làm việc từ xa đã trở nên vô cùng phổ biến nhờ những tiến bộ trong liên lạc internet. Nhân viên tiết kiệm được thời gian đi lại đáng kể và tận hưởng sự cân bằng công việc - cuộc sống tốt hơn trong không gian gia đình. Tuy nhiên, làm việc từ xa có thể làm mờ ranh giới giữa nghĩa vụ nghề nghiệp và đời sống cá nhân, có nguy cơ gây ra kiệt sức. Xét tổng thể, mô hình làm việc kết hợp mang lại sự thỏa hiệp bền vững nhất cho các doanh nghiệp hiện đại.",
+        "totalSentences": 4,
+        "createdAt": "2026-09-05T14:49:48.4974614Z",
+        "sentences": [
+          {
+            "id": "102e6492-5eeb-4813-bfc1-0957c5fa6852",
+            "essayId": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbb0003",
+            "orderIndex": 1,
+            "vietnameseText": "Mô hình làm việc từ xa đã trở nên vô cùng phổ biến nhờ những tiến bộ trong liên lạc internet.",
+            "englishText": "The telecommuting model has gained immense popularity following advancements in internet communication.",
+            "alternativeAnswers": [
+              "Working from home has become extremely widespread due to developments in digital technology.",
+              "Remote employment arrangements have grown substantially in popularity across the globe."
+            ],
+            "vocabularyHints": [
+              {
+                "word": "telecommuting model",
+                "meaning": "mô hình làm việc từ xa qua mạng",
+                "type": "noun phrase"
+              },
+              {
+                "word": "gain immense popularity",
+                "meaning": "đạt được sự phổ biến/ưa chuộng to lớn",
+                "type": "collocation"
+              }
+            ],
+            "grammarHints": [
+              {
+                "pattern": "S + has gained immense popularity following N",
+                "usage": "Nêu sự lan tỏa của một xu hướng mới"
+              }
+            ]
+          },
+          {
+            "id": "fbbdb01e-e2e2-44c8-a3cb-f68fcb6462d7",
+            "essayId": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbb0003",
+            "orderIndex": 2,
+            "vietnameseText": "Nhân viên tiết kiệm được thời gian đi lại đáng kể và tận hưởng sự cân bằng công việc - cuộc sống tốt hơn trong không gian gia đình.",
+            "englishText": "Employees save considerable commuting time and enjoy greater work-life balance in domestic environments.",
+            "alternativeAnswers": [
+              "Workers avoid daily traffic congestion and achieve a healthier lifestyle by working at home.",
+              "Staff members eliminate travel stress and allocate more quality time to their families."
+            ],
+            "vocabularyHints": [
+              {
+                "word": "commuting time",
+                "meaning": "thời gian di chuyển đi lại giữa nhà và chỗ làm",
+                "type": "noun phrase"
+              },
+              {
+                "word": "work-life balance",
+                "meaning": "sự cân bằng giữa công việc và cuộc sống",
+                "type": "collocation"
+              }
+            ],
+            "grammarHints": [
+              {
+                "pattern": "S + save N and enjoy N in domestic environments",
+                "usage": "Liệt kê lợi ích kép bằng cấu trúc song hành"
+              }
+            ]
+          },
+          {
+            "id": "951e3424-b800-412d-bcb9-418a7d059cf3",
+            "essayId": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbb0003",
+            "orderIndex": 3,
+            "vietnameseText": "Tuy nhiên, làm việc từ xa có thể làm mờ ranh giới giữa nghĩa vụ nghề nghiệp và đời sống cá nhân, có nguy cơ gây ra kiệt sức.",
+            "englishText": "Nevertheless, working remotely can blur boundaries between professional commitments and personal life, potentially causing burnout.",
+            "alternativeAnswers": [
+              "However, teleworking tends to mix work and leisure hours, which might result in mental exhaustion.",
+              "Conversely, staying home to work can make it harder to disconnect from office responsibilities."
+            ],
+            "vocabularyHints": [
+              {
+                "word": "blur boundaries",
+                "meaning": "làm mờ nhạt ranh giới giữa hai thứ",
+                "type": "collocation"
+              },
+              {
+                "word": "burnout",
+                "meaning": "tình trạng kiệt sức cả về thể chất lẫn tinh thần",
+                "type": "noun"
+              }
+            ],
+            "grammarHints": [
+              {
+                "pattern": "Nevertheless, V-ing can blur boundaries..., potentially causing N",
+                "usage": "Chuyển ý sang bất cập kèm mệnh đề phân từ"
+              }
+            ]
+          },
+          {
+            "id": "07837fbe-52b3-4a36-9517-ee638951ed6a",
+            "essayId": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbb0003",
+            "orderIndex": 4,
+            "vietnameseText": "Xét tổng thể, mô hình làm việc kết hợp mang lại sự thỏa hiệp bền vững nhất cho các doanh nghiệp hiện đại.",
+            "englishText": "On balance, a hybrid working model offers the most sustainable compromise for modern enterprises.",
+            "alternativeAnswers": [
+              "In conclusion, splitting time between home and the workplace represents the ideal solution for companies today.",
+              "Overall, a flexible combination of office and home work is the best way forward."
+            ],
+            "vocabularyHints": [
+              {
+                "word": "hybrid working model",
+                "meaning": "mô hình làm việc kết hợp (vừa ở nhà vừa lên cty)",
+                "type": "noun phrase"
+              },
+              {
+                "word": "sustainable compromise",
+                "meaning": "sự thỏa hiệp, giải pháp dung hòa bền vững",
+                "type": "collocation"
+              }
+            ],
+            "grammarHints": [
+              {
+                "pattern": "On balance, X offers the most sustainable compromise for Y",
+                "usage": "Đưa ra giải pháp trung hòa hoàn hảo cho bài toán 2 mặt"
+              }
+            ]
+          }
+        ],
+        "userProgresses": []
+      }
+    ]
+  },
+  {
+    "id": "33333333-3333-3333-3333-333333333333",
+    "name": "Môi trường & Hành tinh xanh",
+    "slug": "environment-green-planet",
+    "description": "Các bài luận về biến đổi khí hậu, năng lượng tái tạo, rác thải nhựa và trách nhiệm bảo vệ môi trường.",
+    "essays": [
+      {
+        "id": "cccccccc-cccc-cccc-cccc-cccccccc0001",
+        "topicId": "33333333-3333-3333-3333-333333333333",
+        "title": "Bảo Vệ Môi Trường: Cá Nhân Hay Chính Phủ?",
+        "englishPrompt": "Some people believe that environmental problems should be solved by governments, while others think that individuals should take responsibility. Discuss both views and give your opinion.",
+        "vietnamesePrompt": "Một số người tin rằng các vấn đề môi trường nên do các chính phủ giải quyết, trong khi những người khác cho rằng các cá nhân nên nhận trách nhiệm. Hãy thảo luận cả hai quan điểm và đưa ra ý kiến của bạn.",
+        "fullEnglishEssay": "Environmental degradation has emerged as one of the most pressing challenges of our era. Some individuals argue that only state authorities possess sufficient financial resources and legislative power to curb pollution on a massive scale. Conversely, advocates of citizen action insist that collective lifestyle modifications can substantially reduce humanity's ecological footprint. In my view, overcoming ecological threats requires mutual cooperation between governing bodies and private citizens.",
+        "fullVietnameseEssay": "Sự suy thoái môi trường đã nổi lên như một trong những thách thức cấp bách nhất của thời đại chúng ta. Một số cá nhân lập luận rằng chỉ các cơ quan nhà nước mới sở hữu nguồn lực tài chính và quyền lực lập pháp đầy đủ để kiềm chế ô nhiễm trên quy mô lớn. Ngược lại, những người ủng hộ hành động của công dân khẳng định rằng những thay đổi lối sống tập thể có thể làm giảm đáng kể dấu chân sinh thái của nhân loại. Theo quan điểm của tôi, việc vượt qua các mối đe dọa sinh thái đòi hỏi sự hợp tác lẫn nhau giữa các cơ quan chính phủ và công dân.",
+        "totalSentences": 4,
+        "createdAt": "2026-09-05T14:49:48.4974652Z",
+        "sentences": [
+          {
+            "id": "7624aed2-589c-4e3a-b015-cec1e4c27047",
+            "essayId": "cccccccc-cccc-cccc-cccc-cccccccc0001",
+            "orderIndex": 1,
+            "vietnameseText": "Sự suy thoái môi trường đã nổi lên như một trong những thách thức cấp bách nhất của thời đại chúng ta.",
+            "englishText": "Environmental degradation has emerged as one of the most pressing challenges of our era.",
+            "alternativeAnswers": [
+              "The decline of the natural environment is now considered one of the most critical issues facing humanity.",
+              "Ecological damage has become a foremost global concern in modern times."
+            ],
+            "vocabularyHints": [
+              {
+                "word": "environmental degradation",
+                "meaning": "sự suy thoái, xuống cấp của môi trường",
+                "type": "collocation"
+              },
+              {
+                "word": "pressing challenge",
+                "meaning": "thách thức cấp bách, cần xử lý ngay lập tức",
+                "type": "collocation"
+              }
+            ],
+            "grammarHints": [
+              {
+                "pattern": "X has emerged as one of the most pressing challenges of Y",
+                "usage": "Mẫu câu kinh điển mở đầu các đề tài về môi trường/xã hội"
+              }
+            ]
+          },
+          {
+            "id": "8d6d7fd4-4b35-42c0-9e63-623678f2e7de",
+            "essayId": "cccccccc-cccc-cccc-cccc-cccccccc0001",
+            "orderIndex": 2,
+            "vietnameseText": "Một số cá nhân lập luận rằng chỉ các cơ quan nhà nước mới sở hữu nguồn lực tài chính và quyền lực lập pháp đầy đủ để kiềm chế ô nhiễm trên quy mô lớn.",
+            "englishText": "Some individuals argue that only state authorities possess sufficient financial resources and legislative power to curb pollution on a massive scale.",
+            "alternativeAnswers": [
+              "Many contend that solely national leaders have the legal authority and budget needed to fight environmental pollution effectively.",
+              "It is believed that governing bodies alone can pass strict regulations to control industrial carbon emissions."
+            ],
+            "vocabularyHints": [
+              {
+                "word": "legislative power",
+                "meaning": "quyền lực lập pháp, ban hành luật pháp",
+                "type": "noun phrase"
+              },
+              {
+                "word": "curb pollution",
+                "meaning": "kiềm chế, cắt giảm ô nhiễm",
+                "type": "collocation"
+              }
+            ],
+            "grammarHints": [
+              {
+                "pattern": "S argue that only X possess Y to do Z",
+                "usage": "Nhấn mạnh tính duy nhất của một chủ thể có quyền năng"
+              }
+            ]
+          },
+          {
+            "id": "d11175e4-8a0a-4d7e-8c1e-1872208f4030",
+            "essayId": "cccccccc-cccc-cccc-cccc-cccccccc0001",
+            "orderIndex": 3,
+            "vietnameseText": "Ngược lại, những người ủng hộ hành động của công dân khẳng định rằng những thay đổi lối sống tập thể có thể làm giảm đáng kể dấu chân sinh thái của nhân loại.",
+            "englishText": "Conversely, advocates of citizen action insist that collective lifestyle modifications can substantially reduce humanity's ecological footprint.",
+            "alternativeAnswers": [
+              "On the other hand, proponents of personal responsibility argue that everyday green choices make a huge difference.",
+              "In contrast, grassroots movements demonstrate that daily behavioral changes reduce plastic waste and energy use."
+            ],
+            "vocabularyHints": [
+              {
+                "word": "collective lifestyle modifications",
+                "meaning": "những thay đổi lối sống mang tính tập thể",
+                "type": "noun phrase"
+              },
+              {
+                "word": "ecological footprint",
+                "meaning": "dấu chân sinh thái (tác động lên thiên nhiên)",
+                "type": "collocation"
+              }
+            ],
+            "grammarHints": [
+              {
+                "pattern": "Conversely, advocates of X insist that + Clause",
+                "usage": "Đưa ra lập luận phản hồi của phe đối lập"
+              }
+            ]
+          },
+          {
+            "id": "85e2f545-ce9f-48ce-be34-9dcca2350613",
+            "essayId": "cccccccc-cccc-cccc-cccc-cccccccc0001",
+            "orderIndex": 4,
+            "vietnameseText": "Theo quan điểm của tôi, việc vượt qua các mối đe dọa sinh thái đòi hỏi sự hợp tác lẫn nhau giữa các cơ quan chính phủ và công dân.",
+            "englishText": "In my view, overcoming ecological threats requires mutual cooperation between governing bodies and private citizens.",
+            "alternativeAnswers": [
+              "I firmly believe that tackling climate change necessitates joint efforts from both politicians and ordinary people.",
+              "From my perspective, protecting the earth can only succeed through a shared partnership between governments and communities."
+            ],
+            "vocabularyHints": [
+              {
+                "word": "ecological threats",
+                "meaning": "các mối đe dọa sinh thái",
+                "type": "noun phrase"
+              },
+              {
+                "word": "mutual cooperation",
+                "meaning": "sự hợp tác tương hỗ, cùng nhau phối hợp",
+                "type": "collocation"
+              }
+            ],
+            "grammarHints": [
+              {
+                "pattern": "In my view, V-ing requires mutual cooperation between A and B",
+                "usage": "Đưa ra giải pháp tổng hòa kết thúc bài viết"
+              }
+            ]
+          }
+        ],
+        "userProgresses": []
+      },
+      {
+        "id": "cccccccc-cccc-cccc-cccc-cccccccc0002",
+        "topicId": "33333333-3333-3333-3333-333333333333",
+        "title": "Ô Nhiễm Rác Thải Nhựa Đại Dương",
+        "englishPrompt": "Plastic pollution in the oceans has reached alarming levels. What are the main causes, and what measures can be taken to tackle this issue?",
+        "vietnamesePrompt": "Ô nhiễm nhựa ở các đại dương đã đạt đến mức đáng báo động. Nguyên nhân chính là gì và có thể thực hiện những biện pháp nào để giải quyết vấn đề này?",
+        "fullEnglishEssay": "Marine ecosystems are currently under immense threat due to unprecedented plastic accumulation. The primary cause is the excessive consumption of single-use plastics combined with inadequate waste management infrastructure. To mitigate this crisis, governments must impose strict bans on disposable items while investing in biodegradable alternatives. Only concerted international efforts can safeguard marine biodiversity for future generations.",
+        "fullVietnameseEssay": "Các hệ sinh thái biển hiện đang bị đe dọa to lớn do sự tích tụ rác thải nhựa chưa từng có. Nguyên nhân chính là việc tiêu thụ quá mức các sản phẩm nhựa dùng một lần kết hợp với cơ sở hạ tầng quản lý chất thải yếu kém. Để giảm thiểu cuộc khủng hoảng này, các chính phủ phải áp đặt lệnh cấm nghiêm ngặt đối với các mặt hàng dùng một lần trong khi đầu tư vào các giải pháp thay thế có thể phân hủy sinh học. Chỉ những nỗ lực phối hợp quốc tế mới có thể bảo vệ đa dạng sinh học biển cho các thế hệ tương lai.",
+        "totalSentences": 4,
+        "createdAt": "2026-09-05T14:49:48.4974698Z",
+        "sentences": [
+          {
+            "id": "b3772078-d528-496b-b15a-543672b03315",
+            "essayId": "cccccccc-cccc-cccc-cccc-cccccccc0002",
+            "orderIndex": 1,
+            "vietnameseText": "Các hệ sinh thái biển hiện đang bị đe dọa to lớn do sự tích tụ rác thải nhựa chưa từng có.",
+            "englishText": "Marine ecosystems are currently under immense threat due to unprecedented plastic accumulation.",
+            "alternativeAnswers": [
+              "Ocean wildlife faces acute danger from staggering volumes of non-biodegradable debris.",
+              "Sea environments are suffering catastrophic harm because of massive plastic waste."
+            ],
+            "vocabularyHints": [
+              {
+                "word": "marine ecosystems",
+                "meaning": "các hệ sinh thái biển",
+                "type": "noun phrase"
+              },
+              {
+                "word": "under immense threat",
+                "meaning": "đang bị đe dọa/nguy hại nghiêm trọng",
+                "type": "collocation"
+              }
+            ],
+            "grammarHints": [
+              {
+                "pattern": "S + be + under immense threat due to N",
+                "usage": "Mô tả mức độ nguy cấp của một tình trạng"
+              }
+            ]
+          },
+          {
+            "id": "74ea9a7e-7198-41dd-a81c-190e75ee6abd",
+            "essayId": "cccccccc-cccc-cccc-cccc-cccccccc0002",
+            "orderIndex": 2,
+            "vietnameseText": "Nguyên nhân chính là việc tiêu thụ quá mức các sản phẩm nhựa dùng một lần kết hợp với cơ sở hạ tầng quản lý chất thải yếu kém.",
+            "englishText": "The primary cause is the excessive consumption of single-use plastics combined with inadequate waste management infrastructure.",
+            "alternativeAnswers": [
+              "This issue stems from high demand for disposable packaging along with poor recycling systems.",
+              "Overreliance on throwaway plastic products and deficient municipal collection facilities drive this environmental catastrophe."
+            ],
+            "vocabularyHints": [
+              {
+                "word": "single-use plastics",
+                "meaning": "đồ nhựa dùng một lần rồi vứt",
+                "type": "collocation"
+              },
+              {
+                "word": "inadequate waste management",
+                "meaning": "quản lý chất thải yếu kém, không đáp ứng đủ",
+                "type": "noun phrase"
+              }
+            ],
+            "grammarHints": [
+              {
+                "pattern": "The primary cause is X combined with Y",
+                "usage": "Phân tích 2 nguyên nhân cốt lõi trong dạng bài Cause and Solution"
+              }
+            ]
+          },
+          {
+            "id": "9753bd7d-1e74-47fc-924f-f63a8672ab19",
+            "essayId": "cccccccc-cccc-cccc-cccc-cccccccc0002",
+            "orderIndex": 3,
+            "vietnameseText": "Để giảm thiểu cuộc khủng hoảng này, các chính phủ phải áp đặt lệnh cấm nghiêm ngặt đối với các mặt hàng dùng một lần trong khi đầu tư vào các giải pháp thay thế có thể phân hủy sinh học.",
+            "englishText": "To mitigate this crisis, governments must impose strict bans on disposable items while investing in biodegradable alternatives.",
+            "alternativeAnswers": [
+              "In order to alleviate this problem, authorities should prohibit non-recyclable materials and subsidize eco-friendly substitutes.",
+              "Tackling this situation requires legislative prohibitions on plastic items and research into natural packaging."
+            ],
+            "vocabularyHints": [
+              {
+                "word": "impose strict bans on",
+                "meaning": "áp đặt lệnh cấm nghiêm ngặt đối với...",
+                "type": "collocation"
+              },
+              {
+                "word": "biodegradable alternatives",
+                "meaning": "các giải pháp/vật liệu thay thế tự phân hủy sinh học",
+                "type": "noun phrase"
+              }
+            ],
+            "grammarHints": [
+              {
+                "pattern": "To mitigate this crisis, S + must + V while V-ing",
+                "usage": "Đề xuất giải pháp hành động kép"
+              }
+            ]
+          },
+          {
+            "id": "2375521d-7a27-4003-a66f-97edda2bd3b9",
+            "essayId": "cccccccc-cccc-cccc-cccc-cccccccc0002",
+            "orderIndex": 4,
+            "vietnameseText": "Chỉ những nỗ lực phối hợp quốc tế mới có thể bảo vệ đa dạng sinh học biển cho các thế hệ tương lai.",
+            "englishText": "Only concerted international efforts can safeguard marine biodiversity for future generations.",
+            "alternativeAnswers": [
+              "Protecting ocean creatures for our descendants requires united actions across all countries.",
+              "Global collaboration is the sole way to preserve marine life for future eras."
+            ],
+            "vocabularyHints": [
+              {
+                "word": "concerted international efforts",
+                "meaning": "những nỗ lực phối hợp quy mô quốc tế",
+                "type": "collocation"
+              },
+              {
+                "word": "safeguard marine biodiversity",
+                "meaning": "bảo tồn/bảo vệ sự đa dạng sinh học của đại dương",
+                "type": "collocation"
+              }
+            ],
+            "grammarHints": [
+              {
+                "pattern": "Only + Noun phrase + can + Verb...",
+                "usage": "Đảo ngữ hoặc nhấn mạnh điều kiện tiên quyết duy nhất"
+              }
+            ]
+          }
+        ],
+        "userProgresses": []
+      }
+    ]
+  }
+]

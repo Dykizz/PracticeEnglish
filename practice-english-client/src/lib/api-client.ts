@@ -90,9 +90,9 @@ apiClient.interceptors.response.use(
       setAccessToken(null);
 
       // Chỉ điều hướng nếu đang ở browser và chưa ở màn hình login
-      if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/login')) {
+      if (typeof window !== 'undefined' && window.location.pathname !== '/dashboard') {
         // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-        window.location.href = '/login';
+        window.location.href = '/dashboard';
       }
       return Promise.reject(refreshError);
     } finally {

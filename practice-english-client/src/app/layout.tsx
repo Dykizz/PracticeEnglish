@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import AuthInitializer from "@/components/common/AuthInitializer";
+import GoogleProvider from "@/providers/google-provider";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -17,13 +19,21 @@ export const metadata: Metadata = {
   description: "Ứng dụng luyện tập tiếng Anh",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html
-      lang="en"
+      lang="vi"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <GoogleProvider>
+          <AuthInitializer>{children}</AuthInitializer>
+        </GoogleProvider>
+      </body>
     </html>
   );
 }

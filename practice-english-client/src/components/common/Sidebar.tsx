@@ -3,13 +3,18 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { LayoutDashboard } from "lucide-react";
+import { LayoutDashboard, PenLine } from "lucide-react";
 
 const navItems = [
   {
     title: "Tổng quan",
     href: "/dashboard",
     icon: LayoutDashboard,
+  },
+  {
+    title: "Luyện viết Essay",
+    href: "/essays",
+    icon: PenLine,
   },
 ];
 

@@ -24,6 +24,11 @@
       "key": "essayId",
       "value": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0001",
       "type": "string"
+    },
+    {
+      "key": "sentenceId",
+      "value": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbb0001",
+      "type": "string"
     }
   ],
   "item": [
@@ -316,7 +321,54 @@
           "response": []
         },
         {
-          "name": "2. Get Essay Detail with Sentences & Hints",
+          "name": "2. Search Essays by Keyword",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "var res = pm.response.json();",
+                  "pm.test('Search response is valid PagedResult', function () {",
+                  "    pm.expect(res.success).to.be.true;",
+                  "    pm.expect(res.data).to.have.property('items');",
+                  "    pm.expect(res.data.items).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/essays?searchTerm=education&pageNumber=1&pageSize=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "essays"],
+              "query": [
+                {
+                  "key": "searchTerm",
+                  "value": "education"
+                },
+                {
+                  "key": "pageNumber",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3. Get Essay Detail with Sentences & Hints",
           "event": [
             {
               "listen": "test",
@@ -335,14 +387,15 @@
                   "});",
                   "",
                   "if (res.data && res.data.sentences.length > 0) {",
+                  "    var firstSentence = res.data.sentences[0];",
+                  "    pm.collectionVariables.set('sentenceId', firstSentence.id);",
                   "    pm.test('Sentences have ordered text, hints and alternatives', function () {",
-                  "        var s = res.data.sentences[0];",
-                  "        pm.expect(s.orderIndex).to.eql(1);",
-                  "        pm.expect(s.vietnameseText).to.be.a('string').that.is.not.empty;",
-                  "        pm.expect(s.englishText).to.be.a('string').that.is.not.empty;",
-                  "        pm.expect(s.alternativeAnswers).to.be.an('array');",
-                  "        pm.expect(s.vocabularyHints).to.be.an('array');",
-                  "        pm.expect(s.grammarHints).to.be.an('array');",
+                  "        pm.expect(firstSentence.orderIndex).to.eql(1);",
+                  "        pm.expect(firstSentence.vietnameseText).to.be.a('string').that.is.not.empty;",
+                  "        pm.expect(firstSentence.englishText).to.be.a('string').that.is.not.empty;",
+                  "        pm.expect(firstSentence.alternativeAnswers).to.be.an('array');",
+                  "        pm.expect(firstSentence.vocabularyHints).to.be.an('array');",
+                  "        pm.expect(firstSentence.grammarHints).to.be.an('array');",
                   "    });",
                   "}"
                 ],
@@ -362,7 +415,7 @@
           "response": []
         },
         {
-          "name": "3. Get Essay Detail by Invalid ID (404 Not Found)",
+          "name": "4. Get Essay Detail by Invalid ID (404 Not Found)",
           "event": [
             {
               "listen": "test",
@@ -393,7 +446,7 @@
           "response": []
         },
         {
-          "name": "4. Update Progress Without Auth (401 Unauthorized)",
+          "name": "5. Evaluate Sentence Without Auth (401 Unauthorized)",
           "event": [
             {
               "listen": "test",
@@ -417,18 +470,68 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"lastCompletedSentenceIndex\": 1,\n  \"isCompleted\": false\n}"
+              "raw": "{\n  \"sentenceId\": \"{{sentenceId}}\",\n  \"userTranslation\": \"Some people think that universities should provide knowledge.\"\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/api/essays/{{essayId}}/progress",
+              "raw": "{{baseUrl}}/api/essays/{{essayId}}/evaluate",
               "host": ["{{baseUrl}}"],
-              "path": ["api", "essays", "{{essayId}}", "progress"]
+              "path": ["api", "essays", "{{essayId}}", "evaluate"]
             }
           },
           "response": []
         },
         {
-          "name": "5. Update Progress With Auth",
+          "name": "6. Evaluate Sentence Validation Error (400 Bad Request)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400 Bad Request', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "var res = pm.response.json();",
+                  "pm.test('Validation failure response format', function () {",
+                  "    pm.expect(res.success).to.be.false;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sentenceId\": \"00000000-0000-0000-0000-000000000000\",\n  \"userTranslation\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/essays/{{essayId}}/evaluate",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "essays", "{{essayId}}", "evaluate"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "7. Evaluate Sentence With Auth (200 OK & AI Feedback)",
           "event": [
             {
               "listen": "test",
@@ -438,12 +541,21 @@
                   "    pm.test('Status code is 200', function () {",
                   "        pm.response.to.have.status(200);",
                   "    });",
+                  "",
                   "    var res = pm.response.json();",
-                  "    pm.test('Progress updated successfully', function () {",
+                  "    pm.test('Evaluation response has AI scores and feedback', function () {",
                   "        pm.expect(res.success).to.be.true;",
+                  "        pm.expect(res.data).to.have.property('similarityScore');",
+                  "        pm.expect(res.data.similarityScore).to.be.within(0, 100);",
+                  "        pm.expect(res.data).to.have.property('isAcceptable');",
+                  "        pm.expect(res.data).to.have.property('suggestedAnswer');",
+                  "        pm.expect(res.data).to.have.property('feedback');",
+                  "        pm.expect(res.data.feedback).to.have.property('overview');",
+                  "        pm.expect(res.data.feedback).to.have.property('issues');",
+                  "        pm.expect(res.data.feedback.issues).to.be.an('array');",
                   "    });",
                   "} else {",
-                  "    pm.test('Skipped - Cần đăng nhập để có accessToken test endpoint này', function () {",
+                  "    pm.test('Skipped - Cần đăng nhập (login Google) để lấy accessToken trước khi chạy evaluate', function () {",
                   "        pm.expect(true).to.be.true;",
                   "    });",
                   "}"
@@ -472,12 +584,12 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"lastCompletedSentenceIndex\": 2,\n  \"isCompleted\": false\n}"
+              "raw": "{\n  \"sentenceId\": \"{{sentenceId}}\",\n  \"userTranslation\": \"Some people think that universities should provide graduates with knowledge and skills.\"\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/api/essays/{{essayId}}/progress",
+              "raw": "{{baseUrl}}/api/essays/{{essayId}}/evaluate",
               "host": ["{{baseUrl}}"],
-              "path": ["api", "essays", "{{essayId}}", "progress"]
+              "path": ["api", "essays", "{{essayId}}", "evaluate"]
             }
           },
           "response": []

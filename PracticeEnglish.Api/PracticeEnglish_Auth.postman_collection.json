@@ -1,7 +1,7 @@
 {
   "info": {
-    "name": "Practice English - Auth Flow",
-    "_postman_id": "auth-flow-test-collection",
+    "name": "Practice English - API Collection",
+    "_postman_id": "practice-english-api-collection",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -13,6 +13,16 @@
     {
       "key": "accessToken",
       "value": "",
+      "type": "string"
+    },
+    {
+      "key": "topicSlug",
+      "value": "education-employment",
+      "type": "string"
+    },
+    {
+      "key": "essayId",
+      "value": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0001",
       "type": "string"
     }
   ],
@@ -27,12 +37,19 @@
               "listen": "test",
               "script": {
                 "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
                   "if (pm.response.code === 200) {",
-                  "    var jsonData = pm.response.json();",
-                  "    pm.collectionVariables.set('accessToken', jsonData.token);",
-                  "    pm.test('Login thành công và đã lưu token vào variable', function () {",
-                  "        pm.expect(jsonData.token).to.be.a('string');",
-                  "    });",
+                  "    var res = pm.response.json();",
+                  "    var token = res.data ? res.data.token : res.token;",
+                  "    if (token) {",
+                  "        pm.collectionVariables.set('accessToken', token);",
+                  "        pm.test('Đã lưu accessToken vào collection variables', function () {",
+                  "            pm.expect(token).to.be.a('string');",
+                  "        });",
+                  "    }",
                   "}"
                 ],
                 "type": "text/javascript"
@@ -66,13 +83,15 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "if (pm.response.code === 200) {",
-                  "    var jsonData = pm.response.json();",
-                  "    pm.collectionVariables.set('accessToken', jsonData.token);",
-                  "    pm.test('Làm mới token thành công', function () {",
-                  "        pm.expect(jsonData.token).to.be.a('string');",
-                  "    });",
-                  "}"
+                  "pm.test('Làm mới token thành công', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    var res = pm.response.json();",
+                  "    var token = res.data ? res.data.token : res.token;",
+                  "    if (token) {",
+                  "        pm.collectionVariables.set('accessToken', token);",
+                  "        pm.expect(token).to.be.a('string');",
+                  "    }",
+                  "});"
                 ],
                 "type": "text/javascript"
               }
@@ -111,6 +130,354 @@
               "raw": "{{baseUrl}}/api/auth/logout",
               "host": ["{{baseUrl}}"],
               "path": ["api", "auth", "logout"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Topics",
+      "item": [
+        {
+          "name": "1. Get All Topics",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "var res = pm.response.json();",
+                  "pm.test('Response is successful and contains topics list', function () {",
+                  "    pm.expect(res.success).to.be.true;",
+                  "    pm.expect(res.data).to.be.an('array').that.is.not.empty;",
+                  "});",
+                  "",
+                  "if (res.data && res.data.length > 0) {",
+                  "    pm.collectionVariables.set('topicSlug', res.data[0].slug);",
+                  "    pm.test('Topic structure has all required fields', function () {",
+                  "        var topic = res.data[0];",
+                  "        pm.expect(topic).to.have.property('id');",
+                  "        pm.expect(topic).to.have.property('name');",
+                  "        pm.expect(topic).to.have.property('slug');",
+                  "        pm.expect(topic).to.have.property('totalEssays');",
+                  "        pm.expect(topic).to.have.property('completedEssays');",
+                  "    });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/topics",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "topics"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2. Get Topic by Slug",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "var res = pm.response.json();",
+                  "pm.test('Returns correct topic data', function () {",
+                  "    pm.expect(res.success).to.be.true;",
+                  "    pm.expect(res.data.slug).to.eql(pm.collectionVariables.get('topicSlug'));",
+                  "    pm.expect(res.data.totalEssays).to.be.a('number');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/topics/{{topicSlug}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "topics", "{{topicSlug}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3. Get Topic by Invalid Slug (404 Not Found)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 404', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "var res = pm.response.json();",
+                  "pm.test('Response indicates failure', function () {",
+                  "    pm.expect(res.success).to.be.false;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/topics/non-existing-topic-slug-9999",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "topics", "non-existing-topic-slug-9999"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Essays",
+      "item": [
+        {
+          "name": "1. Get Essays by Topic Slug",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "var res = pm.response.json();",
+                  "pm.test('Response contains paginated essays (PagedResult)', function () {",
+                  "    pm.expect(res.success).to.be.true;",
+                  "    pm.expect(res.data).to.have.property('items');",
+                  "    pm.expect(res.data.items).to.be.an('array').that.is.not.empty;",
+                  "    pm.expect(res.data).to.have.property('pageNumber');",
+                  "    pm.expect(res.data).to.have.property('pageSize');",
+                  "    pm.expect(res.data).to.have.property('totalItems');",
+                  "    pm.expect(res.data).to.have.property('totalPages');",
+                  "});",
+                  "",
+                  "if (res.data && res.data.items && res.data.items.length > 0) {",
+                  "    pm.collectionVariables.set('essayId', res.data.items[0].id);",
+                  "    pm.test('Essay item has summary fields', function () {",
+                  "        var item = res.data.items[0];",
+                  "        pm.expect(item).to.have.property('id');",
+                  "        pm.expect(item).to.have.property('title');",
+                  "        pm.expect(item).to.have.property('englishPrompt');",
+                  "        pm.expect(item).to.have.property('vietnamesePrompt');",
+                  "        pm.expect(item).to.have.property('totalSentences');",
+                  "    });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/essays?topicSlug={{topicSlug}}&pageNumber=1&pageSize=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "essays"],
+              "query": [
+                {
+                  "key": "topicSlug",
+                  "value": "{{topicSlug}}"
+                },
+                {
+                  "key": "pageNumber",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2. Get Essay Detail with Sentences & Hints",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "var res = pm.response.json();",
+                  "pm.test('Response contains full essay detail and sentences', function () {",
+                  "    pm.expect(res.success).to.be.true;",
+                  "    pm.expect(res.data.id).to.eql(pm.collectionVariables.get('essayId'));",
+                  "    pm.expect(res.data.sentences).to.be.an('array').that.is.not.empty;",
+                  "    pm.expect(res.data.sentences.length).to.eql(res.data.totalSentences);",
+                  "});",
+                  "",
+                  "if (res.data && res.data.sentences.length > 0) {",
+                  "    pm.test('Sentences have ordered text, hints and alternatives', function () {",
+                  "        var s = res.data.sentences[0];",
+                  "        pm.expect(s.orderIndex).to.eql(1);",
+                  "        pm.expect(s.vietnameseText).to.be.a('string').that.is.not.empty;",
+                  "        pm.expect(s.englishText).to.be.a('string').that.is.not.empty;",
+                  "        pm.expect(s.alternativeAnswers).to.be.an('array');",
+                  "        pm.expect(s.vocabularyHints).to.be.an('array');",
+                  "        pm.expect(s.grammarHints).to.be.an('array');",
+                  "    });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/essays/{{essayId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "essays", "{{essayId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3. Get Essay Detail by Invalid ID (404 Not Found)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 404', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "var res = pm.response.json();",
+                  "pm.test('Response indicates failure', function () {",
+                  "    pm.expect(res.success).to.be.false;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/essays/00000000-0000-0000-0000-000000000000",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "essays", "00000000-0000-0000-0000-000000000000"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4. Update Progress Without Auth (401 Unauthorized)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 401 Unauthorized', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lastCompletedSentenceIndex\": 1,\n  \"isCompleted\": false\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/essays/{{essayId}}/progress",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "essays", "{{essayId}}", "progress"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5. Update Progress With Auth",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.collectionVariables.get('accessToken')) {",
+                  "    pm.test('Status code is 200', function () {",
+                  "        pm.response.to.have.status(200);",
+                  "    });",
+                  "    var res = pm.response.json();",
+                  "    pm.test('Progress updated successfully', function () {",
+                  "        pm.expect(res.success).to.be.true;",
+                  "    });",
+                  "} else {",
+                  "    pm.test('Skipped - Cần đăng nhập để có accessToken test endpoint này', function () {",
+                  "        pm.expect(true).to.be.true;",
+                  "    });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lastCompletedSentenceIndex\": 2,\n  \"isCompleted\": false\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/essays/{{essayId}}/progress",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "essays", "{{essayId}}", "progress"]
             }
           },
           "response": []

@@ -261,8 +261,8 @@
             ],
             "grammarHints": [
               {
-                "pattern": "Ultimately, I believe that X significantly outweigh Y",
-                "usage": "Dạng câu chốt cho bài thi IELTS Writing Task 2 Outweigh"
+                "pattern": "A far outweighs B",
+                "usage": "Dạng câu chốt đánh giá ưu thế vượt trội"
               }
             ]
           }
@@ -660,7 +660,7 @@
             "grammarHints": [
               {
                 "pattern": "For these reasons, I completely agree that + Clause",
-                "usage": "Khẳng định mức độ đồng tình 100% trong IELTS"
+                "usage": "Khẳng định mức độ đồng tình hoàn toàn trong bài luận"
               }
             ]
           }

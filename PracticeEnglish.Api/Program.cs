@@ -1,9 +1,11 @@
 ﻿using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.SemanticKernel;
 using PracticeEnglish.Api.Data;
-using PracticeEnglish.Api.Data.SeedData;
 using PracticeEnglish.Api.DTOs.Common;
 using PracticeEnglish.Api.Entities;
 using PracticeEnglish.Api.Interfaces;
@@ -13,13 +15,9 @@ using PracticeEnglish.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
-builder.Services.AddOpenApi();
-
-builder.Services.AddDbContext<AppDbContext>(opt =>
-{
-    opt.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"));
-});
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseNpgsql(connectionString));
 
 builder.Services.AddIdentityCore<AppUser>(opt =>
 {
@@ -36,6 +34,35 @@ builder.Services.AddIdentityCore<AppUser>(opt =>
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ITopicRepository, TopicRepository>();
+builder.Services.AddScoped<IEssayRepository, EssayRepository>();
+builder.Services.AddScoped<IAiExecutionSettingsFactory, AiExecutionSettingsFactory>();
+builder.Services.AddScoped<IEssayEvaluationService, EssayEvaluationService>();
+
+// Cấu hình Microsoft Semantic Kernel đa nhà cung cấp (Multi-provider)
+var activeProvider = builder.Configuration["AiSettings:ActiveProvider"]?.ToLowerInvariant() ?? "gemini";
+var kernelBuilder = builder.Services.AddKernel();
+
+switch (activeProvider)
+{
+    case "openai":
+        var openAiKey = builder.Configuration["AiSettings:OpenAI:ApiKey"];
+        var openAiModel = builder.Configuration["AiSettings:OpenAI:Model"] ?? "gpt-4o-mini";
+        if (!string.IsNullOrWhiteSpace(openAiKey))
+        {
+            kernelBuilder.AddOpenAIChatCompletion(modelId: openAiModel, apiKey: openAiKey);
+        }
+        break;
+
+    case "gemini":
+    default:
+        var geminiKey = builder.Configuration["AiSettings:Gemini:ApiKey"];
+        var geminiModel = builder.Configuration["AiSettings:Gemini:Model"] ?? "gemini-2.0-flash";
+        if (!string.IsNullOrWhiteSpace(geminiKey))
+        {
+            kernelBuilder.AddGoogleAIGeminiChatCompletion(modelId: geminiModel, apiKey: geminiKey);
+        }
+        break;
+}
 
 var jwtSettings = builder.Configuration.GetSection("JwtSettings");
 var secretKey = Encoding.UTF8.GetBytes(
@@ -59,63 +86,48 @@ builder.Services.AddAuthentication(options =>
         ValidateLifetime = true,
         ClockSkew = TimeSpan.Zero
     };
-    options.Events = new JwtBearerEvents
-    {
-        OnChallenge = async context =>
-        {
-            context.HandleResponse();
-            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-            context.Response.ContentType = "application/json";
-
-            var response = ApiResponse<object>.FailureResponse(
-                "Bạn chưa đăng nhập hoặc phiên đăng nhập đã hết hạn.",
-                "UNAUTHORIZED");
-
-            await context.Response.WriteAsJsonAsync(response);
-        }
-    };
 });
 
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("AllowClient", policy =>
+    options.AddPolicy("CorsPolicy", policy =>
     {
-        policy.WithOrigins("http://localhost:3000")
-              .AllowAnyHeader()
-              .AllowAnyMethod()
-              .AllowCredentials();
+        policy
+            .WithOrigins("http://localhost:4200", "http://localhost:3000", "http://localhost:5173")
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .AllowCredentials();
     });
 });
 
+builder.Services.AddControllers()
+    .ConfigureApiBehaviorOptions(options =>
+    {
+        options.InvalidModelStateResponseFactory = context =>
+        {
+            var errors = context.ModelState
+                .Where(e => e.Value?.Errors.Count > 0)
+                .SelectMany(x => x.Value!.Errors)
+                .Select(x => x.ErrorMessage)
+                .ToList();
+
+            var response = ApiResponse.FailureResult("Dữ liệu gửi lên không hợp lệ.", errors);
+            return new BadRequestObjectResult(response);
+        };
+    });
+
 var app = builder.Build();
 
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
-}
-
-app.UseMiddleware<GlobalExceptionMiddleware>();
-
-app.UseCors("AllowClient");
-
+app.UseMiddleware<ExceptionMiddleware>();
+app.UseCors("CorsPolicy");
 app.UseAuthentication();
 app.UseAuthorization();
-
 app.MapControllers();
 
 using (var scope = app.Services.CreateScope())
 {
-    var services = scope.ServiceProvider;
-    var logger = services.GetRequiredService<ILogger<Program>>();
-    try
-    {
-        var context = services.GetRequiredService<AppDbContext>();
-        await DbInitializer.SeedDataAsync(context);
-    }
-    catch (Exception ex)
-    {
-        logger.LogError(ex, "An error occurred during DB migration or seeding.");
-    }
+    var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await DbInitializer.SeedAsync(context);
 }
 
 app.Run();

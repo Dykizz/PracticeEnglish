@@ -1,0 +1,249 @@
+"use client";
+
+import { useState, useMemo } from "react";
+import { SentenceIssue } from "@/types/practice";
+import { Badge } from "@/components/ui/badge";
+import { CheckCircle2, ArrowRight } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+interface AnnotatedSentenceViewerProps {
+  text: string;
+  issues?: SentenceIssue[];
+}
+
+interface TextSegment {
+  text: string;
+  issue?: SentenceIssue;
+  issueIndex?: number;
+  index: number;
+}
+
+interface Match {
+  start: number;
+  end: number;
+  issue: SentenceIssue;
+  issueIndex: number;
+}
+
+export function AnnotatedSentenceViewer({
+  text,
+  issues = [],
+}: AnnotatedSentenceViewerProps) {
+  const [selectedIssueIndex, setSelectedIssueIndex] = useState<number | null>(
+    null
+  );
+
+  const segments = useMemo<TextSegment[]>(() => {
+    if (!issues || issues.length === 0 || !text) {
+      return [{ text, index: 0 }];
+    }
+
+    const matches: Match[] = [];
+
+    issues.forEach((issue, issueIndex) => {
+      if (!issue.originalText) return;
+      const lowerText = text.toLowerCase();
+      const lowerTarget = issue.originalText.toLowerCase();
+      let pos = lowerText.indexOf(lowerTarget);
+
+      while (pos !== -1) {
+        const isOverlap = matches.some(
+          (m) =>
+            (pos >= m.start && pos < m.end) ||
+            (pos + issue.originalText.length > m.start && pos < m.end)
+        );
+
+        if (!isOverlap) {
+          matches.push({
+            start: pos,
+            end: pos + issue.originalText.length,
+            issue,
+            issueIndex,
+          });
+          break;
+        }
+        pos = lowerText.indexOf(lowerTarget, pos + 1);
+      }
+    });
+
+    matches.sort((a, b) => a.start - b.start);
+
+    const result: TextSegment[] = [];
+    let currentPos = 0;
+
+    matches.forEach((m) => {
+      if (m.start > currentPos) {
+        result.push({
+          text: text.slice(currentPos, m.start),
+          index: currentPos,
+        });
+      }
+      result.push({
+        text: text.slice(m.start, m.end),
+        issue: m.issue,
+        issueIndex: m.issueIndex,
+        index: m.start,
+      });
+      currentPos = m.end;
+    });
+
+    if (currentPos < text.length) {
+      result.push({
+        text: text.slice(currentPos),
+        index: currentPos,
+      });
+    }
+
+    return result;
+  }, [text, issues]);
+
+  // Style gạch chân theo loại lỗi
+  const getIssueStyle = (type: SentenceIssue["type"]) => {
+    switch (type) {
+      case "grammar":
+      case "spelling":
+        return "underline decoration-wavy decoration-destructive/80 text-destructive font-semibold bg-destructive/10 px-1 py-0.5 rounded cursor-pointer transition-all hover:bg-destructive/20";
+      case "vocabulary":
+        return "underline decoration-wavy decoration-amber-500/80 text-amber-700 dark:text-amber-400 font-semibold bg-amber-500/10 px-1 py-0.5 rounded cursor-pointer transition-all hover:bg-amber-500/20";
+      case "punctuation":
+      default:
+        return "underline decoration-wavy decoration-blue-500/80 text-blue-600 dark:text-blue-400 font-semibold bg-blue-500/10 px-1 py-0.5 rounded cursor-pointer transition-all hover:bg-blue-500/20";
+    }
+  };
+
+  const getTypeBadge = (type: SentenceIssue["type"]) => {
+    switch (type) {
+      case "grammar":
+        return (
+          <Badge
+            variant="destructive"
+            className="text-xs px-2 py-0.5 font-medium"
+          >
+            Ngữ pháp
+          </Badge>
+        );
+      case "spelling":
+        return (
+          <Badge
+            variant="destructive"
+            className="text-xs px-2 py-0.5 font-medium"
+          >
+            Chính tả
+          </Badge>
+        );
+      case "vocabulary":
+        return (
+          <Badge
+            variant="secondary"
+            className="text-xs bg-amber-500/15 text-amber-700 dark:text-amber-400 px-2 py-0.5 font-medium border-transparent"
+          >
+            Từ vựng
+          </Badge>
+        );
+      case "punctuation":
+      default:
+        return (
+          <Badge
+            variant="secondary"
+            className="text-xs bg-blue-500/15 text-blue-600 dark:text-blue-400 px-2 py-0.5 font-medium border-transparent"
+          >
+            Dấu câu
+          </Badge>
+        );
+    }
+  };
+
+  return (
+    <div className="space-y-3">
+      <div className="text-base sm:text-lg font-medium text-foreground bg-muted/30 p-4 rounded-xl border border-border/60 leading-relaxed">
+        {segments.map((seg, idx) => {
+          if (!seg.issue) {
+            return <span key={idx}>{seg.text}</span>;
+          }
+
+          const issue = seg.issue;
+          const isSelected = selectedIssueIndex === seg.issueIndex;
+
+          return (
+            <span
+              key={idx}
+              onClick={() =>
+                setSelectedIssueIndex(
+                  isSelected ? null : seg.issueIndex ?? null
+                )
+              }
+              className={cn(
+                getIssueStyle(issue.type),
+                isSelected && "ring-2 ring-primary/60 shadow-xs"
+              )}
+              title="Nhấp để xem chi tiết lỗi"
+            >
+              {seg.text}
+            </span>
+          );
+        })}
+      </div>
+
+      {/* Danh sách lỗi rõ ràng, chữ to dễ đọc */}
+      {issues.length > 0 ? (
+        <div className="space-y-2">
+          <div className="flex items-center justify-between px-0.5">
+            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              Điểm cần khắc phục ({issues.length}):
+            </span>
+            {selectedIssueIndex !== null && (
+              <button
+                onClick={() => setSelectedIssueIndex(null)}
+                className="text-xs font-medium text-muted-foreground hover:text-foreground cursor-pointer underline underline-offset-2"
+              >
+                Bỏ chọn
+              </button>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 gap-2">
+            {issues.map((issue, i) => {
+              const isSelected = selectedIssueIndex === i;
+
+              return (
+                <div
+                  key={i}
+                  onClick={() =>
+                    setSelectedIssueIndex(isSelected ? null : i)
+                  }
+                  className={cn(
+                    "rounded-xl border p-3 space-y-1.5 transition-all cursor-pointer",
+                    isSelected
+                      ? "border-primary/50 bg-primary/5 ring-2 ring-primary/30 shadow-2xs"
+                      : "border-border/60 bg-card hover:bg-muted/40 hover:border-border"
+                  )}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-sm font-semibold">
+                      <span className="line-through text-destructive bg-destructive/10 px-2 py-0.5 rounded">
+                        {issue.originalText}
+                      </span>
+                      <ArrowRight className="size-3.5 text-muted-foreground shrink-0" />
+                      <span className="text-emerald-700 dark:text-emerald-400 bg-emerald-500/15 px-2 py-0.5 rounded font-bold">
+                        {issue.correction}
+                      </span>
+                    </div>
+                    {getTypeBadge(issue.type)}
+                  </div>
+                  <p className="text-muted-foreground leading-relaxed text-xs sm:text-sm">
+                    {issue.explanation}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ) : (
+        <div className="flex items-center gap-2 text-sm font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 p-3 rounded-xl border border-emerald-500/20">
+          <CheckCircle2 className="size-4 shrink-0" />
+          <span>Bản dịch không có lỗi ngữ pháp hoặc chính tả đáng chú ý.</span>
+        </div>
+      )}
+    </div>
+  );
+}

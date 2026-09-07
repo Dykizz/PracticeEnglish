@@ -43,7 +43,7 @@ export default function EssaysPage() {
 
   return (
     <div className="max-w-6xl mx-auto space-y-6 pb-12">
-      {/* 1. Header & Giới thiệu */}
+      {/* Tiêu đề & Giới thiệu */}
       <div className="space-y-2">
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
           Thư viện bài luận mẫu

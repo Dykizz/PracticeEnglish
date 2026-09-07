@@ -1,9 +1,9 @@
 import {
   useQuery,
-  // useMutation,
+  useMutation,
   keepPreviousData,
 } from "@tanstack/react-query";
-// import { toast } from "sonner";
+import { toast } from "sonner";
 import { essayService } from "@/services/essay-service";
 import { EssayParams } from "@/types/essay";
 
@@ -33,18 +33,17 @@ export function useEssayDetail(id?: string) {
   });
 }
 
-// TODO: Kích hoạt khi commit trang Practice và luồng đánh giá AI
-// export function useEvaluateSentence() {
-//   return useMutation({
-//     mutationFn: ({
-//       essayId,
-//       payload,
-//     }: {
-//       essayId: string;
-//       payload: { sentenceId: string; userTranslation: string };
-//     }) => essayService.evaluateSentence(essayId, payload),
-//     onError: (err: Error) => {
-//       toast.error(err.message || "Không thể kết nối đến máy chủ chấm bài. Vui lòng thử lại sau.");
-//     },
-//   });
-// }
+export function useEvaluateSentence() {
+  return useMutation({
+    mutationFn: ({
+      essayId,
+      payload,
+    }: {
+      essayId: string;
+      payload: { sentenceId: string; userTranslation: string };
+    }) => essayService.evaluateSentence(essayId, payload),
+    onError: (err: Error) => {
+      toast.error(err.message || "Không thể kết nối đến máy chủ chấm bài. Vui lòng thử lại sau.");
+    },
+  });
+}

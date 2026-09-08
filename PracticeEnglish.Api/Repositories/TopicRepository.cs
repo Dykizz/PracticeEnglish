@@ -15,6 +15,7 @@ public class TopicRepository(AppDbContext context) : ITopicRepository
             .AsNoTracking()
             .Include(t => t.Essays)
                 .ThenInclude(e => e.UserProgresses.Where(p => userId != null && p.UserId == userId))
+                .AsSplitQuery()
             .OrderBy(t => t.Name)
             .ToListAsync();
 

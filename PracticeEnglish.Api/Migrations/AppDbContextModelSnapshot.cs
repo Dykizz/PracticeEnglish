@@ -315,6 +315,74 @@ namespace PracticeEnglish.Api.Migrations
                     b.ToTable("EssaySentences");
                 });
 
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.PicturePracticeSet", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<Guid?>("TopicId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("TotalQuestions")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TopicId");
+
+                    b.ToTable("PicturePracticeSets");
+                });
+
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.PictureSentence", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ContextDescription")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Explanation")
+                        .HasColumnType("text");
+
+                    b.Property<string>("FirstWord")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("ImageUrl")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("OrderIndex")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("PracticeSetId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("SecondWord")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PracticeSetId", "OrderIndex")
+                        .IsUnique();
+
+                    b.ToTable("PictureSentences");
+                });
+
             modelBuilder.Entity("PracticeEnglish.Api.Entities.Topic", b =>
                 {
                     b.Property<Guid>("Id")
@@ -372,6 +440,38 @@ namespace PracticeEnglish.Api.Migrations
                         .IsUnique();
 
                     b.ToTable("UserEssayProgresses");
+                });
+
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.UserPictureSetProgress", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsCompleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("LastCompletedIndex")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("LastPracticedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("PracticeSetId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PracticeSetId");
+
+                    b.HasIndex("UserId", "PracticeSetId")
+                        .IsUnique();
+
+                    b.ToTable("UserPictureSetProgresses");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -503,6 +603,54 @@ namespace PracticeEnglish.Api.Migrations
                     b.Navigation("VocabularyHints");
                 });
 
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.PicturePracticeSet", b =>
+                {
+                    b.HasOne("PracticeEnglish.Api.Entities.Topic", "Topic")
+                        .WithMany("PicturePracticeSets")
+                        .HasForeignKey("TopicId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Topic");
+                });
+
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.PictureSentence", b =>
+                {
+                    b.HasOne("PracticeEnglish.Api.Entities.PicturePracticeSet", "PracticeSet")
+                        .WithMany("Sentences")
+                        .HasForeignKey("PracticeSetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsMany("PracticeEnglish.Api.Entities.PictureSampleAnswer", "SampleAnswers", b1 =>
+                        {
+                            b1.Property<Guid>("PictureSentenceId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<string>("English")
+                                .IsRequired();
+
+                            b1.Property<string>("Vietnamese")
+                                .IsRequired();
+
+                            b1.HasKey("PictureSentenceId", "__synthesizedOrdinal");
+
+                            b1.ToTable("PictureSentences");
+
+                            b1
+                                .ToJson("SampleAnswers")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("PictureSentenceId");
+                        });
+
+                    b.Navigation("PracticeSet");
+
+                    b.Navigation("SampleAnswers");
+                });
+
             modelBuilder.Entity("PracticeEnglish.Api.Entities.UserEssayProgress", b =>
                 {
                     b.HasOne("PracticeEnglish.Api.Entities.Essay", "Essay")
@@ -522,9 +670,30 @@ namespace PracticeEnglish.Api.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.UserPictureSetProgress", b =>
+                {
+                    b.HasOne("PracticeEnglish.Api.Entities.PicturePracticeSet", "PracticeSet")
+                        .WithMany("UserProgresses")
+                        .HasForeignKey("PracticeSetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("PracticeEnglish.Api.Entities.AppUser", "User")
+                        .WithMany("PictureSetProgresses")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PracticeSet");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("PracticeEnglish.Api.Entities.AppUser", b =>
                 {
                     b.Navigation("EssayProgresses");
+
+                    b.Navigation("PictureSetProgresses");
                 });
 
             modelBuilder.Entity("PracticeEnglish.Api.Entities.Essay", b =>
@@ -534,9 +703,18 @@ namespace PracticeEnglish.Api.Migrations
                     b.Navigation("UserProgresses");
                 });
 
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.PicturePracticeSet", b =>
+                {
+                    b.Navigation("Sentences");
+
+                    b.Navigation("UserProgresses");
+                });
+
             modelBuilder.Entity("PracticeEnglish.Api.Entities.Topic", b =>
                 {
                     b.Navigation("Essays");
+
+                    b.Navigation("PicturePracticeSets");
                 });
 #pragma warning restore 612, 618
         }

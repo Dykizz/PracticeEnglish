@@ -1,0 +1,429 @@
+[
+  {
+    "id": "d1111111-1111-1111-1111-111111111111",
+    "topicId": "11111111-1111-1111-1111-111111111111",
+    "title": "Luyện Viết Miêu Tả Tranh - Giáo Dục & Nghề Nghiệp",
+    "totalQuestions": 7,
+    "createdAt": "2026-09-07T15:00:00Z",
+    "sentences": [
+      {
+        "id": "d1111111-1111-1111-1111-111111110001",
+        "practiceSetId": "d1111111-1111-1111-1111-111111111111",
+        "orderIndex": 1,
+        "imageUrl": "https://res.cloudinary.com/dys5pjniy/image/upload/v1788792717/job-interview-handshake_cpy9i6.jpg",
+        "contextDescription": "A realistic candid stock photograph of a professional job interview in a bright glass-walled modern meeting room. A female hiring manager in business attire is shaking hands with a smiling young male candidate across a wooden desk. Natural office lighting, 35mm lens, sharp focus, clean corporate aesthetic.",
+        "firstWord": "interview",
+        "secondWord": "shake",
+        "sampleAnswers": [
+          {
+            "english": "The hiring manager is shaking hands with the candidate during the interview.",
+            "vietnamese": "Trưởng phòng nhân sự đang bắt tay với ứng viên trong buổi phỏng vấn."
+          },
+          {
+            "english": "They are shaking hands during the job interview.",
+            "vietnamese": "Họ đang bắt tay nhau trong buổi phỏng vấn xin việc."
+          }
+        ],
+        "explanation": "Sử dụng thì hiện tại tiếp diễn với động từ 'shake' kết hợp với danh từ 'interview' và giới từ 'during'."
+      },
+      {
+        "id": "d1111111-1111-1111-1111-111111110002",
+        "practiceSetId": "d1111111-1111-1111-1111-111111111111",
+        "orderIndex": 2,
+        "imageUrl": "https://res.cloudinary.com/dys5pjniy/image/upload/v1788792678/graduate-holding-diploma_blrqjf.jpg",
+        "contextDescription": "A realistic photograph of a young female university graduate wearing a dark blue graduation cap and academic gown, proudly holding a rolled diploma certificate tied with a red ribbon. Campus courtyard background with blurred fellow graduates. Warm daylight, cinematic candid portrait.",
+        "firstWord": "graduate",
+        "secondWord": "diploma",
+        "sampleAnswers": [
+          {
+            "english": "A university graduate is smiling while holding her diploma.",
+            "vietnamese": "Một nữ sinh tốt nghiệp đại học đang mỉm cười trong khi cầm tấm bằng tốt nghiệp."
+          },
+          {
+            "english": "The graduate is proudly holding her diploma certificate.",
+            "vietnamese": "Người tốt nghiệp đang tự hào cầm trên tay chứng chỉ tốt nghiệp của mình."
+          }
+        ],
+        "explanation": "Sử dụng 'graduate' làm chủ ngữ chỉ người và 'diploma' làm tân ngữ cho hành động cầm/nắm (holding)."
+      },
+      {
+        "id": "d1111111-1111-1111-1111-111111110003",
+        "practiceSetId": "d1111111-1111-1111-1111-111111111111",
+        "orderIndex": 3,
+        "imageUrl": "https://res.cloudinary.com/dys5pjniy/image/upload/v1788792699/students-discussing-library_eat43p.jpg",
+        "contextDescription": "A realistic candid photograph of three diverse college students sitting around a study table in a quiet university library, surrounded by bookshelves. One student is pointing at an open textbook while discussing with the others. Soft indoor library illumination, high detail.",
+        "firstWord": "discuss",
+        "secondWord": "library",
+        "sampleAnswers": [
+          {
+            "english": "The students are discussing an assignment while sitting in the library.",
+            "vietnamese": "Các sinh viên đang thảo luận về một bài tập khi ngồi trong thư viện."
+          },
+          {
+            "english": "A group of students are discussing their lesson in the library.",
+            "vietnamese": "Một nhóm sinh viên đang cùng nhau thảo luận bài học trong thư viện."
+          }
+        ],
+        "explanation": "Dùng động từ 'discuss' ở thì hiện tại tiếp diễn kết hợp với trạng từ nơi chốn 'in the library'."
+      },
+      {
+        "id": "d1111111-1111-1111-1111-111111110004",
+        "practiceSetId": "d1111111-1111-1111-1111-111111111111",
+        "orderIndex": 4,
+        "imageUrl": "https://res.cloudinary.com/dys5pjniy/image/upload/v1788792700/teacher-whiteboard-presentation_uy2cxz.jpg",
+        "contextDescription": "A realistic stock photo of a young female lecturer or student giving a presentation in a modern university classroom. She is holding a digital pointer and gesturing towards a large whiteboard with charts. Attentive students seated at desks. Bright daylight from windows.",
+        "firstWord": "presentation",
+        "secondWord": "whiteboard",
+        "sampleAnswers": [
+          {
+            "english": "She is giving a presentation in front of the whiteboard.",
+            "vietnamese": "Cô ấy đang thuyết trình trước bảng trắng."
+          },
+          {
+            "english": "The teacher is making a presentation near the whiteboard.",
+            "vietnamese": "Giáo viên đang thực hiện bài thuyết trình gần bảng trắng."
+          }
+        ],
+        "explanation": "Cụm 'give a presentation' kết hợp trạng ngữ chỉ vị trí 'in front of the whiteboard'."
+      },
+      {
+        "id": "d1111111-1111-1111-1111-111111110005",
+        "practiceSetId": "d1111111-1111-1111-1111-111111111111",
+        "orderIndex": 5,
+        "imageUrl": "https://res.cloudinary.com/dys5pjniy/image/upload/v1788792698/student-using-microscope_mkkjey.jpg",
+        "contextDescription": "A realistic stock photograph of a university science student wearing a white lab coat and protective safety goggles, looking through an optical microscope on a clean lab bench. Glass beakers with liquids in the background, cool clinical lighting.",
+        "firstWord": "microscope",
+        "secondWord": "examine",
+        "sampleAnswers": [
+          {
+            "english": "The student is using a microscope to examine a sample.",
+            "vietnamese": "Sinh viên đang sử dụng kính hiển vi để quan sát một mẫu vật."
+          },
+          {
+            "english": "A scientist is examining a specimen through a microscope.",
+            "vietnamese": "Nhà khoa học đang kiểm tra mẫu bệnh phẩm qua kính hiển vi."
+          }
+        ],
+        "explanation": "Cấu trúc 'use a microscope to examine' hoặc 'examine... through a microscope'."
+      },
+      {
+        "id": "d1111111-1111-1111-1111-111111110006",
+        "practiceSetId": "d1111111-1111-1111-1111-111111111111",
+        "orderIndex": 6,
+        "imageUrl": "https://res.cloudinary.com/dys5pjniy/image/upload/v1788792695/mechanic-inspecting-engine_koloka.jpg",
+        "contextDescription": "A realistic photograph of a senior mechanic instructor explaining a modern car engine to a young apprentice wearing blue overalls and safety gloves in a vocational training workshop. Focused expression, authentic industrial environment.",
+        "firstWord": "engine",
+        "secondWord": "inspect",
+        "sampleAnswers": [
+          {
+            "english": "The instructor is inspecting the engine with an apprentice.",
+            "vietnamese": "Người hướng dẫn đang kiểm tra động cơ cùng với người học việc."
+          },
+          {
+            "english": "Two workers are inspecting the car engine in the workshop.",
+            "vietnamese": "Hai người thợ đang kiểm tra động cơ ô tô trong xưởng làm việc."
+          }
+        ],
+        "explanation": "Sử dụng 'inspect' (kiểm tra) với tân ngữ 'engine' (động cơ)."
+      },
+      {
+        "id": "d1111111-1111-1111-1111-111111110007",
+        "practiceSetId": "d1111111-1111-1111-1111-111111111111",
+        "orderIndex": 7,
+        "imageUrl": "https://res.cloudinary.com/dys5pjniy/image/upload/v1788792699/career-fair-resume_k9iniq.jpg",
+        "contextDescription": "A realistic candid photograph at an indoor university career fair. A young job seeker in a neat suit is handing a printed resume to a company representative standing at an exhibition booth. Busy exhibition background, natural exhibition hall lighting.",
+        "firstWord": "resume",
+        "secondWord": "hand",
+        "sampleAnswers": [
+          {
+            "english": "A job applicant is handing his resume to the recruiter at the booth.",
+            "vietnamese": "Ứng viên xin việc đang trao sơ yếu lý lịch của mình cho nhà tuyển dụng tại gian hàng."
+          },
+          {
+            "english": "The man is handing a resume to the interviewer.",
+            "vietnamese": "Người đàn ông đang nộp bản sơ yếu lý lịch cho người phỏng vấn."
+          }
+        ],
+        "explanation": "Hành động 'hand a resume to someone' (trao/nộp sơ yếu lý lịch cho ai đó)."
+      }
+    ]
+  },
+  {
+    "id": "d2222222-2222-2222-2222-222222222222",
+    "topicId": "22222222-2222-2222-2222-222222222222",
+    "title": "Luyện Viết Miêu Tả Tranh - Công Nghệ & Kỷ Nguyên Số",
+    "totalQuestions": 7,
+    "createdAt": "2026-09-07T15:00:00Z",
+    "sentences": [
+      {
+        "id": "d2222222-2222-2222-2222-222222220001",
+        "practiceSetId": "d2222222-2222-2222-2222-222222222222",
+        "orderIndex": 1,
+        "imageUrl": "https://res.cloudinary.com/dys5pjniy/image/upload/v1788792694/developers-pointing-screen_bqf6fg.jpg",
+        "contextDescription": "A realistic stock photograph of two software developers in an open-plan tech office. A male developer is pointing at lines of code on an open laptop screen while his female colleague takes notes. Modern tech startup vibe, potted plants, natural sunlight.",
+        "firstWord": "screen",
+        "secondWord": "point",
+        "sampleAnswers": [
+          {
+            "english": "The software engineer is pointing at the laptop screen during the meeting.",
+            "vietnamese": "Kỹ sư phần mềm đang chỉ vào màn hình máy tính xách tay trong cuộc họp."
+          },
+          {
+            "english": "Two developers are discussing while pointing at the computer screen.",
+            "vietnamese": "Hai lập trình viên đang thảo luận trong khi chỉ tay vào màn hình máy tính."
+          }
+        ],
+        "explanation": "Cấu trúc 'point at the screen' (chỉ tay vào màn hình máy tính)."
+      },
+      {
+        "id": "d2222222-2222-2222-2222-222222220002",
+        "practiceSetId": "d2222222-2222-2222-2222-222222222222",
+        "orderIndex": 2,
+        "imageUrl": "https://res.cloudinary.com/dys5pjniy/image/upload/v1788792690/woman-working-headphones_yujthi.jpg",
+        "contextDescription": "A realistic candid photograph of a woman working remotely from home. She is wearing wireless over-ear headphones, typing on a silver laptop at a neat wooden desk next to a window with a ceramic coffee mug beside her. Cozy, modern minimalist workspace.",
+        "firstWord": "headphones",
+        "secondWord": "type",
+        "sampleAnswers": [
+          {
+            "english": "She is wearing headphones while typing on her laptop.",
+            "vietnamese": "Cô ấy đang đeo tai nghe trong khi gõ bàn phím trên máy tính xách tay."
+          },
+          {
+            "english": "A woman wearing headphones is typing on a keyboard.",
+            "vietnamese": "Một người phụ nữ đeo tai nghe đang gõ phím trên bàn phím."
+          }
+        ],
+        "explanation": "Sử dụng liên từ 'while' liên kết hai hành động đồng thời: 'wearing headphones' và 'typing on laptop'."
+      },
+      {
+        "id": "d2222222-2222-2222-2222-222222220003",
+        "practiceSetId": "d2222222-2222-2222-2222-222222222222",
+        "orderIndex": 3,
+        "imageUrl": "https://res.cloudinary.com/dys5pjniy/image/upload/v1788792693/technician-checking-servers_obx9ip.jpg",
+        "contextDescription": "A realistic photograph of an IT system administrator wearing a polo shirt holding a tablet, inspecting rows of tall server racks with glowing blue and green LED lights and blue ethernet cables in a high-tech data center. Sharp detail, professional perspective.",
+        "firstWord": "server",
+        "secondWord": "check",
+        "sampleAnswers": [
+          {
+            "english": "The IT technician is checking the server racks in the data center.",
+            "vietnamese": "Kỹ thuật viên CNTT đang kiểm tra các tủ máy chủ trong trung tâm dữ liệu."
+          },
+          {
+            "english": "A technician is checking the servers using a digital tablet.",
+            "vietnamese": "Kỹ thuật viên đang kiểm tra các máy chủ bằng cách sử dụng máy tính bảng."
+          }
+        ],
+        "explanation": "Hành động 'check the server' kết hợp trạng từ chỉ nơi chốn hoặc công cụ bổ trợ."
+      },
+      {
+        "id": "d2222222-2222-2222-2222-222222220004",
+        "practiceSetId": "d2222222-2222-2222-2222-222222222222",
+        "orderIndex": 4,
+        "imageUrl": "https://res.cloudinary.com/dys5pjniy/image/upload/v1788792689/contactless-mobile-payment_jeecda.jpg",
+        "contextDescription": "A realistic close-up stock photo of a customer tapping a black smartphone on a contactless payment terminal at a modern coffee shop counter. A barista in an apron is standing behind the register. Clean focus, natural coffee shop interior.",
+        "firstWord": "smartphone",
+        "secondWord": "pay",
+        "sampleAnswers": [
+          {
+            "english": "The customer is using a smartphone to pay for her purchase.",
+            "vietnamese": "Khách hàng đang sử dụng điện thoại thông minh để thanh toán cho món hàng của mình."
+          },
+          {
+            "english": "A customer is paying for the coffee with a smartphone.",
+            "vietnamese": "Khách hàng đang thanh toán tiền cà phê bằng điện thoại thông minh."
+          }
+        ],
+        "explanation": "Cấu trúc 'pay with a smartphone' hoặc 'use a smartphone to pay'."
+      },
+      {
+        "id": "d2222222-2222-2222-2222-222222220005",
+        "practiceSetId": "d2222222-2222-2222-2222-222222222222",
+        "orderIndex": 5,
+        "imageUrl": "https://res.cloudinary.com/dys5pjniy/image/upload/v1788792685/person-wearing-vr-headset_vntts5.jpg",
+        "contextDescription": "A realistic photograph of a young professional wearing a sleek VR headset in a bright innovation lab, gesturing with both hands in the air as if interacting with a virtual interface. Clean architectural background, futuristic yet authentic atmosphere.",
+        "firstWord": "headset",
+        "secondWord": "wear",
+        "sampleAnswers": [
+          {
+            "english": "The employee is wearing a virtual reality headset during the training session.",
+            "vietnamese": "Nhân viên đang đeo kính thực tế ảo trong buổi đào tạo."
+          },
+          {
+            "english": "A man is wearing a headset and gesturing with his hands.",
+            "vietnamese": "Một người đàn ông đang đeo kính thực tế ảo và cử động hai tay."
+          }
+        ],
+        "explanation": "Sử dụng thì tiếp diễn 'is wearing a headset' (đang đeo kính thực tế ảo)."
+      },
+      {
+        "id": "d2222222-2222-2222-2222-222222220006",
+        "practiceSetId": "d2222222-2222-2222-2222-222222222222",
+        "orderIndex": 6,
+        "imageUrl": "https://res.cloudinary.com/dys5pjniy/image/upload/v1788792685/circuit-board-assembly_veoz1l.jpg",
+        "contextDescription": "A realistic high-detail stock photograph of an electronics technician using fine tweezers to carefully place a microchip onto a green printed circuit board (PCB). Magnifying lamp and electronic soldering tools on the workbench.",
+        "firstWord": "circuit board",
+        "secondWord": "assemble",
+        "sampleAnswers": [
+          {
+            "english": "A technician is assembling components onto a circuit board.",
+            "vietnamese": "Kỹ thuật viên đang lắp ráp các linh kiện lên một bo mạch điện tử."
+          },
+          {
+            "english": "The worker is assembling an electronic circuit board with tweezers.",
+            "vietnamese": "Công nhân đang lắp ráp bo mạch điện tử bằng nhíp chuyên dụng."
+          }
+        ],
+        "explanation": "Động từ 'assemble' (lắp ráp) kết hợp với danh từ 'circuit board' (bo mạch)."
+      },
+      {
+        "id": "d2222222-2222-2222-2222-222222220007",
+        "practiceSetId": "d2222222-2222-2222-2222-222222222222",
+        "orderIndex": 7,
+        "imageUrl": "https://res.cloudinary.com/dys5pjniy/image/upload/v1788792685/warehouse-scanning-package_y82owq.jpg",
+        "contextDescription": "A realistic stock photograph in a modern logistics warehouse. A worker in a high-visibility orange vest and hard hat holds a handheld barcode scanner next to an autonomous mobile robot carrying cardboard boxes along yellow floor lines.",
+        "firstWord": "box",
+        "secondWord": "scan",
+        "sampleAnswers": [
+          {
+            "english": "The warehouse worker is scanning a box on the transport platform.",
+            "vietnamese": "Nhân viên kho đang quét mã một chiếc thùng trên sàn vận chuyển."
+          },
+          {
+            "english": "A person is scanning barcodes on storage boxes in the warehouse.",
+            "vietnamese": "Một người đang quét mã vạch trên các thùng hàng lưu trữ trong kho."
+          }
+        ],
+        "explanation": "Cấu trúc 'scan a box' (quét mã kiện hàng/thùng carton)."
+      }
+    ]
+  },
+  {
+    "id": "d3333333-3333-3333-3333-333333333333",
+    "topicId": "33333333-3333-3333-3333-333333333333",
+    "title": "Luyện Viết Miêu Tả Tranh - Môi Trường & Hành Tinh Xanh",
+    "totalQuestions": 6,
+    "createdAt": "2026-09-07T15:00:00Z",
+    "sentences": [
+      {
+        "id": "d3333333-3333-3333-3333-333333330001",
+        "practiceSetId": "d3333333-3333-3333-3333-333333333333",
+        "orderIndex": 1,
+        "imageUrl": "https://res.cloudinary.com/dys5pjniy/image/upload/v1788792681/workers-installing-solar-panels_wt0fly.jpg",
+        "contextDescription": "A realistic stock photograph of two technicians wearing yellow hard hats and safety harnesses installing large blue photovoltaic solar panels on the metal roof of a commercial building against a bright clear blue sky. Bright outdoor lighting.",
+        "firstWord": "solar panel",
+        "secondWord": "install",
+        "sampleAnswers": [
+          {
+            "english": "Workers are installing solar panels on the roof of the building.",
+            "vietnamese": "Các công nhân đang lắp đặt những tấm pin mặt trời trên mái của tòa nhà."
+          },
+          {
+            "english": "Two technicians are installing solar panels under the sunlight.",
+            "vietnamese": "Hai kỹ thuật viên đang lắp đặt các tấm pin năng lượng mặt trời dưới ánh nắng."
+          }
+        ],
+        "explanation": "Cụm 'install solar panels' (lắp đặt các tấm pin mặt trời)."
+      },
+      {
+        "id": "d3333333-3333-3333-3333-333333330002",
+        "practiceSetId": "d3333333-3333-3333-3333-333333333333",
+        "orderIndex": 2,
+        "imageUrl": "https://res.cloudinary.com/dys5pjniy/image/upload/v1788792689/volunteers-planting-tree_dwdwtb.jpg",
+        "contextDescription": "A realistic candid photograph of two young volunteers kneeling on green grass, carefully planting a young tree sapling into fresh soil in a sunny suburban park. One person holds the sapling while the other pats the earth with gardening gloves. Warm sunlight.",
+        "firstWord": "tree",
+        "secondWord": "plant",
+        "sampleAnswers": [
+          {
+            "english": "Volunteers are planting a young tree in the park.",
+            "vietnamese": "Các tình nguyện viên đang trồng một cây non trong công viên."
+          },
+          {
+            "english": "Two people are planting a tree together on the lawn.",
+            "vietnamese": "Hai người đang cùng nhau trồng một cái cây trên bãi cỏ."
+          }
+        ],
+        "explanation": "Hành động 'plant a tree' (trồng cây) chia ở hiện tại tiếp diễn 'are planting'."
+      },
+      {
+        "id": "d3333333-3333-3333-3333-333333330003",
+        "practiceSetId": "d3333333-3333-3333-3333-333333333333",
+        "orderIndex": 3,
+        "imageUrl": "https://res.cloudinary.com/dys5pjniy/image/upload/v1788792706/sorting-plastic-recycling_bjxa5e.jpg",
+        "contextDescription": "A realistic stock photograph of a person dropping an empty clear plastic bottle into a blue recycling bin marked with the universal recycling symbol. Located in a clean modern outdoor pedestrian plaza. Sharp focus on the hand and bottle.",
+        "firstWord": "plastic bottle",
+        "secondWord": "recycle",
+        "sampleAnswers": [
+          {
+            "english": "A person is putting a plastic bottle into the recycling bin.",
+            "vietnamese": "Một người đang bỏ chai nhựa vào trong thùng rác tái chế."
+          },
+          {
+            "english": "Someone is recycling a plastic bottle by throwing it into the bin.",
+            "vietnamese": "Có người đang tái chế chai nhựa bằng cách vứt nó vào thùng."
+          }
+        ],
+        "explanation": "Hành động 'recycle a plastic bottle' hoặc 'put a plastic bottle into the recycling bin'."
+      },
+      {
+        "id": "d3333333-3333-3333-3333-333333330004",
+        "practiceSetId": "d3333333-3333-3333-3333-333333333333",
+        "orderIndex": 4,
+        "imageUrl": "https://res.cloudinary.com/dys5pjniy/image/upload/v1788792680/person-riding-bicycle-street_xvhqu2.jpg",
+        "contextDescription": "A realistic candid photograph of a commuter in business casual clothes with a backpack, riding a city commuter bicycle along a designated green bicycle lane on a tree-lined urban street. Sunny morning light, dynamic side view.",
+        "firstWord": "bicycle",
+        "secondWord": "ride",
+        "sampleAnswers": [
+          {
+            "english": "A man is riding a bicycle along the city street.",
+            "vietnamese": "Một người đàn ông đang đạp xe đạp dọc theo đường phố của thành phố."
+          },
+          {
+            "english": "A commuter is riding a bicycle in the bike lane.",
+            "vietnamese": "Một người đi làm đang đạp xe trong làn đường dành riêng cho xe đạp."
+          }
+        ],
+        "explanation": "Hành động 'ride a bicycle' (đạp xe) trên đường phố/làn đường chuyên dụng."
+      },
+      {
+        "id": "d3333333-3333-3333-3333-333333330005",
+        "practiceSetId": "d3333333-3333-3333-3333-333333333333",
+        "orderIndex": 5,
+        "imageUrl": "https://res.cloudinary.com/dys5pjniy/image/upload/v1788792704/reusable-bag-grocery-shopping_jmnaup.jpg",
+        "contextDescription": "A realistic photograph of a woman at an organic supermarket checkout, packing fresh green vegetables, baguettes, and fruit into a beige reusable cotton canvas tote bag. No plastic bags in sight. Bright, wholesome grocery store setting.",
+        "firstWord": "canvas bag",
+        "secondWord": "put",
+        "sampleAnswers": [
+          {
+            "english": "She is putting fresh groceries into a reusable canvas bag.",
+            "vietnamese": "Cô ấy đang xếp thực phẩm tươi sống vào một chiếc túi vải tái sử dụng."
+          },
+          {
+            "english": "A woman is putting vegetables into her canvas bag at the counter.",
+            "vietnamese": "Người phụ nữ đang bỏ rau củ vào chiếc túi vải của mình tại quầy thanh toán."
+          }
+        ],
+        "explanation": "Cụm 'put ... into a canvas bag' (bỏ đồ vào túi vải)."
+      },
+      {
+        "id": "d3333333-3333-3333-3333-333333330006",
+        "practiceSetId": "d3333333-3333-3333-3333-333333333333",
+        "orderIndex": 6,
+        "imageUrl": "https://res.cloudinary.com/dys5pjniy/image/upload/v1788792680/engineer-wind-turbines_bwhocm.jpg",
+        "contextDescription": "A realistic wide-angle photograph of an environmental engineer holding a digital tablet and wearing a white safety helmet, standing on a lush green grassy hill looking out at massive white wind turbines spinning under a partly cloudy sky.",
+        "firstWord": "wind turbine",
+        "secondWord": "inspect",
+        "sampleAnswers": [
+          {
+            "english": "The engineer is inspecting the wind turbines in the field.",
+            "vietnamese": "Kỹ sư đang kiểm tra các tua-bin gió trên cánh đồng."
+          },
+          {
+            "english": "An engineer is standing on the hill to inspect the wind turbines.",
+            "vietnamese": "Một kỹ sư đang đứng trên đồi để kiểm tra các tua-bin gió."
+          }
+        ],
+        "explanation": "Cấu trúc 'inspect the wind turbine(s)' (kiểm tra các tua-bin gió)."
+      }
+    ]
+  }
+]

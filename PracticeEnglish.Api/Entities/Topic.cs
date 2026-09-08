@@ -8,4 +8,5 @@ public class Topic
     public string? Description { get; set; }
 
     public ICollection<Essay> Essays { get; set; } = [];
+    public ICollection<PicturePracticeSet> PicturePracticeSets { get; set; } = [];
 }

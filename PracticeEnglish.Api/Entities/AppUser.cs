@@ -13,4 +13,5 @@ public class AppUser : IdentityUser
     public DateTime? RefreshTokenExpiryTime { get; set; }
 
     public ICollection<UserEssayProgress> EssayProgresses { get; set; } = [];
+    public ICollection<UserPictureSetProgress> PictureSetProgresses { get; set; } = [];
 }

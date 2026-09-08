@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -35,8 +35,10 @@ builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ITopicRepository, TopicRepository>();
 builder.Services.AddScoped<IEssayRepository, EssayRepository>();
+builder.Services.AddScoped<IPicturePracticeRepository, PicturePracticeRepository>();
 builder.Services.AddScoped<IAiExecutionSettingsFactory, AiExecutionSettingsFactory>();
 builder.Services.AddScoped<IEssayEvaluationService, EssayEvaluationService>();
+builder.Services.AddScoped<IPictureEvaluationService, PictureEvaluationService>();
 
 // Cấu hình Microsoft Semantic Kernel đa nhà cung cấp (Multi-provider)
 var activeProvider = builder.Configuration["AiSettings:ActiveProvider"]?.ToLowerInvariant() ?? "gemini";

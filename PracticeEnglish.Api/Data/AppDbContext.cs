@@ -14,6 +14,9 @@ public class AppDbContext : IdentityDbContext<AppUser>
     public DbSet<Essay> Essays => Set<Essay>();
     public DbSet<EssaySentence> EssaySentences => Set<EssaySentence>();
     public DbSet<UserEssayProgress> UserEssayProgresses => Set<UserEssayProgress>();
+    public DbSet<PicturePracticeSet> PicturePracticeSets => Set<PicturePracticeSet>();
+    public DbSet<PictureSentence> PictureSentences => Set<PictureSentence>();
+    public DbSet<UserPictureSetProgress> UserPictureSetProgresses => Set<UserPictureSetProgress>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -58,6 +61,45 @@ public class AppDbContext : IdentityDbContext<AppUser>
             entity.HasOne(p => p.Essay)
                   .WithMany(e => e.UserProgresses)
                   .HasForeignKey(p => p.EssayId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<PicturePracticeSet>(entity =>
+        {
+            entity.Property(s => s.Title).HasMaxLength(255).IsRequired();
+            entity.HasOne(s => s.Topic)
+                  .WithMany(t => t.PicturePracticeSets)
+                  .HasForeignKey(s => s.TopicId)
+                  .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        builder.Entity<PictureSentence>(entity =>
+        {
+            entity.HasIndex(s => new { s.PracticeSetId, s.OrderIndex }).IsUnique();
+            entity.Property(s => s.FirstWord).HasMaxLength(100).IsRequired();
+            entity.Property(s => s.SecondWord).HasMaxLength(100).IsRequired();
+            entity.Property(s => s.ImageUrl).IsRequired();
+            entity.Property(s => s.ContextDescription).IsRequired();
+
+            entity.HasOne(s => s.PracticeSet)
+                  .WithMany(p => p.Sentences)
+                  .HasForeignKey(s => s.PracticeSetId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.OwnsMany(s => s.SampleAnswers, b => b.ToJson());
+        });
+
+        builder.Entity<UserPictureSetProgress>(entity =>
+        {
+            entity.HasIndex(p => new { p.UserId, p.PracticeSetId }).IsUnique();
+            entity.HasOne(p => p.User)
+                  .WithMany(u => u.PictureSetProgresses)
+                  .HasForeignKey(p => p.UserId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(p => p.PracticeSet)
+                  .WithMany(s => s.UserProgresses)
+                  .HasForeignKey(p => p.PracticeSetId)
                   .OnDelete(DeleteBehavior.Cascade);
         });
     }

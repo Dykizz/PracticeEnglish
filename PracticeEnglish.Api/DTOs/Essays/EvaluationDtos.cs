@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 
@@ -12,22 +13,44 @@ public class EvaluateSentenceRequestDto
     public required string UserTranslation { get; set; }
 }
 
+[Description("Kết quả chấm điểm và đánh giá chi tiết bản dịch câu tiếng Anh của học viên.")]
 public class SentenceEvaluationResultDto
 {
+    [Description("Điểm số từ 0 đến 100 dựa trên độ chính xác ngữ pháp, ngữ nghĩa và độ tự nhiên so với câu gốc.")]
     public int SimilarityScore { get; set; }
+
+    [Description("True nếu bản dịch đạt yêu cầu (đúng ngữ pháp và sát nghĩa), ngược lại là false.")]
     public bool IsAcceptable { get; set; }
+
+    [Description("Bản dịch tiếng Anh gốc do học viên nhập vào.")]
     public string UserTranslation { get; set; } = string.Empty;
+
+    [Description("Đáp án tiếng Anh chuẩn tham khảo.")]
     public string SuggestedAnswer { get; set; } = string.Empty;
+
+    [Description("Các phương án dịch tiếng Anh chuẩn khác (nếu có).")]
     public List<string> AlternativeAnswers { get; set; } = [];
+
+    [Description("Phản hồi nhận xét chi tiết của giáo viên về bản dịch.")]
     public EvaluationFeedbackDto Feedback { get; set; } = new();
 }
 
+[Description("Nội dung nhận xét, góp ý sửa lỗi chi tiết cho câu dịch của học viên.")]
 public class EvaluationFeedbackDto
 {
+    [Description("Nhận xét tổng quan ngắn gọn 1 câu bằng tiếng Việt về chất lượng bản dịch.")]
     public string Overview { get; set; } = string.Empty;
+
+    [Description("Danh sách tóm tắt các lỗi ngữ pháp phát hiện trong câu (nếu có).")]
     public List<string> GrammarErrors { get; set; } = [];
+
+    [Description("Danh sách gợi ý từ vựng hoặc collocation phù hợp hơn bằng tiếng Việt (nếu có).")]
     public List<string> VocabularySuggestions { get; set; } = [];
+
+    [Description("Câu viết lại tự nhiên, chuẩn mực nhất theo văn phong người bản xứ dựa trên ý dịch của học viên.")]
     public string NaturalRephrase { get; set; } = string.Empty;
+
+    [Description("Danh sách các lỗi cụ thể xuất hiện trực tiếp trong bản dịch của học viên cần đánh dấu và sửa lỗi.")]
     public List<SentenceIssueDto> Issues { get; set; } = [];
 }
 
@@ -47,10 +70,18 @@ public enum SentenceIssueType
     Punctuation
 }
 
+[Description("Thông tin chi tiết về từng lỗi ngữ pháp, chính tả, dấu câu hoặc từ vựng trong câu của thí sinh.")]
 public class SentenceIssueDto
 {
+    [Description("Từ hoặc cụm từ bị sai trong câu viết của thí sinh.")]
     public string OriginalText { get; set; } = string.Empty;
+
+    [Description("Từ hoặc cụm từ sửa lại cho chuẩn xác.")]
     public string Correction { get; set; } = string.Empty;
+
+    [Description("Phân loại lỗi: grammar (ngữ pháp), vocabulary (từ vựng), spelling (chính tả), punctuation (dấu câu).")]
     public SentenceIssueType Type { get; set; } = SentenceIssueType.Grammar;
+
+    [Description("Giải thích ngắn gọn, dễ hiểu bằng tiếng Việt về lý do vì sao chỗ này sai và cách khắc phục.")]
     public string Explanation { get; set; } = string.Empty;
 }

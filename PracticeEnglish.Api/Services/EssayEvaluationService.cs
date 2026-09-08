@@ -36,18 +36,8 @@ public class EssayEvaluationService(
             - Đáp án chuẩn tham khảo: "{{{sentence.EnglishText}}}"
             - Bản dịch của học viên: "{{{request.UserTranslation.Trim()}}}"
 
-            Tiêu chí đánh giá và định dạng JSON:
-            1. similarityScore: Điểm từ 0-100 dựa trên độ chính xác ngữ pháp và ý nghĩa.
-            2. isAcceptable: true nếu câu đúng ngữ pháp và sát nghĩa, ngược lại false.
-            3. feedback.overview: Nhận xét ngắn gọn 1 câu bằng tiếng Việt.
-            4. feedback.grammarErrors: Danh sách các lỗi ngữ pháp cụ thể bằng tiếng Việt (nếu có).
-            5. feedback.vocabularySuggestions: Gợi ý từ vựng hoặc collocation hay hơn bằng tiếng Việt (nếu có).
-            6. feedback.naturalRephrase: Viết lại câu tự nhiên nhất theo văn phong người bản xứ.
-            7. feedback.issues: Danh sách chi tiết các lỗi cần sửa trực tiếp trên câu của học viên (nếu câu hoàn hảo để mảng rỗng []):
-               - originalText: Cụm từ hoặc từ chính xác xuất hiện trong bản dịch của học viên bị sai hoặc chưa tối ưu.
-               - correction: Từ hoặc cụm từ viết lại chuẩn ngữ pháp và tự nhiên.
-               - type: "grammar" (lỗi ngữ pháp), "vocabulary" (dùng từ chưa chuẩn), "spelling" (chính tả), hoặc "punctuation" (dấu câu).
-               - explanation: Giải thích ngắn gọn bằng tiếng Việt vì sao sai và quy tắc ngữ pháp tương ứng.
+            Hãy đánh giá bản dịch theo thang điểm 0-100 (dựa trên ngữ pháp, từ vựng và mức độ truyền tải ý nghĩa so với câu gốc).
+            Xuất kết quả theo đúng cấu trúc schema JSON đã cung cấp. Tất cả nhận xét, giải thích và gợi ý đều viết bằng tiếng Việt.
             """;
 
         chatHistory.AddUserMessage(userPrompt);

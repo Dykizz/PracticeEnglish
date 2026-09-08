@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 interface AnnotatedSentenceViewerProps {
   text: string;
   issues?: SentenceIssue[];
+  hideEmptyMessage?: boolean;
 }
 
 interface TextSegment {
@@ -28,9 +29,10 @@ interface Match {
 export function AnnotatedSentenceViewer({
   text,
   issues = [],
+  hideEmptyMessage = false,
 }: AnnotatedSentenceViewerProps) {
   const [selectedIssueIndex, setSelectedIssueIndex] = useState<number | null>(
-    null
+    null,
   );
 
   const segments = useMemo<TextSegment[]>(() => {
@@ -50,7 +52,7 @@ export function AnnotatedSentenceViewer({
         const isOverlap = matches.some(
           (m) =>
             (pos >= m.start && pos < m.end) ||
-            (pos + issue.originalText.length > m.start && pos < m.end)
+            (pos + issue.originalText.length > m.start && pos < m.end),
         );
 
         if (!isOverlap) {
@@ -169,12 +171,12 @@ export function AnnotatedSentenceViewer({
               key={idx}
               onClick={() =>
                 setSelectedIssueIndex(
-                  isSelected ? null : seg.issueIndex ?? null
+                  isSelected ? null : (seg.issueIndex ?? null),
                 )
               }
               className={cn(
                 getIssueStyle(issue.type),
-                isSelected && "ring-2 ring-primary/60 shadow-xs"
+                isSelected && "ring-2 ring-primary/60 shadow-xs",
               )}
               title="Nhấp để xem chi tiết lỗi"
             >
@@ -184,7 +186,7 @@ export function AnnotatedSentenceViewer({
         })}
       </div>
 
-      {/* Danh sách lỗi rõ ràng, chữ to dễ đọc */}
+      {/* Danh sách lỗi */}
       {issues.length > 0 ? (
         <div className="space-y-2">
           <div className="flex items-center justify-between px-0.5">
@@ -208,14 +210,12 @@ export function AnnotatedSentenceViewer({
               return (
                 <div
                   key={i}
-                  onClick={() =>
-                    setSelectedIssueIndex(isSelected ? null : i)
-                  }
+                  onClick={() => setSelectedIssueIndex(isSelected ? null : i)}
                   className={cn(
                     "rounded-xl border p-3 space-y-1.5 transition-all cursor-pointer",
                     isSelected
                       ? "border-primary/50 bg-primary/5 ring-2 ring-primary/30 shadow-2xs"
-                      : "border-border/60 bg-card hover:bg-muted/40 hover:border-border"
+                      : "border-border/60 bg-card hover:bg-muted/40 hover:border-border",
                   )}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -238,12 +238,12 @@ export function AnnotatedSentenceViewer({
             })}
           </div>
         </div>
-      ) : (
+      ) : !hideEmptyMessage ? (
         <div className="flex items-center gap-2 text-sm font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 p-3 rounded-xl border border-emerald-500/20">
           <CheckCircle2 className="size-4 shrink-0" />
           <span>Bản dịch không có lỗi ngữ pháp hoặc chính tả đáng chú ý.</span>
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

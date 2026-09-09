@@ -31,8 +31,8 @@ export function EvaluationResultCard({
 }: EvaluationResultCardProps) {
   const [showAlternatives, setShowAlternatives] = useState(false);
 
-  const isPerfect = result.isExactMatch || result.similarityScore === 100;
-  const isGood = result.isAcceptable || result.similarityScore >= 80;
+  const isPerfect = result.isExactMatch || result.score === 100;
+  const isGood = result.isAcceptable || result.score >= 80;
 
   const hasIssues = result.feedback.issues && result.feedback.issues.length > 0;
   const showFallbackGrammarErrors =
@@ -89,7 +89,7 @@ export function EvaluationResultCard({
             variant="secondary"
             className="text-xs sm:text-sm font-bold px-3 py-1 rounded-lg shrink-0"
           >
-            {result.similarityScore}% tương đồng
+            {result.score}/100 điểm
           </Badge>
         </div>
       </CardHeader>

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Trophy, ArrowLeft, RotateCcw, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 
 interface PracticeCompletionModalProps {
   essayId: string;
@@ -30,7 +30,9 @@ export function PracticeCompletionModal({
             Chúc mừng bạn đã hoàn thành!
           </h2>
           <p className="text-muted-foreground text-sm leading-relaxed">
-            Bạn đã xuất sắc dịch toàn bộ <strong className="text-foreground">{totalSentences} câu</strong> trong bài luận:
+            Bạn đã xuất sắc dịch toàn bộ{" "}
+            <strong className="text-foreground">{totalSentences} câu</strong>{" "}
+            trong bài luận:
           </p>
           <p className="text-sm font-semibold text-primary italic">
             &ldquo;{essayTitle}&rdquo;

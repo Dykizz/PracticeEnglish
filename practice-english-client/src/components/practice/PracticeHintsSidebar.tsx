@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Lightbulb, ChevronDown, ChevronUp } from "lucide-react";
-import { VocabularyHint, GrammarHint } from "@/types/essay";
+import { VocabularyHint, GrammarHint } from "@/types/practice";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 

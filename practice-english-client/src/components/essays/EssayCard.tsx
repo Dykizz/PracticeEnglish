@@ -11,6 +11,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { PracticeCardProgress } from "@/components/practice/PracticeCardProgress";
 
 interface EssayCardProps {
   essay: EssaySummaryDto;
@@ -75,11 +76,18 @@ export function EssayCard({ essay, topicName }: EssayCardProps) {
         </CardTitle>
       </CardHeader>
 
-      {/* Thân thẻ: Đề bài tóm tắt */}
-      <CardContent className="pt-0 pb-4">
+      {/* Thân thẻ: Đề bài tóm tắt & tiến độ */}
+      <CardContent className="pt-0 pb-4 space-y-3">
         <p className="line-clamp-3 text-sm text-muted-foreground leading-relaxed">
           {essay.vietnamesePrompt}
         </p>
+
+        <PracticeCardProgress
+          completedCount={completedSentences}
+          totalCount={essay.totalSentences}
+          lastPracticedAt={progress?.lastPracticedAt}
+          className="pt-2.5 border-t border-border/40"
+        />
       </CardContent>
 
       {/* Chân thẻ: Các nút điều hướng */}
@@ -130,6 +138,13 @@ export function EssayCardSkeleton() {
       <CardContent className="space-y-2 pt-0 pb-4">
         <Skeleton className="h-4 w-full rounded-md" />
         <Skeleton className="h-4 w-5/6 rounded-md" />
+        <div className="pt-2 border-t border-border/40 space-y-1.5">
+          <div className="flex justify-between">
+            <Skeleton className="h-3 w-12 rounded-sm" />
+            <Skeleton className="h-3 w-8 rounded-sm" />
+          </div>
+          <Skeleton className="h-1.5 w-full rounded-full" />
+        </div>
       </CardContent>
 
       {/* Khung xương: Chân thẻ */}

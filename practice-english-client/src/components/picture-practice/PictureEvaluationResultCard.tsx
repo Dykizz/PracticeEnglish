@@ -16,7 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { AnnotatedSentenceViewer } from "@/components/essays/practice/AnnotatedSentenceViewer";
+import { AnnotatedSentenceViewer } from "@/components/practice/AnnotatedSentenceViewer";
 import { cn } from "@/lib/utils";
 
 interface PictureEvaluationResultCardProps {

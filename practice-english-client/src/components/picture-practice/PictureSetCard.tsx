@@ -11,7 +11,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatRelativeTime } from "@/lib/utils";
+import { PracticeCardProgress } from "@/components/practice/PracticeCardProgress";
 
 interface PictureSetCardProps {
   set: PicturePracticeSetSummaryDto;
@@ -22,7 +22,6 @@ export function PictureSetCard({ set, topicName }: PictureSetCardProps) {
   const progress = set.userProgress;
   const completedCount = progress?.lastCompletedIndex ?? 0;
   const isCompleted = progress?.isCompleted ?? false;
-  const percent = Math.min(100, Math.round((completedCount / set.totalQuestions) * 100));
 
   return (
     <Card className="group flex flex-col justify-between transition-all duration-200 hover:border-primary/40 hover:shadow-md rounded-2xl bg-card border-border/70">
@@ -81,29 +80,11 @@ export function PictureSetCard({ set, topicName }: PictureSetCardProps) {
           <span>Gói gồm {set.totalQuestions} ảnh mô tả kèm 2 từ khóa gợi ý</span>
         </div>
 
-        <div className="space-y-1.5">
-          <div className="flex justify-between text-xs text-muted-foreground">
-            <span>Tiến độ</span>
-            <span>{percent}%</span>
-          </div>
-          <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
-            <div
-              className="h-full bg-primary transition-all duration-300 rounded-full"
-              style={{ width: `${percent}%` }}
-            />
-          </div>
-          {progress?.lastPracticedAt && completedCount > 0 && (
-            <div className="flex items-center justify-between text-xs text-muted-foreground pt-0.5">
-              <span className="flex items-center gap-1.5">
-                <Clock className="size-3 shrink-0 text-muted-foreground/70" />
-                <span>Luyện gần nhất:</span>
-              </span>
-              <span className="font-medium text-foreground/80">
-                {formatRelativeTime(progress.lastPracticedAt)}
-              </span>
-            </div>
-          )}
-        </div>
+        <PracticeCardProgress
+          completedCount={completedCount}
+          totalCount={set.totalQuestions}
+          lastPracticedAt={progress?.lastPracticedAt}
+        />
       </CardContent>
 
       <CardFooter className="border-t border-border/50 pt-3.5">

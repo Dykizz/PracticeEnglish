@@ -1,15 +1,7 @@
 import { PaginationParams } from "./api";
+import { VocabularyHint, GrammarHint } from "./practice";
 
-export interface VocabularyHint {
-  word: string;
-  meaning: string;
-  type?: string | null;
-}
-
-export interface GrammarHint {
-  pattern: string;
-  usage: string;
-}
+export type { VocabularyHint, GrammarHint };
 
 export interface EssaySentenceDto {
   id: string;

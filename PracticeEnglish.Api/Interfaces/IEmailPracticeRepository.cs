@@ -1,0 +1,33 @@
+using PracticeEnglish.Api.DTOs.Common;
+using PracticeEnglish.Api.DTOs.Emails;
+using PracticeEnglish.Api.Entities;
+
+namespace PracticeEnglish.Api.Interfaces;
+
+public interface IEmailPracticeRepository
+{
+    Task<PagedResult<EmailPracticeSummaryDto>> GetEmailPracticesAsync(
+        EmailPracticeParams queryParams,
+        string? userId = null,
+        CancellationToken cancellationToken = default);
+
+    Task<EmailPracticeDetailDto?> GetEmailPracticeDetailByIdAsync(
+        Guid id,
+        string? userId = null,
+        CancellationToken cancellationToken = default);
+
+    Task<EmailPracticeSentence?> GetSentenceByIdAsync(
+        Guid sentenceId,
+        CancellationToken cancellationToken = default);
+
+    Task<UserEmailPracticeProgress?> GetUserProgressAsync(
+        string userId,
+        Guid emailPracticeId,
+        CancellationToken cancellationToken = default);
+
+    Task UpdateSentenceProgressAsync(
+        string userId,
+        Guid emailPracticeId,
+        int sentenceOrderIndex,
+        CancellationToken cancellationToken = default);
+}

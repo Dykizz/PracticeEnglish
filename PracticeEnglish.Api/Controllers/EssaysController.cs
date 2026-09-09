@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PracticeEnglish.Api.DTOs.Common;
 using PracticeEnglish.Api.DTOs.Essays;
+using PracticeEnglish.Api.DTOs.Sentences;
 using PracticeEnglish.Api.Exceptions;
 using PracticeEnglish.Api.Interfaces;
 

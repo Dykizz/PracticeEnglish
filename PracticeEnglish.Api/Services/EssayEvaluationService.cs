@@ -1,21 +1,12 @@
-using System.Text.Json;
-using Microsoft.SemanticKernel.ChatCompletion;
-using PracticeEnglish.Api.DTOs.Essays;
+using PracticeEnglish.Api.DTOs.Sentences;
 using PracticeEnglish.Api.Interfaces;
 
 namespace PracticeEnglish.Api.Services;
 
 public class EssayEvaluationService(
     IEssayRepository essayRepository,
-    IChatCompletionService chatService,
-    IAiExecutionSettingsFactory settingsFactory,
-    ILogger<EssayEvaluationService> logger) : IEssayEvaluationService
+    IAiEvaluationEngine aiEngine) : IEssayEvaluationService
 {
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        PropertyNameCaseInsensitive = true
-    };
-
     public async Task<SentenceEvaluationResultDto> EvaluateSentenceAsync(
         Guid essayId,
         EvaluateSentenceRequestDto request,
@@ -25,10 +16,9 @@ public class EssayEvaluationService(
         var sentence = await essayRepository.GetSentenceByIdAsync(request.SentenceId, cancellationToken)
             ?? throw new KeyNotFoundException("Không tìm thấy câu hỏi tương ứng trong bài luận.");
 
-        var chatHistory = new ChatHistory();
-        chatHistory.AddSystemMessage(
+        var systemMessage =
             "Bạn là giáo viên tiếng Anh bản ngữ chuyên chấm bài luyện viết và dịch thuật học thuật. " +
-            "Nhiệm vụ của bạn là đánh giá câu dịch của học viên một cách khách quan, chính xác và mang tính xây dựng.");
+            "Nhiệm vụ của bạn là đánh giá câu dịch của học viên một cách khách quan, chính xác và mang tính xây dựng.";
 
         var userPrompt = $$$"""
             Hãy đánh giá bản dịch tiếng Anh sau đây của học viên:
@@ -40,36 +30,17 @@ public class EssayEvaluationService(
             Xuất kết quả theo đúng cấu trúc schema JSON đã cung cấp. Tất cả nhận xét, giải thích và gợi ý đều viết bằng tiếng Việt.
             """;
 
-        chatHistory.AddUserMessage(userPrompt);
-
-        var executionSettings = settingsFactory.CreateSettings(typeof(SentenceEvaluationResultDto), temperature: 0.2f);
-
-        SentenceEvaluationResultDto? result = null;
-
-        try
-        {
-            var response = await chatService.GetChatMessageContentAsync(
-                chatHistory,
-                executionSettings: executionSettings,
-                cancellationToken: cancellationToken);
-
-            var rawJson = response.Content?.Trim() ?? string.Empty;
-
-            if (!string.IsNullOrWhiteSpace(rawJson))
-            {
-                result = JsonSerializer.Deserialize<SentenceEvaluationResultDto>(rawJson, JsonOptions);
-            }
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Semantic Kernel gặp lỗi khi chấm bài dịch câu {SentenceId}", request.SentenceId);
-        }
+        var result = await aiEngine.EvaluateAsync<SentenceEvaluationResultDto>(
+            systemMessage,
+            userPrompt,
+            temperature: 0.2f,
+            cancellationToken);
 
         result ??= new SentenceEvaluationResultDto
         {
-            SimilarityScore = 70,
+            Score = 70,
             IsAcceptable = true,
-            Feedback = new EvaluationFeedbackDto
+            Feedback = new SentenceEvaluationFeedbackDto
             {
                 Overview = "Hệ thống đã tiếp nhận câu dịch của bạn.",
                 NaturalRephrase = sentence.EnglishText
@@ -80,7 +51,7 @@ public class EssayEvaluationService(
         result.SuggestedAnswer = sentence.EnglishText;
         result.AlternativeAnswers = sentence.AlternativeAnswers ?? [];
 
-        if (result.IsAcceptable || result.SimilarityScore >= 60)
+        if (result.IsAcceptable || result.Score >= 60)
         {
             await essayRepository.UpdateSentenceProgressAsync(userId, essayId, sentence.OrderIndex, cancellationToken);
         }

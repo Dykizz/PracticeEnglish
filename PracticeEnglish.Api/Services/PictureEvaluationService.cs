@@ -1,5 +1,3 @@
-using System.Text.Json;
-using Microsoft.SemanticKernel.ChatCompletion;
 using PracticeEnglish.Api.DTOs.Pictures;
 using PracticeEnglish.Api.Interfaces;
 
@@ -7,15 +5,8 @@ namespace PracticeEnglish.Api.Services;
 
 public class PictureEvaluationService(
     IPicturePracticeRepository practiceRepository,
-    IChatCompletionService chatService,
-    IAiExecutionSettingsFactory settingsFactory,
-    ILogger<PictureEvaluationService> logger) : IPictureEvaluationService
+    IAiEvaluationEngine aiEngine) : IPictureEvaluationService
 {
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        PropertyNameCaseInsensitive = true
-    };
-
     public async Task<PictureSentenceEvaluationResultDto> EvaluateSentenceAsync(
         Guid setId,
         EvaluatePictureSentenceRequestDto request,
@@ -25,10 +16,9 @@ public class PictureEvaluationService(
         var sentence = await practiceRepository.GetSentenceByIdAsync(request.SentenceId, cancellationToken)
             ?? throw new KeyNotFoundException("Không tìm thấy câu hỏi tương ứng trong bộ đề luyện tập.");
 
-        var chatHistory = new ChatHistory();
-        chatHistory.AddSystemMessage(
+        var systemMessage =
             "Bạn là giám khảo chấm thi TOEIC Writing Part 1 (Write a Sentence Based on a Picture) chuẩn quốc tế. " +
-            "Nhiệm vụ của bạn là đánh giá câu tiếng Anh của thí sinh dựa trên ngữ cảnh thực tế của bức tranh và 2 từ khóa bắt buộc được cho.");
+            "Nhiệm vụ của bạn là đánh giá câu tiếng Anh của thí sinh dựa trên ngữ cảnh thực tế của bức tranh và 2 từ khóa bắt buộc được cho.";
 
         var userPrompt = $$$"""
             Bạn là giám khảo chấm thi ETS TOEIC Writing Part 1 (Write a Sentence Based on a Picture) chính thức.
@@ -59,30 +49,11 @@ public class PictureEvaluationService(
             Hãy đánh giá và xuất kết quả theo đúng cấu trúc schema JSON đã cung cấp. Tất cả nhận xét, giải thích và bản dịch đều viết bằng tiếng Việt.
             """;
 
-        chatHistory.AddUserMessage(userPrompt);
-
-        var executionSettings = settingsFactory.CreateSettings(typeof(PictureSentenceAiEvaluationDto), temperature: 0.1f);
-
-        PictureSentenceAiEvaluationDto? aiResult = null;
-
-        try
-        {
-            var response = await chatService.GetChatMessageContentAsync(
-                chatHistory,
-                executionSettings: executionSettings,
-                cancellationToken: cancellationToken);
-
-            var rawJson = response.Content?.Trim() ?? string.Empty;
-
-            if (!string.IsNullOrWhiteSpace(rawJson))
-            {
-                aiResult = JsonSerializer.Deserialize<PictureSentenceAiEvaluationDto>(rawJson, JsonOptions);
-            }
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Semantic Kernel gặp lỗi khi chấm điểm câu mô tả tranh {SentenceId}", request.SentenceId);
-        }
+        var aiResult = await aiEngine.EvaluateAsync<PictureSentenceAiEvaluationDto>(
+            systemMessage,
+            userPrompt,
+            temperature: 0.1f,
+            cancellationToken);
 
         aiResult ??= new PictureSentenceAiEvaluationDto
         {

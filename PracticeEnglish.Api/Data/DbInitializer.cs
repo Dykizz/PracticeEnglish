@@ -10,6 +10,7 @@ public static class DbInitializer
     {
         await SeedTopicsAndEssaysAsync(context);
         await SeedPicturePracticeSetsAsync(context);
+        await SeedEmailPracticesAsync(context);
     }
 
     private static async Task SeedTopicsAndEssaysAsync(AppDbContext context)
@@ -79,6 +80,43 @@ public static class DbInitializer
         }
 
         await context.PicturePracticeSets.AddRangeAsync(sets);
+        await context.SaveChangesAsync();
+    }
+
+    private static async Task SeedEmailPracticesAsync(AppDbContext context)
+    {
+        var candidatePaths = new[]
+        {
+            Path.Combine(AppContext.BaseDirectory, "Data", "SeedData", "email_practices_seed.json"),
+            Path.Combine(Directory.GetCurrentDirectory(), "Data", "SeedData", "email_practices_seed.json")
+        };
+
+        var filePath = candidatePaths.FirstOrDefault(File.Exists);
+        if (filePath == null)
+        {
+            return;
+        }
+
+        var json = await File.ReadAllTextAsync(filePath);
+        var options = new JsonSerializerOptions
+        {
+            PropertyNameCaseInsensitive = true
+        };
+
+        var emailPractices = JsonSerializer.Deserialize<List<EmailPractice>>(json, options);
+        if (emailPractices == null || emailPractices.Count == 0)
+        {
+            return;
+        }
+
+        if (await context.EmailPractices.AnyAsync())
+        {
+            var existingEmails = await context.EmailPractices.ToListAsync();
+            context.EmailPractices.RemoveRange(existingEmails);
+            await context.SaveChangesAsync();
+        }
+
+        await context.EmailPractices.AddRangeAsync(emailPractices);
         await context.SaveChangesAsync();
     }
 }

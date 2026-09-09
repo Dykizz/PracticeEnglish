@@ -17,6 +17,9 @@ public class AppDbContext : IdentityDbContext<AppUser>
     public DbSet<PicturePracticeSet> PicturePracticeSets => Set<PicturePracticeSet>();
     public DbSet<PictureSentence> PictureSentences => Set<PictureSentence>();
     public DbSet<UserPictureSetProgress> UserPictureSetProgresses => Set<UserPictureSetProgress>();
+    public DbSet<EmailPractice> EmailPractices => Set<EmailPractice>();
+    public DbSet<EmailPracticeSentence> EmailPracticeSentences => Set<EmailPracticeSentence>();
+    public DbSet<UserEmailPracticeProgress> UserEmailPracticeProgresses => Set<UserEmailPracticeProgress>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -100,6 +103,37 @@ public class AppDbContext : IdentityDbContext<AppUser>
             entity.HasOne(p => p.PracticeSet)
                   .WithMany(s => s.UserProgresses)
                   .HasForeignKey(p => p.PracticeSetId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<EmailPractice>(entity =>
+        {
+            entity.Property(e => e.Title).HasMaxLength(255).IsRequired();
+        });
+
+        builder.Entity<EmailPracticeSentence>(entity =>
+        {
+            entity.HasIndex(s => new { s.EmailPracticeId, s.OrderIndex }).IsUnique();
+            entity.HasOne(s => s.EmailPractice)
+                  .WithMany(e => e.Sentences)
+                  .HasForeignKey(s => s.EmailPracticeId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.OwnsMany(s => s.VocabularyHints, b => b.ToJson());
+            entity.OwnsMany(s => s.GrammarHints, b => b.ToJson());
+        });
+
+        builder.Entity<UserEmailPracticeProgress>(entity =>
+        {
+            entity.HasIndex(p => new { p.UserId, p.EmailPracticeId }).IsUnique();
+            entity.HasOne(p => p.User)
+                  .WithMany(u => u.EmailPracticeProgresses)
+                  .HasForeignKey(p => p.UserId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(p => p.EmailPractice)
+                  .WithMany(e => e.UserProgresses)
+                  .HasForeignKey(p => p.EmailPracticeId)
                   .OnDelete(DeleteBehavior.Cascade);
         });
     }

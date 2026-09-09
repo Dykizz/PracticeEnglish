@@ -1,4 +1,4 @@
-using PracticeEnglish.Api.DTOs.Essays;
+using PracticeEnglish.Api.DTOs.Sentences;
 
 namespace PracticeEnglish.Api.Interfaces;
 

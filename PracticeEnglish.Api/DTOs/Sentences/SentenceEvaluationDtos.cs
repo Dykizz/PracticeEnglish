@@ -1,45 +1,51 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 
-namespace PracticeEnglish.Api.DTOs.Essays;
+namespace PracticeEnglish.Api.DTOs.Sentences;
 
 public class EvaluateSentenceRequestDto
 {
     [Required(ErrorMessage = "Mã câu hỏi không được để trống.")]
     public Guid SentenceId { get; set; }
 
-    [Required(ErrorMessage = "Bản dịch của bạn không được để trống.")]
+    [Required(ErrorMessage = "Câu viết/dịch của bạn không được để trống.")]
     public required string UserTranslation { get; set; }
 }
 
-[Description("Kết quả chấm điểm và đánh giá chi tiết bản dịch câu tiếng Anh của học viên.")]
+[Description("Kết quả chấm điểm và đánh giá chi tiết câu tiếng Anh của học viên.")]
 public class SentenceEvaluationResultDto
 {
     [Description("Điểm số từ 0 đến 100 dựa trên độ chính xác ngữ pháp, ngữ nghĩa và độ tự nhiên so với câu gốc.")]
-    public int SimilarityScore { get; set; }
+    public int Score { get; set; }
 
-    [Description("True nếu bản dịch đạt yêu cầu (đúng ngữ pháp và sát nghĩa), ngược lại là false.")]
+    [Description("True nếu câu viết đạt yêu cầu (Score >= 60), ngược lại là false.")]
     public bool IsAcceptable { get; set; }
 
-    [Description("Bản dịch tiếng Anh gốc do học viên nhập vào.")]
+    [Description("Câu tiếng Anh do học viên nhập vào.")]
     public string UserTranslation { get; set; } = string.Empty;
 
     [Description("Đáp án tiếng Anh chuẩn tham khảo.")]
     public string SuggestedAnswer { get; set; } = string.Empty;
 
-    [Description("Các phương án dịch tiếng Anh chuẩn khác (nếu có).")]
+    [Description("Các phương án tiếng Anh chuẩn khác (nếu có).")]
     public List<string> AlternativeAnswers { get; set; } = [];
 
-    [Description("Phản hồi nhận xét chi tiết của giáo viên về bản dịch.")]
-    public EvaluationFeedbackDto Feedback { get; set; } = new();
+    [Description("Phản hồi nhận xét chi tiết của giáo viên về câu viết.")]
+    public SentenceEvaluationFeedbackDto Feedback { get; set; } = new();
 }
 
-[Description("Nội dung nhận xét, góp ý sửa lỗi chi tiết cho câu dịch của học viên.")]
-public class EvaluationFeedbackDto
+[Description("Nội dung nhận xét, góp ý sửa lỗi chi tiết cho câu viết của học viên.")]
+public class SentenceEvaluationFeedbackDto
 {
-    [Description("Nhận xét tổng quan ngắn gọn 1 câu bằng tiếng Việt về chất lượng bản dịch.")]
+    [Description("Nhận xét tổng quan ngắn gọn 1 câu bằng tiếng Việt về chất lượng câu viết.")]
     public string Overview { get; set; } = string.Empty;
+
+    [Description("Giải thích lý do cho điểm dựa trên tiêu chí đánh giá.")]
+    public string ScoreExplanation { get; set; } = string.Empty;
+
+    [Description("Đánh giá văn phong và sắc thái câu viết (học thuật hoặc công sở thương mại nếu có).")]
+    public string ToneAssessment { get; set; } = string.Empty;
 
     [Description("Danh sách tóm tắt các lỗi ngữ pháp phát hiện trong câu (nếu có).")]
     public List<string> GrammarErrors { get; set; } = [];
@@ -47,10 +53,13 @@ public class EvaluationFeedbackDto
     [Description("Danh sách gợi ý từ vựng hoặc collocation phù hợp hơn bằng tiếng Việt (nếu có).")]
     public List<string> VocabularySuggestions { get; set; } = [];
 
-    [Description("Câu viết lại tự nhiên, chuẩn mực nhất theo văn phong người bản xứ dựa trên ý dịch của học viên.")]
+    [Description("Câu viết lại tự nhiên, chuẩn mực nhất theo văn phong người bản xứ dựa trên ý của học viên.")]
     public string NaturalRephrase { get; set; } = string.Empty;
 
-    [Description("Danh sách các lỗi cụ thể xuất hiện trực tiếp trong bản dịch của học viên cần đánh dấu và sửa lỗi.")]
+    [Description("Bản dịch tiếng Việt chuẩn xác của câu naturalRephrase.")]
+    public string NaturalRephraseVietnamese { get; set; } = string.Empty;
+
+    [Description("Danh sách các lỗi cụ thể xuất hiện trực tiếp trong câu của học viên cần đánh dấu và sửa lỗi.")]
     public List<SentenceIssueDto> Issues { get; set; } = [];
 }
 

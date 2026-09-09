@@ -14,4 +14,5 @@ public class AppUser : IdentityUser
 
     public ICollection<UserEssayProgress> EssayProgresses { get; set; } = [];
     public ICollection<UserPictureSetProgress> PictureSetProgresses { get; set; } = [];
+    public ICollection<UserEmailPracticeProgress> EmailPracticeProgresses { get; set; } = [];
 }

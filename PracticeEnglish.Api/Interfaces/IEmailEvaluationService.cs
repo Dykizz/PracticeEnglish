@@ -9,4 +9,10 @@ public interface IEmailEvaluationService
         EvaluateSentenceRequestDto request,
         string userId,
         CancellationToken cancellationToken = default);
+
+    Task<WritingEvaluationResultDto> EvaluateFullWritingAsync(
+        Guid emailPracticeId,
+        EvaluateWritingRequestDto request,
+        string userId,
+        CancellationToken cancellationToken = default);
 }

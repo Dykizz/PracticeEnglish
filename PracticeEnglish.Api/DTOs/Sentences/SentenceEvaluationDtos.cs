@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 
@@ -93,4 +93,46 @@ public class SentenceIssueDto
 
     [Description("Giải thích ngắn gọn, dễ hiểu bằng tiếng Việt về lý do vì sao chỗ này sai và cách khắc phục.")]
     public string Explanation { get; set; } = string.Empty;
+}
+
+[Description("Yêu cầu chấm điểm toàn bộ bài viết (Email hoặc Essay).")]
+public class EvaluateWritingRequestDto
+{
+    [Required(ErrorMessage = "Nội dung bài viết không được để trống.")]
+    public required string UserContent { get; set; }
+}
+
+[Description("Kết quả chấm điểm và đánh giá toàn diện bài viết (Email/Essay) của học viên.")]
+public class WritingEvaluationResultDto
+{
+    [Description("Điểm số từ 0 đến 100 dựa trên độ chính xác ngữ pháp, từ vựng và sự mạch lạc.")]
+    public int Score { get; set; }
+
+    [Description("True nếu bài viết đạt yêu cầu (Score >= 60), ngược lại là false.")]
+    public bool IsAcceptable { get; set; }
+
+    [Description("Bản bài viết hoàn chỉnh do AI trau chuốt, nâng cấp theo văn phong bản xứ dựa trên bài của học viên.")]
+    public string FinalText { get; set; } = string.Empty;
+
+    [Description("Bản dịch tiếng Việt của FinalText.")]
+    public string FinalTextVietnamese { get; set; } = string.Empty;
+
+    [Description("Nhận xét và góp ý của giáo viên.")]
+    public WritingEvaluationFeedbackDto Feedback { get; set; } = new();
+}
+
+[Description("Nhận xét chi tiết cho toàn bộ bài viết.")]
+public class WritingEvaluationFeedbackDto
+{
+    [Description("Nhận xét tổng quan ngắn gọn bằng tiếng Việt.")]
+    public string Overview { get; set; } = string.Empty;
+
+    [Description("Nhận xét đánh giá việc hoàn thành yêu cầu đề bài hoặc luận điểm bài viết bằng tiếng Việt.")]
+    public string TaskResponseFeedback { get; set; } = string.Empty;
+
+    [Description("Định hướng ý tưởng và các tinh chỉnh chiến lược quan trọng bằng tiếng Việt.")]
+    public string StrategicSuggestions { get; set; } = string.Empty;
+
+    [Description("Danh sách tất cả các lỗi cụ thể trong bài viết của học viên kèm vị trí từ sai, từ sửa lại và giải thích.")]
+    public List<SentenceIssueDto> Issues { get; set; } = [];
 }

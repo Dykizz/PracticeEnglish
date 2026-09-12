@@ -9,4 +9,10 @@ public interface IEssayEvaluationService
         EvaluateSentenceRequestDto request,
         string userId,
         CancellationToken cancellationToken = default);
+
+    Task<WritingEvaluationResultDto> EvaluateFullWritingAsync(
+        Guid essayId,
+        EvaluateWritingRequestDto request,
+        string userId,
+        CancellationToken cancellationToken = default);
 }

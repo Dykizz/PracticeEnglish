@@ -47,4 +47,15 @@ public class EmailPracticesController(
         var result = await evaluationService.EvaluateSentenceAsync(id, request, CurrentUserId!, cancellationToken);
         return Ok(ApiResponse<SentenceEvaluationResultDto>.SuccessResult(result, "Đánh giá câu viết email thành công."));
     }
+
+    [Authorize]
+    [HttpPost("{id:guid}/evaluate-full")]
+    public async Task<ActionResult<ApiResponse<WritingEvaluationResultDto>>> EvaluateFullWriting(
+        Guid id,
+        [FromBody] EvaluateWritingRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        var result = await evaluationService.EvaluateFullWritingAsync(id, request, CurrentUserId!, cancellationToken);
+        return Ok(ApiResponse<WritingEvaluationResultDto>.SuccessResult(result, "Đánh giá toàn bộ bài viết email thành công."));
+    }
 }

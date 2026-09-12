@@ -52,3 +52,21 @@ export function useEvaluateEmailSentence() {
     },
   });
 }
+
+export function useEvaluateFullEmail() {
+  return useMutation({
+    mutationFn: ({
+      emailPracticeId,
+      payload,
+    }: {
+      emailPracticeId: string;
+      payload: { userContent: string };
+    }) => emailPracticeService.evaluateFullWriting(emailPracticeId, payload),
+    onError: (err: Error) => {
+      toast.error(
+        err.message ||
+          "Không thể kết nối đến máy chủ chấm email. Vui lòng thử lại sau."
+      );
+    },
+  });
+}

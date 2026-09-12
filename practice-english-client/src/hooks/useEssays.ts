@@ -47,3 +47,19 @@ export function useEvaluateSentence() {
     },
   });
 }
+
+export function useEvaluateFullEssay() {
+  return useMutation({
+    mutationFn: ({
+      essayId,
+      payload,
+    }: {
+      essayId: string;
+      payload: { userContent: string };
+    }) => essayService.evaluateFullWriting(essayId, payload),
+    onError: (err: Error) => {
+      toast.error(err.message || "Không thể kết nối đến máy chủ chấm bài. Vui lòng thử lại sau.");
+    },
+  });
+}
+

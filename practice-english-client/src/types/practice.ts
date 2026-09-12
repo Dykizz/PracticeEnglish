@@ -34,3 +34,23 @@ export interface SentenceEvaluationResult {
     issues?: SentenceIssue[];
   };
 }
+
+export interface WritingEvaluationFeedback {
+  overview?: string;
+  taskResponseFeedback?: string;
+  strategicSuggestions?: string;
+  issues: SentenceIssue[];
+}
+
+export interface WritingEvaluationResult {
+  score: number; // 0 - 100
+  isAcceptable: boolean;
+  finalText: string;
+  finalTextVietnamese: string;
+  feedback: WritingEvaluationFeedback;
+}
+
+export interface EvaluateWritingPayload {
+  userContent: string;
+}
+

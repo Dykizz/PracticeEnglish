@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, use } from "react";
+import { useState, useEffect, use } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { Lightbulb } from "lucide-react";
 import {
   useEssayDetail,
   useEvaluateSentence,
+  useEvaluateFullEssay,
   ESSAYS_QUERY_KEY,
 } from "@/hooks/useEssays";
 import { TOPICS_QUERY_KEY } from "@/hooks/useTopics";
@@ -12,8 +14,13 @@ import { usePracticeSession } from "@/hooks/usePracticeSession";
 import { EssayDetailSkeleton } from "@/components/essays/EssayDetailSkeleton";
 import { EssayDetailError } from "@/components/essays/EssayDetailError";
 import { PracticeHeader } from "@/components/essays/practice/PracticeHeader";
-import { PracticeCompletionModal } from "@/components/essays/practice/PracticeCompletionModal";
+import { PracticeCompletionModal } from "@/components/practice/PracticeCompletionModal";
 import { SentencePracticeWorkspace } from "@/components/practice/SentencePracticeWorkspace";
+import { FullWritingWorkspace } from "@/components/practice/FullWritingWorkspace";
+import {
+  PracticeModeTabs,
+  PracticeMode,
+} from "@/components/practice/PracticeModeTabs";
 
 export default function EssayPracticePage({
   params,
@@ -23,8 +30,11 @@ export default function EssayPracticePage({
   const { id } = use(params);
   const queryClient = useQueryClient();
 
+  const [mode, setMode] = useState<PracticeMode>("sentence");
+
   const { data: essay, isLoading, isError, refetch } = useEssayDetail(id);
-  const evaluateMutation = useEvaluateSentence();
+  const evaluateSentenceMutation = useEvaluateSentence();
+  const evaluateFullMutation = useEvaluateFullEssay();
 
   const session = usePracticeSession({
     sentences: essay?.sentences ?? [],
@@ -32,7 +42,7 @@ export default function EssayPracticePage({
     lastCompletedIndex: essay?.userProgress?.lastCompletedSentenceIndex,
     isCompleted: essay?.userProgress?.isCompleted,
     onEvaluate: (sentenceId, userTranslation) =>
-      evaluateMutation.mutateAsync({
+      evaluateSentenceMutation.mutateAsync({
         essayId: id,
         payload: { sentenceId, userTranslation },
       }),
@@ -59,7 +69,6 @@ export default function EssayPracticePage({
 
   return (
     <div className="max-w-6xl mx-auto space-y-6 pb-20">
-      {/* Khung tiêu đề & tiến độ bài luận */}
       <PracticeHeader
         essayId={essay.id}
         essayTitle={essay.title}
@@ -69,31 +78,72 @@ export default function EssayPracticePage({
         totalSentences={essay.totalSentences}
         completedCount={session.completedCount}
         onSelectSentence={session.handleSelectSentence}
+        isFullMode={mode === "full"}
       />
 
-      {/* Không gian luyện dịch câu & gợi ý từ vựng */}
-      <SentencePracticeWorkspace
-        currentSentence={session.currentSentence}
-        totalSentences={essay.totalSentences}
-        currentIndex={session.currentIndex}
-        inputText={session.inputText}
-        onInputChange={session.setInputText}
-        onSubmit={session.handleSubmit}
-        isSubmitting={session.isSubmitting}
-        evaluationResult={session.evaluationResult}
-        onRetry={session.handleRetry}
-        onNext={session.handleNext}
+      <PracticeModeTabs
+        mode={mode}
+        onModeChange={setMode}
+        sentenceLabel="Luyện dịch từng câu"
+        fullLabel="Tự viết bài luận"
+        sentenceDescription="Chế độ luyện dịch từng câu có gợi ý chi tiết"
+        fullDescription="Chế độ tự do viết toàn bộ bài luận và AI chấm điểm"
       />
 
-      {/* Hộp thoại chúc mừng khi hoàn thành toàn bài */}
-      {session.showCompletionModal && (
-        <PracticeCompletionModal
-          essayId={essay.id}
-          essayTitle={essay.title}
-          totalSentences={essay.totalSentences}
-          onRestart={session.handleRestart}
+      {mode === "sentence" ? (
+        <>
+          <SentencePracticeWorkspace
+            currentSentence={session.currentSentence}
+            totalSentences={essay.totalSentences}
+            currentIndex={session.currentIndex}
+            inputText={session.inputText}
+            onInputChange={session.setInputText}
+            onSubmit={session.handleSubmit}
+            isSubmitting={session.isSubmitting}
+            evaluationResult={session.evaluationResult}
+            onRetry={session.handleRetry}
+            onNext={session.handleNext}
+          />
+
+          {session.showCompletionModal && (
+            <PracticeCompletionModal
+              title={essay.title}
+              itemTypeLabel="bài luận"
+              detailHref={`/essays/${essay.id}`}
+              listHref="/essays"
+              totalSentences={essay.totalSentences}
+              onRestart={session.handleRestart}
+            />
+          )}
+        </>
+      ) : (
+        <FullWritingWorkspace
+          promptHeader={
+            <div className="space-y-2">
+              <span className="text-xs sm:text-sm font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
+                <Lightbulb className="size-4" />
+                <span>ĐỀ BÀI BÀI LUẬN ({essay.topicName})</span>
+              </span>
+              <p className="text-base sm:text-lg lg:text-xl font-bold text-foreground leading-relaxed">
+                {essay.englishPrompt}
+              </p>
+              {essay.vietnamesePrompt && (
+                <p className="text-sm sm:text-base text-muted-foreground leading-relaxed italic border-t border-border/30 pt-2">
+                  {essay.vietnamesePrompt}
+                </p>
+              )}
+            </div>
+          }
+          placeholder="Tự viết toàn bộ bài luận của bạn bằng tiếng Anh tại đây..."
+          onEvaluate={(userContent) =>
+            evaluateFullMutation.mutateAsync({
+              essayId: essay.id,
+              payload: { userContent },
+            })
+          }
         />
       )}
     </div>
   );
 }
+

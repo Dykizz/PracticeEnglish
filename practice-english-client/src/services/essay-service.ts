@@ -1,7 +1,11 @@
 import { apiClient } from "@/lib/api-client";
 import { ApiResponse, PagedResult } from "@/types/api";
 import { EssayDetailDto, EssayParams, EssaySummaryDto } from "@/types/essay";
-import { SentenceEvaluationResult } from "@/types/practice";
+import {
+  EvaluateWritingPayload,
+  SentenceEvaluationResult,
+  WritingEvaluationResult,
+} from "@/types/practice";
 
 export const essayService = {
   async getEssays(params?: EssayParams): Promise<PagedResult<EssaySummaryDto>> {
@@ -40,6 +44,21 @@ export const essayService = {
     if (!response.data.data) {
       throw new Error(
         response.data.message || "Không thể đánh giá câu trả lời.",
+      );
+    }
+    return response.data.data;
+  },
+
+  async evaluateFullWriting(
+    id: string,
+    payload: EvaluateWritingPayload,
+  ): Promise<WritingEvaluationResult> {
+    const response = await apiClient.post<
+      ApiResponse<WritingEvaluationResult>
+    >(`/essays/${id}/evaluate-full`, payload);
+    if (!response.data.data) {
+      throw new Error(
+        response.data.message || "Không thể đánh giá toàn bộ bài luận.",
       );
     }
     return response.data.data;

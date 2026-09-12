@@ -1,23 +1,37 @@
 "use client";
 
+import { ReactNode } from "react";
 import Link from "next/link";
-import { Trophy, ArrowLeft, RotateCcw, Mail } from "lucide-react";
+import { Trophy, ArrowLeft, RotateCcw, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
-interface EmailPracticeCompletionModalProps {
-  emailId: string;
-  emailTitle: string;
+interface PracticeCompletionModalProps {
+  title: string;
   totalSentences: number;
+  itemTypeLabel: string; // e.g. "bài luận" or "bài email"
+  detailHref: string;
+  listHref: string;
+  detailLabel?: string;
+  listLabel?: string;
+  detailIcon?: ReactNode;
   onRestart: () => void;
 }
 
-export function EmailPracticeCompletionModal({
-  emailId,
-  emailTitle,
+export function PracticeCompletionModal({
+  title,
   totalSentences,
+  itemTypeLabel,
+  detailHref,
+  listHref,
+  detailLabel,
+  listLabel,
+  detailIcon,
   onRestart,
-}: EmailPracticeCompletionModalProps) {
+}: PracticeCompletionModalProps) {
+  const finalDetailLabel = detailLabel ?? `Xem lại toàn ${itemTypeLabel}`;
+  const finalListLabel = listLabel ?? `Về danh sách ${itemTypeLabel}`;
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-xs animate-in fade-in-50">
       <Card className="max-w-md w-full rounded-3xl border-border/80 shadow-2xl p-6 sm:p-8 text-center space-y-6 bg-card">
@@ -31,22 +45,23 @@ export function EmailPracticeCompletionModal({
           </h2>
           <p className="text-muted-foreground text-sm leading-relaxed">
             Bạn đã xuất sắc hoàn thành toàn bộ{" "}
-            <strong className="text-foreground">{totalSentences} câu</strong> trong bài email:
+            <strong className="text-foreground">{totalSentences} câu</strong>{" "}
+            trong {itemTypeLabel}:
           </p>
           <p className="text-sm font-semibold text-primary italic">
-            &ldquo;{emailTitle}&rdquo;
+            &ldquo;{title}&rdquo;
           </p>
         </div>
 
         <div className="space-y-2.5 pt-2">
           <Button
-            render={<Link href={`/emails/${emailId}`} />}
+            render={<Link href={detailHref} />}
             variant="default"
             size="default"
             className="w-full gap-2 rounded-xl text-sm font-semibold h-11 shadow-sm"
           >
-            <Mail className="size-4" />
-            <span>Xem lại toàn bài email</span>
+            {detailIcon ?? <BookOpen className="size-4" />}
+            <span>{finalDetailLabel}</span>
           </Button>
 
           <Button
@@ -60,13 +75,13 @@ export function EmailPracticeCompletionModal({
           </Button>
 
           <Button
-            render={<Link href="/emails" />}
+            render={<Link href={listHref} />}
             variant="ghost"
             size="default"
             className="w-full gap-2 rounded-xl text-sm text-muted-foreground hover:text-foreground h-10"
           >
             <ArrowLeft className="size-4" />
-            <span>Về danh sách bài email</span>
+            <span>{finalListLabel}</span>
           </Button>
         </div>
       </Card>

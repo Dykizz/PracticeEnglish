@@ -6,7 +6,11 @@ import {
   EmailPracticeSummaryDto,
   EvaluateEmailSentencePayload,
 } from "@/types/email-practice";
-import { SentenceEvaluationResult } from "@/types/practice";
+import {
+  EvaluateWritingPayload,
+  SentenceEvaluationResult,
+  WritingEvaluationResult,
+} from "@/types/practice";
 
 export const emailPracticeService = {
   async getEmailPractices(
@@ -47,6 +51,21 @@ export const emailPracticeService = {
     if (!response.data.data) {
       throw new Error(
         response.data.message || "Không thể đánh giá câu viết email."
+      );
+    }
+    return response.data.data;
+  },
+
+  async evaluateFullWriting(
+    id: string,
+    payload: EvaluateWritingPayload
+  ): Promise<WritingEvaluationResult> {
+    const response = await apiClient.post<
+      ApiResponse<WritingEvaluationResult>
+    >(`/email-practices/${id}/evaluate-full`, payload);
+    if (!response.data.data) {
+      throw new Error(
+        response.data.message || "Không thể đánh giá toàn bộ bài viết email."
       );
     }
     return response.data.data;

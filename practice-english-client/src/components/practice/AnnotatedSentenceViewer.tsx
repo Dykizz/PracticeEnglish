@@ -10,6 +10,7 @@ interface AnnotatedSentenceViewerProps {
   text: string;
   issues?: SentenceIssue[];
   hideEmptyMessage?: boolean;
+  showOnlySelectedIssue?: boolean;
 }
 
 interface TextSegment {
@@ -30,6 +31,7 @@ export function AnnotatedSentenceViewer({
   text,
   issues = [],
   hideEmptyMessage = false,
+  showOnlySelectedIssue = false,
 }: AnnotatedSentenceViewerProps) {
   const [selectedIssueIndex, setSelectedIssueIndex] = useState<number | null>(
     null,
@@ -157,7 +159,7 @@ export function AnnotatedSentenceViewer({
 
   return (
     <div className="space-y-3">
-      <div className="text-base sm:text-lg font-medium text-foreground bg-muted/30 p-4 rounded-xl border border-border/60 leading-relaxed">
+      <div className="text-base sm:text-lg font-medium text-foreground bg-muted/30 p-4 sm:p-5 rounded-xl border border-border/60 leading-relaxed whitespace-pre-wrap">
         {segments.map((seg, idx) => {
           if (!seg.issue) {
             return <span key={idx}>{seg.text}</span>;
@@ -186,62 +188,107 @@ export function AnnotatedSentenceViewer({
         })}
       </div>
 
-      {/* Danh sách lỗi */}
+      {/* Danh sách lỗi: Nếu showOnlySelectedIssue = true thì chỉ hiển thị lỗi khi người dùng click vào từ gạch chân */}
       {issues.length > 0 ? (
-        <div className="space-y-2">
-          <div className="flex items-center justify-between px-0.5">
-            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              Điểm cần khắc phục ({issues.length}):
-            </span>
-            {selectedIssueIndex !== null && (
-              <button
-                onClick={() => setSelectedIssueIndex(null)}
-                className="text-xs font-medium text-muted-foreground hover:text-foreground cursor-pointer underline underline-offset-2"
-              >
-                Bỏ chọn
-              </button>
-            )}
-          </div>
-
-          <div className="grid grid-cols-1 gap-2">
-            {issues.map((issue, i) => {
-              const isSelected = selectedIssueIndex === i;
-
-              return (
-                <div
-                  key={i}
-                  onClick={() => setSelectedIssueIndex(isSelected ? null : i)}
-                  className={cn(
-                    "rounded-xl border p-3 space-y-1.5 transition-all cursor-pointer",
-                    isSelected
-                      ? "border-primary/50 bg-primary/5 ring-2 ring-primary/30 shadow-2xs"
-                      : "border-border/60 bg-card hover:bg-muted/40 hover:border-border",
-                  )}
+        showOnlySelectedIssue ? (
+          selectedIssueIndex !== null && issues[selectedIssueIndex] ? (
+            <div className="space-y-2 animate-in fade-in-50 duration-200">
+              <div className="flex items-center justify-between px-0.5">
+                <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  Chi tiết lỗi đã chọn ({selectedIssueIndex + 1}/{issues.length}):
+                </span>
+                <button
+                  onClick={() => setSelectedIssueIndex(null)}
+                  className="text-xs font-medium text-muted-foreground hover:text-foreground cursor-pointer underline underline-offset-2"
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 text-sm font-semibold">
-                      <span className="line-through text-destructive bg-destructive/10 px-2 py-0.5 rounded">
-                        {issue.originalText}
-                      </span>
-                      <ArrowRight className="size-3.5 text-muted-foreground shrink-0" />
-                      <span className="text-emerald-700 dark:text-emerald-400 bg-emerald-500/15 px-2 py-0.5 rounded font-bold">
-                        {issue.correction}
-                      </span>
+                  Đóng chi tiết
+                </button>
+              </div>
+
+              {(() => {
+                const issue = issues[selectedIssueIndex];
+                return (
+                  <div className="rounded-xl border border-primary/50 bg-primary/5 p-4 space-y-2 ring-2 ring-primary/30 shadow-2xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 text-base font-semibold">
+                        <span className="line-through text-destructive bg-destructive/10 px-2.5 py-0.5 rounded">
+                          {issue.originalText}
+                        </span>
+                        <ArrowRight className="size-4 text-muted-foreground shrink-0" />
+                        <span className="text-emerald-700 dark:text-emerald-400 bg-emerald-500/15 px-2.5 py-0.5 rounded font-bold">
+                          {issue.correction}
+                        </span>
+                      </div>
+                      {getTypeBadge(issue.type)}
                     </div>
-                    {getTypeBadge(issue.type)}
+                    <p className="text-foreground/90 leading-relaxed text-sm">
+                      {issue.explanation}
+                    </p>
                   </div>
-                  <p className="text-muted-foreground leading-relaxed text-xs sm:text-sm">
-                    {issue.explanation}
-                  </p>
-                </div>
-              );
-            })}
+                );
+              })()}
+            </div>
+          ) : (
+            <p className="text-xs text-muted-foreground italic px-1">
+              * Nhấp vào bất kỳ từ nào được gạch chân ở trên để xem chi tiết lỗi và cách sửa.
+            </p>
+          )
+        ) : (
+          <div className="space-y-2">
+            <div className="flex items-center justify-between px-0.5">
+              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                Điểm cần khắc phục ({issues.length}):
+              </span>
+              {selectedIssueIndex !== null && (
+                <button
+                  onClick={() => setSelectedIssueIndex(null)}
+                  className="text-xs font-medium text-muted-foreground hover:text-foreground cursor-pointer underline underline-offset-2"
+                >
+                  Bỏ chọn
+                </button>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 gap-2">
+              {issues.map((issue, i) => {
+                const isSelected = selectedIssueIndex === i;
+
+                return (
+                  <div
+                    key={i}
+                    onClick={() => setSelectedIssueIndex(isSelected ? null : i)}
+                    className={cn(
+                      "rounded-xl border p-3 space-y-1.5 transition-all cursor-pointer",
+                      isSelected
+                        ? "border-primary/50 bg-primary/5 ring-2 ring-primary/30 shadow-2xs"
+                        : "border-border/60 bg-card hover:bg-muted/40 hover:border-border",
+                    )}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 text-sm font-semibold">
+                        <span className="line-through text-destructive bg-destructive/10 px-2 py-0.5 rounded">
+                          {issue.originalText}
+                        </span>
+                        <ArrowRight className="size-3.5 text-muted-foreground shrink-0" />
+                        <span className="text-emerald-700 dark:text-emerald-400 bg-emerald-500/15 px-2 py-0.5 rounded font-bold">
+                          {issue.correction}
+                        </span>
+                      </div>
+                      {getTypeBadge(issue.type)}
+                    </div>
+                    <p className="text-muted-foreground leading-relaxed text-xs sm:text-sm">
+                      {issue.explanation}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
           </div>
-        </div>
+        )
       ) : !hideEmptyMessage ? (
         <div className="flex items-center gap-2 text-sm font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 p-3 rounded-xl border border-emerald-500/20">
           <CheckCircle2 className="size-4 shrink-0" />
-          <span>Bản dịch không có lỗi ngữ pháp hoặc chính tả đáng chú ý.</span>
+          <span>Bài viết không có lỗi ngữ pháp hoặc chính tả đáng chú ý.</span>
         </div>
       ) : null}
     </div>

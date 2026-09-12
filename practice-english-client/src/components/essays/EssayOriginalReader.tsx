@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import { Columns2, Sparkles } from "lucide-react";
@@ -17,10 +17,8 @@ export function EssayOriginalReader({
   essay,
   onSwitchToStudy,
 }: EssayOriginalReaderProps) {
-  // Chế độ hiển thị văn bản: song ngữ, chỉ tiếng Anh hoặc chỉ tiếng Việt
   const [viewMode, setViewMode] = useState<OriginalViewMode>("bilingual");
 
-  // Phân chia bài viết thành các đoạn văn dựa trên 2 dấu xuống dòng (\n\n)
   const englishParagraphs = essay.fullEnglishEssay
     ? essay.fullEnglishEssay.split(/\n\s*\n/).filter(Boolean)
     : [];
@@ -30,7 +28,6 @@ export function EssayOriginalReader({
 
   return (
     <div className="space-y-6">
-      {/* Thanh công cụ tùy chọn chế độ hiển thị */}
       <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-card border border-border/60 shadow-xs">
         <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           Đọc văn bản bài luận hoàn chỉnh
@@ -68,10 +65,8 @@ export function EssayOriginalReader({
         </div>
       </div>
 
-      {/* Khung hiển thị nội dung bài luận */}
       <Card className="rounded-2xl border-border/70 shadow-xs p-6 md:p-10 bg-card">
         <div className="max-w-5xl mx-auto space-y-8">
-          {/* Thông tin đầu mục */}
           <div className="flex items-center justify-between border-b border-border/60 pb-4 text-xs text-muted-foreground">
             <span className="font-semibold uppercase tracking-wider text-primary">
               Văn bản bài luận gốc
@@ -81,7 +76,6 @@ export function EssayOriginalReader({
             </span>
           </div>
 
-          {/* 1. Chế độ đọc song ngữ theo từng đoạn */}
           {viewMode === "bilingual" && (
             <div className="space-y-8">
               {englishParagraphs.map((enParagraph, pIdx) => {
@@ -91,11 +85,9 @@ export function EssayOriginalReader({
                     key={pIdx}
                     className="space-y-3 p-5 rounded-2xl bg-muted/20 border border-border/50 hover:border-primary/30 transition-colors"
                   >
-                    {/* Đoạn văn tiếng Anh */}
                     <p className="text-base sm:text-lg font-medium text-foreground leading-loose">
                       {enParagraph}
                     </p>
-                    {/* Đoạn văn tiếng Việt */}
                     {viParagraph && (
                       <p className="text-base text-muted-foreground leading-relaxed pt-3 border-t border-border/40 font-normal">
                         {viParagraph}
@@ -107,7 +99,6 @@ export function EssayOriginalReader({
             </div>
           )}
 
-          {/* 2. Chế độ chỉ đọc tiếng Anh */}
           {viewMode === "english" && (
             <div className="space-y-6">
               {englishParagraphs.map((enParagraph, pIdx) => (
@@ -121,7 +112,6 @@ export function EssayOriginalReader({
             </div>
           )}
 
-          {/* 3. Chế độ chỉ đọc tiếng Việt */}
           {viewMode === "vietnamese" && (
             <div className="space-y-6">
               {vietnameseParagraphs.map((viParagraph, pIdx) => (
@@ -135,7 +125,6 @@ export function EssayOriginalReader({
             </div>
           )}
 
-          {/* Nút gợi ý chuyển sang phân tích câu chi tiết */}
           <div className="pt-6 border-t border-border/60 flex flex-col sm:flex-row items-center justify-between gap-4">
             <p className="text-xs text-muted-foreground text-center sm:text-left">
               Đã nắm được ý chính của bài luận? Chuyển sang chế độ phân tích để

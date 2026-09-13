@@ -22,19 +22,23 @@ import { BilingualParagraphViewer } from "@/components/practice/BilingualParagra
 interface FullWritingResultCardProps {
   result: WritingEvaluationResult;
   userContent: string;
-  onRetry: () => void;
+  onRetry?: () => void;
+  retryLabel?: string;
+  retryIcon?: React.ReactNode;
 }
 
 export function FullWritingResultCard({
   result,
   userContent,
   onRetry,
+  retryLabel = "Viết lại bài khác",
+  retryIcon,
 }: FullWritingResultCardProps) {
   const [showVietnamesePolish, setShowVietnamesePolish] = useState(false);
   const [activeTab, setActiveTab] = useState<"feedback" | "polish">("feedback");
 
   const isHigh = result.score >= 80;
-  const isAcceptable = result.isAcceptable || result.score >= 60;
+  const isAcceptable = result.isAcceptable;
 
   return (
     <Card className="rounded-2xl border-border/80 pt-0 shadow-md overflow-hidden animate-in fade-in-50 duration-300">
@@ -91,15 +95,17 @@ export function FullWritingResultCard({
             </div>
           </div>
 
-          <Button
-            onClick={onRetry}
-            variant="outline"
-            size="sm"
-            className="rounded-xl gap-1.5 cursor-pointer hover:bg-background"
-          >
-            <RotateCcw className="size-3.5" />
-            <span>Viết lại bài khác</span>
-          </Button>
+          {onRetry && (
+            <Button
+              onClick={onRetry}
+              variant="outline"
+              size="sm"
+              className="rounded-xl gap-1.5 cursor-pointer hover:bg-background shadow-2xs"
+            >
+              {retryIcon ?? <RotateCcw className="size-3.5" />}
+              <span>{retryLabel}</span>
+            </Button>
+          )}
         </div>
       </CardHeader>
 

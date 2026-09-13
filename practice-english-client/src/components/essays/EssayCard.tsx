@@ -25,7 +25,6 @@ export function EssayCard({ essay, topicName }: EssayCardProps) {
 
   return (
     <Card className="group flex flex-col justify-between transition-all duration-200 hover:border-primary/40 hover:shadow-md rounded-2xl bg-card border-border/70">
-      {/* Phần đầu thẻ: Chủ đề & Tiến độ */}
       <CardHeader className="space-y-2.5 pb-2">
         <div className="flex items-center justify-between gap-2">
           {topicName ? (
@@ -70,13 +69,11 @@ export function EssayCard({ essay, topicName }: EssayCardProps) {
           )}
         </div>
 
-        {/* Tiêu đề bài viết */}
         <CardTitle className="line-clamp-2 text-base sm:text-lg font-bold tracking-tight transition-colors group-hover:text-primary leading-snug">
           <Link href={`/essays/${essay.id}`}>{essay.title}</Link>
         </CardTitle>
       </CardHeader>
 
-      {/* Thân thẻ: Đề bài tóm tắt & tiến độ */}
       <CardContent className="pt-0 pb-4 space-y-3">
         <p className="line-clamp-3 text-sm text-muted-foreground leading-relaxed">
           {essay.vietnamesePrompt}
@@ -90,7 +87,6 @@ export function EssayCard({ essay, topicName }: EssayCardProps) {
         />
       </CardContent>
 
-      {/* Chân thẻ: Các nút điều hướng */}
       <CardFooter className="border-t border-border/50 pt-3.5 grid grid-cols-2 gap-2.5">
         <Button
           render={<Link href={`/essays/${essay.id}`} />}
@@ -125,7 +121,6 @@ export function EssayCard({ essay, topicName }: EssayCardProps) {
 export function EssayCardSkeleton() {
   return (
     <Card className="flex flex-col justify-between rounded-2xl border-border/70 animate-pulse">
-      {/* Khung xương: Phần đầu thẻ */}
       <CardHeader className="space-y-2.5 pb-2">
         <div className="flex justify-between items-center">
           <Skeleton className="h-5 w-24 rounded-md" />
@@ -134,7 +129,6 @@ export function EssayCardSkeleton() {
         <Skeleton className="h-6 w-4/5 rounded-md" />
       </CardHeader>
 
-      {/* Khung xương: Thân thẻ */}
       <CardContent className="space-y-2 pt-0 pb-4">
         <Skeleton className="h-4 w-full rounded-md" />
         <Skeleton className="h-4 w-5/6 rounded-md" />
@@ -147,7 +141,6 @@ export function EssayCardSkeleton() {
         </div>
       </CardContent>
 
-      {/* Khung xương: Chân thẻ */}
       <CardFooter className="border-t border-border/50 pt-3.5 grid grid-cols-2 gap-2.5">
         <Skeleton className="h-9 sm:h-10 w-full rounded-xl" />
         <Skeleton className="h-9 sm:h-10 w-full rounded-xl" />

@@ -56,8 +56,6 @@ export interface PictureSampleAnswerItem {
 export interface PictureEvaluationFeedback {
   overview: string;
   scoreExplanation?: string;
-  grammarErrors: string[];
-  vocabularySuggestions: string[];
   naturalRephrase: string;
   naturalRephraseVietnamese: string;
   issues: SentenceIssue[];

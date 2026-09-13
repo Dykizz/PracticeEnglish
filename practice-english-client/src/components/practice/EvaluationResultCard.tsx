@@ -8,6 +8,8 @@ import {
   RotateCcw,
   Sparkles,
   ChevronDown,
+  Copy,
+  Check,
 } from "lucide-react";
 import { SentenceEvaluationResult } from "@/types/practice";
 import { Button } from "@/components/ui/button";
@@ -30,20 +32,22 @@ export function EvaluationResultCard({
   isLastSentence = false,
 }: EvaluationResultCardProps) {
   const [showAlternatives, setShowAlternatives] = useState(false);
+  const [copiedKey, setCopiedKey] = useState<"suggested" | "correction" | null>(
+    null,
+  );
 
-  const isPerfect = result.isExactMatch || result.score === 100;
+  const handleCopy = (text: string, key: "suggested" | "correction") => {
+    navigator.clipboard.writeText(text);
+    setCopiedKey(key);
+    setTimeout(() => setCopiedKey(null), 2000);
+  };
+
+  const isPerfect = result.score === 100;
   const isGood = result.isAcceptable || result.score >= 80;
 
   const hasIssues = result.feedback.issues && result.feedback.issues.length > 0;
-  const showFallbackGrammarErrors =
-    !hasIssues &&
-    result.feedback.grammarErrors &&
-    result.feedback.grammarErrors.length > 0;
-
-  const hasDistinctRephrase =
-    result.feedback.naturalRephrase &&
-    result.feedback.naturalRephrase.trim().toLowerCase() !==
-      result.suggestedAnswer.trim().toLowerCase();
+  const correctedSentence = result.feedback.correctedSentence;
+  const showCorrection = hasIssues && !!correctedSentence;
 
   const hasAlternatives =
     result.alternativeAnswers && result.alternativeAnswers.length > 0;
@@ -105,43 +109,66 @@ export function EvaluationResultCard({
           />
         </div>
 
-        <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 sm:p-5 space-y-3">
-          <span className="text-xs sm:text-sm font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
-            <Sparkles className="size-4" />
-            Đáp án chuẩn:
-          </span>
-
-          <p className="text-base sm:text-lg font-semibold text-foreground leading-relaxed select-none">
-            {result.suggestedAnswer}
-          </p>
-
-          {hasDistinctRephrase && (
-            <div className="pt-2.5 border-t border-primary/15 flex flex-col sm:flex-row sm:items-baseline gap-2 text-sm">
-              <Badge
-                variant="outline"
-                className="w-fit text-xs font-semibold text-emerald-700 dark:text-emerald-400 border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 rounded"
-              >
-                Gợi ý bản ngữ
-              </Badge>
-              <span className="text-muted-foreground italic text-sm sm:text-base select-none">
-                &quot;{result.feedback.naturalRephrase}&ldquo;
+        <div className="rounded-xl border border-primary/20 bg-primary/5 p-3.5 sm:p-4 space-y-3">
+          {/* Row 1: Đáp án chuẩn */}
+          <div className="space-y-1">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
+                <Sparkles className="size-3.5" />
+                Đáp án chuẩn:
               </span>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => handleCopy(result.suggestedAnswer, "suggested")}
+                className="size-6 p-0 rounded-md text-muted-foreground hover:text-foreground hover:bg-primary/10 cursor-pointer"
+                title="Sao chép đáp án chuẩn"
+              >
+                {copiedKey === "suggested" ? (
+                  <Check className="size-3 text-emerald-600 dark:text-emerald-400" />
+                ) : (
+                  <Copy className="size-3" />
+                )}
+              </Button>
+            </div>
+
+            <p className="text-sm sm:text-base font-semibold text-foreground leading-relaxed">
+              {result.suggestedAnswer}
+            </p>
+          </div>
+
+          {/* Row 2: Bản chỉnh sửa nếu có lỗi */}
+          {showCorrection && (
+            <div className="pt-2.5 border-t border-primary/15 space-y-1">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+                  <CheckCircle2 className="size-3.5" />
+                  Bản chỉnh sửa:
+                </span>
+
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() =>
+                    handleCopy(correctedSentence!, "correction")
+                  }
+                  className="size-6 p-0 rounded-md text-muted-foreground hover:text-foreground hover:bg-emerald-500/10 cursor-pointer"
+                  title="Sao chép bản chỉnh sửa"
+                >
+                  {copiedKey === "correction" ? (
+                    <Check className="size-3 text-emerald-600 dark:text-emerald-400" />
+                  ) : (
+                    <Copy className="size-3" />
+                  )}
+                </Button>
+              </div>
+
+              <p className="text-sm sm:text-base font-medium text-foreground leading-relaxed">
+                {correctedSentence}
+              </p>
             </div>
           )}
         </div>
-
-        {showFallbackGrammarErrors && (
-          <div className="p-3.5 rounded-xl bg-destructive/10 border border-destructive/20 text-sm text-destructive space-y-1.5">
-            <span className="font-bold flex items-center gap-1.5">
-              <AlertCircle className="size-4" /> Lưu ý ngữ pháp:
-            </span>
-            <ul className="list-disc pl-5 space-y-1">
-              {result.feedback.grammarErrors!.map((err, i) => (
-                <li key={i}>{err}</li>
-              ))}
-            </ul>
-          </div>
-        )}
 
         {hasAlternatives && (
           <div className="pt-1">
@@ -163,7 +190,7 @@ export function EvaluationResultCard({
             </button>
 
             {showAlternatives && (
-              <ul className="mt-2.5 list-disc pl-5 space-y-1.5 text-sm text-muted-foreground animate-in fade-in-50 duration-200 select-none">
+              <ul className="mt-2.5 list-disc pl-5 space-y-1.5 text-sm text-muted-foreground animate-in fade-in-50 duration-200">
                 {result.alternativeAnswers!.map((alt, i) => (
                   <li key={i} className="leading-relaxed">
                     {alt}

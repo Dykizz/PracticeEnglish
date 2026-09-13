@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -19,12 +19,10 @@ interface EssayHeaderProps {
 }
 
 export function EssayHeader({ essay }: EssayHeaderProps) {
-  // Trạng thái thu gọn / mở rộng khối đề bài
   const [showPrompt, setShowPrompt] = useState(true);
 
   return (
     <div className="space-y-4">
-      {/* Thanh điều hướng quay lại và thông tin chủ đề */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Button
           render={<Link href="/essays" />}
@@ -55,7 +53,6 @@ export function EssayHeader({ essay }: EssayHeaderProps) {
         </div>
       </div>
 
-      {/* Thẻ hiển thị tiêu đề và đề bài song ngữ */}
       <Card className="rounded-2xl border-border/70 shadow-xs overflow-hidden">
         <CardHeader className="pb-3 space-y-2">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -72,7 +69,6 @@ export function EssayHeader({ essay }: EssayHeaderProps) {
             </Button>
           </div>
 
-          {/* Nút bật/tắt hiển thị đề bài chi tiết */}
           <button
             onClick={() => setShowPrompt(!showPrompt)}
             className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors pt-1 cursor-pointer w-fit"
@@ -86,7 +82,6 @@ export function EssayHeader({ essay }: EssayHeaderProps) {
           </button>
         </CardHeader>
 
-        {/* Khối nội dung đề bài tiếng Anh và tiếng Việt */}
         {showPrompt && (
           <CardContent className="pt-0 space-y-2.5">
             <div className="rounded-xl bg-muted/40 p-4 space-y-2 border border-border/40">

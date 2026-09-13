@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState, use } from "react";
 import { FileText, Sparkles } from "lucide-react";
@@ -7,8 +7,8 @@ import { EssayHeader } from "@/components/essays/EssayHeader";
 import { EssayOriginalReader } from "@/components/essays/EssayOriginalReader";
 import { EssaySentenceBreakdown } from "@/components/essays/EssaySentenceBreakdown";
 import { EssayInsightSidebar } from "@/components/essays/EssayInsightSidebar";
-import { EssayDetailSkeleton } from "@/components/essays/EssayDetailSkeleton";
-import { EssayDetailError } from "@/components/essays/EssayDetailError";
+import { DetailSkeleton } from "@/components/common/DetailSkeleton";
+import { DetailErrorState } from "@/components/common/DetailErrorState";
 
 type MainTab = "original" | "study";
 
@@ -27,12 +27,20 @@ export default function EssayDetailPage({
 
   // Trạng thái đang tải dữ liệu
   if (isLoading) {
-    return <EssayDetailSkeleton />;
+    return <DetailSkeleton />;
   }
 
   // Trạng thái gặp lỗi hoặc không tìm thấy bài viết
   if (isError || !essay) {
-    return <EssayDetailError onRetry={() => refetch()} />;
+    return (
+      <DetailErrorState
+        title="Không tìm thấy bài viết"
+        message="Bài viết không tồn tại hoặc đã bị xóa. Vui lòng kiểm tra lại đường dẫn."
+        backHref="/essays"
+        backLabel="Danh sách bài luận"
+        onRetry={() => refetch()}
+      />
+    );
   }
 
   // Lấy câu đang được chọn, mặc định là câu đầu tiên nếu chưa chọn

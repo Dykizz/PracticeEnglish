@@ -1,27 +1,19 @@
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { Search, BookOpen } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EssayCard, EssayCardSkeleton } from "@/components/essays/EssayCard";
-import { EssayPagination } from "@/components/essays/EssayPagination";
+import { PaginationControl } from "@/components/common/PaginationControl";
 import { useTopics } from "@/hooks/useTopics";
 import { useEssays } from "@/hooks/useEssays";
+import { useDebouncedSearch } from "@/hooks/use-debounce";
 
 export default function EssaysPage() {
   const [selectedTopic, setSelectedTopic] = useState("all");
-  const [search, setSearch] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [pageNumber, setPageNumber] = useState(1);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedSearch(search);
-      setPageNumber(1);
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [search]);
+  const { search, setSearch, debouncedSearch, pageNumber, setPageNumber } =
+    useDebouncedSearch("", 300);
 
   const { data: topics = [], isPending: topicsLoading } = useTopics();
   const { data: essayData, isPending: essaysLoading } = useEssays({
@@ -55,7 +47,7 @@ export default function EssaysPage() {
         </p>
       </div>
 
-      {/* 2. Thanh tìm kiếm */}
+      {/* Thanh tìm kiếm */}
       <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
         <div className="relative flex-1 max-w-md">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
@@ -68,7 +60,7 @@ export default function EssaysPage() {
         </div>
       </div>
 
-      {/* 3. Danh mục chủ đề */}
+      {/* Danh mục chủ đề */}
       <div className="border-b border-border/60 overflow-x-auto pb-1.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
         <Tabs
           value={selectedTopic}
@@ -99,7 +91,7 @@ export default function EssaysPage() {
         </Tabs>
       </div>
 
-      {/* 4. Danh sách bài viết */}
+      {/* Danh sách bài viết */}
       {essaysLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {Array.from({ length: 6 }).map((_, index) => (
@@ -118,16 +110,15 @@ export default function EssaysPage() {
             ))}
           </div>
 
-          {/* 5. Phân trang */}
-          <EssayPagination
+          <PaginationControl
             pageNumber={pageNumber}
             totalPages={totalPages}
             totalItems={totalItems}
+            itemName="bài viết"
             onPageChange={(page) => setPageNumber(page)}
           />
         </div>
       ) : (
-        /* Trạng thái trống */
         <div className="py-16 text-center space-y-4 rounded-2xl border border-dashed border-border/80 bg-muted/20">
           <div className="mx-auto flex size-12 items-center justify-center rounded-xl bg-muted text-muted-foreground">
             <BookOpen className="size-6" />

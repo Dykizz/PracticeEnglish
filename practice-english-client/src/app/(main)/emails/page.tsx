@@ -1,24 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Search, Mail } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { EmailCard, EmailCardSkeleton } from "@/components/emails/EmailCard";
-import { EmailPagination } from "@/components/emails/EmailPagination";
+import { PaginationControl } from "@/components/common/PaginationControl";
 import { useEmailPractices } from "@/hooks/useEmailPractices";
+import { useDebouncedSearch } from "@/hooks/use-debounce";
 
 export default function EmailPracticesPage() {
-  const [search, setSearch] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [pageNumber, setPageNumber] = useState(1);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedSearch(search);
-      setPageNumber(1);
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [search]);
+  const { search, setSearch, debouncedSearch, pageNumber, setPageNumber } =
+    useDebouncedSearch("", 300);
 
   const { data: emailData, isPending: emailsLoading } = useEmailPractices({
     searchTerm: debouncedSearch.trim() || undefined,
@@ -70,10 +61,11 @@ export default function EmailPracticesPage() {
             ))}
           </div>
 
-          <EmailPagination
+          <PaginationControl
             pageNumber={pageNumber}
             totalPages={totalPages}
             totalItems={totalItems}
+            itemName="bài luyện email"
             onPageChange={(page) => setPageNumber(page)}
           />
         </div>

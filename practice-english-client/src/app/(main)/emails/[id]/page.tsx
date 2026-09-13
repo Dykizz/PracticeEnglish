@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState, use } from "react";
 import { FileText, Sparkles } from "lucide-react";
@@ -7,8 +7,8 @@ import { EmailHeader } from "@/components/emails/EmailHeader";
 import { EmailOriginalReader } from "@/components/emails/EmailOriginalReader";
 import { EmailSentenceBreakdown } from "@/components/emails/EmailSentenceBreakdown";
 import { EmailInsightSidebar } from "@/components/emails/EmailInsightSidebar";
-import { EmailDetailSkeleton } from "@/components/emails/EmailDetailSkeleton";
-import { EmailDetailError } from "@/components/emails/EmailDetailError";
+import { DetailSkeleton } from "@/components/common/DetailSkeleton";
+import { DetailErrorState } from "@/components/common/DetailErrorState";
 
 type MainTab = "original" | "study";
 
@@ -26,11 +26,19 @@ export default function EmailDetailPage({
   const [selectedSentenceIndex, setSelectedSentenceIndex] = useState<number>(1);
 
   if (isLoading) {
-    return <EmailDetailSkeleton />;
+    return <DetailSkeleton />;
   }
 
   if (isError || !email) {
-    return <EmailDetailError onRetry={() => refetch()} />;
+    return (
+      <DetailErrorState
+        title="Không tìm thấy bài luyện email"
+        message="Bài luyện email không tồn tại hoặc đã bị xóa. Vui lòng kiểm tra lại đường dẫn."
+        backHref="/emails"
+        backLabel="Danh sách bài luyện email"
+        onRetry={() => refetch()}
+      />
+    );
   }
 
   const selectedSentence =

@@ -15,7 +15,7 @@ import { PicturePracticeHeader } from "@/components/picture-practice/PicturePrac
 import { PicturePromptCard } from "@/components/picture-practice/PicturePromptCard";
 import { PictureSentenceInput } from "@/components/picture-practice/PictureSentenceInput";
 import { PictureEvaluationResultCard } from "@/components/picture-practice/PictureEvaluationResultCard";
-import { PicturePracticeCompletionModal } from "@/components/picture-practice/PicturePracticeCompletionModal";
+import { PracticeCompletionModal } from "@/components/practice/PracticeCompletionModal";
 import { PictureTipsCard } from "@/components/picture-practice/PictureTipsCard";
 import { PictureSentenceEvaluationResult } from "@/types/picture-practice";
 
@@ -202,9 +202,12 @@ export default function PicturePracticeDetailPage({
 
       {/* Modal hoàn thành toàn bộ bài tập */}
       {showCompletionModal && (
-        <PicturePracticeCompletionModal
+        <PracticeCompletionModal
           title={set.title}
-          totalQuestions={set.totalQuestions}
+          totalSentences={set.totalQuestions}
+          itemTypeLabel="bộ đề"
+          listHref="/picture-practice"
+          listLabel="Về danh sách bộ đề"
           onRestart={() => {
             setShowCompletionModal(false);
             handleSelectSentence(1);

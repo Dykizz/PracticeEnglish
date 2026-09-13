@@ -5,6 +5,7 @@ import { Columns2, Sparkles } from "lucide-react";
 import { EssayDetailDto } from "@/types/essay";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { BilingualParagraphViewer } from "@/components/practice/BilingualParagraphViewer";
 
 type OriginalViewMode = "bilingual" | "english" | "vietnamese";
 
@@ -77,26 +78,15 @@ export function EssayOriginalReader({
           </div>
 
           {viewMode === "bilingual" && (
-            <div className="space-y-8">
-              {englishParagraphs.map((enParagraph, pIdx) => {
-                const viParagraph = vietnameseParagraphs[pIdx] || "";
-                return (
-                  <div
-                    key={pIdx}
-                    className="space-y-3 p-5 rounded-2xl bg-muted/20 border border-border/50 hover:border-primary/30 transition-colors"
-                  >
-                    <p className="text-base sm:text-lg font-medium text-foreground leading-loose">
-                      {enParagraph}
-                    </p>
-                    {viParagraph && (
-                      <p className="text-base text-muted-foreground leading-relaxed pt-3 border-t border-border/40 font-normal">
-                        {viParagraph}
-                      </p>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
+            <BilingualParagraphViewer
+              englishText={essay.fullEnglishEssay}
+              vietnameseText={essay.fullVietnameseEssay}
+              showTranslation={true}
+              className="space-y-4"
+              paragraphClassName="space-y-2 p-5 rounded-2xl bg-muted/20 border border-border/50 hover:border-primary/30 transition-colors"
+              englishClassName="leading-loose"
+              vietnameseClassName="border-l-0 pl-0 pt-3 border-t border-border/40 not-italic font-normal"
+            />
           )}
 
           {viewMode === "english" && (

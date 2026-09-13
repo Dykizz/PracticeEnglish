@@ -40,3 +40,23 @@ export function formatRelativeTime(dateInput: string | Date | null | undefined):
   return `${diffInYears} năm trước`;
 }
 
+export function formatDate(dateInput: string | Date | null | undefined): string {
+  if (!dateInput) return "";
+
+  try {
+    const date = typeof dateInput === "string" ? new Date(dateInput) : dateInput;
+    if (isNaN(date.getTime())) return typeof dateInput === "string" ? dateInput : "";
+
+    return new Intl.DateTimeFormat("vi-VN", {
+      hour: "2-digit",
+      minute: "2-digit",
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+    }).format(date);
+  } catch {
+    return typeof dateInput === "string" ? dateInput : "";
+  }
+}
+
+

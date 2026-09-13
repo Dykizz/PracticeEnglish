@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { Search, Image as ImageIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -8,23 +8,15 @@ import {
   PictureSetCard,
   PictureSetCardSkeleton,
 } from "@/components/picture-practice/PictureSetCard";
-import { PictureSetPagination } from "@/components/picture-practice/PictureSetPagination";
+import { PaginationControl } from "@/components/common/PaginationControl";
 import { useTopics } from "@/hooks/useTopics";
 import { usePicturePracticeSets } from "@/hooks/usePicturePractice";
+import { useDebouncedSearch } from "@/hooks/use-debounce";
 
 export default function PicturePracticePage() {
   const [selectedTopic, setSelectedTopic] = useState("all");
-  const [search, setSearch] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [pageNumber, setPageNumber] = useState(1);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedSearch(search);
-      setPageNumber(1);
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [search]);
+  const { search, setSearch, debouncedSearch, pageNumber, setPageNumber } =
+    useDebouncedSearch("", 300);
 
   const { data: topics = [], isPending: topicsLoading } = useTopics();
   const { data: setData, isPending: setsLoading } = usePicturePracticeSets({
@@ -117,10 +109,11 @@ export default function PicturePracticePage() {
           </div>
 
           {/* Phân trang */}
-          <PictureSetPagination
+          <PaginationControl
             pageNumber={pageNumber}
             totalPages={totalPages}
             totalItems={totalItems}
+            itemName="bộ đề"
             onPageChange={(page) => setPageNumber(page)}
           />
         </div>

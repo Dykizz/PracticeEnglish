@@ -11,8 +11,8 @@ import {
 } from "@/hooks/useEssays";
 import { TOPICS_QUERY_KEY } from "@/hooks/useTopics";
 import { usePracticeSession } from "@/hooks/usePracticeSession";
-import { EssayDetailSkeleton } from "@/components/essays/EssayDetailSkeleton";
-import { EssayDetailError } from "@/components/essays/EssayDetailError";
+import { DetailSkeleton } from "@/components/common/DetailSkeleton";
+import { DetailErrorState } from "@/components/common/DetailErrorState";
 import { PracticeHeader } from "@/components/essays/practice/PracticeHeader";
 import { PracticeCompletionModal } from "@/components/practice/PracticeCompletionModal";
 import { SentencePracticeWorkspace } from "@/components/practice/SentencePracticeWorkspace";
@@ -60,11 +60,19 @@ export default function EssayPracticePage({
   }, [queryClient]);
 
   if (isLoading) {
-    return <EssayDetailSkeleton />;
+    return <DetailSkeleton />;
   }
 
   if (isError || !essay || !essay.sentences || essay.sentences.length === 0) {
-    return <EssayDetailError onRetry={() => refetch()} />;
+    return (
+      <DetailErrorState
+        title="Không tìm thấy bài viết"
+        message="Bài viết không tồn tại hoặc đã bị xóa. Vui lòng kiểm tra lại đường dẫn."
+        backHref="/essays"
+        backLabel="Danh sách bài luận"
+        onRetry={() => refetch()}
+      />
+    );
   }
 
   return (
@@ -135,6 +143,8 @@ export default function EssayPracticePage({
             </div>
           }
           placeholder="Tự viết toàn bộ bài luận của bạn bằng tiếng Anh tại đây..."
+          type="essay"
+          targetId={essay.id}
           onEvaluate={(userContent) =>
             evaluateFullMutation.mutateAsync({
               essayId: essay.id,

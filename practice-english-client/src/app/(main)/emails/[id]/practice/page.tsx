@@ -10,8 +10,8 @@ import {
   EMAIL_PRACTICES_QUERY_KEY,
 } from "@/hooks/useEmailPractices";
 import { usePracticeSession } from "@/hooks/usePracticeSession";
-import { EmailDetailSkeleton } from "@/components/emails/EmailDetailSkeleton";
-import { EmailDetailError } from "@/components/emails/EmailDetailError";
+import { DetailSkeleton } from "@/components/common/DetailSkeleton";
+import { DetailErrorState } from "@/components/common/DetailErrorState";
 import { EmailPracticeHeader } from "@/components/emails/practice/EmailPracticeHeader";
 import { PracticeCompletionModal } from "@/components/practice/PracticeCompletionModal";
 import { SentencePracticeWorkspace } from "@/components/practice/SentencePracticeWorkspace";
@@ -58,11 +58,19 @@ export default function EmailPracticePage({
   }, [queryClient]);
 
   if (isLoading) {
-    return <EmailDetailSkeleton />;
+    return <DetailSkeleton />;
   }
 
   if (isError || !email || !email.sentences || email.sentences.length === 0) {
-    return <EmailDetailError onRetry={() => refetch()} />;
+    return (
+      <DetailErrorState
+        title="Không tìm thấy bài luyện email"
+        message="Bài luyện email không tồn tại hoặc đã bị xóa. Vui lòng kiểm tra lại đường dẫn."
+        backHref="/emails"
+        backLabel="Danh sách bài luyện email"
+        onRetry={() => refetch()}
+      />
+    );
   }
 
   return (
@@ -129,6 +137,8 @@ export default function EmailPracticePage({
             </div>
           }
           placeholder="Tự viết toàn bộ thư phản hồi (email reply) của bạn bằng tiếng Anh tại đây..."
+          type="email"
+          targetId={email.id}
           onEvaluate={(userContent) =>
             evaluateFullMutation.mutateAsync({
               emailPracticeId: email.id,

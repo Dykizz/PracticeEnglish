@@ -17,7 +17,6 @@ export interface SentenceIssue {
 }
 
 export interface SentenceEvaluationResult {
-  isExactMatch?: boolean;
   isAcceptable: boolean;
   score: number; // 0 - 100
   userTranslation: string;
@@ -25,12 +24,7 @@ export interface SentenceEvaluationResult {
   alternativeAnswers: string[];
   feedback: {
     overview: string;
-    scoreExplanation?: string;
-    toneAssessment?: string;
-    grammarErrors?: string[];
-    vocabularySuggestions?: string[];
-    naturalRephrase?: string;
-    naturalRephraseVietnamese?: string;
+    correctedSentence?: string;
     issues?: SentenceIssue[];
   };
 }
@@ -52,5 +46,108 @@ export interface WritingEvaluationResult {
 
 export interface EvaluateWritingPayload {
   userContent: string;
+}
+
+export type WritingType = "essay" | "email";
+
+export interface EssaySubmissionParams {
+  pageNumber?: number;
+  pageSize?: number;
+  essayId?: string;
+}
+
+export interface EssaySubmissionSummary {
+  id: string;
+  essayId: string;
+  essayTitle: string;
+  topicName?: string | null;
+  score: number;
+  isAcceptable: boolean;
+  wordCount: number;
+  createdAt: string;
+}
+
+export interface EssaySubmissionDetail {
+  id: string;
+  essayId: string;
+  essayTitle: string;
+  topicName?: string | null;
+  userContent: string;
+  score: number;
+  isAcceptable: boolean;
+  wordCount: number;
+  feedback: WritingEvaluationFeedback;
+  finalText: string;
+  finalTextVietnamese?: string;
+  createdAt: string;
+}
+
+export interface EmailPracticeSubmissionParams {
+  pageNumber?: number;
+  pageSize?: number;
+  emailPracticeId?: string;
+}
+
+export interface EmailPracticeSubmissionSummary {
+  id: string;
+  emailPracticeId: string;
+  emailTitle: string;
+  sender: string;
+  recipient: string;
+  score: number;
+  isAcceptable: boolean;
+  wordCount: number;
+  createdAt: string;
+}
+
+export interface EmailPracticeSubmissionDetail {
+  id: string;
+  emailPracticeId: string;
+  emailTitle: string;
+  sender: string;
+  recipient: string;
+  userContent: string;
+  score: number;
+  isAcceptable: boolean;
+  wordCount: number;
+  feedback: WritingEvaluationFeedback;
+  finalText: string;
+  finalTextVietnamese?: string;
+  createdAt: string;
+}
+
+export interface WritingSubmissionParams {
+  pageNumber?: number;
+  pageSize?: number;
+  type?: WritingType;
+  targetId?: string;
+}
+
+export interface WritingSubmissionSummary {
+  id: string;
+  targetId: string;
+  targetTitle: string;
+  topicName?: string | null;
+  type: WritingType;
+  score: number;
+  isAcceptable: boolean;
+  wordCount: number;
+  createdAt: string;
+}
+
+export interface WritingSubmissionDetail {
+  id: string;
+  targetId: string;
+  targetTitle: string;
+  topicName?: string | null;
+  type: WritingType;
+  userContent: string;
+  score: number;
+  isAcceptable: boolean;
+  wordCount: number;
+  feedback: WritingEvaluationFeedback;
+  finalText: string;
+  finalTextVietnamese?: string;
+  createdAt: string;
 }
 

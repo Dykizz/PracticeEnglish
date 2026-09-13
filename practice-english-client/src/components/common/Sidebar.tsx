@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, PenLine, Image as ImageIcon, Mail } from "lucide-react";
+import { LayoutDashboard, PenLine, Image as ImageIcon, Mail, History } from "lucide-react";
 
 const navItems = [
   {
@@ -25,6 +25,11 @@ const navItems = [
     title: "Miêu tả tranh",
     href: "/picture-practice",
     icon: ImageIcon,
+  },
+  {
+    title: "Lịch sử bài viết",
+    href: "/history",
+    icon: History,
   },
 ];
 

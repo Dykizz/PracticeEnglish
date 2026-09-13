@@ -12,4 +12,8 @@ public interface IEssayRepository
     Task<EssaySentence?> GetSentenceByIdAsync(Guid sentenceId, CancellationToken cancellationToken = default);
     Task<UserEssayProgress?> GetUserProgressAsync(string userId, Guid essayId);
     Task UpdateSentenceProgressAsync(string userId, Guid essayId, int sentenceOrderIndex, CancellationToken cancellationToken = default);
+
+    Task<PagedResult<EssaySubmissionSummaryDto>> GetSubmissionsAsync(string userId, EssaySubmissionParams queryParams, CancellationToken cancellationToken = default);
+    Task<EssaySubmissionDetailDto?> GetSubmissionDetailAsync(string userId, Guid submissionId, CancellationToken cancellationToken = default);
+    Task AddSubmissionAsync(EssaySubmission submission, CancellationToken cancellationToken = default);
 }

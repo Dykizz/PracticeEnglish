@@ -1,4 +1,5 @@
 using PracticeEnglish.Api.DTOs.Sentences;
+using PracticeEnglish.Api.Entities;
 using PracticeEnglish.Api.Interfaces;
 
 namespace PracticeEnglish.Api.Services;
@@ -16,42 +17,67 @@ public class EssayEvaluationService(
         var sentence = await essayRepository.GetSentenceByIdAsync(request.SentenceId, cancellationToken)
             ?? throw new KeyNotFoundException("Không tìm thấy câu hỏi tương ứng trong bài luận.");
 
+        var essay = sentence.Essay;
+
         var systemMessage =
             "Bạn là giáo viên tiếng Anh bản ngữ chuyên chấm bài luyện viết và dịch thuật học thuật. " +
             "Nhiệm vụ của bạn là đánh giá câu dịch của học viên một cách khách quan, chính xác và mang tính xây dựng.";
 
         var userPrompt = $$$"""
             Hãy đánh giá bản dịch tiếng Anh sau đây của học viên:
+
+            [CHỦ ĐỀ BÀI LUẬN]:
+            - Tiêu đề đề bài: "{{{essay?.Title}}}"
+
+            [CÂU CẦN ĐÁNH GIÁ (Câu #{sentence.OrderIndex}/{essay?.TotalSentences})]:
             - Câu gốc tiếng Việt: "{{{sentence.VietnameseText}}}"
             - Đáp án chuẩn tham khảo: "{{{sentence.EnglishText}}}"
             - Bản dịch của học viên: "{{{request.UserTranslation.Trim()}}}"
 
-            Hãy đánh giá bản dịch theo thang điểm 0-100 (dựa trên ngữ pháp, từ vựng và mức độ truyền tải ý nghĩa so với câu gốc).
-            Toàn bộ nhận xét, giải thích lỗi và gợi ý đều viết bằng tiếng Việt dễ hiểu.
+            [TIÊU CHÍ ĐÁNH GIÁ (Thang điểm 0 - 100)]:
+            1. Mức độ sát nghĩa & truyền tải ý: Truyền tải đúng và trọn vẹn ý nghĩa của câu gốc trong ngữ cảnh bài luận.
+            2. Ngữ pháp & Cấu trúc câu: Đúng thì, cấu trúc câu hoàn chỉnh, dấu câu, mạo từ và giới từ chuẩn xác.
+            3. Văn phong học thuật: Trang trọng, tự nhiên, phù hợp với bài luận học thuật (Academic Tone).
+
+            [QUY TẮC CHO ĐIỂM (0 - 100 ĐIỂM)]:
+            • 90 - 100 ĐIỂM (Xuất sắc): Sát nghĩa hoàn toàn, ngữ pháp hoàn hảo, dùng từ học thuật tự nhiên.
+            • 75 - 89 ĐIỂM (Tốt): Truyền tải đầy đủ ý, ngữ pháp chính xác, có thể có 1 lỗi rất nhỏ không ảnh hưởng nghĩa.
+            • 60 - 74 ĐIỂM (Đạt): Hiểu được ý chính nhưng còn lỗi ngữ pháp nhỏ hoặc dùng từ còn gượng gạo.
+            • 40 - 59 ĐIỂM (Chưa đạt): Lỗi ngữ pháp nghiêm trọng gây tối nghĩa hoặc dịch sai lệch ý của câu gốc.
+            • Dưới 40 ĐIỂM (Không đạt): Lạc đề, không phải tiếng Anh, để trống hoặc viết vô nghĩa.
+
+            Yêu cầu đánh giá:
+            - Chấm điểm theo thang điểm 0 - 100 dựa trên các tiêu chí trên.
+            - feedback.correctedSentence: Sửa trực tiếp các lỗi trong câu của học viên thành câu hoàn chỉnh đúng ngữ pháp và văn phong học thuật, NHƯNG BẮT BUỘC giữ nguyên cấu trúc ngữ pháp và từ vựng học viên đã dùng (tuyệt đối không chép lại đáp án chuẩn tham khảo).
+            - Toàn bộ nhận xét, giải thích lỗi đều viết bằng tiếng Việt dễ hiểu.
             """;
 
-        var result = await aiEngine.EvaluateAsync<SentenceEvaluationResultDto>(
+        var aiResult = await aiEngine.EvaluateAsync<SentenceAiEvaluationDto>(
             systemMessage,
             userPrompt,
             temperature: 0.2f,
             cancellationToken);
 
-        result ??= new SentenceEvaluationResultDto
+        aiResult ??= new SentenceAiEvaluationDto
         {
             Score = 70,
-            IsAcceptable = true,
             Feedback = new SentenceEvaluationFeedbackDto
             {
                 Overview = "Hệ thống đã tiếp nhận câu dịch của bạn.",
-                NaturalRephrase = sentence.EnglishText
+                CorrectedSentence = request.UserTranslation.Trim()
             }
         };
 
-        result.UserTranslation = request.UserTranslation.Trim();
-        result.SuggestedAnswer = sentence.EnglishText;
-        result.AlternativeAnswers = sentence.AlternativeAnswers ?? [];
+        var result = new SentenceEvaluationResultDto
+        {
+            Score = aiResult.Score,
+            Feedback = aiResult.Feedback,
+            UserTranslation = request.UserTranslation.Trim(),
+            SuggestedAnswer = sentence.EnglishText,
+            AlternativeAnswers = sentence.AlternativeAnswers ?? []
+        };
 
-        if (result.IsAcceptable || result.Score >= 60)
+        if (result.IsAcceptable)
         {
             await essayRepository.UpdateSentenceProgressAsync(userId, essayId, sentence.OrderIndex, cancellationToken);
         }
@@ -65,7 +91,7 @@ public class EssayEvaluationService(
         string userId,
         CancellationToken cancellationToken = default)
     {
-        var essay = await essayRepository.GetEssayDetailByIdAsync(essayId, userId)
+        var essay = await essayRepository.GetByIdAsync(essayId)
             ?? throw new KeyNotFoundException("Không tìm thấy bài luận.");
 
         var systemMessage =
@@ -73,11 +99,11 @@ public class EssayEvaluationService(
             "Nhiệm vụ của bạn là đánh giá một bài văn/tiểu luận hoàn chỉnh do học viên tự viết bằng tiếng Anh dựa trên chủ đề và yêu cầu đề bài. ";
 
         var userPrompt = $$$"""
-            Bạn là giám khảo tiếng Anh học thuật. Hãy chấm điểm và đánh giá bài tiểu luận tiếng Anh do học viên tự viết theo đề bài sau:
+            Hãy chấm điểm và đánh giá bài tiểu luận tiếng Anh do học viên tự viết theo đề bài và tiêu chí sau:
 
             [ĐỀ BÀI VÀ CHỦ ĐỀ (ESSAY PROMPT)]:
             - Tiêu đề: "{{{essay.Title}}}"
-            - Chủ đề: "{{{essay.TopicName}}}"
+            - Chủ đề: "{{{essay.Topic?.Name}}}"
             - Yêu cầu đề bài (English Prompt): "{{{essay.EnglishPrompt}}}"
         
 
@@ -99,31 +125,22 @@ public class EssayEvaluationService(
             [QUY TẮC CHO ĐIỂM (0 - 100 ĐIỂM)]:
             • 90 - 100 ĐIỂM (Xuất sắc): Lập luận sâu sắc, ngữ pháp hoàn hảo, dùng từ học thuật tinh tế và tự nhiên.
             • 75 - 89 ĐIỂM (Tốt): Đáp ứng tốt đề bài, mạch lạc rõ ràng, vốn từ phong phú, có thể có vài lỗi nhỏ không ảnh hưởng đến việc truyền tải ý.
-            • 60 - 74 ĐIỂM (Đạt): Hiểu và bám sát đề, cấu trúc tương đối ổn định nhưng còn một số lỗi dùng từ hoặc ngữ pháp gượng gạo (isAcceptable = true khi Score >= 60).
+            • 60 - 74 ĐIỂM (Đạt): Hiểu và bám sát đề, cấu trúc tương đối ổn định nhưng còn một số lỗi dùng từ hoặc ngữ pháp gượng gạo.
             • 40 - 59 ĐIỂM (Chưa đạt): Lập luận sơ sài, thiếu tính liên kết, nhiều lỗi ngữ pháp hoặc dùng từ sai cản trở người đọc.
             • Dưới 40 ĐIỂM (Không đạt): Lạc đề hoàn toàn, viết vô nghĩa hoặc không phải tiếng Anh.
 
-            [QUY ĐỊNH ĐỊNH DẠNG KẾT QUẢ (JSON SCHEMA)]:
-            - score: Điểm số tổng thể (0 - 100).
-            - isAcceptable: true nếu score >= 60.
-            - finalText: Bản bài viết hoàn chỉnh do AI trau chuốt, nâng cấp theo văn phong học thuật chuẩn bản xứ dựa trên ý của học viên. BẮT BUỘC TRÌNH BÀY PHÂN CHIA RÕ RÀNG THÀNH CÁC ĐOẠN VĂN (Mở bài, Thân bài 1, Thân bài 2, Kết bài) và ngăn cách giữa các đoạn bằng 2 dấu xuống dòng (\n\n).
-            - finalTextVietnamese: Bản dịch tiếng Việt chuẩn xác của finalText, cũng phải phân chia thành các đoạn văn tương ứng và ngăn cách bằng 2 dấu xuống dòng (\n\n).
-            - feedback.taskResponseFeedback: Nhận xét bằng tiếng Việt về luận điểm và yêu cầu đề bài: Chỉ rõ bài viết đã giải quyết trọn vẹn chủ đề bài luận hay chưa, luận điểm nào tốt và luận điểm nào còn thiếu chiều sâu hoặc chưa được chứng minh thuyết phục.
-            - feedback.strategicSuggestions: Nhận xét bằng tiếng Việt về định hướng ý tưởng và các tinh chỉnh chiến lược: Đưa ra 1-2 lời khuyên chiến lược về cách phát triển ý, tăng tính phản biện hoặc kết nối lập luận giúp bài viết có sức thuyết phục cao và đạt band điểm tốt hơn (chú trọng vào ý tưởng và chiến lược, không chép lại câu tiếng Anh vì đã có bản mẫu ở tab bên cạnh).
-            - feedback.overview: Tóm tắt nhận xét tổng quan 1 câu ngắn gọn.
-            - feedback.issues: Danh sách chi tiết các lỗi cụ thể trong bài viết của học viên (từ sai, sửa lại, loại lỗi, giải thích bằng tiếng Việt).
+            Toàn bộ nhận xét, giải thích lỗi đều viết bằng tiếng Việt dễ hiểu.
             """;
 
-        var result = await aiEngine.EvaluateAsync<WritingEvaluationResultDto>(
+        var aiResult = await aiEngine.EvaluateAsync<WritingAiEvaluationDto>(
             systemMessage,
             userPrompt,
             temperature: 0.2f,
             cancellationToken);
 
-        result ??= new WritingEvaluationResultDto
+        aiResult ??= new WritingAiEvaluationDto
         {
             Score = 75,
-            IsAcceptable = true,
             FinalText = request.UserContent.Trim(),
             FinalTextVietnamese = "Bản dịch đang được cập nhật.",
             Feedback = new WritingEvaluationFeedbackDto
@@ -135,7 +152,27 @@ public class EssayEvaluationService(
             }
         };
 
-        result.IsAcceptable = result.Score >= 60 || result.IsAcceptable;
+        var result = new WritingEvaluationResultDto
+        {
+            Score = aiResult.Score,
+            FinalText = aiResult.FinalText,
+            FinalTextVietnamese = aiResult.FinalTextVietnamese,
+            Feedback = aiResult.Feedback
+        };
+
+        var submission = new EssaySubmission
+        {
+            UserId = userId,
+            EssayId = essayId,
+            UserContent = request.UserContent.Trim(),
+            Score = result.Score,
+            Feedback = result.Feedback,
+            FinalText = result.FinalText,
+            FinalTextVietnamese = result.FinalTextVietnamese,
+            CreatedAt = DateTime.UtcNow
+        };
+
+        await essayRepository.AddSubmissionAsync(submission, cancellationToken);
 
         return result;
     }

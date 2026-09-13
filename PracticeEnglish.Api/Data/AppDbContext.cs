@@ -20,6 +20,8 @@ public class AppDbContext : IdentityDbContext<AppUser>
     public DbSet<EmailPractice> EmailPractices => Set<EmailPractice>();
     public DbSet<EmailPracticeSentence> EmailPracticeSentences => Set<EmailPracticeSentence>();
     public DbSet<UserEmailPracticeProgress> UserEmailPracticeProgresses => Set<UserEmailPracticeProgress>();
+    public DbSet<EssaySubmission> EssaySubmissions => Set<EssaySubmission>();
+    public DbSet<EmailPracticeSubmission> EmailPracticeSubmissions => Set<EmailPracticeSubmission>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -134,6 +136,50 @@ public class AppDbContext : IdentityDbContext<AppUser>
             entity.HasOne(p => p.EmailPractice)
                   .WithMany(e => e.UserProgresses)
                   .HasForeignKey(p => p.EmailPracticeId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<EssaySubmission>(entity =>
+        {
+            entity.HasIndex(s => new { s.UserId, s.EssayId });
+            entity.HasIndex(s => new { s.UserId, s.CreatedAt });
+
+            entity.OwnsOne(s => s.Feedback, b =>
+            {
+                b.ToJson();
+                b.OwnsMany(f => f.Issues);
+            });
+
+            entity.HasOne(s => s.User)
+                  .WithMany(u => u.EssaySubmissions)
+                  .HasForeignKey(s => s.UserId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(s => s.Essay)
+                  .WithMany(e => e.Submissions)
+                  .HasForeignKey(s => s.EssayId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<EmailPracticeSubmission>(entity =>
+        {
+            entity.HasIndex(s => new { s.UserId, s.EmailPracticeId });
+            entity.HasIndex(s => new { s.UserId, s.CreatedAt });
+
+            entity.OwnsOne(s => s.Feedback, b =>
+            {
+                b.ToJson();
+                b.OwnsMany(f => f.Issues);
+            });
+
+            entity.HasOne(s => s.User)
+                  .WithMany(u => u.EmailPracticeSubmissions)
+                  .HasForeignKey(s => s.UserId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(s => s.EmailPractice)
+                  .WithMany(e => e.Submissions)
+                  .HasForeignKey(s => s.EmailPracticeId)
                   .OnDelete(DeleteBehavior.Cascade);
         });
     }

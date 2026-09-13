@@ -19,4 +19,5 @@ public class EmailPractice
 
     public ICollection<EmailPracticeSentence> Sentences { get; set; } = [];
     public ICollection<UserEmailPracticeProgress> UserProgresses { get; set; } = [];
+    public ICollection<EmailPracticeSubmission> Submissions { get; set; } = [];
 }

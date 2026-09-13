@@ -58,4 +58,28 @@ public class EmailPracticesController(
         var result = await evaluationService.EvaluateFullWritingAsync(id, request, CurrentUserId!, cancellationToken);
         return Ok(ApiResponse<WritingEvaluationResultDto>.SuccessResult(result, "Đánh giá toàn bộ bài viết email thành công."));
     }
+
+    [Authorize]
+    [HttpGet("submissions")]
+    public async Task<ActionResult<ApiResponse<PagedResult<EmailPracticeSubmissionSummaryDto>>>> GetSubmissions(
+        [FromQuery] EmailPracticeSubmissionParams queryParams,
+        CancellationToken cancellationToken)
+    {
+        var result = await emailRepository.GetSubmissionsAsync(CurrentUserId!, queryParams, cancellationToken);
+        return Ok(ApiResponse<PagedResult<EmailPracticeSubmissionSummaryDto>>.SuccessResult(result));
+    }
+
+    [Authorize]
+    [HttpGet("submissions/{id:guid}")]
+    public async Task<ActionResult<ApiResponse<EmailPracticeSubmissionDetailDto>>> GetSubmissionDetail(
+        Guid id,
+        CancellationToken cancellationToken)
+    {
+        var submission = await emailRepository.GetSubmissionDetailAsync(CurrentUserId!, id, cancellationToken);
+        if (submission == null)
+        {
+            throw new NotFoundException("Không tìm thấy bài nộp viết email.");
+        }
+        return Ok(ApiResponse<EmailPracticeSubmissionDetailDto>.SuccessResult(submission));
+    }
 }

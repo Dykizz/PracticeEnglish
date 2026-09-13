@@ -65,12 +65,14 @@ public class EssayRepository(AppDbContext context) : IEssayRepository
     {
         return await context.Essays
             .AsNoTracking()
+            .Include(e => e.Topic)
             .FirstOrDefaultAsync(e => e.Id == essayId);
     }
 
     public async Task<EssaySentence?> GetSentenceByIdAsync(Guid sentenceId, CancellationToken cancellationToken = default)
     {
         return await context.EssaySentences
+            .Include(s => s.Essay)
             .AsNoTracking()
             .FirstOrDefaultAsync(s => s.Id == sentenceId, cancellationToken);
     }
@@ -123,5 +125,78 @@ public class EssayRepository(AppDbContext context) : IEssayRepository
         }
 
         await context.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<PagedResult<EssaySubmissionSummaryDto>> GetSubmissionsAsync(
+        string userId,
+        EssaySubmissionParams queryParams,
+        CancellationToken cancellationToken = default)
+    {
+        var query = context.EssaySubmissions
+            .AsNoTracking()
+            .Include(s => s.Essay)
+                .ThenInclude(e => e!.Topic)
+            .Where(s => s.UserId == userId);
+
+        if (queryParams.EssayId.HasValue && queryParams.EssayId.Value != Guid.Empty)
+        {
+            query = query.Where(s => s.EssayId == queryParams.EssayId.Value);
+        }
+
+        query = query.OrderByDescending(s => s.CreatedAt);
+
+        return await query.ToPagedResultAsync(queryParams, s => new EssaySubmissionSummaryDto
+        {
+            Id = s.Id,
+            EssayId = s.EssayId,
+            EssayTitle = s.Essay != null ? s.Essay.Title : "Bài tập viết luận",
+            TopicName = s.Essay?.Topic?.Name,
+            Score = s.Score,
+            WordCount = CountWords(s.UserContent),
+            CreatedAt = s.CreatedAt
+        });
+    }
+
+    public async Task<EssaySubmissionDetailDto?> GetSubmissionDetailAsync(
+        string userId,
+        Guid submissionId,
+        CancellationToken cancellationToken = default)
+    {
+        var submission = await context.EssaySubmissions
+            .AsNoTracking()
+            .Include(s => s.Essay)
+                .ThenInclude(e => e!.Topic)
+            .FirstOrDefaultAsync(s => s.Id == submissionId && s.UserId == userId, cancellationToken);
+
+        if (submission == null) return null;
+
+        return new EssaySubmissionDetailDto
+        {
+            Id = submission.Id,
+            EssayId = submission.EssayId,
+            EssayTitle = submission.Essay != null ? submission.Essay.Title : "Bài tập viết luận",
+            TopicName = submission.Essay?.Topic?.Name,
+            UserContent = submission.UserContent,
+            Score = submission.Score,
+            WordCount = CountWords(submission.UserContent),
+            Feedback = submission.Feedback,
+            FinalText = submission.FinalText,
+            FinalTextVietnamese = submission.FinalTextVietnamese,
+            CreatedAt = submission.CreatedAt
+        };
+    }
+
+    public async Task AddSubmissionAsync(
+        EssaySubmission submission,
+        CancellationToken cancellationToken = default)
+    {
+        context.EssaySubmissions.Add(submission);
+        await context.SaveChangesAsync(cancellationToken);
+    }
+
+    private static int CountWords(string content)
+    {
+        if (string.IsNullOrWhiteSpace(content)) return 0;
+        return content.Trim().Split(new[] { ' ', '\r', '\n', '\t' }, StringSplitOptions.RemoveEmptyEntries).Length;
     }
 }

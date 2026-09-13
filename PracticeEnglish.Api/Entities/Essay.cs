@@ -16,4 +16,5 @@ public class Essay
     public Topic? Topic { get; set; }
     public ICollection<EssaySentence> Sentences { get; set; } = [];
     public ICollection<UserEssayProgress> UserProgresses { get; set; } = [];
+    public ICollection<EssaySubmission> Submissions { get; set; } = [];
 }

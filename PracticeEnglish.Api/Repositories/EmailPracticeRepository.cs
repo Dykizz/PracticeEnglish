@@ -62,6 +62,15 @@ public class EmailPracticeRepository(AppDbContext context) : IEmailPracticeRepos
         return emailPractice.ToDetailDto(progressDto);
     }
 
+    public async Task<EmailPractice?> GetByIdAsync(
+        Guid id,
+        CancellationToken cancellationToken = default)
+    {
+        return await context.EmailPractices
+            .AsNoTracking()
+            .FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
+    }
+
     public async Task<EmailPracticeSentence?> GetSentenceByIdAsync(
         Guid sentenceId,
         CancellationToken cancellationToken = default)
@@ -121,5 +130,78 @@ public class EmailPracticeRepository(AppDbContext context) : IEmailPracticeRepos
         }
 
         await context.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<PagedResult<EmailPracticeSubmissionSummaryDto>> GetSubmissionsAsync(
+        string userId,
+        EmailPracticeSubmissionParams queryParams,
+        CancellationToken cancellationToken = default)
+    {
+        var query = context.EmailPracticeSubmissions
+            .AsNoTracking()
+            .Include(s => s.EmailPractice)
+            .Where(s => s.UserId == userId);
+
+        if (queryParams.EmailPracticeId.HasValue && queryParams.EmailPracticeId.Value != Guid.Empty)
+        {
+            query = query.Where(s => s.EmailPracticeId == queryParams.EmailPracticeId.Value);
+        }
+
+        query = query.OrderByDescending(s => s.CreatedAt);
+
+        return await query.ToPagedResultAsync(queryParams, s => new EmailPracticeSubmissionSummaryDto
+        {
+            Id = s.Id,
+            EmailPracticeId = s.EmailPracticeId,
+            EmailTitle = s.EmailPractice != null ? s.EmailPractice.Title : "Bài tập viết email",
+            Sender = s.EmailPractice != null ? s.EmailPractice.Sender : string.Empty,
+            Recipient = s.EmailPractice != null ? s.EmailPractice.Recipient : string.Empty,
+            Score = s.Score,
+            WordCount = CountWords(s.UserContent),
+            CreatedAt = s.CreatedAt
+        });
+    }
+
+    public async Task<EmailPracticeSubmissionDetailDto?> GetSubmissionDetailAsync(
+        string userId,
+        Guid submissionId,
+        CancellationToken cancellationToken = default)
+    {
+        var submission = await context.EmailPracticeSubmissions
+            .AsNoTracking()
+            .Include(s => s.EmailPractice)
+            .FirstOrDefaultAsync(s => s.Id == submissionId && s.UserId == userId, cancellationToken);
+
+        if (submission == null) return null;
+
+        return new EmailPracticeSubmissionDetailDto
+        {
+            Id = submission.Id,
+            EmailPracticeId = submission.EmailPracticeId,
+            EmailTitle = submission.EmailPractice != null ? submission.EmailPractice.Title : "Bài tập viết email",
+            Sender = submission.EmailPractice != null ? submission.EmailPractice.Sender : string.Empty,
+            Recipient = submission.EmailPractice != null ? submission.EmailPractice.Recipient : string.Empty,
+            UserContent = submission.UserContent,
+            Score = submission.Score,
+            WordCount = CountWords(submission.UserContent),
+            Feedback = submission.Feedback,
+            FinalText = submission.FinalText,
+            FinalTextVietnamese = submission.FinalTextVietnamese,
+            CreatedAt = submission.CreatedAt
+        };
+    }
+
+    public async Task AddSubmissionAsync(
+        EmailPracticeSubmission submission,
+        CancellationToken cancellationToken = default)
+    {
+        context.EmailPracticeSubmissions.Add(submission);
+        await context.SaveChangesAsync(cancellationToken);
+    }
+
+    private static int CountWords(string content)
+    {
+        if (string.IsNullOrWhiteSpace(content)) return 0;
+        return content.Trim().Split(new[] { ' ', '\r', '\n', '\t' }, StringSplitOptions.RemoveEmptyEntries).Length;
     }
 }

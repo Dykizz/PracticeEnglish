@@ -21,8 +21,7 @@ public class PictureEvaluationService(
             "Nhiệm vụ của bạn là đánh giá câu tiếng Anh của thí sinh dựa trên ngữ cảnh thực tế của bức tranh và 2 từ khóa bắt buộc được cho.";
 
         var userPrompt = $$$"""
-            Bạn là giám khảo chấm thi ETS TOEIC Writing Part 1 (Write a Sentence Based on a Picture) chính thức.
-            Nhiệm vụ của bạn là đánh giá câu viết tiếng Anh của thí sinh hoàn toàn dựa trên Tiêu chí chấm thi chính thức (Official ETS Scoring Rubric):
+            Hãy đánh giá câu viết tiếng Anh của thí sinh hoàn toàn dựa trên ngữ cảnh bức tranh và Tiêu chí chấm thi chính thức (Official ETS Scoring Rubric):
 
             [THÔNG TIN BÀI THI]:
             - Ngữ cảnh thực tế của bức tranh: "{{{sentence.ContextDescription}}}"
@@ -46,7 +45,7 @@ public class PictureEvaluationService(
             • ĐIỂM 0 (Score 0):
               - Để trống, không phải tiếng Anh, lạc đề hoàn toàn, hoặc chỉ chép lại từ khóa mà không tạo thành câu có nghĩa.
 
-            Hãy đánh giá và xuất kết quả theo đúng cấu trúc schema JSON đã cung cấp. Tất cả nhận xét, giải thích và bản dịch đều viết bằng tiếng Việt.
+            Tất cả nhận xét, giải thích và bản dịch đều viết bằng tiếng Việt dễ hiểu.
             """;
 
         var aiResult = await aiEngine.EvaluateAsync<PictureSentenceAiEvaluationDto>(
@@ -71,7 +70,6 @@ public class PictureEvaluationService(
         var result = new PictureSentenceEvaluationResultDto
         {
             Score = aiResult.Score,
-            IsAcceptable = aiResult.Score >= 2,
             BothWordsUsed = aiResult.BothWordsUsed,
             UserAnswer = request.UserAnswer.Trim(),
             SampleAnswers = sentence.SampleAnswers

@@ -16,6 +16,10 @@ public interface IEmailPracticeRepository
         string? userId = null,
         CancellationToken cancellationToken = default);
 
+    Task<EmailPractice?> GetByIdAsync(
+        Guid id,
+        CancellationToken cancellationToken = default);
+
     Task<EmailPracticeSentence?> GetSentenceByIdAsync(
         Guid sentenceId,
         CancellationToken cancellationToken = default);
@@ -29,5 +33,19 @@ public interface IEmailPracticeRepository
         string userId,
         Guid emailPracticeId,
         int sentenceOrderIndex,
+        CancellationToken cancellationToken = default);
+
+    Task<PagedResult<EmailPracticeSubmissionSummaryDto>> GetSubmissionsAsync(
+        string userId,
+        EmailPracticeSubmissionParams queryParams,
+        CancellationToken cancellationToken = default);
+
+    Task<EmailPracticeSubmissionDetailDto?> GetSubmissionDetailAsync(
+        string userId,
+        Guid submissionId,
+        CancellationToken cancellationToken = default);
+
+    Task AddSubmissionAsync(
+        EmailPracticeSubmission submission,
         CancellationToken cancellationToken = default);
 }

@@ -30,7 +30,7 @@ public class PictureSentenceAiEvaluationDto
 public class PictureSentenceEvaluationResultDto : PictureSentenceAiEvaluationDto
 {
     [Description("True nếu câu đạt yêu cầu (Score >= 2), ngược lại là false.")]
-    public bool IsAcceptable { get; set; }
+    public bool IsAcceptable => Score >= 2;
 
     [Description("Câu gốc mà thí sinh đã nhập.")]
     public string UserAnswer { get; set; } = string.Empty;
@@ -57,12 +57,6 @@ public class PictureEvaluationFeedbackDto
 
     [Description("Giải thích rõ ràng, chi tiết bằng tiếng Việt lý do cho mức điểm đạt được dựa trên tiêu chuẩn chấm ETS TOEIC Part 1.")]
     public string ScoreExplanation { get; set; } = string.Empty;
-
-    [Description("Tóm tắt danh sách lỗi ngữ pháp nếu có.")]
-    public List<string> GrammarErrors { get; set; } = [];
-
-    [Description("Danh sách gợi ý nâng cấp hoặc chỉnh sửa từ vựng nếu có.")]
-    public List<string> VocabularySuggestions { get; set; } = [];
 
     [Description("Câu tiếng Anh được viết lại tự nhiên, chuẩn mực nhất dựa trên ý diễn đạt của thí sinh.")]
     public string NaturalRephrase { get; set; } = string.Empty;

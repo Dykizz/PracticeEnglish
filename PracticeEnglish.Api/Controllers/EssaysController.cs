@@ -54,4 +54,28 @@ public class EssaysController(
         var result = await evaluationService.EvaluateFullWritingAsync(id, request, CurrentUserId!, cancellationToken);
         return Ok(ApiResponse<WritingEvaluationResultDto>.SuccessResult(result, "Đánh giá toàn bộ bài luận thành công."));
     }
+
+    [Authorize]
+    [HttpGet("submissions")]
+    public async Task<ActionResult<ApiResponse<PagedResult<EssaySubmissionSummaryDto>>>> GetSubmissions(
+        [FromQuery] EssaySubmissionParams queryParams,
+        CancellationToken cancellationToken)
+    {
+        var result = await essayRepository.GetSubmissionsAsync(CurrentUserId!, queryParams, cancellationToken);
+        return Ok(ApiResponse<PagedResult<EssaySubmissionSummaryDto>>.SuccessResult(result));
+    }
+
+    [Authorize]
+    [HttpGet("submissions/{id:guid}")]
+    public async Task<ActionResult<ApiResponse<EssaySubmissionDetailDto>>> GetSubmissionDetail(
+        Guid id,
+        CancellationToken cancellationToken)
+    {
+        var submission = await essayRepository.GetSubmissionDetailAsync(CurrentUserId!, id, cancellationToken);
+        if (submission == null)
+        {
+            throw new NotFoundException("Không tìm thấy bài nộp viết luận.");
+        }
+        return Ok(ApiResponse<EssaySubmissionDetailDto>.SuccessResult(submission));
+    }
 }

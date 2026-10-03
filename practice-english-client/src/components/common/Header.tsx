@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { LogOut, Bell, BookOpen, User as UserIcon } from "lucide-react";
+import { LogOut, Bell, BookOpen, User as UserIcon, ShieldCheck } from "lucide-react";
 import { useAuthStore } from "@/store/use-auth-store";
 import { useAuth } from "@/hooks/use-auth";
 import { GoogleLogin } from "@react-oauth/google";
+import { Role } from "@/types/auth";
 
 export default function Header() {
   const user = useAuthStore((state) => state.user);
@@ -26,6 +27,18 @@ export default function Header() {
       </div>
 
       <div className="flex items-center gap-3">
+        {isAuthenticated && user?.roles?.includes(Role.Admin) && (
+          <Button
+            render={<Link href="/admin" />}
+            variant="outline"
+            size="sm"
+            className="gap-1.5 rounded-xl border-primary/30 text-primary hover:bg-primary/10 font-semibold shadow-2xs h-9 cursor-pointer"
+          >
+            <ShieldCheck className="size-4" />
+            <span className="hidden sm:inline">Trang quản trị</span>
+          </Button>
+        )}
+
         <Button variant="ghost" size="icon" aria-label="Thông báo">
           <Bell className="h-5 w-5" />
         </Button>

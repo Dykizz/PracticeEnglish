@@ -29,11 +29,13 @@ builder.Services.AddIdentityCore<AppUser>(opt =>
 
     opt.User.RequireUniqueEmail = true;
 })
+.AddRoles<IdentityRole>()
+.AddRoleManager<RoleManager<IdentityRole>>()
 .AddEntityFrameworkStores<AppDbContext>();
 
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
-builder.Services.AddScoped<ITopicRepository, TopicRepository>();
+builder.Services.AddScoped<ITopicService, TopicService>();
 builder.Services.AddScoped<IEssayRepository, EssayRepository>();
 builder.Services.AddScoped<IPicturePracticeRepository, PicturePracticeRepository>();
 builder.Services.AddScoped<IEmailPracticeRepository, EmailPracticeRepository>();
@@ -132,7 +134,8 @@ app.MapControllers();
 using (var scope = app.Services.CreateScope())
 {
     var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    await DbInitializer.SeedAsync(context);
+    var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+    await DbInitializer.SeedAsync(context, roleManager);
 }
 
 app.Run();

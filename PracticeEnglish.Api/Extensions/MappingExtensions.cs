@@ -9,7 +9,7 @@ namespace PracticeEnglish.Api.Extensions;
 
 public static class MappingExtensions
 {
-    public static UserDto ToDto(this AppUser user, string token)
+    public static UserDto ToDto(this AppUser user, string token, IList<string>? roles = null)
     {
         return new UserDto
         {
@@ -17,11 +17,12 @@ public static class MappingExtensions
             Email = user.Email ?? string.Empty,
             FullName = user.FullName,
             AvatarUrl = user.AvatarUrl,
-            Token = token
+            Token = token,
+            Roles = roles?.ToList() ?? []
         };
     }
 
-    public static TopicDto ToDto(this Topic topic, string? userId = null)
+    public static TopicDto ToDto(this Topic topic)
     {
         return new TopicDto
         {
@@ -29,10 +30,7 @@ public static class MappingExtensions
             Name = topic.Name,
             Slug = topic.Slug,
             Description = topic.Description,
-            TotalEssays = topic.Essays.Count,
-            CompletedEssays = userId != null
-                ? topic.Essays.Count(e => e.UserProgresses.Any(p => p.UserId == userId && p.IsCompleted))
-                : 0
+            TotalEssays = topic.Essays?.Count ?? 0
         };
     }
 

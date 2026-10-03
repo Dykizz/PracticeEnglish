@@ -7,5 +7,4 @@ public class TopicDto
     public string Slug { get; set; } = string.Empty;
     public string? Description { get; set; }
     public int TotalEssays { get; set; }
-    public int CompletedEssays { get; set; }
 }

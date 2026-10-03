@@ -4,5 +4,12 @@ export interface TopicDto {
   slug: string;
   description?: string | null;
   totalEssays: number;
-  completedEssays: number;
 }
+
+export interface CreateTopicDto {
+  name: string;
+  slug?: string;
+  description?: string;
+}
+
+export type UpdateTopicDto = CreateTopicDto;

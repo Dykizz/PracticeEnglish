@@ -17,7 +17,7 @@ public class TokenService(IConfiguration config) : ITokenService
         )
     );
 
-    public string CreateToken(AppUser user)
+    public string CreateToken(AppUser user, IList<string>? roles = null)
     {
         var claims = new List<Claim>
         {
@@ -25,6 +25,14 @@ public class TokenService(IConfiguration config) : ITokenService
             new(ClaimTypes.Email, user.Email ?? string.Empty),
             new(ClaimTypes.Name, user.FullName)
         };
+
+        if (roles != null)
+        {
+            foreach (var role in roles)
+            {
+                claims.Add(new Claim(ClaimTypes.Role, role));
+            }
+        }
 
         var creds = new SigningCredentials(_key, SecurityAlgorithms.HmacSha256Signature);
 

@@ -1,13 +1,23 @@
 using System.Text.Json;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using PracticeEnglish.Api.Constants;
 using PracticeEnglish.Api.Entities;
 
 namespace PracticeEnglish.Api.Data;
 
 public static class DbInitializer
 {
-    public static async Task SeedAsync(AppDbContext context)
+    public static async Task SeedAsync(AppDbContext context, RoleManager<IdentityRole> roleManager)
     {
+        foreach (var roleName in AppRoles.All)
+        {
+            if (!await roleManager.RoleExistsAsync(roleName))
+            {
+                await roleManager.CreateAsync(new IdentityRole(roleName));
+            }
+        }
+
         await SeedTopicsAndEssaysAsync(context);
         await SeedPicturePracticeSetsAsync(context);
         await SeedEmailPracticesAsync(context);

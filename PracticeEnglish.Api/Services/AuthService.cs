@@ -1,5 +1,6 @@
 using Google.Apis.Auth;
 using Microsoft.AspNetCore.Identity;
+using PracticeEnglish.Api.Constants;
 using PracticeEnglish.Api.DTOs.Auth;
 using PracticeEnglish.Api.Entities;
 using PracticeEnglish.Api.Interfaces;
@@ -72,7 +73,31 @@ public class AuthService(
 
         await userManager.UpdateAsync(user);
 
-        return (user.ToDto(tokenService.CreateToken(user)), refreshToken, expiry);
+        // Đảm bảo user có role
+        var currentRoles = (await userManager.GetRolesAsync(user)).ToList();
+        if (!currentRoles.Contains(AppRoles.User))
+        {
+            await userManager.AddToRoleAsync(user, AppRoles.User);
+            currentRoles.Add(AppRoles.User);
+        }
+
+        var adminEmails = config.GetSection("AdminSettings:AdminEmails").Get<string[]>() ?? [];
+        var isAdminByConfig = !string.IsNullOrEmpty(user.Email) &&
+            adminEmails.Any(e => string.Equals(e, user.Email, StringComparison.OrdinalIgnoreCase));
+
+        // Tự động cấp quyền Admin nếu email nằm trong AdminSettings hoặc hệ thống chưa có Admin nào
+        var totalAdmins = (await userManager.GetUsersInRoleAsync(AppRoles.Admin)).Count;
+        if (isAdminByConfig || totalAdmins == 0)
+        {
+            if (!currentRoles.Contains(AppRoles.Admin))
+            {
+                await userManager.AddToRoleAsync(user, AppRoles.Admin);
+                currentRoles.Add(AppRoles.Admin);
+            }
+        }
+
+        var token = tokenService.CreateToken(user, currentRoles);
+        return (user.ToDto(token, currentRoles), refreshToken, expiry);
     }
 
     public async Task<(UserDto User, string RefreshToken, DateTime RefreshTokenExpiry)> RefreshTokenAsync(string oldRefreshToken)
@@ -97,7 +122,9 @@ public class AuthService(
 
         await userManager.UpdateAsync(user);
 
-        return (user.ToDto(tokenService.CreateToken(user)), newRefreshToken, newExpiry);
+        var currentRoles = await userManager.GetRolesAsync(user);
+        var token = tokenService.CreateToken(user, currentRoles);
+        return (user.ToDto(token, currentRoles), newRefreshToken, newExpiry);
     }
     public async Task RevokeTokenAsync(string refreshToken)
     {

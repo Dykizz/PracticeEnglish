@@ -6,6 +6,7 @@ import {
   ColumnFiltersState,
   SortingState,
   VisibilityState,
+  OnChangeFn,
   flexRender,
   getCoreRowModel,
   getFilteredRowModel,
@@ -13,7 +14,7 @@ import {
   getSortedRowModel,
   useReactTable,
 } from "@tanstack/react-table";
-import { Search, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
+import { Search, Loader2, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -25,29 +26,56 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
   searchKey?: string;
+  searchValue?: string;
+  onSearchChange?: (value: string) => void;
+  isSearching?: boolean;
+  totalCount?: number;
   searchPlaceholder?: string;
   isLoading?: boolean;
   emptyMessage?: string;
   pageSize?: number;
+  pageSizeOptions?: number[];
   showPagination?: boolean;
+  sorting?: SortingState;
+  onSortingChange?: OnChangeFn<SortingState>;
+  manualSorting?: boolean;
 }
 
 export function DataTable<TData, TValue>({
   columns,
   data,
   searchKey,
+  searchValue,
+  onSearchChange,
+  isSearching = false,
+  totalCount,
   searchPlaceholder = "Tìm kiếm...",
   isLoading = false,
   emptyMessage = "Không có dữ liệu.",
   pageSize = 10,
+  pageSizeOptions = [5, 10, 20, 50],
   showPagination = true,
+  sorting: sortingProp,
+  onSortingChange: onSortingChangeProp,
+  manualSorting = false,
 }: DataTableProps<TData, TValue>) {
-  const [sorting, setSorting] = React.useState<SortingState>([]);
+  const [internalSorting, setInternalSorting] = React.useState<SortingState>([]);
+  const isSortingControlled = sortingProp !== undefined;
+  const sorting = isSortingControlled ? sortingProp : internalSorting;
+  const setSorting = isSortingControlled ? onSortingChangeProp! : setInternalSorting;
+
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
   const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({});
 
@@ -57,7 +85,8 @@ export function DataTable<TData, TValue>({
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     onSortingChange: setSorting,
-    getSortedRowModel: getSortedRowModel(),
+    getSortedRowModel: manualSorting ? undefined : getSortedRowModel(),
+    manualSorting,
     onColumnFiltersChange: setColumnFilters,
     getFilteredRowModel: getFilteredRowModel(),
     onColumnVisibilityChange: setColumnVisibility,
@@ -73,30 +102,43 @@ export function DataTable<TData, TValue>({
     },
   });
 
+  const pageSizeItems = React.useMemo(() => {
+    return pageSizeOptions.reduce<Record<string, string>>((acc, size) => {
+      acc[String(size)] = `${size} / trang`;
+      return acc;
+    }, {});
+  }, [pageSizeOptions]);
+
   const pageCount = table.getPageCount();
-  const shouldShowPagination = showPagination && pageCount > 1;
+  const shouldShowPagination = showPagination && (data.length > 0 || pageCount > 1);
 
   return (
     <div className="space-y-4">
-      {searchKey && (
+      {(searchKey || onSearchChange) && (
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <div className="relative flex-1 max-w-sm">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
             <Input
               placeholder={searchPlaceholder}
-              value={(table.getColumn(searchKey)?.getFilterValue() as string) ?? ""}
-              onChange={(event) =>
-                table.getColumn(searchKey)?.setFilterValue(event.target.value)
+              value={
+                onSearchChange !== undefined
+                  ? (searchValue ?? "")
+                  : searchKey
+                    ? ((table.getColumn(searchKey)?.getFilterValue() as string) ?? "")
+                    : ""
               }
-              className="pl-9 h-9 text-sm rounded-xl"
+              onChange={(event) => {
+                if (onSearchChange) {
+                  onSearchChange(event.target.value);
+                } else if (searchKey) {
+                  table.getColumn(searchKey)?.setFilterValue(event.target.value);
+                }
+              }}
+              className="pl-9 pr-9 h-9 text-sm rounded-xl"
             />
-          </div>
-          <div className="text-xs text-muted-foreground self-end sm:self-center">
-            Hiển thị{" "}
-            <span className="font-semibold text-foreground">
-              {table.getFilteredRowModel().rows.length}
-            </span>{" "}
-            / {data.length} kết quả
+            {isSearching && (
+              <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground animate-spin pointer-events-none" />
+            )}
           </div>
         </div>
       )}
@@ -157,15 +199,41 @@ export function DataTable<TData, TValue>({
 
       {shouldShowPagination && (
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-1 py-1">
-          <div className="text-xs text-muted-foreground">
-            Trang{" "}
-            <span className="font-semibold text-foreground">
-              {table.getState().pagination.pageIndex + 1}
-            </span>{" "}
-            /{" "}
-            <span className="font-semibold text-foreground">
-              {pageCount || 1}
-            </span>
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-muted-foreground whitespace-nowrap">Hiển thị:</span>
+              <Select
+                items={pageSizeItems}
+                value={String(table.getState().pagination.pageSize)}
+                onValueChange={(val) => {
+                  if (val) table.setPageSize(Number(val));
+                }}
+              >
+                <SelectTrigger size="sm" className="h-8 text-xs font-medium bg-card rounded-lg">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {pageSizeOptions.map((size) => (
+                    <SelectItem key={size} value={String(size)} className="text-xs">
+                      {size} / trang
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <span className="text-muted-foreground/30 text-xs hidden sm:inline">•</span>
+
+            <div className="text-xs text-muted-foreground whitespace-nowrap">
+              Trang{" "}
+              <span className="font-semibold text-foreground">
+                {table.getState().pagination.pageIndex + 1}
+              </span>{" "}
+              /{" "}
+              <span className="font-semibold text-foreground">
+                {pageCount || 1}
+              </span>
+            </div>
           </div>
           <div className="flex items-center gap-1.5">
             <Button

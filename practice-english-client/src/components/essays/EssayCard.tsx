@@ -1,5 +1,6 @@
+import { useMemo } from "react";
 import Link from "next/link";
-import { CheckCircle2, Clock, BookOpen, PenLine } from "lucide-react";
+import { CheckCircle2, Clock, BookOpen, PenLine, Users } from "lucide-react";
 import { EssaySummaryDto } from "@/types/essay";
 import {
   Card,
@@ -22,6 +23,13 @@ export function EssayCard({ essay, topicName }: EssayCardProps) {
   const progress = essay.userProgress;
   const completedSentences = progress?.lastCompletedSentenceIndex ?? 0;
   const isCompleted = progress?.isCompleted ?? false;
+
+  const isNew = useMemo(() => {
+    if (!essay.createdAt) return false;
+    const diffDays =
+      (Date.now() - new Date(essay.createdAt).getTime()) / (1000 * 3600 * 24);
+    return diffDays >= 0 && diffDays <= 7;
+  }, [essay.createdAt]);
 
   return (
     <Card className="group flex flex-col justify-between transition-all duration-200 hover:border-primary/40 hover:shadow-md rounded-2xl bg-card border-border/70">
@@ -78,6 +86,26 @@ export function EssayCard({ essay, topicName }: EssayCardProps) {
         <p className="line-clamp-3 text-sm text-muted-foreground leading-relaxed">
           {essay.vietnamesePrompt}
         </p>
+
+        <div className="flex items-center justify-between text-xs text-muted-foreground pt-0.5">
+          <div className="flex items-center gap-1.5 font-medium">
+            <Users className="size-3.5 text-muted-foreground/80" />
+            <span>
+              {essay.totalSubmissions > 0
+                ? `${essay.totalSubmissions} lượt làm`
+                : "Chưa có lượt nộp"}
+            </span>
+          </div>
+
+          {isNew && (
+            <Badge
+              variant="outline"
+              className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0 h-4 border-emerald-500/30 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10"
+            >
+              Mới
+            </Badge>
+          )}
+        </div>
 
         <PracticeCardProgress
           completedCount={completedSentences}

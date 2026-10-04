@@ -49,10 +49,7 @@ export function BilingualParagraphViewer({
         return (
           <div key={idx} className={cn("space-y-1.5 group", paragraphClassName)}>
             <p
-              className={cn(
-                "text-base sm:text-lg font-medium text-foreground leading-relaxed whitespace-pre-wrap",
-                englishClassName
-              )}
+              className={cn("indent-8 text-base leading-loose text-foreground", englishClassName)}
             >
               {enPara}
             </p>
@@ -60,7 +57,7 @@ export function BilingualParagraphViewer({
             {showTranslation && viPara && (
               <p
                 className={cn(
-                  "text-sm sm:text-base text-muted-foreground italic leading-relaxed pl-3.5 border-l-2 border-primary/40 whitespace-pre-wrap font-normal",
+                  "border-l-4 border-primary/40 pl-3 indent-8 text-sm sm:text-base leading-loose text-muted-foreground",
                   vietnameseClassName
                 )}
               >

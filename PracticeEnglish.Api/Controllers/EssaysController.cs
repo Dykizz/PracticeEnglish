@@ -1,35 +1,30 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using PracticeEnglish.Api.Constants;
 using PracticeEnglish.Api.DTOs.Common;
 using PracticeEnglish.Api.DTOs.Essays;
 using PracticeEnglish.Api.DTOs.Sentences;
-using PracticeEnglish.Api.Exceptions;
 using PracticeEnglish.Api.Interfaces;
 
 namespace PracticeEnglish.Api.Controllers;
 
 public class EssaysController(
-    IEssayRepository essayRepository,
-    IEssayEvaluationService evaluationService) : BaseApiController
+    IEssayService essayService,
+    IEssayEvaluationService evaluationService,
+    IEssayGenerationService essayGenerationService) : BaseApiController
 {
     [HttpGet]
     public async Task<ActionResult<ApiResponse<PagedResult<EssaySummaryDto>>>> GetEssays(
         [FromQuery] EssayParams essayParams)
     {
-        var pagedEssays = await essayRepository.GetEssaysAsync(essayParams, CurrentUserId);
+        var pagedEssays = await essayService.GetEssaysAsync(essayParams, CurrentUserId);
         return Ok(ApiResponse<PagedResult<EssaySummaryDto>>.SuccessResult(pagedEssays));
     }
 
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<ApiResponse<EssayDetailDto>>> GetEssayDetail(Guid id)
     {
-        var essay = await essayRepository.GetEssayDetailByIdAsync(id, CurrentUserId);
-
-        if (essay == null)
-        {
-            throw new NotFoundException("Không tìm thấy bài viết.");
-        }
-
+        var essay = await essayService.GetEssayDetailByIdAsync(id, CurrentUserId);
         return Ok(ApiResponse<EssayDetailDto>.SuccessResult(essay));
     }
 
@@ -61,7 +56,7 @@ public class EssaysController(
         [FromQuery] EssaySubmissionParams queryParams,
         CancellationToken cancellationToken)
     {
-        var result = await essayRepository.GetSubmissionsAsync(CurrentUserId!, queryParams, cancellationToken);
+        var result = await essayService.GetSubmissionsAsync(CurrentUserId!, queryParams, cancellationToken);
         return Ok(ApiResponse<PagedResult<EssaySubmissionSummaryDto>>.SuccessResult(result));
     }
 
@@ -71,11 +66,41 @@ public class EssaysController(
         Guid id,
         CancellationToken cancellationToken)
     {
-        var submission = await essayRepository.GetSubmissionDetailAsync(CurrentUserId!, id, cancellationToken);
-        if (submission == null)
-        {
-            throw new NotFoundException("Không tìm thấy bài nộp viết luận.");
-        }
+        var submission = await essayService.GetSubmissionDetailAsync(CurrentUserId!, id, cancellationToken);
         return Ok(ApiResponse<EssaySubmissionDetailDto>.SuccessResult(submission));
+    }
+
+    [Authorize(Roles = AppRoles.Admin)]
+    [HttpPost("ai-generate")]
+    public async Task<ActionResult<ApiResponse<GeneratedEssayResultDto>>> GenerateEssayWithAi(
+        [FromBody] GenerateEssayAiRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        var result = await essayGenerationService.GenerateEssayAsync(request, cancellationToken);
+        return Ok(ApiResponse<GeneratedEssayResultDto>.SuccessResult(result, "Sinh nội dung bài luận bằng AI thành công."));
+    }
+
+    [Authorize(Roles = AppRoles.Admin)]
+    [HttpPost]
+    public async Task<ActionResult<ApiResponse<EssayDetailDto>>> CreateEssay([FromBody] CreateEssayDto request)
+    {
+        var essay = await essayService.CreateAsync(request);
+        return CreatedAtAction(nameof(GetEssayDetail), new { id = essay.Id }, ApiResponse<EssayDetailDto>.SuccessResult(essay, "Tạo bài luận thành công."));
+    }
+
+    [Authorize(Roles = AppRoles.Admin)]
+    [HttpPut("{id:guid}")]
+    public async Task<ActionResult<ApiResponse<EssayDetailDto>>> UpdateEssay(Guid id, [FromBody] UpdateEssayDto request)
+    {
+        var essay = await essayService.UpdateAsync(id, request);
+        return Ok(ApiResponse<EssayDetailDto>.SuccessResult(essay, "Cập nhật bài luận thành công."));
+    }
+
+    [Authorize(Roles = AppRoles.Admin)]
+    [HttpDelete("{id:guid}")]
+    public async Task<ActionResult<ApiResponse>> DeleteEssay(Guid id)
+    {
+        await essayService.DeleteAsync(id);
+        return Ok(ApiResponse.SuccessResult("Xóa bài luận thành công."));
     }
 }

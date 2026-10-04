@@ -5,7 +5,7 @@ using PracticeEnglish.Api.Interfaces;
 namespace PracticeEnglish.Api.Services;
 
 public class EssayEvaluationService(
-    IEssayRepository essayRepository,
+    IEssayService essayService,
     IAiEvaluationEngine aiEngine) : IEssayEvaluationService
 {
     public async Task<SentenceEvaluationResultDto> EvaluateSentenceAsync(
@@ -14,7 +14,7 @@ public class EssayEvaluationService(
         string userId,
         CancellationToken cancellationToken = default)
     {
-        var sentence = await essayRepository.GetSentenceByIdAsync(request.SentenceId, cancellationToken)
+        var sentence = await essayService.GetSentenceByIdAsync(request.SentenceId, cancellationToken)
             ?? throw new KeyNotFoundException("Không tìm thấy câu hỏi tương ứng trong bài luận.");
 
         var essay = sentence.Essay;
@@ -79,7 +79,7 @@ public class EssayEvaluationService(
 
         if (result.IsAcceptable)
         {
-            await essayRepository.UpdateSentenceProgressAsync(userId, essayId, sentence.OrderIndex, cancellationToken);
+            await essayService.UpdateSentenceProgressAsync(userId, essayId, sentence.OrderIndex, cancellationToken);
         }
 
         return result;
@@ -91,7 +91,7 @@ public class EssayEvaluationService(
         string userId,
         CancellationToken cancellationToken = default)
     {
-        var essay = await essayRepository.GetByIdAsync(essayId)
+        var essay = await essayService.GetByIdAsync(essayId)
             ?? throw new KeyNotFoundException("Không tìm thấy bài luận.");
 
         var systemMessage =
@@ -172,7 +172,7 @@ public class EssayEvaluationService(
             CreatedAt = DateTime.UtcNow
         };
 
-        await essayRepository.AddSubmissionAsync(submission, cancellationToken);
+        await essayService.AddSubmissionAsync(submission, cancellationToken);
 
         return result;
     }

@@ -1,3 +1,32 @@
+export type VocabType =
+  | "n"
+  | "np"
+  | "v"
+  | "vp"
+  | "adj"
+  | "adv"
+  | "phr"
+  | "coll"
+  | "idiom"
+  | "phrv"
+  | "prep"
+  | "conj";
+
+export const VOCAB_TYPE_OPTIONS: { value: VocabType; label: string; desc: string }[] = [
+  { value: "n", label: "n", desc: "Danh từ (Noun)" },
+  { value: "np", label: "np", desc: "Cụm danh từ (Noun Phrase)" },
+  { value: "v", label: "v", desc: "Động từ (Verb)" },
+  { value: "vp", label: "vp", desc: "Cụm động từ (Verb Phrase)" },
+  { value: "adj", label: "adj", desc: "Tính từ (Adjective)" },
+  { value: "adv", label: "adv", desc: "Trạng từ (Adverb)" },
+  { value: "phr", label: "phr", desc: "Cụm từ (Phrase)" },
+  { value: "coll", label: "coll", desc: "Cụm cố định (Collocation)" },
+  { value: "idiom", label: "idiom", desc: "Thành ngữ (Idiom)" },
+  { value: "phrv", label: "phrv", desc: "Cụm động từ (Phrasal Verb)" },
+  { value: "prep", label: "prep", desc: "Giới từ (Preposition)" },
+  { value: "conj", label: "conj", desc: "Liên từ (Conjunction)" },
+];
+
 export interface VocabularyHint {
   word: string;
   meaning: string;

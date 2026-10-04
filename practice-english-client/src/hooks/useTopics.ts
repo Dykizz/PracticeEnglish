@@ -1,3 +1,5 @@
+"use client";
+
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { topicService } from "@/services/topic-service";
 import { CreateTopicDto, UpdateTopicDto } from "@/types/topic";

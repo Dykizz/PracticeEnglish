@@ -12,6 +12,7 @@ public class Essay
     public string FullVietnameseEssay { get; set; } = string.Empty;
     public int TotalSentences { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime? DeletedAt { get; set; }
 
     public Topic? Topic { get; set; }
     public ICollection<EssaySentence> Sentences { get; set; } = [];

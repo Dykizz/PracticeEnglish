@@ -59,4 +59,10 @@ export function formatDate(dateInput: string | Date | null | undefined): string 
   }
 }
 
-
+/**
+ * Đếm số từ trong văn bản
+ */
+export function countWords(text?: string | null): number {
+  if (!text || !text.trim()) return 0;
+  return text.trim().split(/\s+/).length;
+}

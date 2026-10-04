@@ -1,4 +1,5 @@
-﻿using System.Text.Json;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.SemanticKernel.ChatCompletion;
 using PracticeEnglish.Api.Interfaces;
 
@@ -11,7 +12,8 @@ public class AiEvaluationEngine(
 {
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
-        PropertyNameCaseInsensitive = true
+        PropertyNameCaseInsensitive = true,
+        Converters = { new JsonStringEnumConverter() }
     };
 
     public async Task<T?> EvaluateAsync<T>(
@@ -30,6 +32,7 @@ public class AiEvaluationEngine(
 
         var executionSettings = settingsFactory.CreateSettings(typeof(T), temperature);
 
+        string rawJson = string.Empty;
         try
         {
             var response = await chatService.GetChatMessageContentAsync(
@@ -37,16 +40,34 @@ public class AiEvaluationEngine(
                 executionSettings: executionSettings,
                 cancellationToken: cancellationToken);
 
-            var rawJson = response.Content?.Trim() ?? string.Empty;
+            rawJson = response.Content?.Trim() ?? string.Empty;
+
+            if (rawJson.StartsWith("```json", StringComparison.OrdinalIgnoreCase))
+            {
+                rawJson = rawJson.Substring(7);
+            }
+            else if (rawJson.StartsWith("```"))
+            {
+                rawJson = rawJson.Substring(3);
+            }
+
+            if (rawJson.EndsWith("```"))
+            {
+                rawJson = rawJson.Substring(0, rawJson.Length - 3);
+            }
+
+            rawJson = rawJson.Trim();
 
             if (!string.IsNullOrWhiteSpace(rawJson))
             {
                 return JsonSerializer.Deserialize<T>(rawJson, JsonOptions);
             }
+
+            logger.LogWarning("Semantic Kernel trả về phản hồi rỗng cho kiểu dữ liệu {TargetType}", typeof(T).Name);
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Semantic Kernel gặp lỗi khi chấm điểm cho kiểu dữ liệu {TargetType}", typeof(T).Name);
+            logger.LogError(ex, "Semantic Kernel gặp lỗi khi xử lý kiểu dữ liệu {TargetType}. Raw content: {RawJson}", typeof(T).Name, rawJson);
         }
 
         return null;

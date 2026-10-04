@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { Send, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { countWords } from "@/lib/utils";
 
 interface PictureSentenceInputProps {
   value: string;
@@ -36,7 +37,7 @@ export function PictureSentenceInput({
     }
   };
 
-  const wordCount = value.trim() ? value.trim().split(/\s+/).length : 0;
+  const wordCount = countWords(value);
 
   return (
     <div className="space-y-3">

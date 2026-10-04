@@ -1,6 +1,14 @@
 import { apiClient } from "@/lib/api-client";
 import { ApiResponse, PagedResult } from "@/types/api";
-import { EssayDetailDto, EssayParams, EssaySummaryDto } from "@/types/essay";
+import {
+  CreateEssayPayload,
+  EssayDetailDto,
+  EssayParams,
+  EssaySummaryDto,
+  GenerateEssayAiPayload,
+  GeneratedEssayResultDto,
+  UpdateEssayPayload,
+} from "@/types/essay";
 import {
   EvaluateWritingPayload,
   SentenceEvaluationResult,
@@ -59,6 +67,57 @@ export const essayService = {
     if (!response.data.data) {
       throw new Error(
         response.data.message || "Không thể đánh giá toàn bộ bài luận.",
+      );
+    }
+    return response.data.data;
+  },
+
+  async createEssay(payload: CreateEssayPayload): Promise<EssayDetailDto> {
+    const response = await apiClient.post<ApiResponse<EssayDetailDto>>(
+      "/essays",
+      payload
+    );
+    if (!response.data.data) {
+      throw new Error(
+        response.data.message || "Không thể tạo bài viết mới."
+      );
+    }
+    return response.data.data;
+  },
+
+  async updateEssay(
+    id: string,
+    payload: UpdateEssayPayload
+  ): Promise<EssayDetailDto> {
+    const response = await apiClient.put<ApiResponse<EssayDetailDto>>(
+      `/essays/${id}`,
+      payload
+    );
+    if (!response.data.data) {
+      throw new Error(
+        response.data.message || "Không thể cập nhật bài viết."
+      );
+    }
+    return response.data.data;
+  },
+
+  async deleteEssay(id: string): Promise<void> {
+    const response = await apiClient.delete<ApiResponse<null>>(`/essays/${id}`);
+    if (!response.data.success && response.status >= 400) {
+      throw new Error(response.data.message || "Không thể xóa bài viết.");
+    }
+  },
+
+  async generateEssayWithAi(
+    payload: GenerateEssayAiPayload
+  ): Promise<GeneratedEssayResultDto> {
+    const response = await apiClient.post<ApiResponse<GeneratedEssayResultDto>>(
+      "/essays/ai-generate",
+      payload
+    );
+    if (!response.data.data) {
+      throw new Error(
+        response.data.message || "Không thể sinh nội dung bài luận bằng AI."
       );
     }
     return response.data.data;

@@ -8,6 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { FullWritingResultCard } from "@/components/practice/FullWritingResultCard";
 import { WritingHistoryModal } from "@/components/practice/WritingHistoryModal";
 import { useWritingSubmissions } from "@/hooks/useWritingSubmissions";
+import { countWords } from "@/lib/utils";
 
 interface FullWritingWorkspaceProps {
   promptHeader: ReactNode;
@@ -37,7 +38,7 @@ export function FullWritingWorkspace({
       pageSize: 20,
     });
 
-  const wordCount = content.trim() ? content.trim().split(/\s+/).length : 0;
+  const wordCount = countWords(content);
 
   const handleSubmit = async () => {
     if (!content.trim() || isSubmitting) return;

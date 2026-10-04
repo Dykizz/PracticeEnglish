@@ -36,6 +36,8 @@ public class AppDbContext : IdentityDbContext<AppUser>
 
         builder.Entity<Essay>(entity =>
         {
+            entity.HasQueryFilter(e => e.DeletedAt == null);
+            entity.HasIndex(e => e.DeletedAt);
             entity.Property(e => e.Title).HasMaxLength(255).IsRequired();
             entity.HasOne(e => e.Topic)
                   .WithMany(t => t.Essays)

@@ -373,6 +373,9 @@ namespace PracticeEnglish.Api.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("EnglishPrompt")
                         .IsRequired()
                         .HasColumnType("text");
@@ -401,6 +404,8 @@ namespace PracticeEnglish.Api.Migrations
                         .HasColumnType("text");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("DeletedAt");
 
                     b.HasIndex("TopicId");
 

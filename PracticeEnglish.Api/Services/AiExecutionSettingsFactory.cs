@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Configuration;
 using Microsoft.SemanticKernel;
 using Microsoft.SemanticKernel.Connectors.Google;
 using Microsoft.SemanticKernel.Connectors.OpenAI;
@@ -17,13 +17,15 @@ public class AiExecutionSettingsFactory(IConfiguration config) : IAiExecutionSet
             "openai" => new OpenAIPromptExecutionSettings
             {
                 Temperature = temperature,
-                ResponseFormat = responseSchemaType
+                ResponseFormat = responseSchemaType,
+                MaxTokens = 8192
             },
             "gemini" => new GeminiPromptExecutionSettings
             {
                 Temperature = temperature,
                 ResponseMimeType = "application/json",
-                ResponseSchema = responseSchemaType
+                ResponseSchema = responseSchemaType,
+                MaxTokens = 8192
             },
             _ => new PromptExecutionSettings
             {

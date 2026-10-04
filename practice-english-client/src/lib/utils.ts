@@ -60,6 +60,29 @@ export function formatDate(dateInput: string | Date | null | undefined): string 
 }
 
 /**
+ * Định dạng chỉ hiển thị ngày theo chuẩn Việt Nam (dd/MM/yyyy), an toàn với null/undefined/invalid date.
+ */
+export function formatDateOnly(
+  dateInput: string | Date | null | undefined,
+  fallback: string = "—"
+): string {
+  if (!dateInput) return fallback;
+
+  try {
+    const date = typeof dateInput === "string" ? new Date(dateInput) : dateInput;
+    if (isNaN(date.getTime())) return fallback;
+
+    return date.toLocaleDateString("vi-VN", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+    });
+  } catch {
+    return fallback;
+  }
+}
+
+/**
  * Đếm số từ trong văn bản
  */
 export function countWords(text?: string | null): number {

@@ -218,9 +218,6 @@ export function EssayForm({ initialData, isEdit = false }: EssayFormProps) {
     }
 
     setActiveTab("sentences");
-    toast.success(
-      `AI đã sinh thành công toàn bài và ${result.sentences.length} câu luyện tập!`
-    );
   };
 
   const validate = (): boolean => {
@@ -325,8 +322,8 @@ export function EssayForm({ initialData, isEdit = false }: EssayFormProps) {
             </TabsTrigger>
           </TabsList>
 
-          <div className="flex items-center gap-2.5 self-end sm:self-auto flex-wrap">
-            <Button
+          <div className="flex items-center gap-2.5 self-end sm:self-auto flex-wrap">{
+            !isEdit &&<Button
               type="button"
               variant="outline"
               size="sm"
@@ -336,8 +333,7 @@ export function EssayForm({ initialData, isEdit = false }: EssayFormProps) {
             >
               <Sparkles className="size-4 text-primary animate-pulse" />
               <span>Soạn bài bằng AI</span>
-            </Button>
-
+            </Button>}
             <Button
               type="button"
               variant="outline"

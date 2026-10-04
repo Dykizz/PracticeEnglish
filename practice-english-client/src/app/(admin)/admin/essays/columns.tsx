@@ -5,6 +5,7 @@ import { EssaySummaryDto } from "@/types/essay";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { DataTableColumnHeader } from "@/components/ui/DataTableColumnHeader";
+import { formatDateOnly } from "@/lib/utils";
 
 interface EssayColumnsProps {
   onDelete: (essay: EssaySummaryDto) => void;
@@ -127,15 +128,9 @@ export function getEssayColumns({
       ),
       cell: ({ row }) => {
         const dateStr = row.getValue("createdAt") as string;
-        if (!dateStr) return <div className="text-center text-xs text-muted-foreground">-</div>;
-        const date = new Date(dateStr);
         return (
           <div className="text-center text-xs text-muted-foreground whitespace-nowrap">
-            {date.toLocaleDateString("vi-VN", {
-              day: "2-digit",
-              month: "2-digit",
-              year: "numeric",
-            })}
+            {formatDateOnly(dateStr, "-")}
           </div>
         );
       },

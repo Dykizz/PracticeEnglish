@@ -99,7 +99,6 @@ export function GenerateEssayAiModal({
         </DialogHeader>
 
         <div className="space-y-4">
-          {/* Topic selector */}
           <div className="space-y-1.5">
             <label className="text-sm font-semibold text-foreground/85 flex items-center gap-1">
               Chủ đề liên kết <span className="text-destructive">*</span>
@@ -125,7 +124,6 @@ export function GenerateEssayAiModal({
             </Select>
           </div>
 
-          {/* Prompt input */}
           <div className="space-y-1.5">
             <label className="text-sm font-semibold text-foreground/85 flex items-center gap-1">
               Ý tưởng hoặc Yêu cầu đề bài <span className="text-destructive">*</span>
@@ -139,7 +137,6 @@ export function GenerateEssayAiModal({
             />
           </div>
 
-          {/* Compact Note */}
           <div className="rounded-xl border border-primary/20 bg-primary/5 px-3.5 py-2.5 text-sm text-muted-foreground leading-relaxed flex items-center gap-2">
             <span className="text-primary text-base shrink-0">💡</span>
             <span>Quá trình tạo có thể mất 5 - 15 giây. Bạn có thể xem và chỉnh sửa lại toàn bộ trước khi lưu.</span>

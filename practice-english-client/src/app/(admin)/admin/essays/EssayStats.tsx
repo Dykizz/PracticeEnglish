@@ -12,92 +12,64 @@ interface EssayStatsProps {
 }
 
 export function EssayStats({ essays, isLoading }: EssayStatsProps) {
-  const totalEssays = essays.length;
+  const stats = useMemo(() => {
+    const totalEssays = essays.length;
+    const totalSentences = essays.reduce((acc, e) => acc + (e.totalSentences || 0), 0);
+    const coveredTopicsCount = new Set(essays.map((e) => e.topicId).filter(Boolean)).size;
+    const totalSubmissions = essays.reduce((acc, e) => acc + (e.totalSubmissions || 0), 0);
 
-  const totalSentences = useMemo(
-    () => essays.reduce((acc, e) => acc + (e.totalSentences || 0), 0),
-    [essays]
-  );
-
-  const coveredTopicsCount = useMemo(
-    () => new Set(essays.map((e) => e.topicId).filter(Boolean)).size,
-    [essays]
-  );
-
-  const totalSubmissions = useMemo(
-    () => essays.reduce((acc, e) => acc + (e.totalSubmissions || 0), 0),
-    [essays]
-  );
+    return [
+      {
+        title: "Tổng bài luận",
+        value: totalEssays,
+        desc: "Bài luyện viết trong kho",
+        icon: BookOpen,
+        color: "bg-blue-500/10 text-blue-500",
+      },
+      {
+        title: "Tổng câu luyện tập",
+        value: totalSentences,
+        desc: "Câu dịch 2 chiều Anh - Việt",
+        icon: ListOrdered,
+        color: "bg-emerald-500/10 text-emerald-500",
+      },
+      {
+        title: "Lượt nộp bài",
+        value: totalSubmissions,
+        desc: "Bài nộp từ toàn bộ học viên",
+        icon: Sparkles,
+        color: "bg-amber-500/10 text-amber-500",
+      },
+      {
+        title: "Chủ đề đã phủ",
+        value: coveredTopicsCount,
+        desc: "Chủ đề có bài tập viết",
+        icon: Layers,
+        color: "bg-purple-500/10 text-purple-500",
+      },
+    ];
+  }, [essays]);
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <Card className="rounded-2xl border-border/60 shadow-xs">
-        <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-          <CardTitle className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-            Tổng bài luận
-          </CardTitle>
-          <div className="size-9 rounded-xl bg-blue-500/10 text-blue-500 flex items-center justify-center">
-            <BookOpen className="size-4.5" />
-          </div>
-        </CardHeader>
-        <CardContent>
-          <div className="text-2xl sm:text-3xl font-bold text-foreground">
-            {isLoading ? <Skeleton className="h-8 w-16" /> : totalEssays}
-          </div>
-          <p className="text-sm text-muted-foreground mt-1">Bài luyện viết trong kho</p>
-        </CardContent>
-      </Card>
-
-      <Card className="rounded-2xl border-border/60 shadow-xs">
-        <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-          <CardTitle className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-            Tổng câu luyện tập
-          </CardTitle>
-          <div className="size-9 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
-            <ListOrdered className="size-4.5" />
-          </div>
-        </CardHeader>
-        <CardContent>
-          <div className="text-2xl sm:text-3xl font-bold text-foreground">
-            {isLoading ? <Skeleton className="h-8 w-16" /> : totalSentences}
-          </div>
-          <p className="text-sm text-muted-foreground mt-1">Câu dịch 2 chiều Anh - Việt</p>
-        </CardContent>
-      </Card>
-
-      <Card className="rounded-2xl border-border/60 shadow-xs">
-        <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-          <CardTitle className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-            Lượt nộp bài
-          </CardTitle>
-          <div className="size-9 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center">
-            <Sparkles className="size-4.5" />
-          </div>
-        </CardHeader>
-        <CardContent>
-          <div className="text-2xl sm:text-3xl font-bold text-foreground">
-            {isLoading ? <Skeleton className="h-8 w-16" /> : totalSubmissions}
-          </div>
-          <p className="text-sm text-muted-foreground mt-1">Bài nộp từ toàn bộ học viên</p>
-        </CardContent>
-      </Card>
-
-      <Card className="rounded-2xl border-border/60 shadow-xs">
-        <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-          <CardTitle className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-            Chủ đề đã phủ
-          </CardTitle>
-          <div className="size-9 rounded-xl bg-purple-500/10 text-purple-500 flex items-center justify-center">
-            <Layers className="size-4.5" />
-          </div>
-        </CardHeader>
-        <CardContent>
-          <div className="text-2xl sm:text-3xl font-bold text-foreground">
-            {isLoading ? <Skeleton className="h-8 w-16" /> : coveredTopicsCount}
-          </div>
-          <p className="text-sm text-muted-foreground mt-1">Chủ đề có bài tập viết</p>
-        </CardContent>
-      </Card>
+      {stats.map((item) => (
+        <Card key={item.title} className="rounded-2xl border-border/60 shadow-xs">
+          <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
+            <CardTitle className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+              {item.title}
+            </CardTitle>
+            <div className={`size-9 rounded-xl flex items-center justify-center ${item.color}`}>
+              <item.icon className="size-4.5" />
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl sm:text-3xl font-bold text-foreground">
+              {isLoading ? <Skeleton className="h-8 w-16" /> : item.value}
+            </div>
+            <p className="text-sm text-muted-foreground mt-1">{item.desc}</p>
+          </CardContent>
+        </Card>
+      ))}
     </div>
   );
 }

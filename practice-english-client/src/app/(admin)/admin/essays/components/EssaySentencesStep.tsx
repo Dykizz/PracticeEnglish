@@ -178,15 +178,13 @@ export function EssaySentencesStep({
         </div>
       ) : (
         <div className="space-y-4">
-          {/* Thanh điều hướng câu (flex row) */}
           <SentenceNavPanel
             sentences={sentences}
             activeOrderIndex={activeOrderIndex}
             onSelectSentence={handleSelectSentence}
           />
 
-          {/* Danh sách các câu luyện tập (Full width) */}
-          <div className="space-y-3 max-h-[calc(100vh-260px)] min-h-[400px] overflow-y-auto pr-1">
+          <div className="space-y-3 max-h-[calc(100vh-260px)] min-h-[400px] overflow-y-auto px-2 pb-2">
             {sentences.map((sentence, index) => (
               <SentenceItemCard
                 key={index}

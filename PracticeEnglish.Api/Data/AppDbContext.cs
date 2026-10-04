@@ -112,6 +112,8 @@ public class AppDbContext : IdentityDbContext<AppUser>
 
         builder.Entity<EmailPractice>(entity =>
         {
+            entity.HasQueryFilter(e => e.DeletedAt == null);
+            entity.HasIndex(e => e.DeletedAt);
             entity.Property(e => e.Title).HasMaxLength(255).IsRequired();
         });
 

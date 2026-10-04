@@ -250,6 +250,9 @@ namespace PracticeEnglish.Api.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.PrimitiveCollection<List<string>>("Directions")
                         .IsRequired()
                         .HasColumnType("text[]");
@@ -287,6 +290,8 @@ namespace PracticeEnglish.Api.Migrations
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("DeletedAt");
 
                     b.ToTable("EmailPractices");
                 });

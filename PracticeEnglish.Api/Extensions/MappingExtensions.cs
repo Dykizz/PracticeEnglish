@@ -203,6 +203,7 @@ public static class MappingExtensions
             Recipient = email.Recipient,
             Subject = email.Subject,
             TotalSentences = email.TotalSentences,
+            TotalSubmissions = email.Submissions.Count,
             CreatedAt = email.CreatedAt,
             UserProgress = progress
         };

@@ -1,5 +1,6 @@
 using PracticeEnglish.Api.DTOs.Essays;
 using PracticeEnglish.Api.Entities;
+using PracticeEnglish.Api.Extensions;
 using PracticeEnglish.Api.Interfaces;
 
 namespace PracticeEnglish.Api.Services;
@@ -40,6 +41,7 @@ public class EssayGenerationService(
             3. Yêu cầu danh sách câu (Sentences):
                - Bắt buộc bóc tách đầy đủ tất cả các câu từ FullEnglishEssay vào danh sách Sentences.
                - Mỗi câu phải có OrderIndex (từ 1), EnglishText (nguyên văn câu trong bài), VietnameseText (bản dịch câu), AlternativeAnswers (1-2 cách viết tương đương), VocabularyHints (1-2 từ vựng hay), GrammarHints (cấu trúc ngữ pháp chính).
+               - Quy ước loại từ (VocabularyHints.Type): BẮT BUỘC dùng mã viết tắt quy ước (n, np, v, vp, adj, adv, phr, coll, idiom, phrv, prep, conj). Tuyệt đối không viết chữ đầy đủ như 'noun', 'verb', 'adjective'.
 
             4. Văn phong & Từ vựng:
                - Văn phong trang trọng, học thuật (Academic Tone) chuẩn IELTS B2-C1.
@@ -84,7 +86,7 @@ public class EssayGenerationService(
                     {
                         Word = v.Word.Trim(),
                         Meaning = v.Meaning?.Trim() ?? string.Empty,
-                        Type = NormalizeVocabType(v.Type)
+                        Type = v.Type.ToString()
                     }).ToList() ?? [],
                 GrammarHints = s.GrammarHints?
                     .Where(g => !string.IsNullOrWhiteSpace(g.Pattern))
@@ -127,30 +129,6 @@ public class EssayGenerationService(
             FullEnglishEssay = aiResult.FullEnglishEssay.Trim(),
             FullVietnameseEssay = aiResult.FullVietnameseEssay.Trim(),
             Sentences = mappedSentences
-        };
-    }
-
-    private static string NormalizeVocabType(string? rawType)
-    {
-        if (string.IsNullOrWhiteSpace(rawType)) return "n";
-        var t = rawType.Trim().ToLowerInvariant();
-        return t switch
-        {
-            "noun" => "n",
-            "noun phrase" or "noun_phrase" => "np",
-            "verb" => "v",
-            "verb phrase" or "verb_phrase" => "vp",
-            "adjective" => "adj",
-            "adjective phrase" or "adjective_phrase" => "adj",
-            "adverb" => "adv",
-            "adverb phrase" or "adverb_phrase" => "adv",
-            "collocation" => "coll",
-            "phrase" => "phr",
-            "idiom" => "idiom",
-            "phrasal verb" or "phrasal_verb" => "phrv",
-            "preposition" => "prep",
-            "conjunction" => "conj",
-            _ => t
         };
     }
 }

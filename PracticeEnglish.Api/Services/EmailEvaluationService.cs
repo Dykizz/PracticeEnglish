@@ -5,7 +5,7 @@ using PracticeEnglish.Api.Interfaces;
 namespace PracticeEnglish.Api.Services;
 
 public class EmailEvaluationService(
-    IEmailPracticeRepository emailRepository,
+    IEmailPracticeService emailPracticeService,
     IAiEvaluationEngine aiEngine) : IEmailEvaluationService
 {
     public async Task<SentenceEvaluationResultDto> EvaluateSentenceAsync(
@@ -14,7 +14,7 @@ public class EmailEvaluationService(
         string userId,
         CancellationToken cancellationToken = default)
     {
-        var sentence = await emailRepository.GetSentenceByIdAsync(request.SentenceId, cancellationToken)
+        var sentence = await emailPracticeService.GetSentenceByIdAsync(request.SentenceId, cancellationToken)
             ?? throw new KeyNotFoundException("Không tìm thấy câu hỏi tương ứng trong bài luyện email.");
 
         var emailPractice = sentence.EmailPractice;
@@ -80,7 +80,7 @@ public class EmailEvaluationService(
 
         if (result.IsAcceptable)
         {
-            await emailRepository.UpdateSentenceProgressAsync(userId, emailPracticeId, sentence.OrderIndex, cancellationToken);
+            await emailPracticeService.UpdateSentenceProgressAsync(userId, emailPracticeId, sentence.OrderIndex, cancellationToken);
         }
 
         return result;
@@ -92,7 +92,7 @@ public class EmailEvaluationService(
         string userId,
         CancellationToken cancellationToken = default)
     {
-        var emailPractice = await emailRepository.GetByIdAsync(emailPracticeId, cancellationToken)
+        var emailPractice = await emailPracticeService.GetByIdAsync(emailPracticeId, cancellationToken)
             ?? throw new KeyNotFoundException("Không tìm thấy bài luyện viết email.");
 
         var directionsText = emailPractice.Directions.Count > 0
@@ -181,7 +181,7 @@ public class EmailEvaluationService(
             CreatedAt = DateTime.UtcNow
         };
 
-        await emailRepository.AddSubmissionAsync(submission, cancellationToken);
+        await emailPracticeService.AddSubmissionAsync(submission, cancellationToken);
 
         return result;
     }

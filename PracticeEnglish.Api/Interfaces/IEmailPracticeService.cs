@@ -4,14 +4,14 @@ using PracticeEnglish.Api.Entities;
 
 namespace PracticeEnglish.Api.Interfaces;
 
-public interface IEmailPracticeRepository
+public interface IEmailPracticeService
 {
     Task<PagedResult<EmailPracticeSummaryDto>> GetEmailPracticesAsync(
         EmailPracticeParams queryParams,
         string? userId = null,
         CancellationToken cancellationToken = default);
 
-    Task<EmailPracticeDetailDto?> GetEmailPracticeDetailByIdAsync(
+    Task<EmailPracticeDetailDto> GetEmailPracticeDetailByIdAsync(
         Guid id,
         string? userId = null,
         CancellationToken cancellationToken = default);
@@ -40,7 +40,7 @@ public interface IEmailPracticeRepository
         EmailPracticeSubmissionParams queryParams,
         CancellationToken cancellationToken = default);
 
-    Task<EmailPracticeSubmissionDetailDto?> GetSubmissionDetailAsync(
+    Task<EmailPracticeSubmissionDetailDto> GetSubmissionDetailAsync(
         string userId,
         Guid submissionId,
         CancellationToken cancellationToken = default);
@@ -48,4 +48,8 @@ public interface IEmailPracticeRepository
     Task AddSubmissionAsync(
         EmailPracticeSubmission submission,
         CancellationToken cancellationToken = default);
+
+    Task<EmailPracticeDetailDto> CreateAsync(CreateEmailPracticeDto request);
+    Task<EmailPracticeDetailDto> UpdateAsync(Guid id, UpdateEmailPracticeDto request);
+    Task DeleteAsync(Guid id);
 }

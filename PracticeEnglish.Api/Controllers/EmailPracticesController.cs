@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using PracticeEnglish.Api.Constants;
 using PracticeEnglish.Api.DTOs.Common;
 using PracticeEnglish.Api.DTOs.Emails;
 using PracticeEnglish.Api.DTOs.Sentences;
@@ -10,15 +11,16 @@ namespace PracticeEnglish.Api.Controllers;
 
 [Route("api/email-practices")]
 public class EmailPracticesController(
-    IEmailPracticeRepository emailRepository,
-    IEmailEvaluationService evaluationService) : BaseApiController
+    IEmailPracticeService emailPracticeService,
+    IEmailEvaluationService evaluationService,
+    IEmailGenerationService emailGenerationService) : BaseApiController
 {
     [HttpGet]
     public async Task<ActionResult<ApiResponse<PagedResult<EmailPracticeSummaryDto>>>> GetEmailPractices(
         [FromQuery] EmailPracticeParams queryParams,
         CancellationToken cancellationToken)
     {
-        var pagedEmails = await emailRepository.GetEmailPracticesAsync(queryParams, CurrentUserId, cancellationToken);
+        var pagedEmails = await emailPracticeService.GetEmailPracticesAsync(queryParams, CurrentUserId, cancellationToken);
         return Ok(ApiResponse<PagedResult<EmailPracticeSummaryDto>>.SuccessResult(pagedEmails));
     }
 
@@ -27,13 +29,7 @@ public class EmailPracticesController(
         Guid id,
         CancellationToken cancellationToken)
     {
-        var email = await emailRepository.GetEmailPracticeDetailByIdAsync(id, CurrentUserId, cancellationToken);
-
-        if (email == null)
-        {
-            throw new NotFoundException("Không tìm thấy bài luyện viết email.");
-        }
-
+        var email = await emailPracticeService.GetEmailPracticeDetailByIdAsync(id, CurrentUserId, cancellationToken);
         return Ok(ApiResponse<EmailPracticeDetailDto>.SuccessResult(email));
     }
 
@@ -65,7 +61,7 @@ public class EmailPracticesController(
         [FromQuery] EmailPracticeSubmissionParams queryParams,
         CancellationToken cancellationToken)
     {
-        var result = await emailRepository.GetSubmissionsAsync(CurrentUserId!, queryParams, cancellationToken);
+        var result = await emailPracticeService.GetSubmissionsAsync(CurrentUserId!, queryParams, cancellationToken);
         return Ok(ApiResponse<PagedResult<EmailPracticeSubmissionSummaryDto>>.SuccessResult(result));
     }
 
@@ -75,11 +71,41 @@ public class EmailPracticesController(
         Guid id,
         CancellationToken cancellationToken)
     {
-        var submission = await emailRepository.GetSubmissionDetailAsync(CurrentUserId!, id, cancellationToken);
-        if (submission == null)
-        {
-            throw new NotFoundException("Không tìm thấy bài nộp viết email.");
-        }
+        var submission = await emailPracticeService.GetSubmissionDetailAsync(CurrentUserId!, id, cancellationToken);
         return Ok(ApiResponse<EmailPracticeSubmissionDetailDto>.SuccessResult(submission));
+    }
+
+    [Authorize(Roles = AppRoles.Admin)]
+    [HttpPost("ai-generate")]
+    public async Task<ActionResult<ApiResponse<GeneratedEmailResultDto>>> GenerateEmailWithAi(
+        [FromBody] GenerateEmailAiRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        var result = await emailGenerationService.GenerateEmailAsync(request, cancellationToken);
+        return Ok(ApiResponse<GeneratedEmailResultDto>.SuccessResult(result, "Sinh đề luyện viết email bằng AI thành công."));
+    }
+
+    [Authorize(Roles = AppRoles.Admin)]
+    [HttpPost]
+    public async Task<ActionResult<ApiResponse<EmailPracticeDetailDto>>> CreateEmailPractice([FromBody] CreateEmailPracticeDto request)
+    {
+        var emailPractice = await emailPracticeService.CreateAsync(request);
+        return CreatedAtAction(nameof(GetEmailPracticeDetail), new { id = emailPractice.Id }, ApiResponse<EmailPracticeDetailDto>.SuccessResult(emailPractice, "Tạo bài luyện viết email thành công."));
+    }
+
+    [Authorize(Roles = AppRoles.Admin)]
+    [HttpPut("{id:guid}")]
+    public async Task<ActionResult<ApiResponse<EmailPracticeDetailDto>>> UpdateEmailPractice(Guid id, [FromBody] UpdateEmailPracticeDto request)
+    {
+        var emailPractice = await emailPracticeService.UpdateAsync(id, request);
+        return Ok(ApiResponse<EmailPracticeDetailDto>.SuccessResult(emailPractice, "Cập nhật bài luyện viết email thành công."));
+    }
+
+    [Authorize(Roles = AppRoles.Admin)]
+    [HttpDelete("{id:guid}")]
+    public async Task<ActionResult<ApiResponse>> DeleteEmailPractice(Guid id)
+    {
+        await emailPracticeService.DeleteAsync(id);
+        return Ok(ApiResponse.SuccessResult("Xóa bài luyện viết email thành công."));
     }
 }

@@ -38,13 +38,14 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ITopicService, TopicService>();
 builder.Services.AddScoped<IEssayService, EssayService>();
 builder.Services.AddScoped<IPicturePracticeRepository, PicturePracticeRepository>();
-builder.Services.AddScoped<IEmailPracticeRepository, EmailPracticeRepository>();
+builder.Services.AddScoped<IEmailPracticeService, EmailPracticeService>();
 builder.Services.AddScoped<IAiExecutionSettingsFactory, AiExecutionSettingsFactory>();
 builder.Services.AddScoped<IAiEvaluationEngine, AiEvaluationEngine>();
 builder.Services.AddScoped<IEssayEvaluationService, EssayEvaluationService>();
 builder.Services.AddScoped<IEssayGenerationService, EssayGenerationService>();
 builder.Services.AddScoped<IPictureEvaluationService, PictureEvaluationService>();
 builder.Services.AddScoped<IEmailEvaluationService, EmailEvaluationService>();
+builder.Services.AddScoped<IEmailGenerationService, EmailGenerationService>();
 
 // Cấu hình Microsoft Semantic Kernel đa nhà cung cấp (Multi-provider)
 var activeProvider = builder.Configuration["AiSettings:ActiveProvider"]?.ToLowerInvariant() ?? "gemini";

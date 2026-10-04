@@ -56,7 +56,7 @@ public class GeneratedEssaySentenceAiDto
     [Description("Câu tiếng Anh chuẩn xác (trích nguyên văn từ FullEnglishEssay).")]
     public string EnglishText { get; set; } = string.Empty;
 
-    [Description("Từ 1 đến 2 cách diễn đạt tương đương (paraphrase) chuẩn xác, tự nhiên cho câu này.")]
+    [Description("Từ 2 đến 3 cách diễn đạt tương đương (paraphrase) chuẩn xác, tự nhiên cho câu này.")]
     public List<string> AlternativeAnswers { get; set; } = [];
 
     [Description("1 đến 2 từ vựng học thuật hoặc collocation xuất hiện trong câu.")]
@@ -77,8 +77,8 @@ public class GeneratedVocabularyHintAiDto
     [Description("Nghĩa tiếng Việt ngắn gọn, đúng ngữ cảnh của câu.")]
     public string Meaning { get; set; } = string.Empty;
 
-    [Description("Loại từ dạng viết tắt chuẩn: 'n' (danh từ), 'np' (cụm danh từ), 'v' (động từ), 'vp' (cụm động từ), 'adj' (tính từ), 'adv' (trạng từ), 'phr' (cụm từ), 'coll' (cụm cố định), 'idiom' (thành ngữ), 'phrv' (cụm động từ), 'prep' (giới từ), 'conj' (liên từ).")]
-    public string? Type { get; set; }
+    [Description("Phân loại từ vựng dạng viết tắt chuẩn hóa.")]
+    public VocabType Type { get; set; } = VocabType.n;
 }
 
 [Description("Gợi ý cấu trúc ngữ pháp.")]

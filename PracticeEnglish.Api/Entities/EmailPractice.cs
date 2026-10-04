@@ -16,6 +16,7 @@ public class EmailPractice
 
     public int TotalSentences { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime? DeletedAt { get; set; }
 
     public ICollection<EmailPracticeSentence> Sentences { get; set; } = [];
     public ICollection<UserEmailPracticeProgress> UserProgresses { get; set; } = [];

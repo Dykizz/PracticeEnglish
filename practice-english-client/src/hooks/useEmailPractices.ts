@@ -1,27 +1,24 @@
 import {
   useQuery,
   useMutation,
+  useQueryClient,
   keepPreviousData,
 } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { emailPracticeService } from "@/services/email-practice-service";
 import {
+  CreateEmailPracticePayload,
   EmailPracticeParams,
   EvaluateEmailSentencePayload,
+  GenerateEmailAiPayload,
+  UpdateEmailPracticePayload,
 } from "@/types/email-practice";
 
 export const EMAIL_PRACTICES_QUERY_KEY = ["email-practices"] as const;
 
 export function useEmailPractices(params: EmailPracticeParams) {
   return useQuery({
-    queryKey: [
-      ...EMAIL_PRACTICES_QUERY_KEY,
-      {
-        searchTerm: params.searchTerm,
-        pageNumber: params.pageNumber,
-        pageSize: params.pageSize,
-      },
-    ],
+    queryKey: [...EMAIL_PRACTICES_QUERY_KEY, params],
     queryFn: () => emailPracticeService.getEmailPractices(params),
     placeholderData: keepPreviousData,
   });
@@ -66,6 +63,70 @@ export function useEvaluateFullEmail() {
       toast.error(
         err.message ||
           "Không thể kết nối đến máy chủ chấm email. Vui lòng thử lại sau."
+      );
+    },
+  });
+}
+
+export function useCreateEmailPractice() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: CreateEmailPracticePayload) =>
+      emailPracticeService.createEmailPractice(payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: EMAIL_PRACTICES_QUERY_KEY });
+      toast.success("Tạo bài luyện email mới thành công.");
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || "Tạo bài luyện email thất bại.");
+    },
+  });
+}
+
+export function useUpdateEmailPractice() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      payload,
+    }: {
+      id: string;
+      payload: UpdateEmailPracticePayload;
+    }) => emailPracticeService.updateEmailPractice(id, payload),
+    onSuccess: (_, { id }) => {
+      queryClient.invalidateQueries({ queryKey: EMAIL_PRACTICES_QUERY_KEY });
+      queryClient.invalidateQueries({
+        queryKey: [...EMAIL_PRACTICES_QUERY_KEY, "detail", id],
+      });
+      toast.success("Cập nhật bài luyện email thành công.");
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || "Cập nhật bài luyện email thất bại.");
+    },
+  });
+}
+
+export function useDeleteEmailPractice() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => emailPracticeService.deleteEmailPractice(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: EMAIL_PRACTICES_QUERY_KEY });
+      toast.success("Xóa bài luyện viết email thành công.");
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || "Xóa bài luyện viết email thất bại.");
+    },
+  });
+}
+
+export function useGenerateEmailAi() {
+  return useMutation({
+    mutationFn: (payload: GenerateEmailAiPayload) =>
+      emailPracticeService.generateEmailWithAi(payload),
+    onError: (err: Error) => {
+      toast.error(
+        err.message || "Không thể sinh đề email bằng AI. Vui lòng thử lại sau."
       );
     },
   });

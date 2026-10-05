@@ -53,7 +53,7 @@ export default function AdminEmailsPage() {
             <Mail className="size-7 text-primary" />
             <span>Quản lý Bài viết Email</span>
           </h1>
-          <p className="text-sm text-muted-foreground max-w-2xl">
+          <p className="text-sm md:text-base text-muted-foreground max-w-2xl">
             Quản lý ngân hàng đề bài email công sở, thư tín thương mại TOEIC Part 2, cấu trúc câu luyện tập và đáp án phản hồi.
           </p>
         </div>
@@ -61,10 +61,10 @@ export default function AdminEmailsPage() {
         <Link href="/admin/emails/create">
           <Button
             size="sm"
-            className="self-start sm:self-auto shadow-xs rounded-xl h-10 px-4"
+            className="self-start sm:self-auto shadow-xs rounded-xl h-10 px-4 cursor-pointer"
           >
             <Plus className="size-4" />
-            <span className="text-sm">Thêm bài email mới</span>
+            <span className="text-sm md:text-base font-semibold">Thêm bài email mới</span>
           </Button>
         </Link>
       </div>

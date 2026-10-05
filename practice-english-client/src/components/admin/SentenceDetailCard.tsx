@@ -44,14 +44,14 @@ export function SentenceDetailCard({
         >
           Câu {s.orderIndex}
         </Badge>
-        <span className="text-sm text-muted-foreground italic">
+        <span className="text-sm md:text-base text-muted-foreground italic">
           {s.vocabularyHints?.length || 0} từ vựng • {s.grammarHints?.length || 0} ngữ pháp
         </span>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="space-y-1.5 p-3.5 rounded-xl bg-muted/20 border border-border/30">
-          <span className="text-sm font-semibold text-muted-foreground">
+          <span className="text-sm md:text-base font-semibold text-muted-foreground">
             Bản dịch tiếng Việt:
           </span>
           <p className="text-base font-medium text-foreground leading-relaxed">
@@ -60,7 +60,7 @@ export function SentenceDetailCard({
         </div>
 
         <div className="space-y-1.5 p-3.5 rounded-xl bg-primary/5 border border-primary/20">
-          <span className="text-sm font-semibold text-primary">
+          <span className="text-sm md:text-base font-semibold text-primary">
             Bản dịch tiếng Anh chuẩn:
           </span>
           <p className="text-base text-primary font-medium leading-relaxed">
@@ -71,7 +71,7 @@ export function SentenceDetailCard({
 
       {s.alternativeAnswers && s.alternativeAnswers.length > 0 && (
         <div className="space-y-1.5 pt-1">
-          <span className="text-sm font-semibold text-muted-foreground">
+          <span className="text-sm md:text-base font-semibold text-muted-foreground">
             Các đáp án đúng khác chấp nhận được:
           </span>
           <div className="flex flex-col gap-2">
@@ -79,7 +79,7 @@ export function SentenceDetailCard({
               <Badge
                 key={idx}
                 variant="outline"
-                className="text-sm font-normal bg-background p-3 rounded-lg"
+                className="text-sm md:text-base font-normal bg-background p-3 rounded-lg"
               >
                 {ans}
               </Badge>
@@ -92,7 +92,7 @@ export function SentenceDetailCard({
         <div className="pt-2 border-t border-border/40 grid grid-cols-1 md:grid-cols-2 gap-4">
           {s.vocabularyHints && s.vocabularyHints.length > 0 && (
             <div className="space-y-2">
-              <span className="flex items-center gap-1.5 text-sm font-bold text-foreground/80">
+              <span className="flex items-center gap-1.5 text-sm md:text-base font-bold text-foreground/80">
                 <BookA className="size-4.5 text-primary" />
                 <span>Từ vựng trọng tâm:</span>
               </span>
@@ -100,15 +100,15 @@ export function SentenceDetailCard({
                 {s.vocabularyHints.map((v, i) => (
                   <div
                     key={i}
-                    className="text-sm bg-muted/30 px-3.5 py-2 rounded-xl border border-border/30 flex items-center justify-between"
+                    className="text-sm md:text-base bg-muted/30 px-3.5 py-2.5 rounded-xl border border-border/30 flex items-center justify-between"
                   >
                     <span>
                       <strong className="text-foreground">{v.word}</strong>{" "}
                       {v.type && (
-                        <span className="text-muted-foreground italic">({v.type})</span>
+                        <span className="text-muted-foreground italic text-sm">({v.type})</span>
                       )}
                     </span>
-                    <span className="text-muted-foreground font-medium">
+                    <span className="text-muted-foreground font-medium text-sm md:text-base">
                       {v.meaning}
                     </span>
                   </div>
@@ -119,7 +119,7 @@ export function SentenceDetailCard({
 
           {s.grammarHints && s.grammarHints.length > 0 && (
             <div className="space-y-2">
-              <span className="flex items-center gap-1.5 text-sm font-bold text-foreground/80">
+              <span className="flex items-center gap-1.5 text-sm md:text-base font-bold text-foreground/80">
                 <Sparkles className="size-4.5 text-primary" />
                 <span>Ngữ pháp & Cấu trúc:</span>
               </span>
@@ -127,10 +127,10 @@ export function SentenceDetailCard({
                 {s.grammarHints.map((g, i) => (
                   <div
                     key={i}
-                    className="text-sm bg-muted/30 px-3.5 py-2 rounded-xl border border-border/30 space-y-0.5"
+                    className="text-sm md:text-base bg-muted/30 px-3.5 py-2.5 rounded-xl border border-border/30 space-y-0.5"
                   >
-                    <p className="text-foreground font-semibold">{g.pattern}</p>
-                    <p className="text-muted-foreground text-sm">{g.usage}</p>
+                    <p className="text-foreground font-semibold text-sm md:text-base">{g.pattern}</p>
+                    <p className="text-muted-foreground text-sm md:text-base">{g.usage}</p>
                   </div>
                 ))}
               </div>

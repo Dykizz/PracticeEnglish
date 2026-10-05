@@ -96,7 +96,7 @@ export default function AdminDashboardPage() {
       id: "pictures",
       title: "Quản lý Đề Miêu tả tranh",
       description: "Tải ảnh tranh vẽ, gán 2 từ khóa bắt buộc và thiết lập các câu mẫu tham khảo.",
-      status: "Đang lên kế hoạch",
+      status: "Đang hoạt động",
       isNext: false,
       href: "/admin/picture-practice",
       icon: ImageIcon,
@@ -148,25 +148,25 @@ export default function AdminDashboardPage() {
               className="rounded-2xl border-border/70 bg-card hover:border-primary/40 transition-all duration-200 shadow-2xs group"
             >
               <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                <span className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
                   {item.title}
                 </span>
                 <div className={`p-2 rounded-xl border ${item.color}`}>
-                  <Icon className="size-4" />
+                  <Icon className="size-4.5" />
                 </div>
               </CardHeader>
               <CardContent className="space-y-1">
                 <div className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
                   {item.count}
                 </div>
-                <div className="flex items-center justify-between text-xs text-muted-foreground pt-1">
+                <div className="flex items-center justify-between text-sm text-muted-foreground pt-1">
                   <span>{item.subtitle}</span>
                   <Link
                     href={item.href}
                     className="inline-flex items-center gap-0.5 text-primary font-medium hover:underline"
                   >
                     <span>Xem</span>
-                    <ArrowUpRight className="size-3" />
+                    <ArrowUpRight className="size-3.5" />
                   </Link>
                 </div>
               </CardContent>
@@ -178,10 +178,10 @@ export default function AdminDashboardPage() {
       {/* Modules Roadmap Grid */}
       <div className="space-y-4">
         <div>
-          <h2 className="text-lg font-bold tracking-tight text-foreground">
+          <h2 className="text-lg sm:text-xl font-bold tracking-tight text-foreground">
             Lộ trình phát triển tính năng Quản trị
           </h2>
-          <p className="text-xs sm:text-sm text-muted-foreground">
+          <p className="text-sm md:text-base text-muted-foreground">
             Các phân hệ quản trị CRUD sẽ lần lượt được mở khóa theo thứ tự ưu tiên.
           </p>
         </div>

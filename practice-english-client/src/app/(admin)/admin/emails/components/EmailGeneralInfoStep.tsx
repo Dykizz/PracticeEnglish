@@ -58,14 +58,14 @@ export function EmailGeneralInfoStep({
             placeholder="Ví dụ: Phản hồi thư mời họp dự án phần mềm mới..."
             value={data.title}
             onChange={(e) => onChange("title", e.target.value)}
-            className="h-10 text-base rounded-xl"
+            className="h-10 text-sm! md:text-base! rounded-xl"
             required
           />
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="space-y-1.5">
-            <label className="text-sm font-semibold text-foreground/85 flex items-center gap-1.5">
+            <label className="text-sm md:text-base font-semibold text-foreground/85 flex items-center gap-1.5">
               <Send className="size-3.5 text-primary" />
               <span>Người gửi (From)</span>
               <span className="text-destructive">*</span>
@@ -74,13 +74,13 @@ export function EmailGeneralInfoStep({
               placeholder="Ví dụ: John Smith (HR Manager)"
               value={data.sender}
               onChange={(e) => onChange("sender", e.target.value)}
-              className="h-10 text-base rounded-xl"
+              className="h-10 text-sm! md:text-base! rounded-xl"
               required
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-sm font-semibold text-foreground/85 flex items-center gap-1.5">
+            <label className="text-sm md:text-base font-semibold text-foreground/85 flex items-center gap-1.5">
               <Inbox className="size-3.5 text-primary" />
               <span>Người nhận (To)</span>
               <span className="text-destructive">*</span>
@@ -89,13 +89,13 @@ export function EmailGeneralInfoStep({
               placeholder="Ví dụ: All Staff Members"
               value={data.recipient}
               onChange={(e) => onChange("recipient", e.target.value)}
-              className="h-10 text-base rounded-xl"
+              className="h-10 text-sm! md:text-base! rounded-xl"
               required
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-sm font-semibold text-foreground/85 flex items-center gap-1.5">
+            <label className="text-sm md:text-base font-semibold text-foreground/85 flex items-center gap-1.5">
               <Mail className="size-3.5 text-primary" />
               <span>Tiêu đề thư (Subject)</span>
               <span className="text-destructive">*</span>
@@ -104,7 +104,7 @@ export function EmailGeneralInfoStep({
               placeholder="Ví dụ: Notice of Annual Team Building Trip"
               value={data.subject}
               onChange={(e) => onChange("subject", e.target.value)}
-              className="h-10 text-base rounded-xl"
+              className="h-10 text-sm! md:text-base! rounded-xl"
               required
             />
           </div>
@@ -112,7 +112,7 @@ export function EmailGeneralInfoStep({
       </div>
 
       <div className="space-y-1.5">
-        <label className="text-sm font-semibold text-foreground/85 flex items-center gap-1.5">
+        <label className="text-sm md:text-base font-semibold text-foreground/85 flex items-center gap-1.5">
           <Mail className="size-4 text-primary" />
           <span>Nội dung thư nhận được (Incoming Email)</span>
           <span className="text-destructive">*</span>
@@ -122,7 +122,7 @@ export function EmailGeneralInfoStep({
           value={data.incomingEmail}
           onChange={(e) => onChange("incomingEmail", e.target.value)}
           rows={6}
-          className="text-base rounded-xl leading-relaxed whitespace-pre-wrap font-sans"
+          className="text-sm! md:text-base! rounded-xl leading-relaxed whitespace-pre-wrap font-sans"
           required
         />
       </div>
@@ -130,7 +130,7 @@ export function EmailGeneralInfoStep({
       <div className="space-y-3 p-4 bg-muted/30 border border-border/70 rounded-2xl">
         <div className="flex items-center justify-between">
           <div className="space-y-0.5">
-            <label className="text-sm font-semibold text-foreground/90 flex items-center gap-1.5">
+            <label className="text-sm md:text-base font-semibold text-foreground/90 flex items-center gap-1.5">
               <ListCheck className="size-4 text-primary" />
               <span>Yêu cầu cần phản hồi trong thư (Directions)</span>
               {data.directions.length > 0 && (
@@ -139,7 +139,7 @@ export function EmailGeneralInfoStep({
                 </Badge>
               )}
             </label>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs md:text-sm text-muted-foreground">
               Các chỉ dẫn mà người học cần đáp ứng khi viết thư phản hồi (mỗi dòng 1 yêu cầu).
             </p>
           </div>
@@ -148,7 +148,7 @@ export function EmailGeneralInfoStep({
             variant="outline"
             size="sm"
             onClick={handleAddDirection}
-            className="h-8 gap-1.5 text-xs font-semibold rounded-lg border-primary/30 text-primary hover:bg-primary/10"
+            className="h-8 gap-1.5 text-xs md:text-sm font-semibold rounded-lg border-primary/30 text-primary hover:bg-primary/10"
           >
             <Plus className="size-3.5" />
             <span>Thêm yêu cầu</span>
@@ -156,7 +156,7 @@ export function EmailGeneralInfoStep({
         </div>
 
         {data.directions.length === 0 ? (
-          <div className="py-4 text-center text-xs text-muted-foreground border border-dashed border-border/70 rounded-xl bg-background/50">
+          <div className="py-4 text-center text-xs md:text-sm text-muted-foreground border border-dashed border-border/70 rounded-xl bg-background/50">
             Chưa có yêu cầu nào. Nhấn &ldquo;Thêm yêu cầu&rdquo; để thiết lập chỉ dẫn phản hồi.
           </div>
         ) : (
@@ -170,7 +170,7 @@ export function EmailGeneralInfoStep({
                   placeholder={`Ví dụ: Confirm you received the invitation and express excitement...`}
                   value={direction}
                   onChange={(e) => handleUpdateDirection(idx, e.target.value)}
-                  className="h-9 text-sm bg-background rounded-lg flex-1"
+                  className="h-9 text-sm! md:text-base! bg-background rounded-lg flex-1"
                 />
                 <Button
                   type="button"
@@ -190,7 +190,7 @@ export function EmailGeneralInfoStep({
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="space-y-1.5">
-          <label className="text-sm font-semibold text-foreground/85">
+          <label className="text-sm md:text-base font-semibold text-foreground/85">
             Bài viết phản hồi mẫu (Tiếng Việt) <span className="text-destructive">*</span>
           </label>
           <Textarea
@@ -198,13 +198,13 @@ export function EmailGeneralInfoStep({
             value={data.fullVietnameseResponse}
             onChange={(e) => onChange("fullVietnameseResponse", e.target.value)}
             rows={10}
-            className="text-base rounded-xl leading-relaxed whitespace-pre-wrap"
+            className="text-sm! md:text-base! rounded-xl leading-relaxed whitespace-pre-wrap"
             required
           />
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-sm font-semibold text-foreground/85">
+          <label className="text-sm md:text-base font-semibold text-foreground/85">
             Bài viết phản hồi mẫu (Tiếng Anh) <span className="text-destructive">*</span>
           </label>
           <Textarea
@@ -212,7 +212,7 @@ export function EmailGeneralInfoStep({
             value={data.fullEnglishResponse}
             onChange={(e) => onChange("fullEnglishResponse", e.target.value)}
             rows={10}
-            className="text-base rounded-xl leading-relaxed whitespace-pre-wrap"
+            className="text-sm! md:text-base! rounded-xl leading-relaxed whitespace-pre-wrap"
             required
           />
         </div>
@@ -220,11 +220,11 @@ export function EmailGeneralInfoStep({
 
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 bg-muted/40 border border-border/70 rounded-2xl">
         <div className="space-y-0.5">
-          <p className="text-sm font-semibold text-foreground flex items-center gap-1.5">
+          <p className="text-sm md:text-base font-semibold text-foreground flex items-center gap-1.5">
             <Sparkles className="size-4 text-primary" />
             <span>Tự động tách câu luyện tập</span>
           </p>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs md:text-sm text-muted-foreground">
             Hệ thống sẽ bóc tách bài email phản hồi thành từng câu đơn lẻ tương ứng để học viên luyện dịch ở Bước 2.
           </p>
         </div>

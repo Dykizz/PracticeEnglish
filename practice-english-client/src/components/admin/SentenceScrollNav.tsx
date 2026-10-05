@@ -47,7 +47,7 @@ export function SentenceScrollNav({
       )}
     >
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="text-xs font-semibold text-foreground/85 mr-1 flex items-center gap-1.5 select-none shrink-0">
+        <span className="text-sm font-semibold text-foreground/85 mr-1 flex items-center gap-1.5 select-none shrink-0">
           <Compass className="size-4 text-primary" />
           <span>Nhảy tới câu:</span>
         </span>
@@ -65,7 +65,7 @@ export function SentenceScrollNav({
               onClick={() => handleClick(s.orderIndex)}
               title={tooltip}
               className={cn(
-                "size-8 rounded-lg text-xs font-semibold transition-all select-none flex items-center justify-center cursor-pointer",
+                "size-8.5 rounded-lg text-xs md:text-sm font-semibold transition-all select-none flex items-center justify-center cursor-pointer",
                 isActive
                   ? "bg-primary text-primary-foreground shadow-xs ring-2 ring-primary ring-offset-1 ring-offset-background font-bold scale-110"
                   : "bg-background text-foreground/80 border border-border/70 hover:border-primary/50 hover:bg-primary/5 hover:text-primary"
@@ -77,7 +77,7 @@ export function SentenceScrollNav({
         })}
       </div>
 
-      <span className="text-xs text-muted-foreground ml-auto shrink-0 select-none font-medium">
+      <span className="text-xs md:text-sm text-muted-foreground ml-auto shrink-0 select-none font-medium">
         Tổng cộng <strong className="text-foreground">{sortedSentences.length}</strong> câu
       </span>
     </div>

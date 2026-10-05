@@ -57,7 +57,7 @@ export default function AdminEditEssayPage({
           <Pencil className="size-7 text-primary" />
           <span>Chỉnh sửa bài luận</span>
         </h1>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm md:text-base text-muted-foreground">
           Cập nhật thông tin tiêu đề, đề bài, bài mẫu và toàn bộ cấu trúc câu của bài viết{" "}
           <strong className="text-foreground">&ldquo;{essay.title}&rdquo;</strong>.
         </p>

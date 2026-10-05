@@ -57,7 +57,7 @@ export default function AdminEditEmailPage({
           <Pencil className="size-7 text-primary" />
           <span>Chỉnh sửa bài luyện viết email</span>
         </h1>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm md:text-base text-muted-foreground">
           Cập nhật thông tin thư, yêu cầu phản hồi, bài mẫu và toàn bộ cấu trúc câu của bài viết{" "}
           <strong className="text-foreground">&ldquo;{email.title}&rdquo;</strong>.
         </p>

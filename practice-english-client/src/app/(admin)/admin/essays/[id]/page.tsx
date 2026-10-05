@@ -76,7 +76,7 @@ export default function AdminEssayDetailPage({
     return (
       <div className="flex flex-col items-center justify-center min-h-[50vh] gap-3">
         <Loader2 className="size-7 animate-spin text-primary" />
-        <p className="text-xs text-muted-foreground">Đang tải thông tin chi tiết bài luận...</p>
+        <p className="text-sm text-muted-foreground">Đang tải thông tin chi tiết bài luận...</p>
       </div>
     );
   }
@@ -88,7 +88,7 @@ export default function AdminEssayDetailPage({
           Không tìm thấy bài luận hoặc bài luận đã bị xóa.
         </p>
         <Link href="/admin/essays">
-          <Button variant="outline" size="sm" className="gap-2 rounded-xl">
+          <Button variant="outline" size="sm" className="gap-2 rounded-xl text-sm">
             <ArrowLeft className="size-4" />
             <span>Quay lại danh sách</span>
           </Button>
@@ -109,23 +109,22 @@ export default function AdminEssayDetailPage({
             <span>Quay lại danh sách bài luận</span>
           </Link>
           <div className="flex flex-col gap-3">
-<h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
               {essay.title}
             </h1>
-              <div className="flex items-center gap-2.5 flex-wrap">
-            
-            <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20 text-xs font-semibold">
-              {essay.topicName || "Chưa phân loại"}
-            </Badge>
-            <Badge variant="secondary" className="text-xs font-medium">
-              {essay.totalSentences} câu luyện tập
-            </Badge>
-            <Badge variant="secondary" className="text-xs font-medium">
-              ~{wordCount} từ tiếng Anh
-            </Badge>
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20 text-xs md:text-sm font-semibold">
+                {essay.topicName || "Chưa phân loại"}
+              </Badge>
+              <Badge variant="secondary" className="text-xs md:text-sm font-medium">
+                {essay.totalSentences} câu luyện tập
+              </Badge>
+              <Badge variant="secondary" className="text-xs md:text-sm font-medium">
+                ~{wordCount} từ tiếng Anh
+              </Badge>
+            </div>
           </div>
-          </div>
-          </div>
+        </div>
 
         <Link href={`/admin/essays/${essay.id}/edit`}>
           <Button
@@ -133,30 +132,30 @@ export default function AdminEssayDetailPage({
             className="gap-2 rounded-xl h-10 px-4 self-start sm:self-auto font-medium shadow-xs"
           >
             <Pencil className="size-4" />
-            <span className="text-sm" >Chỉnh sửa bài này</span>
+            <span className="text-sm">Chỉnh sửa bài này</span>
           </Button>
         </Link>
       </div>
 
       <Card className="rounded-2xl border-border/70 shadow-2xs overflow-hidden">
-        <CardHeader className=" px-5 border-b border-border/50 bg-muted/20">
-          <CardTitle className="text-sm font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
+        <CardHeader className="px-5 border-b border-border/50 bg-muted/20">
+          <CardTitle className="text-sm md:text-base font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
             <Layers className="size-4.5 text-primary" />
             <span>Yêu cầu đề bài</span>
           </CardTitle>
         </CardHeader>
-        <CardContent className="p-5 pt-0 grid grid-cols-1 md:grid-cols-2 gap-4 text-sm leading-relaxed">
+        <CardContent className="p-5 grid grid-cols-1 md:grid-cols-2 gap-4 text-sm md:text-base leading-relaxed">
           <div className="space-y-1.5 p-4 rounded-xl bg-card border border-border/50">
-            <span className="font-bold text-foreground text-sm flex items-center gap-1.5">
+            <span className="font-bold text-foreground text-sm md:text-base flex items-center gap-1.5">
               <span>Đề bài tiếng Việt</span>
             </span>
-            <p className=" italic text-sm leading-relaxed">{essay.vietnamesePrompt}</p>
+            <p className="italic text-sm md:text-base leading-relaxed text-foreground/90">{essay.vietnamesePrompt}</p>
           </div>
           <div className="space-y-1.5 p-4 rounded-xl bg-card border border-border/50">
-            <span className="font-bold text-foreground text-sm flex items-center gap-1.5">
+            <span className="font-bold text-foreground text-sm md:text-base flex items-center gap-1.5">
               <span>Đề bài tiếng Anh</span>
             </span>
-            <p className="italic text-sm leading-relaxed">{essay.englishPrompt}</p>
+            <p className="italic text-sm md:text-base leading-relaxed text-foreground/90">{essay.englishPrompt}</p>
           </div>
         </CardContent>
       </Card>
@@ -185,9 +184,9 @@ export default function AdminEssayDetailPage({
             className="sticky top-0 z-10 bg-background/95 backdrop-blur-md shadow-xs"
           />
 
-          <div className="flex items-center justify-between text-sm text-muted-foreground px-1">
+          <div className="flex items-center justify-between text-sm md:text-base text-muted-foreground px-1">
             <span>Chi tiết từng câu luyện dịch theo thứ tự bài học</span>
-            <span className="font-medium text-foreground">Tổng cộng {essay.sentences.length} câu</span>
+            <span className="font-semibold text-foreground">Tổng cộng {essay.sentences.length} câu</span>
           </div>
 
           <div className="space-y-4 max-h-[calc(100vh-280px)] min-h-[400px] overflow-y-auto pr-2 scroll-smooth">

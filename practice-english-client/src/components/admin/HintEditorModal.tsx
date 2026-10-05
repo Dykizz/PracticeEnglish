@@ -107,7 +107,7 @@ export function HintEditorModal({
 
           <TabsContent value="vocab" className="flex-1 flex flex-col min-h-0 space-y-3 mt-0">
             <div className="flex items-center justify-between">
-              <span className="text-sm text-muted-foreground">
+              <span className="text-sm md:text-base text-muted-foreground">
                 Gợi ý từ vựng mới hoặc quan trọng trong câu
               </span>
               <Button
@@ -124,7 +124,7 @@ export function HintEditorModal({
 
             <div className="flex-1 overflow-y-auto space-y-2 pr-1 max-h-[320px]">
               {vocabHints.length === 0 ? (
-                <div className="py-8 text-center text-sm text-muted-foreground border border-dashed border-border rounded-xl">
+                <div className="py-8 text-center text-sm md:text-base text-muted-foreground border border-dashed border-border rounded-xl">
                   Chưa có từ vựng gợi ý nào cho câu này.
                 </div>
               ) : (
@@ -134,23 +134,23 @@ export function HintEditorModal({
                       placeholder="Từ vựng (vd: consequence)"
                       value={v.word}
                       onChange={(e) => handleUpdateVocab(i, "word", e.target.value)}
-                      className="flex-1 h-9 text-sm bg-background"
+                      className="flex-1 h-9 text-sm! md:text-base! bg-background"
                     />
                     <Select
                       value={v.type || "n"}
                       onValueChange={(val) => handleUpdateVocab(i, "type", val || "")}
                     >
-                      <SelectTrigger className="w-32 h-9 text-sm bg-background shrink-0 font-medium">
+                      <SelectTrigger className="w-32 h-9 text-sm! md:text-base! bg-background shrink-0 font-medium">
                         <SelectValue placeholder="Loại từ" />
                       </SelectTrigger>
                       <SelectContent>
                         {v.type && !VOCAB_TYPE_OPTIONS.some((o) => o.value === v.type) && (
-                          <SelectItem value={v.type as string} className="text-sm">
+                          <SelectItem value={v.type as string} className="text-sm md:text-base">
                             <span className="font-semibold">{v.type}</span>
                           </SelectItem>
                         )}
                         {VOCAB_TYPE_OPTIONS.map((opt) => (
-                          <SelectItem key={opt.value} value={opt.value} className="text-sm">
+                          <SelectItem key={opt.value} value={opt.value} className="text-sm md:text-base">
                             <span className="font-semibold text-primary">{opt.label}</span>
                           </SelectItem>
                         ))}
@@ -160,7 +160,7 @@ export function HintEditorModal({
                       placeholder="Nghĩa (vd: hậu quả)"
                       value={v.meaning}
                       onChange={(e) => handleUpdateVocab(i, "meaning", e.target.value)}
-                      className="flex-1 h-9 text-sm bg-background"
+                      className="flex-1 h-9 text-sm! md:text-base! bg-background"
                     />
                     <Button
                       type="button"
@@ -179,7 +179,7 @@ export function HintEditorModal({
 
           <TabsContent value="grammar" className="flex-1 flex flex-col min-h-0 space-y-3 mt-0">
             <div className="flex items-center justify-between">
-              <span className="text-sm text-muted-foreground">
+              <span className="text-sm md:text-base text-muted-foreground">
                 Cấu trúc câu hoặc điểm ngữ pháp trọng tâm
               </span>
               <Button
@@ -196,7 +196,7 @@ export function HintEditorModal({
 
             <div className="flex-1 overflow-y-auto space-y-2 pr-1 max-h-[320px]">
               {grammarHints.length === 0 ? (
-                <div className="py-8 text-center text-sm text-muted-foreground border border-dashed border-border rounded-xl">
+                <div className="py-8 text-center text-sm md:text-base text-muted-foreground border border-dashed border-border rounded-xl">
                   Chưa có điểm ngữ pháp gợi ý nào cho câu này.
                 </div>
               ) : (
@@ -206,13 +206,13 @@ export function HintEditorModal({
                       placeholder="Cấu trúc (vd: It is essential that...)"
                       value={g.pattern}
                       onChange={(e) => handleUpdateGrammar(i, "pattern", e.target.value)}
-                      className="flex-1 h-9 text-sm bg-background"
+                      className="flex-1 h-9 text-sm! md:text-base! bg-background"
                     />
                     <Input
                       placeholder="Cách dùng (vd: Câu giả định với tính từ)"
                       value={g.usage}
                       onChange={(e) => handleUpdateGrammar(i, "usage", e.target.value)}
-                      className="flex-1 h-9 text-sm bg-background"
+                      className="flex-1 h-9 text-sm! md:text-base! bg-background"
                     />
                     <Button
                       type="button"

@@ -140,18 +140,18 @@ export default function AdminEmailDetailPage({
               {email.subject && (
                 <Badge
                   variant="outline"
-                  className="bg-primary/10 text-primary border-primary/20 text-xs font-semibold"
+                  className="bg-primary/10 text-primary border-primary/20 text-xs md:text-sm font-semibold"
                 >
                   Re: {email.subject}
                 </Badge>
               )}
-              <Badge variant="secondary" className="text-xs font-medium">
+              <Badge variant="secondary" className="text-xs md:text-sm font-medium">
                 {email.totalSentences} câu luyện tập
               </Badge>
-              <Badge variant="secondary" className="text-xs font-medium">
+              <Badge variant="secondary" className="text-xs md:text-sm font-medium">
                 ~{wordCount} từ tiếng Anh
               </Badge>
-              <div className="flex items-center gap-1 text-xs text-muted-foreground pl-1">
+              <div className="flex items-center gap-1 text-xs md:text-sm text-muted-foreground pl-1">
                 <Calendar className="size-3.5" />
                 <span>Tạo ngày {createdDate}</span>
               </div>
@@ -214,9 +214,9 @@ export default function AdminEmailDetailPage({
             className="sticky top-0 z-10 bg-background/95 backdrop-blur-md shadow-xs"
           />
 
-          <div className="flex items-center justify-between text-sm text-muted-foreground px-1">
+          <div className="flex items-center justify-between text-sm md:text-base text-muted-foreground px-1">
             <span>Chi tiết từng câu luyện dịch theo thứ tự bài học</span>
-            <span className="font-medium text-foreground">
+            <span className="font-semibold text-foreground">
               Tổng cộng {email.sentences.length} câu
             </span>
           </div>
@@ -234,7 +234,7 @@ export default function AdminEmailDetailPage({
                   />
                 ))
             ) : (
-              <p className="text-center py-8 text-sm text-muted-foreground">
+              <p className="text-center py-8 text-sm md:text-base text-muted-foreground">
                 Bài luyện email này chưa có câu luyện tập nào.
               </p>
             )}

@@ -79,7 +79,7 @@ export default function AdminEssaysPage() {
             <BookOpen className="size-7 text-primary" />
             <span>Quản lý Bài luận</span>
           </h1>
-          <p className="text-sm text-muted-foreground max-w-2xl">
+          <p className="text-sm md:text-base text-muted-foreground max-w-2xl">
             Tạo, cập nhật cấu trúc câu, đáp án mẫu và bộ gợi ý từ vựng/ngữ pháp cho từng bài viết luận.
           </p>
         </div>
@@ -87,10 +87,10 @@ export default function AdminEssaysPage() {
         <Link href="/admin/essays/create">
           <Button
             size="sm"
-            className="self-start sm:self-auto shadow-xs rounded-xl h-10 px-4"
+            className="self-start sm:self-auto shadow-xs rounded-xl h-10 px-4 cursor-pointer"
           >
             <Plus className="size-4" />
-            <span className="text-sm">Thêm bài luận mới</span>
+            <span className="text-sm md:text-base font-semibold">Thêm bài luận mới</span>
           </Button>
         </Link>
       </div>
@@ -100,19 +100,19 @@ export default function AdminEssaysPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <Filter className="size-4.5 text-muted-foreground" />
-          <span className="text-sm font-semibold text-foreground/85">Lọc theo chủ đề:</span>
+          <span className="text-sm md:text-base font-semibold text-foreground/85">Lọc theo chủ đề:</span>
           <Select
             items={topicFilterItems}
             value={selectedTopicSlug || "all"}
             onValueChange={(val) => setSelectedTopicSlug(val === "all" ? "" : (val as string))}
           >
-            <SelectTrigger className="w-[240px] h-10 rounded-xl text-sm bg-card">
+            <SelectTrigger className="w-[240px] h-10 rounded-xl text-sm md:text-base bg-card">
               <SelectValue placeholder="Tất cả chủ đề" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all" className="text-sm font-medium">Tất cả chủ đề</SelectItem>
+              <SelectItem value="all" className="text-sm md:text-base font-medium">Tất cả chủ đề</SelectItem>
               {topics.map((t) => (
-                <SelectItem key={t.id} value={t.slug} className="text-sm">
+                <SelectItem key={t.id} value={t.slug} className="text-sm md:text-base">
                   {t.name}
                 </SelectItem>
               ))}

@@ -54,14 +54,15 @@ export function GenerateEssayAiModal({
   }, [open, defaultTopicId, topics]);
 
   const topicItems = useMemo(() => {
-    return topics.reduce<Record<string, string>>((acc, t) => {
-      acc[t.id] = t.name;
-      return acc;
-    }, {});
+    const map: Record<string, string> = { none: "-- Chọn chủ đề --" };
+    topics.forEach((t) => {
+      map[t.id] = t.name;
+    });
+    return map;
   }, [topics]);
 
   const handleGenerate = async () => {
-    if (!topicId) {
+    if (!topicId || topicId === "none") {
       toast.error("Vui lòng chọn chủ đề liên kết.");
       return;
     }
@@ -105,9 +106,9 @@ export function GenerateEssayAiModal({
             </label>
             <Select
               items={topicItems}
-              value={topicId || undefined}
+              value={topicId || "none"}
               onValueChange={(val) => {
-                if (val) setTopicId(val as string);
+                setTopicId(val === "none" ? "" : (val as string));
               }}
               disabled={generateAiMutation.isPending}
             >
@@ -115,6 +116,9 @@ export function GenerateEssayAiModal({
                 <SelectValue placeholder="-- Chọn chủ đề --" />
               </SelectTrigger>
               <SelectContent>
+                <SelectItem value="none" className="text-sm text-muted-foreground">
+                  -- Chọn chủ đề --
+                </SelectItem>
                 {topics.map((t) => (
                   <SelectItem key={t.id} value={t.id} className="text-sm">
                     {t.name}
@@ -133,7 +137,7 @@ export function GenerateEssayAiModal({
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
               disabled={generateAiMutation.isPending}
-              className="min-h-[130px] text-sm sm:text-base leading-relaxed resize-none rounded-xl bg-background"
+              className="min-h-[130px] text-sm! md:text-base! leading-relaxed resize-none rounded-xl bg-background"
             />
           </div>
 

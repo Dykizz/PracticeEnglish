@@ -87,22 +87,22 @@ function TopicForm({ topic, onOpenChange }: TopicFormProps) {
 
       <div className="px-6 py-5 space-y-4">
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-foreground">
+          <label className="text-sm md:text-base font-semibold text-foreground">
             Tên chủ đề <span className="text-destructive">*</span>
           </label>
           <Input
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="vd: Khoa học & Công nghệ"
-            className="h-9 rounded-xl"
+            className="h-10 text-sm! md:text-base! rounded-xl"
             required
           />
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-foreground flex items-center justify-between">
+          <label className="text-sm md:text-base font-semibold text-foreground flex items-center justify-between">
             <span>Slug URL (Tùy chọn)</span>
-            <span className="text-[11px] text-muted-foreground font-normal">
+            <span className="text-xs md:text-sm text-muted-foreground font-normal">
               Để trống sẽ tự động tạo từ tên
             </span>
           </label>
@@ -110,9 +110,9 @@ function TopicForm({ topic, onOpenChange }: TopicFormProps) {
             value={slug}
             onChange={(e) => setSlug(e.target.value)}
             placeholder={name ? generateSlugPreview(name) : "vd: science-technology"}
-            className="h-9 font-mono text-xs rounded-xl"
+            className="h-10 font-mono text-sm! md:text-base! rounded-xl"
           />
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-xs md:text-sm text-muted-foreground">
             Xem trước:{" "}
             <span className="font-mono text-primary font-medium">
               /topics/{slug.trim() || generateSlugPreview(name) || "slug-chu-de"}
@@ -121,12 +121,12 @@ function TopicForm({ topic, onOpenChange }: TopicFormProps) {
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-foreground">Mô tả ngắn</label>
+          <label className="text-sm md:text-base font-semibold text-foreground">Mô tả ngắn</label>
           <Textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Mô tả tóm tắt về nhóm chủ đề bài học..."
-            className="rounded-xl text-sm min-h-24 resize-none"
+            className="rounded-xl text-sm! md:text-base! min-h-24 resize-none"
           />
         </div>
       </div>

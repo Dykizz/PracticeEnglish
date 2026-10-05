@@ -47,9 +47,9 @@ export default function AdminTopicsPage() {
         <div className="space-y-1">
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground flex items-center gap-2.5">
             <Layers className="size-7 text-primary" />
-            <span>Quản lý Chủ đề (Topics)</span>
+            <span>Quản lý Chủ đề</span>
           </h1>
-          <p className="text-sm text-muted-foreground max-w-2xl">
+          <p className="text-sm md:text-base text-muted-foreground max-w-2xl">
             Tạo, cập nhật và quản lý các danh mục phân loại dùng chung cho các bài tập viết luận và miêu tả tranh.
           </p>
         </div>
@@ -57,10 +57,10 @@ export default function AdminTopicsPage() {
         <Button
           onClick={handleOpenCreate}
           size="sm"
-          className="gap-2 self-start sm:self-auto font-medium shadow-xs rounded-xl h-10 px-4"
+          className="gap-2 self-start sm:self-auto font-medium shadow-xs rounded-xl h-10 px-4 cursor-pointer"
         >
           <Plus className="size-4" />
-          <span>Thêm chủ đề mới</span>
+          <span className="text-sm md:text-base font-semibold">Thêm chủ đề mới</span>
         </Button>
       </div>
 

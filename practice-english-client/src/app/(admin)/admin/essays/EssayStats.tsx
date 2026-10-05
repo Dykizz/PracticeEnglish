@@ -1,10 +1,7 @@
-"use client";
-
 import { useMemo } from "react";
 import { BookOpen, ListOrdered, Layers, Sparkles } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { EssaySummaryDto } from "@/types/essay";
+import { StatCard } from "@/components/admin/StatCard";
 
 interface EssayStatsProps {
   essays: EssaySummaryDto[];
@@ -53,22 +50,7 @@ export function EssayStats({ essays, isLoading }: EssayStatsProps) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       {stats.map((item) => (
-        <Card key={item.title} className="rounded-2xl border-border/60 shadow-xs">
-          <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-            <CardTitle className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-              {item.title}
-            </CardTitle>
-            <div className={`size-9 rounded-xl flex items-center justify-center ${item.color}`}>
-              <item.icon className="size-4.5" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl sm:text-3xl font-bold text-foreground">
-              {isLoading ? <Skeleton className="h-8 w-16" /> : item.value}
-            </div>
-            <p className="text-sm text-muted-foreground mt-1">{item.desc}</p>
-          </CardContent>
-        </Card>
+        <StatCard key={item.title} {...item} isLoading={isLoading} />
       ))}
     </div>
   );

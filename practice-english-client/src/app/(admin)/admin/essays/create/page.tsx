@@ -10,7 +10,7 @@ export default function AdminCreateEssayPage() {
       <div className="space-y-2 border-b border-border/60 pb-5">
         <Link
           href="/admin/essays"
-          className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors font-medium"
+          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors font-medium"
         >
           <ArrowLeft className="size-3.5" />
           <span>Quay lại danh sách bài luận</span>
@@ -20,7 +20,7 @@ export default function AdminCreateEssayPage() {
           <BookPlus className="size-7 text-primary" />
           <span>Thêm bài luận mới</span>
         </h1>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm md:text-base text-muted-foreground">
           Soạn thảo đề bài, toàn văn bài mẫu và hệ thống câu luyện dịch 2 chiều kèm gợi ý.
         </p>
       </div>

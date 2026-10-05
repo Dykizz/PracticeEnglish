@@ -144,7 +144,7 @@ export function GenerateEmailAiModal({
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
               disabled={generateAiMutation.isPending}
-              className="min-h-[120px] text-sm sm:text-base leading-relaxed resize-none rounded-xl bg-background"
+              className="min-h-[120px] text-sm! md:text-base! leading-relaxed resize-none rounded-xl bg-background"
             />
           </div>
 

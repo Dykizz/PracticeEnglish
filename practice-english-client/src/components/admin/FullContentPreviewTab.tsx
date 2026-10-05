@@ -39,17 +39,17 @@ export function FullContentPreviewTab({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-card border border-border/60 shadow-2xs">
-        <span className="text-xs font-semibold text-muted-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-card border border-border/60 shadow-2xs">
+        <span className="text-sm md:text-base font-semibold text-muted-foreground">
           {description}
         </span>
 
-        <div className="flex items-center gap-1.5 text-xs">
+        <div className="flex items-center gap-1.5 text-xs md:text-sm">
           <Button
             variant={viewMode === "bilingual" ? "secondary" : "ghost"}
             size="sm"
             onClick={() => setViewMode("bilingual")}
-            className="text-xs h-8 rounded-lg gap-1.5"
+            className="text-xs md:text-sm h-8.5 rounded-lg gap-1.5"
           >
             <Columns2 className="size-3.5" />
             <span>Song ngữ</span>
@@ -58,7 +58,7 @@ export function FullContentPreviewTab({
             variant={viewMode === "english" ? "secondary" : "ghost"}
             size="sm"
             onClick={() => setViewMode("english")}
-            className="text-xs h-8 rounded-lg"
+            className="text-xs md:text-sm h-8.5 rounded-lg"
           >
             Chỉ Tiếng Anh
           </Button>
@@ -66,7 +66,7 @@ export function FullContentPreviewTab({
             variant={viewMode === "vietnamese" ? "secondary" : "ghost"}
             size="sm"
             onClick={() => setViewMode("vietnamese")}
-            className="text-xs h-8 rounded-lg"
+            className="text-xs md:text-sm h-8.5 rounded-lg"
           >
             Chỉ Tiếng Việt
           </Button>

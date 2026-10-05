@@ -29,38 +29,38 @@ export function VocabGrammarPanel({
     <div className={cn("grid grid-cols-1 md:grid-cols-2 gap-6", className)}>
       <Card className="rounded-2xl border-border/70 shadow-2xs">
         <CardHeader className="py-3 px-5 border-b border-border/50">
-          <CardTitle className="text-sm font-bold flex items-center gap-2 text-foreground">
-            <BookA className="size-4 text-primary" />
+          <CardTitle className="text-sm md:text-base font-bold flex items-center gap-2 text-foreground">
+            <BookA className="size-4.5 text-primary" />
             <span>Kho Từ vựng trọng tâm ({vocabList.length})</span>
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-2 p-4">
+        <CardContent className="space-y-2.5 p-4">
           {vocabList.length === 0 ? (
-            <p className="text-xs text-muted-foreground py-6 text-center italic">
+            <p className="text-sm md:text-base text-muted-foreground py-6 text-center italic">
               Chưa có từ vựng gợi ý nào.
             </p>
           ) : (
             vocabList.map((v, i) => (
               <div
                 key={i}
-                className="p-3 bg-muted/20 border border-border/40 rounded-xl flex items-center justify-between text-xs"
+                className="p-3.5 bg-muted/20 border border-border/40 rounded-xl flex items-center justify-between text-sm md:text-base gap-3"
               >
                 <div className="space-y-0.5">
-                  <div className="flex items-center gap-1.5">
-                    <strong className="text-foreground text-sm">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <strong className="text-foreground text-sm md:text-base">
                       {v.word}
                     </strong>
                     {v.type && (
-                      <span className="text-muted-foreground italic text-xs">
+                      <span className="text-muted-foreground italic text-xs md:text-sm">
                         ({v.type})
                       </span>
                     )}
                   </div>
-                  <p className="text-muted-foreground">{v.meaning}</p>
+                  <p className="text-muted-foreground text-sm md:text-base">{v.meaning}</p>
                 </div>
                 <Badge
                   variant="outline"
-                  className="text-[11px] text-muted-foreground bg-background shrink-0 ml-2"
+                  className="text-xs md:text-sm text-muted-foreground bg-background shrink-0 ml-2"
                 >
                   Câu {v.sentenceOrder}
                 </Badge>
@@ -72,34 +72,34 @@ export function VocabGrammarPanel({
 
       <Card className="rounded-2xl border-border/70 shadow-2xs">
         <CardHeader className="py-3 px-5 border-b border-border/50">
-          <CardTitle className="text-sm font-bold flex items-center gap-2 text-foreground">
-            <Sparkles className="size-4 text-primary" />
+          <CardTitle className="text-sm md:text-base font-bold flex items-center gap-2 text-foreground">
+            <Sparkles className="size-4.5 text-primary" />
             <span>Ngữ pháp & Cấu trúc câu ({grammarList.length})</span>
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-2 p-4">
+        <CardContent className="space-y-2.5 p-4">
           {grammarList.length === 0 ? (
-            <p className="text-xs text-muted-foreground py-6 text-center italic">
+            <p className="text-sm md:text-base text-muted-foreground py-6 text-center italic">
               Chưa có cấu trúc ngữ pháp nào.
             </p>
           ) : (
             grammarList.map((g, i) => (
               <div
                 key={i}
-                className="p-3 bg-muted/20 border border-border/40 rounded-xl space-y-1 text-xs"
+                className="p-3.5 bg-muted/20 border border-border/40 rounded-xl space-y-1 text-sm md:text-base"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-foreground font-bold">
+                  <span className="font-mono text-foreground font-bold text-sm md:text-base">
                     {g.pattern}
                   </span>
                   <Badge
                     variant="outline"
-                    className="text-[11px] text-muted-foreground bg-background shrink-0"
+                    className="text-xs md:text-sm text-muted-foreground bg-background shrink-0"
                   >
                     Câu {g.sentenceOrder}
                   </Badge>
                 </div>
-                <p className="text-muted-foreground">{g.usage}</p>
+                <p className="text-muted-foreground text-sm md:text-base">{g.usage}</p>
               </div>
             ))
           )}

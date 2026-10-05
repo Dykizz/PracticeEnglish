@@ -138,7 +138,7 @@ export function SentenceItemCard<T extends EditableSentenceItem>({
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
         <div className="space-y-1.5">
-          <label className="text-sm font-semibold text-foreground/85">
+          <label className="text-sm md:text-base font-semibold text-foreground/85">
             Tiếng Việt (Câu hỏi mẫu) <span className="text-destructive">*</span>
           </label>
           <Textarea
@@ -146,13 +146,13 @@ export function SentenceItemCard<T extends EditableSentenceItem>({
             value={sentence.vietnameseText}
             onChange={(e) => onChange({ ...sentence, vietnameseText: e.target.value })}
             rows={2}
-            className="text-base min-h-[72px] bg-background/50 rounded-xl leading-relaxed resize-y"
+            className="text-sm! md:text-base! min-h-[72px] bg-background/50 rounded-xl leading-relaxed resize-y"
             required
           />
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-sm font-semibold text-foreground/85">
+          <label className="text-sm md:text-base font-semibold text-foreground/85">
             Tiếng Anh (Đáp án chuẩn) <span className="text-destructive">*</span>
           </label>
           <Textarea
@@ -160,7 +160,7 @@ export function SentenceItemCard<T extends EditableSentenceItem>({
             value={sentence.englishText}
             onChange={(e) => onChange({ ...sentence, englishText: e.target.value })}
             rows={2}
-            className="text-base min-h-[72px] bg-background/50 rounded-xl leading-relaxed resize-y"
+            className="text-sm! md:text-base! min-h-[72px] bg-background/50 rounded-xl leading-relaxed resize-y"
             required
           />
         </div>
@@ -169,7 +169,7 @@ export function SentenceItemCard<T extends EditableSentenceItem>({
       <div className="space-y-2.5 pt-1.5 border-t border-border/40">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <label className="text-sm font-semibold text-foreground/85">
+            <label className="text-sm md:text-base font-semibold text-foreground/85">
               Các đáp án đúng khác
             </label>
             {altAnswers.length > 0 && (
@@ -191,7 +191,7 @@ export function SentenceItemCard<T extends EditableSentenceItem>({
         </div>
 
         {altAnswers.length === 0 ? (
-          <div className="py-2.5 px-3.5 rounded-xl border border-dashed border-border/70 bg-muted/20 flex items-center justify-between text-sm text-muted-foreground">
+          <div className="py-2.5 px-3.5 rounded-xl border border-dashed border-border/70 bg-muted/20 flex items-center justify-between text-sm md:text-base text-muted-foreground">
             <span>Chưa có đáp án đúng thay thế nào cho câu này.</span>
             <Button
               type="button"
@@ -214,7 +214,7 @@ export function SentenceItemCard<T extends EditableSentenceItem>({
                     value={alt}
                     onChange={(e) => handleUpdateAlternative(altIndex, e.target.value)}
                     rows={2}
-                    className="text-base min-h-[56px] bg-background/50 rounded-xl leading-relaxed resize-y pr-10"
+                    className="text-sm! md:text-base! min-h-[56px] bg-background/50 rounded-xl leading-relaxed resize-y pr-10"
                   />
                   <span className="absolute top-2.5 right-3 text-xs text-muted-foreground/60 select-none font-mono">
                     #{altIndex + 1}

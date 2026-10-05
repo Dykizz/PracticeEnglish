@@ -47,6 +47,7 @@ public class AppDbContext : IdentityDbContext<AppUser>
 
         builder.Entity<EssaySentence>(entity =>
         {
+            entity.HasQueryFilter(s => s.Essay!.DeletedAt == null);
             entity.HasIndex(s => new { s.EssayId, s.OrderIndex });
             entity.HasOne(s => s.Essay)
                   .WithMany(e => e.Sentences)
@@ -69,6 +70,8 @@ public class AppDbContext : IdentityDbContext<AppUser>
                   .WithMany(e => e.UserProgresses)
                   .HasForeignKey(p => p.EssayId)
                   .OnDelete(DeleteBehavior.Cascade);
+
+            entity.Navigation(p => p.Essay).IsRequired(false);
         });
 
         builder.Entity<PicturePracticeSet>(entity =>
@@ -119,6 +122,7 @@ public class AppDbContext : IdentityDbContext<AppUser>
 
         builder.Entity<EmailPracticeSentence>(entity =>
         {
+            entity.HasQueryFilter(s => s.EmailPractice!.DeletedAt == null);
             entity.HasIndex(s => new { s.EmailPracticeId, s.OrderIndex }).IsUnique();
             entity.HasOne(s => s.EmailPractice)
                   .WithMany(e => e.Sentences)
@@ -141,6 +145,8 @@ public class AppDbContext : IdentityDbContext<AppUser>
                   .WithMany(e => e.UserProgresses)
                   .HasForeignKey(p => p.EmailPracticeId)
                   .OnDelete(DeleteBehavior.Cascade);
+
+            entity.Navigation(p => p.EmailPractice).IsRequired(false);
         });
 
         builder.Entity<EssaySubmission>(entity =>
@@ -163,6 +169,8 @@ public class AppDbContext : IdentityDbContext<AppUser>
                   .WithMany(e => e.Submissions)
                   .HasForeignKey(s => s.EssayId)
                   .OnDelete(DeleteBehavior.Cascade);
+
+            entity.Navigation(s => s.Essay).IsRequired(false);
         });
 
         builder.Entity<EmailPracticeSubmission>(entity =>
@@ -185,6 +193,8 @@ public class AppDbContext : IdentityDbContext<AppUser>
                   .WithMany(e => e.Submissions)
                   .HasForeignKey(s => s.EmailPracticeId)
                   .OnDelete(DeleteBehavior.Cascade);
+
+            entity.Navigation(s => s.EmailPractice).IsRequired(false);
         });
     }
 }

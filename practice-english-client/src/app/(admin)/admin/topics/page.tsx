@@ -4,15 +4,16 @@ import { useState, useMemo } from "react";
 import { Layers, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/DataTable";
-import { useTopics } from "@/hooks/useTopics";
+import { useTopics, useDeleteTopic } from "@/hooks/useTopics";
 import { TopicDto } from "@/types/topic";
 import { getTopicColumns } from "./columns";
 import { TopicStats } from "./TopicStats";
 import { TopicModal } from "./TopicModal";
-import { DeleteTopicDialog } from "./DeleteTopicDialog";
+import { DeleteConfirmDialog } from "@/components/admin/DeleteConfirmDialog";
 
 export default function AdminTopicsPage() {
   const { data: topics = [], isPending: isLoading } = useTopics();
+  const deleteTopicMutation = useDeleteTopic();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingTopic, setEditingTopic] = useState<TopicDto | null>(null);
@@ -40,6 +41,8 @@ export default function AdminTopicsPage() {
       }),
     []
   );
+
+  const hasEssays = Boolean(deletingTopic && deletingTopic.totalEssays > 0);
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
@@ -81,9 +84,35 @@ export default function AdminTopicsPage() {
         topic={editingTopic}
       />
 
-      <DeleteTopicDialog
-        topic={deletingTopic}
+      <DeleteConfirmDialog
+        open={!!deletingTopic}
         onClose={() => setDeletingTopic(null)}
+        canDelete={!hasEssays}
+        onConfirm={async () => {
+          if (deletingTopic && !hasEssays) {
+            await deleteTopicMutation.mutateAsync(deletingTopic.id);
+            setDeletingTopic(null);
+          }
+        }}
+        isPending={deleteTopicMutation.isPending}
+        itemTitle={deletingTopic?.name}
+        itemTypeLabel="chủ đề"
+        description={
+          hasEssays ? (
+            <div className="space-y-2">
+              <p>
+                Không thể xóa chủ đề{" "}
+                <strong className="text-foreground">
+                  &ldquo;{deletingTopic?.name}&rdquo;
+                </strong>
+                .
+              </p>
+              <p className="text-xs text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-2">
+                Chủ đề đang có <strong>{deletingTopic?.totalEssays} bài luận</strong>. Vui lòng chuyển hoặc xóa bài luận trước khi xóa chủ đề.
+              </p>
+            </div>
+          ) : undefined
+        }
       />
     </div>
   );

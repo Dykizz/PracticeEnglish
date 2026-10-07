@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, Pencil, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useEmailPracticeDetail } from "@/hooks/useEmailPractices";
+import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { EmailForm } from "../../components/EmailForm";
 
 interface AdminEditEmailPageProps {
@@ -44,24 +45,18 @@ export default function AdminEditEmailPage({
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
-      <div className="space-y-2 border-b border-border/60 pb-5">
-        <Link
-          href={`/admin/emails/${email.id}`}
-          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors font-medium"
-        >
-          <ArrowLeft className="size-3.5" />
-          <span>Quay lại trang chi tiết bài luyện email</span>
-        </Link>
-
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground flex items-center gap-2.5">
-          <Pencil className="size-7 text-primary" />
-          <span>Chỉnh sửa bài luyện viết email</span>
-        </h1>
-        <p className="text-sm md:text-base text-muted-foreground">
-          Cập nhật thông tin thư, yêu cầu phản hồi, bài mẫu và toàn bộ cấu trúc câu của bài viết{" "}
-          <strong className="text-foreground">&ldquo;{email.title}&rdquo;</strong>.
-        </p>
-      </div>
+      <AdminPageHeader
+        backHref={`/admin/emails/${email.id}`}
+        backLabel="Quay lại trang chi tiết bài luyện email"
+        title="Chỉnh sửa bài luyện viết email"
+        icon={Pencil}
+        description={
+          <>
+            Cập nhật thông tin thư, yêu cầu phản hồi, bài mẫu và toàn bộ cấu trúc câu của bài viết{" "}
+            <strong className="text-foreground">&ldquo;{email.title}&rdquo;</strong>.
+          </>
+        }
+      />
 
       <EmailForm initialData={email} isEdit={true} />
     </div>

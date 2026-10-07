@@ -12,7 +12,7 @@ import {
   EmailGeneralInfoStep,
   EmailGeneralInfoFormState,
 } from "./EmailGeneralInfoStep";
-import { EmailSentencesStep } from "./EmailSentencesStep";
+import { TranslationSentencesStep } from "@/components/admin/TranslationSentencesStep";
 import {
   CreateEmailPracticeSentencePayload,
   EmailPracticeDetailDto,
@@ -390,11 +390,16 @@ export function EmailForm({ initialData, isEdit = false }: EmailFormProps) {
 
         <TabsContent value="sentences" className="mt-0 space-y-6">
           <Card className="rounded-2xl border-border/70 shadow-2xs p-6 bg-card">
-            <EmailSentencesStep
+            <TranslationSentencesStep<CreateEmailPracticeSentencePayload>
               sentences={sentences}
               onChange={setSentences}
-              onSyncToEmail={handleSyncEmailFromSentences}
-              onSplitFromEmail={handleSplitSentencesFromEmail}
+              onSyncToSource={handleSyncEmailFromSentences}
+              onSplitFromSource={handleSplitSentencesFromEmail}
+              title="Danh sách các câu luyện dịch"
+              description="Học viên sẽ lần lượt luyện tập dịch từng câu trong email phản hồi theo thứ tự đã sắp xếp bên dưới."
+              sourceLabel="bài email phản hồi"
+              syncButtonLabel="Đồng bộ sang email mẫu"
+              splitButtonLabel="Tách từ bài email phản hồi ở Bước 1"
             />
           </Card>
         </TabsContent>

@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useState, useMemo, useRef, useEffect } from "react";
+import { use, useMemo } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -16,10 +16,12 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useEssayDetail } from "@/hooks/useEssays";
+import { useSentenceDetailHighlight } from "@/hooks/useSentenceDetailHighlight";
 import { SentenceDetailCard } from "@/components/admin/SentenceDetailCard";
 import { SentenceScrollNav } from "@/components/admin/SentenceScrollNav";
 import { VocabGrammarPanel } from "@/components/admin/VocabGrammarPanel";
 import { FullContentPreviewTab } from "@/components/admin/FullContentPreviewTab";
+import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { countWords } from "@/lib/utils";
 
 interface AdminEssayDetailPageProps {
@@ -31,30 +33,9 @@ export default function AdminEssayDetailPage({
 }: AdminEssayDetailPageProps) {
   const { id } = use(params);
   const { data: essay, isLoading } = useEssayDetail(id);
-  const [highlightedOrder, setHighlightedOrder] = useState<number | null>(null);
-  const highlightTimerRef = useRef<NodeJS.Timeout | null>(null);
 
-  useEffect(() => {
-    return () => {
-      if (highlightTimerRef.current) {
-        clearTimeout(highlightTimerRef.current);
-      }
-    };
-  }, []);
-
-  const handleScrollToSentence = (orderIndex: number) => {
-    setHighlightedOrder(orderIndex);
-    if (highlightTimerRef.current) {
-      clearTimeout(highlightTimerRef.current);
-    }
-    const card = document.getElementById(`sentence-card-${orderIndex}`);
-    if (card) {
-      card.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-    highlightTimerRef.current = setTimeout(() => {
-      setHighlightedOrder(null);
-    }, 2000);
-  };
+  const { highlightedOrder, handleScrollToSentence } =
+    useSentenceDetailHighlight();
 
   const wordCount = useMemo(() => countWords(essay?.fullEnglishEssay), [essay]);
 
@@ -99,43 +80,36 @@ export default function AdminEssayDetailPage({
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/60 pb-5">
-        <div className="space-y-2">
-          <Link
-            href="/admin/essays"
-            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors font-medium"
-          >
-            <ArrowLeft className="size-3.5" />
-            <span>Quay lại danh sách bài luận</span>
-          </Link>
-          <div className="flex flex-col gap-3">
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-              {essay.title}
-            </h1>
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20 text-xs md:text-sm font-semibold">
-                {essay.topicName || "Chưa phân loại"}
-              </Badge>
-              <Badge variant="secondary" className="text-xs md:text-sm font-medium">
-                {essay.totalSentences} câu luyện tập
-              </Badge>
-              <Badge variant="secondary" className="text-xs md:text-sm font-medium">
-                ~{wordCount} từ tiếng Anh
-              </Badge>
-            </div>
+      <AdminPageHeader
+        backHref="/admin/essays"
+        backLabel="Quay lại danh sách bài luận"
+        title={essay.title}
+        icon={BookOpen}
+        badges={
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20 text-xs md:text-sm font-semibold">
+              {essay.topicName || "Chưa phân loại"}
+            </Badge>
+            <Badge variant="secondary" className="text-xs md:text-sm font-medium">
+              {essay.totalSentences} câu luyện tập
+            </Badge>
+            <Badge variant="secondary" className="text-xs md:text-sm font-medium">
+              ~{wordCount} từ tiếng Anh
+            </Badge>
           </div>
-        </div>
-
-        <Link href={`/admin/essays/${essay.id}/edit`}>
-          <Button
-            size="sm"
-            className="gap-2 rounded-xl h-10 px-4 self-start sm:self-auto font-medium shadow-xs"
-          >
-            <Pencil className="size-4" />
-            <span className="text-sm">Chỉnh sửa bài này</span>
-          </Button>
-        </Link>
-      </div>
+        }
+        actions={
+          <Link href={`/admin/essays/${essay.id}/edit`}>
+            <Button
+              size="sm"
+              className="gap-2 rounded-xl h-10 px-4 self-start sm:self-auto font-medium shadow-xs"
+            >
+              <Pencil className="size-4" />
+              <span className="text-sm">Chỉnh sửa bài này</span>
+            </Button>
+          </Link>
+        }
+      />
 
       <Card className="rounded-2xl border-border/70 shadow-2xs overflow-hidden">
         <CardHeader className="px-5 border-b border-border/50 bg-muted/20">
@@ -189,31 +163,35 @@ export default function AdminEssayDetailPage({
             <span className="font-semibold text-foreground">Tổng cộng {essay.sentences.length} câu</span>
           </div>
 
-          <div className="space-y-4 max-h-[calc(100vh-280px)] min-h-[400px] overflow-y-auto pr-2 scroll-smooth">
-            {essay.sentences.map((s) => (
-              <SentenceDetailCard
-                key={s.id}
-                sentence={s}
-                isHighlighted={highlightedOrder === s.orderIndex}
-              />
-            ))}
+          <div className="space-y-4 max-h-[calc(100vh-280px)] min-h-[400px] overflow-y-auto px-2 pb-2 scroll-smooth ">
+            {essay.sentences && essay.sentences.length > 0 ? (
+              essay.sentences
+                .slice()
+                .sort((a, b) => a.orderIndex - b.orderIndex)
+                .map((s) => (
+                  <SentenceDetailCard
+                    key={s.id}
+                    sentence={s}
+                    isHighlighted={highlightedOrder === s.orderIndex}
+                  />
+                ))
+            ) : (
+              <p className="text-center py-8 text-sm md:text-base text-muted-foreground">
+                Bài luận này chưa có câu luyện tập nào.
+              </p>
+            )}
           </div>
         </TabsContent>
 
         <TabsContent value="full-essay" className="space-y-4 mt-0">
           <FullContentPreviewTab
-            englishText={essay.fullEnglishEssay}
             vietnameseText={essay.fullVietnameseEssay}
-            description="Văn bản bài luận hoàn chỉnh (phân chia theo đoạn văn tự nhiên)"
-            paragraphClassName="indent-8"
+            englishText={essay.fullEnglishEssay}
           />
         </TabsContent>
 
         <TabsContent value="vocab-grammar" className="space-y-6 mt-0">
-          <VocabGrammarPanel
-            vocabList={allVocab}
-            grammarList={allGrammar}
-          />
+          <VocabGrammarPanel vocabList={allVocab} grammarList={allGrammar} />
         </TabsContent>
       </Tabs>
     </div>

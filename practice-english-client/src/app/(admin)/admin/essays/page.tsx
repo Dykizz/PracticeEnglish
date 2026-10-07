@@ -5,7 +5,7 @@ import Link from "next/link";
 import { BookOpen, Plus, Filter } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/DataTable";
-import { useEssays } from "@/hooks/useEssays";
+import { useEssays, useDeleteEssay } from "@/hooks/useEssays";
 import { useTopics } from "@/hooks/useTopics";
 import { useDebounce } from "@/hooks/use-debounce";
 import { EssaySummaryDto } from "@/types/essay";
@@ -19,7 +19,7 @@ import {
 import { SortingState } from "@tanstack/react-table";
 import { getEssayColumns } from "./columns";
 import { EssayStats } from "./EssayStats";
-import { DeleteEssayDialog } from "./DeleteEssayDialog";
+import { DeleteConfirmDialog } from "@/components/admin/DeleteConfirmDialog";
 
 export default function AdminEssaysPage() {
   const [selectedTopicSlug, setSelectedTopicSlug] = useState<string>("");
@@ -70,6 +70,8 @@ export default function AdminEssaysPage() {
       }),
     [topicsMap]
   );
+
+  const deleteMutation = useDeleteEssay();
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
@@ -136,9 +138,19 @@ export default function AdminEssaysPage() {
         manualSorting={true}
       />
 
-      <DeleteEssayDialog
-        essay={deletingEssay}
+      <DeleteConfirmDialog
+        open={!!deletingEssay}
         onClose={() => setDeletingEssay(null)}
+        onConfirm={async () => {
+          if (deletingEssay) {
+            await deleteMutation.mutateAsync(deletingEssay.id);
+            setDeletingEssay(null);
+          }
+        }}
+        isPending={deleteMutation.isPending}
+        itemTitle={deletingEssay?.title}
+        totalSubmissions={deletingEssay?.totalSubmissions}
+        itemTypeLabel="bài luận"
       />
     </div>
   );

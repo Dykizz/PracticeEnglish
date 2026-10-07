@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useState, useMemo, useRef, useEffect } from "react";
+import { use, useMemo } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -16,9 +16,11 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useEmailPracticeDetail } from "@/hooks/useEmailPractices";
+import { useSentenceDetailHighlight } from "@/hooks/useSentenceDetailHighlight";
 import { SentenceDetailCard } from "@/components/admin/SentenceDetailCard";
 import { SentenceScrollNav } from "@/components/admin/SentenceScrollNav";
 import { VocabGrammarPanel } from "@/components/admin/VocabGrammarPanel";
+import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { EmailPromptCard } from "../components/EmailPromptCard";
 import { FullEmailViewerTab } from "../components/FullEmailViewerTab";
 import { countWords, formatDateOnly } from "@/lib/utils";
@@ -32,6 +34,9 @@ export default function AdminEmailDetailPage({
 }: AdminEmailDetailPageProps) {
   const { id } = use(params);
   const { data: email, isLoading } = useEmailPracticeDetail(id);
+
+  const { highlightedOrder, handleScrollToSentence } =
+    useSentenceDetailHighlight();
 
   const wordCount = useMemo(
     () => countWords(email?.fullEnglishResponse),
@@ -57,31 +62,6 @@ export default function AdminEmailDetailPage({
       }))
     );
   }, [email]);
-
-  const [highlightedOrder, setHighlightedOrder] = useState<number | null>(null);
-  const highlightTimerRef = useRef<NodeJS.Timeout | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (highlightTimerRef.current) {
-        clearTimeout(highlightTimerRef.current);
-      }
-    };
-  }, []);
-
-  const handleScrollToSentence = (orderIndex: number) => {
-    setHighlightedOrder(orderIndex);
-    if (highlightTimerRef.current) {
-      clearTimeout(highlightTimerRef.current);
-    }
-    const card = document.getElementById(`sentence-card-${orderIndex}`);
-    if (card) {
-      card.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-    highlightTimerRef.current = setTimeout(() => {
-      setHighlightedOrder(null);
-    }, 2000);
-  };
 
   if (isLoading) {
     return (
@@ -120,46 +100,34 @@ export default function AdminEmailDetailPage({
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/60 pb-5">
-        <div className="space-y-2">
-          <Link
-            href="/admin/emails"
-            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors font-medium"
-          >
-            <ArrowLeft className="size-3.5" />
-            <span>Quay lại danh sách bài email</span>
-          </Link>
-
-          <div className="flex flex-col gap-3">
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground flex items-center gap-3">
-              <Mail className="size-7 text-primary shrink-0" />
-              <span>{email.title}</span>
-            </h1>
-
-            <div className="flex items-center gap-2.5 flex-wrap">
-              {email.subject && (
-                <Badge
-                  variant="outline"
-                  className="bg-primary/10 text-primary border-primary/20 text-xs md:text-sm font-semibold"
-                >
-                  Re: {email.subject}
-                </Badge>
-              )}
-              <Badge variant="secondary" className="text-xs md:text-sm font-medium">
-                {email.totalSentences} câu luyện tập
+      <AdminPageHeader
+        backHref="/admin/emails"
+        backLabel="Quay lại danh sách bài email"
+        title={email.title}
+        icon={Mail}
+        badges={
+          <div className="flex items-center gap-2.5 flex-wrap">
+            {email.subject && (
+              <Badge
+                variant="outline"
+                className="bg-primary/10 text-primary border-primary/20 text-xs md:text-sm font-semibold"
+              >
+                Re: {email.subject}
               </Badge>
-              <Badge variant="secondary" className="text-xs md:text-sm font-medium">
-                ~{wordCount} từ tiếng Anh
-              </Badge>
-              <div className="flex items-center gap-1 text-xs md:text-sm text-muted-foreground pl-1">
-                <Calendar className="size-3.5" />
-                <span>Tạo ngày {createdDate}</span>
-              </div>
+            )}
+            <Badge variant="secondary" className="text-xs md:text-sm font-medium">
+              {email.totalSentences} câu luyện tập
+            </Badge>
+            <Badge variant="secondary" className="text-xs md:text-sm font-medium">
+              ~{wordCount} từ tiếng Anh
+            </Badge>
+            <div className="flex items-center gap-1 text-xs md:text-sm text-muted-foreground pl-1">
+              <Calendar className="size-3.5" />
+              <span>Tạo ngày {createdDate}</span>
             </div>
           </div>
-        </div>
-
-        <div className="flex items-center gap-2 self-start sm:self-auto">
+        }
+        actions={
           <Link href={`/admin/emails/${email.id}/edit`}>
             <Button
               size="sm"
@@ -170,8 +138,8 @@ export default function AdminEmailDetailPage({
               <span className="text-sm">Chỉnh sửa</span>
             </Button>
           </Link>
-        </div>
-      </div>
+        }
+      />
 
       <EmailPromptCard
         sender={email.sender}

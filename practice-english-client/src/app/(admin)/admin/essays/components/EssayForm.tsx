@@ -13,7 +13,7 @@ import {
   EssayGeneralInfoStep,
   EssayGeneralInfoFormState,
 } from "./EssayGeneralInfoStep";
-import { EssaySentencesStep } from "./EssaySentencesStep";
+import { TranslationSentencesStep } from "@/components/admin/TranslationSentencesStep";
 import {
   CreateEssaySentencePayload,
   EssayDetailDto,
@@ -373,11 +373,16 @@ export function EssayForm({ initialData, isEdit = false }: EssayFormProps) {
 
         <TabsContent value="sentences" className="mt-0 space-y-6">
           <Card className="rounded-2xl border-border/70 shadow-2xs p-6 bg-card">
-            <EssaySentencesStep
+            <TranslationSentencesStep<CreateEssaySentencePayload>
               sentences={sentences}
               onChange={setSentences}
-              onSyncToEssay={handleSyncEssayFromSentences}
-              onSplitFromEssay={handleSplitSentencesFromEssay}
+              onSyncToSource={handleSyncEssayFromSentences}
+              onSplitFromSource={handleSplitSentencesFromEssay}
+              title="Danh sách các câu luyện dịch"
+              description="Học viên sẽ lần lượt luyện tập dịch từng câu theo thứ tự đã sắp xếp bên dưới."
+              sourceLabel="bài văn mẫu"
+              syncButtonLabel="Đồng bộ sang bài văn mẫu"
+              splitButtonLabel="Tách từ bài văn mẫu ở Bước 1"
             />
           </Card>
         </TabsContent>

@@ -5,13 +5,13 @@ import Link from "next/link";
 import { Mail, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/DataTable";
-import { useEmailPractices } from "@/hooks/useEmailPractices";
+import { useEmailPractices, useDeleteEmailPractice } from "@/hooks/useEmailPractices";
 import { useDebounce } from "@/hooks/use-debounce";
 import { EmailPracticeSummaryDto } from "@/types/email-practice";
 import { SortingState } from "@tanstack/react-table";
 import { getEmailColumns } from "./columns";
 import { EmailStats } from "./EmailStats";
-import { DeleteEmailDialog } from "./DeleteEmailDialog";
+import { DeleteConfirmDialog } from "@/components/admin/DeleteConfirmDialog";
 
 export default function AdminEmailsPage() {
   const [searchTerm, setSearchTerm] = useState<string>("");
@@ -32,6 +32,7 @@ export default function AdminEmailsPage() {
   });
 
   const emails = emailPaged?.items || [];
+  const deleteMutation = useDeleteEmailPractice();
 
   const handleOpenDelete = (email: EmailPracticeSummaryDto) => {
     setDeletingEmail(email);
@@ -86,9 +87,19 @@ export default function AdminEmailsPage() {
         manualSorting={true}
       />
 
-      <DeleteEmailDialog
-        email={deletingEmail}
+      <DeleteConfirmDialog
+        open={!!deletingEmail}
         onClose={() => setDeletingEmail(null)}
+        onConfirm={async () => {
+          if (deletingEmail) {
+            await deleteMutation.mutateAsync(deletingEmail.id);
+            setDeletingEmail(null);
+          }
+        }}
+        isPending={deleteMutation.isPending}
+        itemTitle={deletingEmail?.title}
+        totalSubmissions={deletingEmail?.totalSubmissions}
+        itemTypeLabel="bài luyện viết email"
       />
     </div>
   );

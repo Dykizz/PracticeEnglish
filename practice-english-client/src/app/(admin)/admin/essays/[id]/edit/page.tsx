@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, Pencil, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useEssayDetail } from "@/hooks/useEssays";
+import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { EssayForm } from "../../components/EssayForm";
 
 interface AdminEditEssayPageProps {
@@ -44,24 +45,18 @@ export default function AdminEditEssayPage({
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
-      <div className="space-y-2 border-b border-border/60 pb-5">
-        <Link
-          href={`/admin/essays/${essay.id}`}
-          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors font-medium"
-        >
-          <ArrowLeft className="size-3.5" />
-          <span>Quay lại trang chi tiết bài luận</span>
-        </Link>
-
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground flex items-center gap-2.5">
-          <Pencil className="size-7 text-primary" />
-          <span>Chỉnh sửa bài luận</span>
-        </h1>
-        <p className="text-sm md:text-base text-muted-foreground">
-          Cập nhật thông tin tiêu đề, đề bài, bài mẫu và toàn bộ cấu trúc câu của bài viết{" "}
-          <strong className="text-foreground">&ldquo;{essay.title}&rdquo;</strong>.
-        </p>
-      </div>
+      <AdminPageHeader
+        backHref={`/admin/essays/${essay.id}`}
+        backLabel="Quay lại trang chi tiết bài luận"
+        title="Chỉnh sửa bài luận"
+        icon={Pencil}
+        description={
+          <>
+            Cập nhật thông tin tiêu đề, đề bài, bài mẫu và toàn bộ cấu trúc câu của bài viết{" "}
+            <strong className="text-foreground">&ldquo;{essay.title}&rdquo;</strong>.
+          </>
+        }
+      />
 
       <EssayForm initialData={essay} isEdit={true} />
     </div>

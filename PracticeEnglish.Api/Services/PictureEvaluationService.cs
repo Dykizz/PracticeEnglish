@@ -4,7 +4,7 @@ using PracticeEnglish.Api.Interfaces;
 namespace PracticeEnglish.Api.Services;
 
 public class PictureEvaluationService(
-    IPicturePracticeRepository practiceRepository,
+    IPicturePracticeService picturePracticeService,
     IAiEvaluationEngine aiEngine) : IPictureEvaluationService
 {
     public async Task<PictureSentenceEvaluationResultDto> EvaluateSentenceAsync(
@@ -13,7 +13,7 @@ public class PictureEvaluationService(
         string userId,
         CancellationToken cancellationToken = default)
     {
-        var sentence = await practiceRepository.GetSentenceByIdAsync(request.SentenceId, cancellationToken)
+        var sentence = await picturePracticeService.GetSentenceByIdAsync(request.SentenceId, cancellationToken)
             ?? throw new KeyNotFoundException("Không tìm thấy câu hỏi tương ứng trong bộ đề luyện tập.");
 
         var systemMessage =
@@ -84,7 +84,7 @@ public class PictureEvaluationService(
 
         if (result.IsAcceptable)
         {
-            await practiceRepository.UpdateSentenceProgressAsync(userId, setId, sentence.OrderIndex, cancellationToken);
+            await picturePracticeService.UpdateSentenceProgressAsync(userId, setId, sentence.OrderIndex, cancellationToken);
         }
 
         return result;

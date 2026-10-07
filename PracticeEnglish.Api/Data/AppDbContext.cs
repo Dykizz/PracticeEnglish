@@ -22,6 +22,7 @@ public class AppDbContext : IdentityDbContext<AppUser>
     public DbSet<UserEmailPracticeProgress> UserEmailPracticeProgresses => Set<UserEmailPracticeProgress>();
     public DbSet<EssaySubmission> EssaySubmissions => Set<EssaySubmission>();
     public DbSet<EmailPracticeSubmission> EmailPracticeSubmissions => Set<EmailPracticeSubmission>();
+    public DbSet<PicturePracticeSubmission> PicturePracticeSubmissions => Set<PicturePracticeSubmission>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -76,6 +77,8 @@ public class AppDbContext : IdentityDbContext<AppUser>
 
         builder.Entity<PicturePracticeSet>(entity =>
         {
+            entity.HasQueryFilter(s => s.DeletedAt == null);
+            entity.HasIndex(s => s.DeletedAt);
             entity.Property(s => s.Title).HasMaxLength(255).IsRequired();
             entity.HasOne(s => s.Topic)
                   .WithMany(t => t.PicturePracticeSets)
@@ -85,6 +88,7 @@ public class AppDbContext : IdentityDbContext<AppUser>
 
         builder.Entity<PictureSentence>(entity =>
         {
+            entity.HasQueryFilter(s => s.PracticeSet!.DeletedAt == null);
             entity.HasIndex(s => new { s.PracticeSetId, s.OrderIndex }).IsUnique();
             entity.Property(s => s.FirstWord).HasMaxLength(100).IsRequired();
             entity.Property(s => s.SecondWord).HasMaxLength(100).IsRequired();
@@ -111,6 +115,28 @@ public class AppDbContext : IdentityDbContext<AppUser>
                   .WithMany(s => s.UserProgresses)
                   .HasForeignKey(p => p.PracticeSetId)
                   .OnDelete(DeleteBehavior.Cascade);
+
+            entity.Navigation(p => p.PracticeSet).IsRequired(false);
+        });
+
+        builder.Entity<PicturePracticeSubmission>(entity =>
+        {
+            entity.HasIndex(s => new { s.UserId, s.PracticeSetId });
+            entity.HasIndex(s => new { s.UserId, s.CreatedAt });
+
+            entity.OwnsMany(s => s.Answers, b => b.ToJson());
+
+            entity.HasOne(s => s.User)
+                  .WithMany(u => u.PicturePracticeSubmissions)
+                  .HasForeignKey(s => s.UserId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(s => s.PracticeSet)
+                  .WithMany(p => p.Submissions)
+                  .HasForeignKey(s => s.PracticeSetId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.Navigation(s => s.PracticeSet).IsRequired(false);
         });
 
         builder.Entity<EmailPractice>(entity =>

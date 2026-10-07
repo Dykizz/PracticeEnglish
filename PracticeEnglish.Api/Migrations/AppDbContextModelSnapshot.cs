@@ -498,6 +498,9 @@ namespace PracticeEnglish.Api.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(255)
@@ -511,9 +514,47 @@ namespace PracticeEnglish.Api.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("DeletedAt");
+
                     b.HasIndex("TopicId");
 
                     b.ToTable("PicturePracticeSets");
+                });
+
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.PicturePracticeSubmission", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("CompletedQuestions")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("PracticeSetId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Score")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TotalQuestions")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PracticeSetId");
+
+                    b.HasIndex("UserId", "CreatedAt");
+
+                    b.HasIndex("UserId", "PracticeSetId");
+
+                    b.ToTable("PicturePracticeSubmissions");
                 });
 
             modelBuilder.Entity("PracticeEnglish.Api.Entities.PictureSentence", b =>
@@ -803,8 +844,7 @@ namespace PracticeEnglish.Api.Migrations
                     b.HasOne("PracticeEnglish.Api.Entities.EmailPractice", "EmailPractice")
                         .WithMany("Submissions")
                         .HasForeignKey("EmailPracticeId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.HasOne("PracticeEnglish.Api.Entities.AppUser", "User")
                         .WithMany("EmailPracticeSubmissions")
@@ -956,8 +996,7 @@ namespace PracticeEnglish.Api.Migrations
                     b.HasOne("PracticeEnglish.Api.Entities.Essay", "Essay")
                         .WithMany("Submissions")
                         .HasForeignKey("EssayId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.HasOne("PracticeEnglish.Api.Entities.AppUser", "User")
                         .WithMany("EssaySubmissions")
@@ -1036,6 +1075,68 @@ namespace PracticeEnglish.Api.Migrations
                     b.Navigation("Topic");
                 });
 
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.PicturePracticeSubmission", b =>
+                {
+                    b.HasOne("PracticeEnglish.Api.Entities.PicturePracticeSet", "PracticeSet")
+                        .WithMany("Submissions")
+                        .HasForeignKey("PracticeSetId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("PracticeEnglish.Api.Entities.AppUser", "User")
+                        .WithMany("PicturePracticeSubmissions")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsMany("PracticeEnglish.Api.Entities.PictureSentenceSubmissionAnswer", "Answers", b1 =>
+                        {
+                            b1.Property<Guid>("PicturePracticeSubmissionId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<bool>("BothWordsUsed");
+
+                            b1.Property<string>("NaturalRephrase")
+                                .IsRequired();
+
+                            b1.Property<string>("NaturalRephraseVietnamese")
+                                .IsRequired();
+
+                            b1.Property<int>("OrderIndex");
+
+                            b1.Property<string>("Overview")
+                                .IsRequired();
+
+                            b1.Property<int>("Score");
+
+                            b1.Property<string>("ScoreExplanation")
+                                .IsRequired();
+
+                            b1.Property<Guid>("SentenceId");
+
+                            b1.Property<string>("UserAnswer")
+                                .IsRequired();
+
+                            b1.HasKey("PicturePracticeSubmissionId", "__synthesizedOrdinal");
+
+                            b1.ToTable("PicturePracticeSubmissions");
+
+                            b1
+                                .ToJson("Answers")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("PicturePracticeSubmissionId");
+                        });
+
+                    b.Navigation("Answers");
+
+                    b.Navigation("PracticeSet");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("PracticeEnglish.Api.Entities.PictureSentence", b =>
                 {
                     b.HasOne("PracticeEnglish.Api.Entities.PicturePracticeSet", "PracticeSet")
@@ -1079,8 +1180,7 @@ namespace PracticeEnglish.Api.Migrations
                     b.HasOne("PracticeEnglish.Api.Entities.EmailPractice", "EmailPractice")
                         .WithMany("UserProgresses")
                         .HasForeignKey("EmailPracticeId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.HasOne("PracticeEnglish.Api.Entities.AppUser", "User")
                         .WithMany("EmailPracticeProgresses")
@@ -1098,8 +1198,7 @@ namespace PracticeEnglish.Api.Migrations
                     b.HasOne("PracticeEnglish.Api.Entities.Essay", "Essay")
                         .WithMany("UserProgresses")
                         .HasForeignKey("EssayId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.HasOne("PracticeEnglish.Api.Entities.AppUser", "User")
                         .WithMany("EssayProgresses")
@@ -1117,8 +1216,7 @@ namespace PracticeEnglish.Api.Migrations
                     b.HasOne("PracticeEnglish.Api.Entities.PicturePracticeSet", "PracticeSet")
                         .WithMany("UserProgresses")
                         .HasForeignKey("PracticeSetId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.HasOne("PracticeEnglish.Api.Entities.AppUser", "User")
                         .WithMany("PictureSetProgresses")
@@ -1140,6 +1238,8 @@ namespace PracticeEnglish.Api.Migrations
                     b.Navigation("EssayProgresses");
 
                     b.Navigation("EssaySubmissions");
+
+                    b.Navigation("PicturePracticeSubmissions");
 
                     b.Navigation("PictureSetProgresses");
                 });
@@ -1165,6 +1265,8 @@ namespace PracticeEnglish.Api.Migrations
             modelBuilder.Entity("PracticeEnglish.Api.Entities.PicturePracticeSet", b =>
                 {
                     b.Navigation("Sentences");
+
+                    b.Navigation("Submissions");
 
                     b.Navigation("UserProgresses");
                 });

@@ -114,6 +114,7 @@ public static class MappingExtensions
             Id = sentence.Id,
             OrderIndex = sentence.OrderIndex,
             ImageUrl = sentence.ImageUrl,
+            ContextDescription = sentence.ContextDescription,
             FirstWord = sentence.FirstWord,
             SecondWord = sentence.SecondWord,
             SampleAnswers = sentence.SampleAnswers
@@ -140,8 +141,35 @@ public static class MappingExtensions
             TopicName = set.Topic?.Name,
             Title = set.Title,
             TotalQuestions = set.TotalQuestions,
+            TotalSubmissions = set.Submissions.Count,
             CreatedAt = set.CreatedAt,
             UserProgress = progress
+        };
+    }
+
+    public static PicturePracticeSubmissionDto ToDto(this PicturePracticeSubmission submission)
+    {
+        return new PicturePracticeSubmissionDto
+        {
+            Id = submission.Id,
+            PracticeSetId = submission.PracticeSetId,
+            PracticeSetTitle = submission.PracticeSet?.Title ?? string.Empty,
+            Score = submission.Score,
+            TotalQuestions = submission.TotalQuestions,
+            CompletedQuestions = submission.CompletedQuestions,
+            CreatedAt = submission.CreatedAt,
+            Answers = submission.Answers.Select(a => new PictureSentenceSubmissionAnswerDto
+            {
+                SentenceId = a.SentenceId,
+                OrderIndex = a.OrderIndex,
+                UserAnswer = a.UserAnswer,
+                Score = a.Score,
+                BothWordsUsed = a.BothWordsUsed,
+                Overview = a.Overview,
+                ScoreExplanation = a.ScoreExplanation,
+                NaturalRephrase = a.NaturalRephrase,
+                NaturalRephraseVietnamese = a.NaturalRephraseVietnamese
+            }).ToList()
         };
     }
 

@@ -1,35 +1,33 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using PracticeEnglish.Api.Constants;
 using PracticeEnglish.Api.DTOs.Common;
 using PracticeEnglish.Api.DTOs.Pictures;
-using PracticeEnglish.Api.Exceptions;
 using PracticeEnglish.Api.Interfaces;
 
 namespace PracticeEnglish.Api.Controllers;
 
 [Route("api/picture-practice-sets")]
 public class PicturePracticeSetsController(
-    IPicturePracticeRepository practiceRepository,
-    IPictureEvaluationService evaluationService) : BaseApiController
+    IPicturePracticeService practiceService,
+    IPictureEvaluationService evaluationService,
+    IPictureGenerationService generationService) : BaseApiController
 {
     [HttpGet]
     public async Task<ActionResult<ApiResponse<PagedResult<PicturePracticeSetSummaryDto>>>> GetPracticeSets(
-        [FromQuery] PictureSetParams setParams)
+        [FromQuery] PictureSetParams setParams,
+        CancellationToken cancellationToken)
     {
-        var pagedSets = await practiceRepository.GetPracticeSetsAsync(setParams, CurrentUserId);
+        var pagedSets = await practiceService.GetPracticeSetsAsync(setParams, CurrentUserId, cancellationToken);
         return Ok(ApiResponse<PagedResult<PicturePracticeSetSummaryDto>>.SuccessResult(pagedSets));
     }
 
     [HttpGet("{id:guid}")]
-    public async Task<ActionResult<ApiResponse<PicturePracticeSetDetailDto>>> GetPracticeSetDetail(Guid id)
+    public async Task<ActionResult<ApiResponse<PicturePracticeSetDetailDto>>> GetPracticeSetDetail(
+        Guid id,
+        CancellationToken cancellationToken)
     {
-        var set = await practiceRepository.GetPracticeSetDetailByIdAsync(id, CurrentUserId);
-
-        if (set == null)
-        {
-            throw new NotFoundException("Không tìm thấy bộ đề luyện tập.");
-        }
-
+        var set = await practiceService.GetPracticeSetDetailByIdAsync(id, CurrentUserId, cancellationToken);
         return Ok(ApiResponse<PicturePracticeSetDetailDto>.SuccessResult(set));
     }
 
@@ -42,5 +40,60 @@ public class PicturePracticeSetsController(
     {
         var result = await evaluationService.EvaluateSentenceAsync(id, request, CurrentUserId!, cancellationToken);
         return Ok(ApiResponse<PictureSentenceEvaluationResultDto>.SuccessResult(result, "Đánh giá câu miêu tả tranh thành công."));
+    }
+
+    [Authorize]
+    [HttpPost("{id:guid}/submit")]
+    public async Task<ActionResult<ApiResponse<PicturePracticeSubmissionDto>>> SubmitPracticeSet(
+        Guid id,
+        [FromBody] SubmitPicturePracticeSetRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        var submission = await practiceService.SubmitPracticeSetAsync(CurrentUserId!, id, request, cancellationToken);
+        return Ok(ApiResponse<PicturePracticeSubmissionDto>.SuccessResult(submission, "Nộp bài luyện tập miêu tả tranh thành công."));
+    }
+
+    [Authorize(Roles = AppRoles.Admin)]
+    [HttpPost]
+    public async Task<ActionResult<ApiResponse<PicturePracticeSetDetailDto>>> CreatePracticeSet(
+        [FromBody] CreatePicturePracticeSetDto request,
+        CancellationToken cancellationToken)
+    {
+        var set = await practiceService.CreateAsync(request, cancellationToken);
+        return CreatedAtAction(
+            nameof(GetPracticeSetDetail),
+            new { id = set.Id },
+            ApiResponse<PicturePracticeSetDetailDto>.SuccessResult(set, "Tạo bộ đề luyện tập tranh thành công."));
+    }
+
+    [Authorize(Roles = AppRoles.Admin)]
+    [HttpPut("{id:guid}")]
+    public async Task<ActionResult<ApiResponse<PicturePracticeSetDetailDto>>> UpdatePracticeSet(
+        Guid id,
+        [FromBody] UpdatePicturePracticeSetDto request,
+        CancellationToken cancellationToken)
+    {
+        var set = await practiceService.UpdateAsync(id, request, cancellationToken);
+        return Ok(ApiResponse<PicturePracticeSetDetailDto>.SuccessResult(set, "Cập nhật bộ đề luyện tập tranh thành công."));
+    }
+
+    [Authorize(Roles = AppRoles.Admin)]
+    [HttpPost("generate-sentence")]
+    public async Task<ActionResult<ApiResponse<GeneratedPictureSentenceResultDto>>> GenerateSentence(
+        [FromBody] GeneratePictureSentenceRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        var result = await generationService.GenerateSentenceAsync(request, cancellationToken);
+        return Ok(ApiResponse<GeneratedPictureSentenceResultDto>.SuccessResult(result, "AI sinh dữ liệu câu hỏi tranh thành công."));
+    }
+
+    [Authorize(Roles = AppRoles.Admin)]
+    [HttpDelete("{id:guid}")]
+    public async Task<ActionResult<ApiResponse>> DeletePracticeSet(
+        Guid id,
+        CancellationToken cancellationToken)
+    {
+        await practiceService.DeleteAsync(id, cancellationToken);
+        return Ok(ApiResponse.SuccessResult("Xóa bộ đề luyện tập tranh thành công."));
     }
 }

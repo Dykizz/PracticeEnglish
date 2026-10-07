@@ -10,7 +10,6 @@ using PracticeEnglish.Api.DTOs.Common;
 using PracticeEnglish.Api.Entities;
 using PracticeEnglish.Api.Interfaces;
 using PracticeEnglish.Api.Middlewares;
-using PracticeEnglish.Api.Repositories;
 using PracticeEnglish.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -18,6 +17,8 @@ var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(connectionString));
+
+builder.Services.AddHttpClient();
 
 builder.Services.AddIdentityCore<AppUser>(opt =>
 {
@@ -37,15 +38,17 @@ builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ITopicService, TopicService>();
 builder.Services.AddScoped<IEssayService, EssayService>();
-builder.Services.AddScoped<IPicturePracticeRepository, PicturePracticeRepository>();
+builder.Services.AddScoped<IPicturePracticeService, PicturePracticeService>();
 builder.Services.AddScoped<IEmailPracticeService, EmailPracticeService>();
 builder.Services.AddScoped<IAiExecutionSettingsFactory, AiExecutionSettingsFactory>();
 builder.Services.AddScoped<IAiEvaluationEngine, AiEvaluationEngine>();
 builder.Services.AddScoped<IEssayEvaluationService, EssayEvaluationService>();
 builder.Services.AddScoped<IEssayGenerationService, EssayGenerationService>();
 builder.Services.AddScoped<IPictureEvaluationService, PictureEvaluationService>();
+builder.Services.AddScoped<IPictureGenerationService, PictureGenerationService>();
 builder.Services.AddScoped<IEmailEvaluationService, EmailEvaluationService>();
 builder.Services.AddScoped<IEmailGenerationService, EmailGenerationService>();
+builder.Services.AddScoped<IMediaService, MediaService>();
 
 // Cấu hình Microsoft Semantic Kernel đa nhà cung cấp (Multi-provider)
 var activeProvider = builder.Configuration["AiSettings:ActiveProvider"]?.ToLowerInvariant() ?? "gemini";

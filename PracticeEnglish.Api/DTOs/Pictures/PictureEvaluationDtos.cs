@@ -42,9 +42,11 @@ public class PictureSentenceEvaluationResultDto : PictureSentenceAiEvaluationDto
 [Description("Câu mẫu tiếng Anh kèm bản dịch tiếng Việt tương ứng.")]
 public class PictureSampleAnswerDto
 {
+    [Required]
     [Description("Câu tiếng Anh chuẩn tham khảo miêu tả bức tranh.")]
     public string English { get; set; } = string.Empty;
 
+    [Required]
     [Description("Bản dịch tiếng Việt tương ứng của câu mẫu.")]
     public string Vietnamese { get; set; } = string.Empty;
 }

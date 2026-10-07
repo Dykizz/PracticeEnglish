@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import {
   usePicturePracticeDetail,
   useEvaluatePictureSentence,
+  useSubmitPicturePracticeSet,
   PICTURE_PRACTICE_QUERY_KEY,
 } from "@/hooks/usePicturePractice";
 import { PicturePracticeHeader } from "@/components/picture-practice/PicturePracticeHeader";
@@ -17,7 +18,10 @@ import { PictureSentenceInput } from "@/components/picture-practice/PictureSente
 import { PictureEvaluationResultCard } from "@/components/picture-practice/PictureEvaluationResultCard";
 import { PracticeCompletionModal } from "@/components/practice/PracticeCompletionModal";
 import { PictureTipsCard } from "@/components/picture-practice/PictureTipsCard";
-import { PictureSentenceEvaluationResult } from "@/types/picture-practice";
+import {
+  PictureSentenceEvaluationResult,
+  PictureSentenceSubmissionAnswerDto,
+} from "@/types/picture-practice";
 
 export default function PicturePracticeDetailPage({
   params,
@@ -28,6 +32,7 @@ export default function PicturePracticeDetailPage({
 
   const { data: set, isLoading, isError, refetch } = usePicturePracticeDetail(id);
   const evaluateMutation = useEvaluatePictureSentence();
+  const submitMutation = useSubmitPicturePracticeSet();
   const queryClient = useQueryClient();
 
   const [userSelectedIndex, setUserSelectedIndex] = useState<number | null>(null);
@@ -35,6 +40,7 @@ export default function PicturePracticeDetailPage({
   const [evaluationResult, setEvaluationResult] = useState<PictureSentenceEvaluationResult | null>(null);
   const [sessionCompletedCount, setSessionCompletedCount] = useState<number>(0);
   const [showCompletionModal, setShowCompletionModal] = useState<boolean>(false);
+  const [answersMap, setAnswersMap] = useState<Record<string, PictureSentenceSubmissionAnswerDto>>({});
 
   // Mặc định câu 1 nếu bộ đã hoàn thành, hoặc câu tiếp theo chưa làm
   const defaultIndex = set?.userProgress?.isCompleted
@@ -133,6 +139,23 @@ export default function PicturePracticeDetailPage({
         onSuccess: (aiResult) => {
           setEvaluationResult(aiResult);
 
+          const answerDto: PictureSentenceSubmissionAnswerDto = {
+            sentenceId: currentSentence.id,
+            orderIndex: currentSentence.orderIndex,
+            userAnswer: inputText.trim(),
+            score: aiResult.score,
+            bothWordsUsed: aiResult.bothWordsUsed,
+            overview: aiResult.feedback.overview,
+            scoreExplanation: aiResult.feedback.scoreExplanation,
+            naturalRephrase: aiResult.feedback.naturalRephrase,
+            naturalRephraseVietnamese: aiResult.feedback.naturalRephraseVietnamese,
+          };
+
+          setAnswersMap((prev) => ({
+            ...prev,
+            [currentSentence.id]: answerDto,
+          }));
+
           if (aiResult.isAcceptable) {
             const nextDoneCount = Math.max(completedCount, currentIndex);
             setSessionCompletedCount(nextDoneCount);
@@ -151,6 +174,13 @@ export default function PicturePracticeDetailPage({
     if (currentIndex < set.totalQuestions) {
       handleSelectSentence(currentIndex + 1);
     } else {
+      const allAnswers = Object.values(answersMap);
+      if (allAnswers.length > 0) {
+        submitMutation.mutate({
+          setId: set.id,
+          payload: { answers: allAnswers },
+        });
+      }
       setShowCompletionModal(true);
       queryClient.invalidateQueries({ queryKey: PICTURE_PRACTICE_QUERY_KEY });
     }
@@ -210,6 +240,7 @@ export default function PicturePracticeDetailPage({
           listLabel="Về danh sách bộ đề"
           onRestart={() => {
             setShowCompletionModal(false);
+            setAnswersMap({});
             handleSelectSentence(1);
           }}
         />

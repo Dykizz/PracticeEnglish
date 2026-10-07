@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Microsoft.SemanticKernel;
 using Microsoft.SemanticKernel.ChatCompletion;
 using PracticeEnglish.Api.Interfaces;
 
@@ -16,9 +17,25 @@ public class AiEvaluationEngine(
         Converters = { new JsonStringEnumConverter() }
     };
 
-    public async Task<T?> EvaluateAsync<T>(
+    public Task<T?> EvaluateAsync<T>(
         string systemMessage,
         string userPrompt,
+        float temperature = 0.2f,
+        CancellationToken cancellationToken = default)
+        where T : class
+    {
+        return EvaluateWithMediaAsync<T>(
+            systemMessage,
+            userPrompt,
+            mediaItems: [],
+            temperature: temperature,
+            cancellationToken: cancellationToken);
+    }
+
+    public async Task<T?> EvaluateWithMediaAsync<T>(
+        string systemMessage,
+        string userPrompt,
+        IEnumerable<KernelContent> mediaItems,
         float temperature = 0.2f,
         CancellationToken cancellationToken = default)
         where T : class
@@ -28,7 +45,18 @@ public class AiEvaluationEngine(
         {
             chatHistory.AddSystemMessage(systemMessage);
         }
-        chatHistory.AddUserMessage(userPrompt);
+
+        var messageItems = new ChatMessageContentItemCollection
+        {
+            new TextContent(userPrompt)
+        };
+
+        foreach (var item in mediaItems)
+        {
+            messageItems.Add(item);
+        }
+
+        chatHistory.AddUserMessage(messageItems);
 
         var executionSettings = settingsFactory.CreateSettings(typeof(T), temperature);
 
@@ -44,16 +72,16 @@ public class AiEvaluationEngine(
 
             if (rawJson.StartsWith("```json", StringComparison.OrdinalIgnoreCase))
             {
-                rawJson = rawJson.Substring(7);
+                rawJson = rawJson[7..];
             }
             else if (rawJson.StartsWith("```"))
             {
-                rawJson = rawJson.Substring(3);
+                rawJson = rawJson[3..];
             }
 
             if (rawJson.EndsWith("```"))
             {
-                rawJson = rawJson.Substring(0, rawJson.Length - 3);
+                rawJson = rawJson[..^3];
             }
 
             rawJson = rawJson.Trim();

@@ -58,23 +58,23 @@ export function PracticeHeader({
 
             <button
               onClick={() => setShowPrompt(!showPrompt)}
-              className="inline-flex items-center gap-1 text-xs px-2 py-1 rounded-lg bg-muted/60 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer border border-border/50"
+              className="inline-flex items-center gap-1.5 text-sm px-2.5 py-1 rounded-lg bg-muted/60 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer border border-border/50"
               title="Xem đề bài câu hỏi của bài luận"
             >
-              <HelpCircle className="size-3.5 text-primary" />
+              <HelpCircle className="size-4 text-primary" />
               <span className="hidden md:inline font-medium">Đề bài</span>
-              {showPrompt ? <ChevronUp className="size-3" /> : <ChevronDown className="size-3" />}
+              {showPrompt ? <ChevronUp className="size-3.5" /> : <ChevronDown className="size-3.5" />}
             </button>
           </div>
         </div>
 
         {!isFullMode && (
-          <div className="flex items-center gap-3 text-sm font-semibold">
+          <div className="flex items-center gap-3 text-sm md:text-base font-semibold">
             <span className="text-muted-foreground">
               Câu <span className="text-foreground">{currentIndex}</span>/{totalSentences}
             </span>
-            <span className="inline-flex items-center gap-1 text-primary bg-primary/10 px-2.5 py-1 rounded-lg text-xs font-bold">
-              <CheckCircle2 className="size-3.5" />
+            <span className="inline-flex items-center gap-1 text-primary bg-primary/10 px-2.5 py-1 rounded-lg text-sm font-bold">
+              <CheckCircle2 className="size-4" />
               {percent}%
             </span>
           </div>
@@ -84,27 +84,27 @@ export function PracticeHeader({
       {showPrompt && (
         <div className="rounded-2xl bg-muted/30 border border-border/60 p-4 sm:p-5 space-y-2.5 animate-in fade-in-50 duration-200 shadow-2xs">
           <div className="flex items-center justify-between border-b border-border/40 pb-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
-              <ClipboardList className="size-3.5" />
+            <span className="text-sm md:text-base font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
+              <ClipboardList className="size-4" />
               Đề bài bài luận mẫu
             </span>
             <button
               onClick={() => setShowPrompt(false)}
-              className="text-xs text-muted-foreground hover:text-foreground cursor-pointer"
+              className="text-sm text-muted-foreground hover:text-foreground cursor-pointer"
             >
               Thu gọn
             </button>
           </div>
 
-          <div className="space-y-2 text-sm leading-relaxed">
+          <div className="space-y-2 text-sm md:text-base leading-relaxed">
             <div className="flex items-start gap-2">
-              <Badge variant="outline" className="text-[10px] font-bold uppercase shrink-0 mt-0.5">
+              <Badge variant="outline" className="text-xs font-bold uppercase shrink-0 mt-0.5">
                 EN
               </Badge>
               <p className="font-medium text-foreground">{englishPrompt}</p>
             </div>
             <div className="flex items-start gap-2 pt-1 border-t border-border/30">
-              <Badge variant="outline" className="text-[10px] font-bold uppercase shrink-0 mt-0.5">
+              <Badge variant="outline" className="text-xs font-bold uppercase shrink-0 mt-0.5">
                 VI
               </Badge>
               <p className="text-muted-foreground">{vietnamesePrompt}</p>

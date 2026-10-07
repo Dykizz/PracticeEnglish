@@ -4,6 +4,7 @@ export interface TopicDto {
   slug: string;
   description?: string | null;
   totalEssays: number;
+  totalPicturePracticeSets?: number;
 }
 
 export interface CreateTopicDto {

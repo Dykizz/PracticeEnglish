@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { topicService } from "@/services/topic-service";
 import { CreateTopicDto, UpdateTopicDto } from "@/types/topic";
@@ -13,6 +14,21 @@ export function useTopics() {
     queryFn: () => topicService.getTopics(),
     staleTime: 5 * 60 * 1000,
   });
+}
+
+export function useTopicMap() {
+  const query = useTopics();
+  const topics = query.data ?? [];
+  const topicMap = useMemo(
+    () => new Map(topics.map((t) => [t.id, t.name])),
+    [topics]
+  );
+
+  return {
+    ...query,
+    topics,
+    topicMap,
+  };
 }
 
 export function useCreateTopic() {

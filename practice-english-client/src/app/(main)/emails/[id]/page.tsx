@@ -9,6 +9,7 @@ import { EmailSentenceBreakdown } from "@/components/emails/EmailSentenceBreakdo
 import { EmailInsightSidebar } from "@/components/emails/EmailInsightSidebar";
 import { DetailSkeleton } from "@/components/common/DetailSkeleton";
 import { DetailErrorState } from "@/components/common/DetailErrorState";
+import { cn } from "@/lib/utils";
 
 type MainTab = "original" | "study";
 
@@ -20,9 +21,7 @@ export default function EmailDetailPage({
   const { id } = use(params);
   const { data: email, isLoading, isError, refetch } = useEmailPracticeDetail(id);
 
-  // Tab chính: "original" (đọc toàn bộ thư phản hồi) hoặc "study" (phân tích chi tiết từng câu)
   const [mainTab, setMainTab] = useState<MainTab>("original");
-  // Thứ tự câu đang được chọn để xem phân tích ở thanh bên phải
   const [selectedSentenceIndex, setSelectedSentenceIndex] = useState<number>(1);
 
   if (isLoading) {
@@ -52,19 +51,18 @@ export default function EmailDetailPage({
 
   return (
     <div className="max-w-6xl mx-auto space-y-6 pb-20">
-      {/* 1. Tiêu đề, ngữ cảnh email và nút điều hướng */}
       <EmailHeader email={email} />
 
-      {/* 2. Thanh chuyển đổi chế độ xem chính */}
       <div className="flex items-center gap-2 border-b border-border/70 pb-3">
         <div className="inline-flex rounded-xl bg-muted/50 p-1 border border-border/60">
           <button
             onClick={() => setMainTab("original")}
-            className={`flex items-center gap-2 px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-all cursor-pointer ${
+            className={cn(
+              "flex items-center gap-2 px-3.5 py-1.5 text-sm md:text-base font-medium rounded-lg transition-all cursor-pointer",
               mainTab === "original"
                 ? "bg-background text-foreground shadow-xs font-semibold"
                 : "text-muted-foreground hover:text-foreground"
-            }`}
+            )}
           >
             <FileText className="size-4 text-primary" />
             <span>Đọc thư phản hồi</span>
@@ -72,11 +70,12 @@ export default function EmailDetailPage({
 
           <button
             onClick={() => setMainTab("study")}
-            className={`flex items-center gap-2 px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-all cursor-pointer ${
+            className={cn(
+              "flex items-center gap-2 px-3.5 py-1.5 text-sm md:text-base font-medium rounded-lg transition-all cursor-pointer",
               mainTab === "study"
                 ? "bg-background text-foreground shadow-xs font-semibold"
                 : "text-muted-foreground hover:text-foreground"
-            }`}
+            )}
           >
             <Sparkles className="size-4 text-primary" />
             <span>Phân tích từng câu</span>
@@ -84,7 +83,6 @@ export default function EmailDetailPage({
         </div>
       </div>
 
-      {/* 3. Nội dung hiển thị theo tab được chọn */}
       {mainTab === "original" ? (
         <EmailOriginalReader
           email={email}
@@ -92,7 +90,6 @@ export default function EmailDetailPage({
         />
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Cột trái: Luồng học và tương tác từng câu */}
           <div className="lg:col-span-7 xl:col-span-8">
             <EmailSentenceBreakdown
               sentences={email.sentences}
@@ -101,7 +98,6 @@ export default function EmailDetailPage({
             />
           </div>
 
-          {/* Cột phải: Khối phân tích chuyên sâu (từ vựng, ngữ pháp, dịch) */}
           <div className="lg:col-span-5 xl:col-span-4">
             <EmailInsightSidebar
               emailId={email.id}

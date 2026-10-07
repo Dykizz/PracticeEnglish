@@ -42,14 +42,18 @@ export function BilingualParagraphViewer({
   }
 
   return (
-    <div className={cn("space-y-4", className)}>
+    <div className={cn("space-y-6", className)}>
       {enParagraphs.map((enPara, idx) => {
         const viPara = viParagraphs[idx] || (idx === 0 ? vietnameseText : "");
 
         return (
-          <div key={idx} className={cn("space-y-1.5 group", paragraphClassName)}>
+          <div key={idx} className={cn("space-y-2 group", paragraphClassName)}>
             <p
-              className={cn("indent-8 text-base leading-loose text-foreground", englishClassName)}
+              className={cn(
+                "indent-8 text-base md:text-lg font-normal text-foreground leading-loose",
+                englishClassName,
+                "leading-loose"
+              )}
             >
               {enPara}
             </p>
@@ -57,8 +61,9 @@ export function BilingualParagraphViewer({
             {showTranslation && viPara && (
               <p
                 className={cn(
-                  "border-l-4 border-primary/40 pl-3 indent-8 text-sm sm:text-base leading-loose text-muted-foreground",
-                  vietnameseClassName
+                  "border-l-4 border-primary/40 pl-3 indent-8 text-base md:text-lg font-normal text-muted-foreground leading-loose",
+                  vietnameseClassName,
+                  "leading-loose"
                 )}
               >
                 {viPara}

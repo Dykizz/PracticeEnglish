@@ -47,7 +47,7 @@ export function SentenceProgressSelector({
                   : `Làm câu ${sIndex}`
               }
               className={cn(
-                "size-7 rounded-lg text-xs font-bold shrink-0 transition-all",
+                "size-8 rounded-lg text-sm font-bold shrink-0 transition-all",
                 isCurrent
                   ? "bg-primary text-primary-foreground shadow-xs ring-2 ring-primary/30 cursor-pointer"
                   : isDone

@@ -56,7 +56,7 @@ export default function Sidebar() {
     <TooltipProvider delay={100}>
       <aside
         className={cn(
-          "relative border-r border-border/70 bg-card flex flex-col justify-between shrink-0 hidden md:flex transition-[width] duration-300 ease-in-out select-none",
+          "sticky top-16 h-[calc(100vh-4rem)] border-r border-border/70 bg-card flex flex-col justify-between shrink-0 hidden md:flex transition-[width] duration-300 ease-in-out select-none z-20",
           isCollapsed ? "w-20" : "w-64"
         )}
       >

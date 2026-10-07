@@ -15,7 +15,7 @@ export default function Header() {
     useAuth();
 
   return (
-    <header className="h-16 border-b bg-background/95 backdrop-blur px-6 flex items-center justify-between sticky top-0 z-10">
+    <header className="h-16 border-b bg-background/95 backdrop-blur px-6 flex items-center justify-between sticky top-0 z-30">
       <div className="flex items-center gap-3">
         <Link
           href="/dashboard"

@@ -29,7 +29,7 @@ export function EmailHeader({ email }: EmailHeaderProps) {
           render={<Link href="/emails" />}
           variant="ghost"
           size="sm"
-          className="gap-2 text-muted-foreground hover:text-foreground -ml-2 rounded-lg"
+          className="gap-2 text-muted-foreground hover:text-foreground -ml-2 rounded-lg text-sm md:text-base"
         >
           <ArrowLeft className="size-4" />
           <span>Danh sách bài luyện email</span>
@@ -38,9 +38,9 @@ export function EmailHeader({ email }: EmailHeaderProps) {
         <div className="flex items-center gap-2">
           <Badge
             variant="secondary"
-            className="bg-muted text-muted-foreground gap-1"
+            className="bg-muted text-muted-foreground gap-1.5 text-sm font-semibold px-2.5 py-0.5"
           >
-            <Layers className="size-3" />
+            <Layers className="size-3.5" />
             {email.totalSentences} câu
           </Badge>
         </div>
@@ -55,7 +55,7 @@ export function EmailHeader({ email }: EmailHeaderProps) {
             <Button
               render={<Link href={`/emails/${email.id}/practice`} />}
               variant="default"
-              className="gap-2 rounded-xl font-semibold shrink-0 shadow-sm"
+              className="gap-2 rounded-xl font-semibold shrink-0 shadow-sm text-sm md:text-base h-10 px-4"
             >
               <PenLine className="size-4" />
               <span>Luyện viết email</span>
@@ -64,13 +64,13 @@ export function EmailHeader({ email }: EmailHeaderProps) {
 
           <button
             onClick={() => setShowPrompt(!showPrompt)}
-            className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors pt-1 cursor-pointer w-fit"
+            className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors pt-1 cursor-pointer w-fit"
           >
             <span>{showPrompt ? "Thu gọn nội dung email gốc" : "Xem nội dung email gốc & yêu cầu"}</span>
             {showPrompt ? (
-              <ChevronUp className="size-3.5" />
+              <ChevronUp className="size-4" />
             ) : (
-              <ChevronDown className="size-3.5" />
+              <ChevronDown className="size-4" />
             )}
           </button>
         </CardHeader>

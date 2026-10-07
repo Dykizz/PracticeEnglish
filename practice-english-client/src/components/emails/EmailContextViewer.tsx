@@ -26,7 +26,7 @@ export function EmailContextViewer({
 
   return (
     <div className={cn("space-y-3.5", className)}>
-      <div className="flex flex-wrap gap-y-1.5 gap-x-4 text-xs text-muted-foreground">
+      <div className="flex flex-wrap gap-y-1.5 gap-x-4 text-sm text-muted-foreground">
         <div className="flex items-center gap-1">
           <User className="size-3.5" />
           <span className="font-semibold text-foreground">Từ:</span>
@@ -47,7 +47,7 @@ export function EmailContextViewer({
       <div
         className={cn(
           "rounded-xl bg-background/70 border border-border/40 space-y-2 text-foreground leading-relaxed italic",
-          isCompact ? "p-3 text-xs" : "p-3.5 sm:p-4 text-xs sm:text-sm"
+          isCompact ? "p-3 text-sm" : "p-3.5 sm:p-4 text-sm md:text-base"
         )}
         style={{ tabSize: 4 }}
       >
@@ -73,9 +73,9 @@ export function EmailContextViewer({
         >
           <span className="text-[11px] font-bold uppercase tracking-wider text-primary flex items-center gap-1 font-semibold">
             <ListOrdered className="size-3.5" />
-            Yêu cầu cần phản hồi (Directions):
+            Yêu cầu cần phản hồi:
           </span>
-          <ul className="space-y-1 text-xs text-foreground/90 list-disc list-inside">
+          <ul className="space-y-1 text-sm md:text-base text-foreground/90 list-disc list-inside">
             {directions.map((dir, idx) => (
               <li key={idx} className="leading-relaxed">
                 {dir}

@@ -3,9 +3,8 @@
 import { useState, useEffect, use } from "react";
 import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
-import { ChevronLeft, RotateCcw } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { DetailSkeleton } from "@/components/common/DetailSkeleton";
+import { DetailErrorState } from "@/components/common/DetailErrorState";
 import {
   usePicturePracticeDetail,
   useEvaluatePictureSentence,
@@ -42,7 +41,6 @@ export default function PicturePracticeDetailPage({
   const [showCompletionModal, setShowCompletionModal] = useState<boolean>(false);
   const [answersMap, setAnswersMap] = useState<Record<string, PictureSentenceSubmissionAnswerDto>>({});
 
-  // Mặc định câu 1 nếu bộ đã hoàn thành, hoặc câu tiếp theo chưa làm
   const defaultIndex = set?.userProgress?.isCompleted
     ? 1
     : Math.min(
@@ -64,53 +62,18 @@ export default function PicturePracticeDetailPage({
   }, [queryClient]);
 
   if (isLoading) {
-    return (
-      <div className="max-w-6xl mx-auto space-y-6 pb-20 animate-pulse">
-        <div className="flex justify-between items-center pb-4 border-b">
-          <Skeleton className="h-9 w-48 rounded-xl" />
-          <Skeleton className="h-6 w-24 rounded-md" />
-        </div>
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-5 space-y-4">
-            <Skeleton className="w-full aspect-16/10 rounded-2xl" />
-            <Skeleton className="h-12 w-full rounded-xl" />
-          </div>
-          <div className="lg:col-span-7 space-y-4">
-            <Skeleton className="h-44 w-full rounded-2xl" />
-          </div>
-        </div>
-      </div>
-    );
+    return <DetailSkeleton />;
   }
 
   if (isError || !set || !set.sentences || set.sentences.length === 0) {
     return (
-      <div className="max-w-md mx-auto my-16 p-8 text-center space-y-4 rounded-2xl border border-dashed border-border bg-card">
-        <h3 className="text-lg font-bold text-foreground">Không tìm thấy bộ đề luyện tập</h3>
-        <p className="text-sm text-muted-foreground">
-          Bộ đề không tồn tại hoặc đã xảy ra lỗi khi kết nối máy chủ.
-        </p>
-        <div className="flex gap-2 justify-center pt-2">
-          <Button
-            render={<Link href="/picture-practice" />}
-            variant="outline"
-            size="sm"
-            className="rounded-xl"
-          >
-            <ChevronLeft className="size-4 mr-1" />
-            Quay lại
-          </Button>
-          <Button
-            variant="default"
-            size="sm"
-            onClick={() => refetch()}
-            className="rounded-xl"
-          >
-            <RotateCcw className="size-4 mr-1" />
-            Thử lại
-          </Button>
-        </div>
-      </div>
+      <DetailErrorState
+        title="Không tìm thấy bộ đề luyện tập"
+        message="Bộ đề không tồn tại hoặc đã xảy ra lỗi khi kết nối máy chủ."
+        backHref="/picture-practice"
+        backLabel="Danh sách bộ đề"
+        onRetry={() => refetch()}
+      />
     );
   }
 
@@ -230,7 +193,6 @@ export default function PicturePracticeDetailPage({
         </div>
       </div>
 
-      {/* Modal hoàn thành toàn bộ bài tập */}
       {showCompletionModal && (
         <PracticeCompletionModal
           title={set.title}

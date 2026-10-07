@@ -30,7 +30,8 @@ public static class MappingExtensions
             Name = topic.Name,
             Slug = topic.Slug,
             Description = topic.Description,
-            TotalEssays = topic.Essays?.Count ?? 0
+            TotalEssays = topic.Essays?.Count ?? 0,
+            TotalPicturePracticeSets = topic.PicturePracticeSets?.Count ?? 0
         };
     }
 

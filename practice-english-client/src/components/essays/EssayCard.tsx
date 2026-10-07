@@ -38,7 +38,7 @@ export function EssayCard({ essay, topicName }: EssayCardProps) {
           {topicName ? (
             <Badge
               variant="outline"
-              className="text-xs font-semibold border-primary/25 bg-primary/5 text-primary px-2.5 py-0.5 max-w-[170px] truncate"
+              className="text-xs font-semibold border-primary/25 bg-primary/5 text-primary px-2.5 py-0.5 truncate"
             >
               {topicName}
             </Badge>
@@ -83,7 +83,7 @@ export function EssayCard({ essay, topicName }: EssayCardProps) {
       </CardHeader>
 
       <CardContent className="pt-0 pb-4 space-y-3">
-        <p className="line-clamp-3 text-sm text-muted-foreground leading-relaxed">
+        <p className="line-clamp-3 text-sm md:text-base text-muted-foreground leading-relaxed">
           {essay.vietnamesePrompt}
         </p>
 

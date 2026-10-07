@@ -22,7 +22,8 @@ public class TopicService(AppDbContext context) : ITopicService
                 Name = t.Name,
                 Slug = t.Slug,
                 Description = t.Description,
-                TotalEssays = t.Essays.Count
+                TotalEssays = t.Essays.Count,
+                TotalPicturePracticeSets = t.PicturePracticeSets.Count
             })
             .ToListAsync();
     }
@@ -38,7 +39,8 @@ public class TopicService(AppDbContext context) : ITopicService
                 Name = t.Name,
                 Slug = t.Slug,
                 Description = t.Description,
-                TotalEssays = t.Essays.Count
+                TotalEssays = t.Essays.Count,
+                TotalPicturePracticeSets = t.PicturePracticeSets.Count
             })
             .FirstOrDefaultAsync();
 

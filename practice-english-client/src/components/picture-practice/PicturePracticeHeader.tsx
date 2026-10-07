@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
+import { SentenceProgressSelector } from "@/components/practice/SentenceProgressSelector";
 
 interface PicturePracticeHeaderProps {
   title: string;
@@ -36,7 +36,7 @@ export function PicturePracticeHeader({
             render={<Link href="/picture-practice" />}
             variant="ghost"
             size="sm"
-            className="gap-2 text-muted-foreground hover:text-foreground -ml-2 rounded-xl"
+            className="gap-2 text-muted-foreground hover:text-foreground -ml-2 rounded-xl text-sm md:text-base"
           >
             <ArrowLeft className="size-4" />
             <span className="hidden sm:inline">Trở về danh sách</span>
@@ -50,7 +50,7 @@ export function PicturePracticeHeader({
             {topicName && (
               <Badge
                 variant="outline"
-                className="text-xs font-semibold border-primary/25 bg-primary/5 text-primary hidden sm:inline-flex"
+                className="text-sm font-semibold border-primary/25 bg-primary/5 text-primary hidden sm:inline-flex px-2.5 py-0.5"
               >
                 {topicName}
               </Badge>
@@ -58,52 +58,23 @@ export function PicturePracticeHeader({
           </div>
         </div>
 
-        <div className="flex items-center gap-3 text-sm font-semibold">
+        <div className="flex items-center gap-3 text-sm md:text-base font-semibold">
           <span className="text-muted-foreground">
             Câu <span className="text-foreground">{currentIndex}</span>/{totalQuestions}
           </span>
-          <span className="inline-flex items-center gap-1 text-primary bg-primary/10 px-2.5 py-1 rounded-lg text-xs font-bold">
-            <CheckCircle2 className="size-3.5" />
+          <span className="inline-flex items-center gap-1 text-primary bg-primary/10 px-2.5 py-1 rounded-lg text-sm font-bold">
+            <CheckCircle2 className="size-4" />
             {percent}%
           </span>
         </div>
       </div>
 
-      <Progress value={percent} className="h-2 rounded-full" />
-      <div className="flex items-center gap-1.5 overflow-x-auto pt-1 pb-1 [scrollbar-width:none]">
-        {Array.from({ length: totalQuestions }).map((_, i) => {
-          const sIndex = i + 1;
-          const isCurrent = sIndex === currentIndex;
-          const isDone = sIndex <= completedCount;
-          const isAllowed = sIndex <= completedCount + 1;
-
-          return (
-            <button
-              key={sIndex}
-              disabled={!isAllowed}
-              onClick={() => isAllowed && onSelectSentence(sIndex)}
-              title={
-                !isAllowed
-                  ? `Hoàn thành câu ${completedCount + 1} để mở khóa câu này`
-                  : isDone
-                  ? `Xem lại câu ${sIndex}`
-                  : `Làm câu ${sIndex}`
-              }
-              className={`size-7 rounded-lg text-xs font-bold shrink-0 transition-all ${
-                isCurrent
-                  ? "bg-primary text-primary-foreground shadow-xs ring-2 ring-primary/30 cursor-pointer"
-                  : isDone
-                  ? "bg-primary/15 text-primary hover:bg-primary/25 cursor-pointer"
-                  : isAllowed
-                  ? "bg-muted text-foreground hover:bg-muted/80 cursor-pointer border border-border/60"
-                  : "bg-muted/30 text-muted-foreground/40 cursor-not-allowed border border-dashed border-border/40"
-              }`}
-            >
-              {sIndex}
-            </button>
-          );
-        })}
-      </div>
+      <SentenceProgressSelector
+        totalSentences={totalQuestions}
+        currentIndex={currentIndex}
+        completedCount={completedCount}
+        onSelectSentence={onSelectSentence}
+      />
     </div>
   );
 }

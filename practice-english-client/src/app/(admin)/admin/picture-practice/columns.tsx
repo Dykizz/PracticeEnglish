@@ -32,14 +32,14 @@ export function getPicturePracticeColumns({
         return (
           <div className="flex flex-col gap-1 py-1 max-w-[320px]">
             <span
-              className="font-semibold text-foreground text-sm md:text-base truncate"
+              className="font-semibold text-foreground text-sm truncate"
               title={set.title}
             >
               {set.title}
             </span>
             <Badge
               variant="outline"
-              className="w-fit text-sm font-normal text-muted-foreground bg-muted/40 px-2.5 py-0.5 rounded-md"
+              className="w-fit text-xs font-normal text-muted-foreground bg-muted/40 px-2 py-0.5 rounded-md"
             >
               {topicName}
             </Badge>
@@ -62,7 +62,7 @@ export function getPicturePracticeColumns({
           <div className="text-center">
             <Badge
               variant="secondary"
-              className="font-medium text-sm md:text-base px-2.5 py-0.5 rounded-full"
+              className="font-semibold text-xs px-2.5 py-0.5 rounded-full"
             >
               {total || 0} câu
             </Badge>
@@ -87,8 +87,8 @@ export function getPicturePracticeColumns({
               variant={count > 0 ? "secondary" : "outline"}
               className={
                 count > 0
-                  ? "bg-primary/10 text-primary border-primary/25 font-semibold text-xs md:text-sm px-2.5 py-0.5 rounded-full"
-                  : "text-muted-foreground bg-muted/40 font-normal text-xs md:text-sm px-2.5 py-0.5 rounded-full"
+                  ? "bg-primary/10 text-primary border-primary/25 font-semibold text-xs px-2.5 py-0.5 rounded-full"
+                  : "text-muted-foreground bg-muted/40 font-normal text-xs px-2.5 py-0.5 rounded-full"
               }
             >
               {count} lượt
@@ -109,7 +109,7 @@ export function getPicturePracticeColumns({
       cell: ({ row }) => {
         const dateStr = row.getValue("createdAt") as string;
         return (
-          <div className="text-center text-sm md:text-base text-muted-foreground whitespace-nowrap">
+          <div className="text-center text-xs text-muted-foreground whitespace-nowrap">
             {formatDateOnly(dateStr, "-")}
           </div>
         );

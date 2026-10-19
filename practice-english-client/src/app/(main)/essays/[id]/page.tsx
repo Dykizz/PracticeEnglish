@@ -58,26 +58,26 @@ export default function EssayDetailPage({
           <button
             onClick={() => setMainTab("original")}
             className={cn(
-              "flex items-center gap-2 px-3.5 py-1.5 text-sm md:text-base font-medium rounded-lg transition-all cursor-pointer",
+              "flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-lg transition-all cursor-pointer",
               mainTab === "original"
                 ? "bg-background text-foreground shadow-xs font-semibold"
                 : "text-muted-foreground hover:text-foreground"
             )}
           >
-            <FileText className="size-4 text-primary" />
+            <FileText className="size-3.5 text-primary" />
             <span>Đọc văn bản gốc</span>
           </button>
 
           <button
             onClick={() => setMainTab("study")}
             className={cn(
-              "flex items-center gap-2 px-3.5 py-1.5 text-sm md:text-base font-medium rounded-lg transition-all cursor-pointer",
+              "flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-lg transition-all cursor-pointer",
               mainTab === "study"
                 ? "bg-background text-foreground shadow-xs font-semibold"
                 : "text-muted-foreground hover:text-foreground"
             )}
           >
-            <Sparkles className="size-4 text-primary" />
+            <Sparkles className="size-3.5 text-primary" />
             <span>Phân tích từng câu</span>
           </button>
         </div>

@@ -235,7 +235,7 @@ export function PicturePracticeForm({
               size="sm"
               onClick={() => router.back()}
               disabled={isSubmitting}
-              className="rounded-xl h-11 px-5 text-sm md:text-base font-medium"
+              className="rounded-xl h-11 px-5 text-sm md:text-base font-medium cursor-pointer"
             >
               Hủy bỏ
             </Button>
@@ -243,7 +243,7 @@ export function PicturePracticeForm({
               type="submit"
               size="sm"
               disabled={isSubmitting}
-              className="rounded-xl p-5 text-sm font-semibold gap-2 shadow-xs"
+              className="rounded-xl h-11 px-6 text-sm md:text-base font-semibold gap-2 shadow-xs cursor-pointer"
             >
               {isSubmitting ? (
                 <Loader2 className="size-4.5 animate-spin" />

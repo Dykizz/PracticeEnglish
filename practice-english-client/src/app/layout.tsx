@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import AuthInitializer from "@/components/common/AuthInitializer";
 import GoogleProvider from "@/providers/google-provider";
 import QueryProvider from "@/providers/QueryProvider";
+import { ThemeProvider } from "@/providers/ThemeProvider";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
@@ -30,16 +31,24 @@ export default function RootLayout({
     <html
       lang="vi"
       className={`${geistSans.variable} ${geistMono.variable} h-full subpixel-antialiased`}
+      suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col">
-        <QueryProvider>
-          <GoogleProvider>
-            <AuthInitializer>
-              {children}
-              <Toaster richColors position="top-right" />
-            </AuthInitializer>
-          </GoogleProvider>
-        </QueryProvider>
+      <body className="min-h-full flex flex-col" suppressHydrationWarning>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <QueryProvider>
+            <GoogleProvider>
+              <AuthInitializer>
+                {children}
+                <Toaster richColors position="top-right" />
+              </AuthInitializer>
+            </GoogleProvider>
+          </QueryProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

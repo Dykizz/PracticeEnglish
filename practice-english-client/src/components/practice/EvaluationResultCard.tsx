@@ -121,13 +121,13 @@ export function EvaluationResultCard({
                 variant="ghost"
                 size="sm"
                 onClick={() => handleCopy(result.suggestedAnswer, "suggested")}
-                className="size-6 p-0 rounded-md text-muted-foreground hover:text-foreground hover:bg-primary/10 cursor-pointer"
+                className="size-7 p-0 rounded-lg text-muted-foreground hover:text-foreground hover:bg-primary/10 cursor-pointer"
                 title="Sao chép đáp án chuẩn"
               >
                 {copiedKey === "suggested" ? (
-                  <Check className="size-3 text-emerald-600 dark:text-emerald-400" />
+                  <Check className="size-3.5 text-emerald-600 dark:text-emerald-400" />
                 ) : (
-                  <Copy className="size-3" />
+                  <Copy className="size-3.5" />
                 )}
               </Button>
             </div>
@@ -152,13 +152,13 @@ export function EvaluationResultCard({
                   onClick={() =>
                     handleCopy(correctedSentence!, "correction")
                   }
-                  className="size-6 p-0 rounded-md text-muted-foreground hover:text-foreground hover:bg-emerald-500/10 cursor-pointer"
+                  className="size-7 p-0 rounded-lg text-muted-foreground hover:text-foreground hover:bg-emerald-500/10 cursor-pointer"
                   title="Sao chép bản chỉnh sửa"
                 >
                   {copiedKey === "correction" ? (
-                    <Check className="size-3 text-emerald-600 dark:text-emerald-400" />
+                    <Check className="size-3.5 text-emerald-600 dark:text-emerald-400" />
                   ) : (
-                    <Copy className="size-3" />
+                    <Copy className="size-3.5" />
                   )}
                 </Button>
               </div>

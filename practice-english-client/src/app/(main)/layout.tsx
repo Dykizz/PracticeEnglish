@@ -1,5 +1,6 @@
 import Header from "@/components/common/Header";
 import Sidebar from "@/components/common/Sidebar";
+import { MobileNav } from "@/components/common/MobileNav";
 
 export default function MainLayout({
   children,
@@ -7,14 +8,22 @@ export default function MainLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="min-h-screen flex flex-col bg-background relative overflow-x-clip selection:bg-primary/20 selection:text-primary">
+      {/* Background subtle ambient glow for youthful atmosphere */}
+      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <div className="absolute -top-32 left-1/4 size-[420px] rounded-full bg-primary/10 blur-[100px] opacity-70" />
+        <div className="absolute top-1/2 -right-32 size-[380px] rounded-full bg-teal-400/8 blur-[90px] opacity-60" />
+        <div className="absolute -bottom-24 left-1/3 size-[350px] rounded-full bg-amber-400/5 blur-[80px] opacity-50" />
+      </div>
+
       <Header />
-      <div className="flex flex-1 items-start min-w-0">
+      <div className="flex flex-1 items-start min-w-0 relative z-10">
         <Sidebar />
-        <main className="flex-1 min-w-0 p-6 md:p-8">
+        <main className="flex-1 min-w-0 p-4 sm:p-6 md:p-8 pb-24 md:pb-12">
           <div className="mx-auto max-w-6xl">{children}</div>
         </main>
       </div>
+      <MobileNav />
     </div>
   );
 }

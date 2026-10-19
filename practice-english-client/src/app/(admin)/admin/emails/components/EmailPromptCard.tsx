@@ -18,20 +18,20 @@ export function EmailPromptCard({
 }: EmailPromptCardProps) {
   return (
     <Card className="rounded-2xl border-border/70 shadow-2xs overflow-hidden">
-      <CardHeader className="px-5 border-b border-border/50 bg-muted/20">
-        <CardTitle className="text-sm md:text-base font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
-          <Layers className="size-4.5 text-primary" />
+      <CardHeader className="py-3 px-5 border-b border-border/50 bg-muted/20">
+        <CardTitle className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
+          <Layers className="size-4 text-primary" />
           <span>Yêu cầu đề bài</span>
         </CardTitle>
       </CardHeader>
-      <CardContent className="p-5 grid grid-cols-1 md:grid-cols-2 gap-4 text-sm md:text-base leading-relaxed">
-        <div className="space-y-2 p-4 rounded-xl bg-card border border-border/50">
-          <span className="font-bold text-foreground text-sm md:text-base flex items-center gap-1.5">
+      <CardContent className="p-5 grid grid-cols-1 md:grid-cols-2 gap-4 text-sm leading-relaxed">
+        <div className="space-y-3 p-4 rounded-xl bg-card border border-border/50">
+          <span className="font-bold text-foreground text-sm flex items-center gap-1.5">
             <Inbox className="size-4 text-blue-500" />
             <span>Thư đến (Incoming Email)</span>
           </span>
 
-          <div className="bg-muted/30 rounded-lg p-3 text-sm md:text-base space-y-1.5 border border-border/40">
+          <div className="bg-muted/30 rounded-lg p-3 text-xs sm:text-sm space-y-1.5 border border-border/40">
             <div className="flex items-center gap-2">
               <span className="text-muted-foreground w-12 shrink-0 font-medium">
                 Từ:
@@ -58,13 +58,13 @@ export function EmailPromptCard({
             </div>
           </div>
 
-          <p className="whitespace-pre-line text-sm md:text-base leading-relaxed text-foreground/90 font-serif">
+          <p className="whitespace-pre-line text-xs sm:text-sm leading-relaxed text-foreground/90 font-sans">
             {incomingEmail || "Chưa có nội dung thư đến."}
           </p>
         </div>
 
-        <div className="space-y-2 p-4 rounded-xl bg-card border border-border/50">
-          <span className="font-bold text-foreground text-sm md:text-base flex items-center gap-1.5">
+        <div className="space-y-3 p-4 rounded-xl bg-card border border-border/50">
+          <span className="font-bold text-foreground text-sm flex items-center gap-1.5">
             <FileText className="size-4 text-amber-500" />
             <span>Chỉ dẫn phản hồi (Directions)</span>
           </span>
@@ -74,17 +74,17 @@ export function EmailPromptCard({
               {directions.map((dir, idx) => (
                 <li
                   key={idx}
-                  className="flex items-start gap-2.5 text-sm md:text-base text-foreground/90"
+                  className="flex items-start gap-2.5 text-xs sm:text-sm text-foreground/90"
                 >
-                  <span className="size-5.5 rounded-full bg-primary/10 text-primary font-bold text-xs md:text-sm flex items-center justify-center shrink-0 mt-0.5">
+                  <span className="size-5 rounded-full bg-primary/10 text-primary font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
                     {idx + 1}
                   </span>
-                  <span>{dir}</span>
+                  <span className="leading-relaxed">{dir}</span>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="text-sm md:text-base text-muted-foreground italic pt-1">
+            <p className="text-xs sm:text-sm text-muted-foreground italic pt-1">
               Phản hồi thông tin và giải quyết yêu cầu của bức thư.
             </p>
           )}

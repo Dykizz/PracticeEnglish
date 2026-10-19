@@ -251,7 +251,7 @@ export default function HistoryPage() {
         onOpenChange={(open) => !open && setSelectedSubmissionId(null)}
       >
         <DialogContent className="max-w-4xl! p-0 overflow-hidden rounded-3xl border-border/80 shadow-2xl max-h-[90vh] flex flex-col">
-          <DialogHeader className="px-5 py-4 border-b border-border/60 bg-muted/20">
+          <DialogHeader className="px-5 py-3.5 sm:py-4 border-b border-border/60 bg-muted/20">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <Badge variant="outline" className="text-[10px] font-semibold">
@@ -266,7 +266,7 @@ export default function HistoryPage() {
               <DialogTitle className="font-bold text-base sm:text-lg text-foreground line-clamp-1">
                 {detailData?.targetTitle || "Chi tiết bài nộp"}
               </DialogTitle>
-              {detailData && (
+              {detailData ? (
                 <DialogDescription className="text-xs text-muted-foreground flex items-center gap-3 pt-0.5">
                   <span className="flex items-center gap-1">
                     <Calendar className="size-3" />
@@ -278,11 +278,15 @@ export default function HistoryPage() {
                     {detailData.wordCount} từ
                   </span>
                 </DialogDescription>
+              ) : (
+                <DialogDescription className="sr-only">
+                  Chi tiết kết quả đánh giá bài viết
+                </DialogDescription>
               )}
             </div>
           </DialogHeader>
 
-          <div className="flex-1 overflow-y-auto p-4 sm:p-6 [scrollbar-width:thin]">
+          <div className="flex-1 overflow-y-auto p-4 sm:p-5 pt-3 sm:pt-4 [scrollbar-width:thin] pt-0!">
             {isLoadingDetail || !detailData ? (
               <div className="flex flex-col items-center justify-center py-16 gap-3 text-muted-foreground">
                 <Loader2 className="size-6 animate-spin text-primary" />

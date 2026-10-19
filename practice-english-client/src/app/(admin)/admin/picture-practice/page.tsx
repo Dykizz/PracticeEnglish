@@ -164,14 +164,25 @@ export default function AdminPicturePracticePage() {
         totalSubmissions={deletingSet?.totalSubmissions}
         itemTypeLabel="bộ đề miêu tả tranh"
         description={
-          !deletingSet?.totalSubmissions ? (
-            <>
-              Bạn có chắc chắn muốn xóa bộ đề{" "}
-              <strong className="text-foreground">
-                &ldquo;{deletingSet?.title}&rdquo;
-              </strong>
-              ? Toàn bộ các câu hỏi tranh ({deletingSet?.totalQuestions || 0} câu) sẽ bị xóa vĩnh viễn khỏi hệ thống.
-            </>
+          deletingSet ? (
+            <div className="space-y-2.5">
+              <p>
+                Bạn có chắc chắn muốn xóa bộ đề{" "}
+                <strong className="text-foreground">
+                  &ldquo;{deletingSet.title}&rdquo;
+                </strong>
+                ?
+              </p>
+              {deletingSet.totalSubmissions > 0 ? (
+                <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-600 dark:text-amber-400 leading-relaxed font-medium">
+                  <strong>Lưu ý:</strong> Bộ đề này đã có <strong>{deletingSet.totalSubmissions} lượt làm bài</strong> của học viên. Hệ thống sẽ chuyển sang trạng thái lưu trữ để bảo toàn lịch sử làm bài.
+                </div>
+              ) : (
+                <p className="text-xs text-muted-foreground/80">
+                  Toàn bộ {deletingSet.totalQuestions || 0} câu hỏi tranh thuộc bộ đề này sẽ bị xóa hoàn toàn khỏi hệ thống và không thể hoàn tác.
+                </p>
+              )}
+            </div>
           ) : undefined
         }
       />

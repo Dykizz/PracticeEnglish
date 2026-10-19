@@ -104,6 +104,7 @@ export function FullWritingWorkspace({
               onKeyDown={handleKeyDown}
               placeholder={placeholder}
               rows={14}
+              spellCheck={false}
               className="w-full min-h-[320px] sm:min-h-[380px] text-base sm:text-lg leading-relaxed p-4 sm:p-5 rounded-xl border border-border/70 bg-background focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all resize-y disabled:opacity-60 placeholder:text-muted-foreground/60"
               disabled={isSubmitting}
             />

@@ -65,7 +65,7 @@ export function TranslationSentencesStep<T extends EditableSentenceItem>({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="space-y-0.5">
           <div className="text-base font-semibold text-foreground flex items-center gap-2">
             <ListOrdered className="size-5 text-primary" />
@@ -76,7 +76,7 @@ export function TranslationSentencesStep<T extends EditableSentenceItem>({
           <p className="text-sm text-muted-foreground">{description}</p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
           {onSyncToSource && sentences.length > 0 && (
             <Button
               type="button"
@@ -151,7 +151,7 @@ export function TranslationSentencesStep<T extends EditableSentenceItem>({
             onSelectSentence={handleSelectSentence}
           />
 
-          <div className="space-y-3 max-h-[calc(100vh-260px)] min-h-[400px] overflow-y-auto px-2 pb-2">
+          <div className="space-y-3 max-h-[calc(100vh-260px)] min-h-[400px] overflow-y-auto px-2 pb-2 [scrollbar-width:thin] pr-1.5">
             {sentences.map((sentence, index) => (
               <SentenceItemCard
                 key={index}

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, use } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Mail } from "lucide-react";
+import { Mail, CheckCircle2 } from "lucide-react";
 import {
   useEmailPracticeDetail,
   useEvaluateEmailSentence,
@@ -16,10 +16,8 @@ import { EmailPracticeHeader } from "@/components/emails/practice/EmailPracticeH
 import { PracticeCompletionModal } from "@/components/practice/PracticeCompletionModal";
 import { SentencePracticeWorkspace } from "@/components/practice/SentencePracticeWorkspace";
 import { FullWritingWorkspace } from "@/components/practice/FullWritingWorkspace";
-import {
-  PracticeModeTabs,
-  PracticeMode,
-} from "@/components/practice/PracticeModeTabs";
+import { PracticeMode } from "@/components/practice/PracticeModeTabs";
+import { SentenceProgressSelector } from "@/components/practice/SentenceProgressSelector";
 import { EmailContextViewer } from "@/components/emails/EmailContextViewer";
 
 export default function EmailPracticePage({
@@ -73,27 +71,51 @@ export default function EmailPracticePage({
     );
   }
 
+  const percent =
+    email.totalSentences > 0
+      ? Math.min(
+          100,
+          Math.max(
+            0,
+            Math.round((session.completedCount / email.totalSentences) * 100)
+          )
+        )
+      : 0;
+
   return (
     <div className="max-w-6xl mx-auto space-y-6 pb-20">
       <EmailPracticeHeader
         email={email}
-        currentIndex={session.currentIndex}
-        completedCount={session.completedCount}
-        onSelectSentence={session.handleSelectSentence}
-        isFullMode={mode === "full"}
-      />
-
-      <PracticeModeTabs
         mode={mode}
         onModeChange={setMode}
-        sentenceLabel="Luyện dịch từng câu"
-        fullLabel="Tự viết bài phản hồi email"
-        sentenceDescription="Chế độ luyện dịch từng câu có gợi ý chi tiết"
-        fullDescription="Chế độ tự do viết bài phản hồi email và AI chấm điểm"
       />
 
       {mode === "sentence" ? (
-        <>
+        <div className="space-y-5 animate-in fade-in-50 duration-200">
+          <div className="bg-card border border-border/70 rounded-2xl p-3.5 sm:p-4 shadow-2xs space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  Tiến độ bài luyện
+                </span>
+                <span className="text-xs sm:text-sm font-semibold text-foreground">
+                  • Câu <strong className="text-primary font-bold">{session.currentIndex}</strong>/{email.totalSentences}
+                </span>
+              </div>
+              <span className="inline-flex items-center gap-1 text-primary bg-primary/10 px-2.5 py-0.5 rounded-lg text-xs sm:text-sm font-bold">
+                <CheckCircle2 className="size-3.5" />
+                {percent}% hoàn thành
+              </span>
+            </div>
+
+            <SentenceProgressSelector
+              totalSentences={email.totalSentences}
+              currentIndex={session.currentIndex}
+              completedCount={session.completedCount}
+              onSelectSentence={session.handleSelectSentence}
+            />
+          </div>
+
           <SentencePracticeWorkspace
             currentSentence={session.currentSentence}
             totalSentences={email.totalSentences}
@@ -118,15 +140,17 @@ export default function EmailPracticePage({
               onRestart={session.handleRestart}
             />
           )}
-        </>
+        </div>
       ) : (
         <FullWritingWorkspace
           promptHeader={
             <div className="space-y-3">
-              <span className="text-xs sm:text-sm font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
-                <Mail className="size-4" />
-                <span>YÊU CẦU PHẢN HỒI EMAIL ({email.title})</span>
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-primary/10 text-primary border border-primary/20">
+                  <Mail className="size-3.5" />
+                  Yêu cầu phản hồi: {email.title}
+                </span>
+              </div>
               <EmailContextViewer
                 sender={email.sender}
                 recipient={email.recipient}

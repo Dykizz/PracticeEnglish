@@ -23,7 +23,7 @@ export function EmailCard({ email }: EmailCardProps) {
   const isCompleted = progress?.isCompleted ?? false;
 
   return (
-    <Card className="group flex flex-col justify-between transition-all duration-200 hover:border-primary/40 hover:shadow-md rounded-2xl bg-card border-border/70">
+    <Card className="group flex flex-col justify-between transition-all duration-300 hover:border-primary/50 hover:shadow-lg hover:-translate-y-1 rounded-3xl bg-card border-border/70 overflow-hidden">
       <CardHeader className="space-y-2.5 pb-2">
         <div className="flex items-center justify-between gap-2">
           <Badge
@@ -59,13 +59,13 @@ export function EmailCard({ email }: EmailCardProps) {
           )}
         </div>
 
-        <CardTitle className="line-clamp-2 text-base sm:text-lg font-bold tracking-tight transition-colors group-hover:text-primary leading-snug">
+        <CardTitle className="line-clamp-2 text-base font-bold tracking-tight transition-colors group-hover:text-primary leading-snug min-h-[2.75rem] flex items-start">
           <Link href={`/emails/${email.id}`}>{email.title}</Link>
         </CardTitle>
       </CardHeader>
 
       <CardContent className="pt-0 pb-4 space-y-3 text-xs sm:text-sm text-muted-foreground">
-        <div className="space-y-2">
+        <div className="space-y-2 min-h-[4.75rem]">
           <div className="flex items-center gap-1.5 truncate">
             <User className="size-3.5 shrink-0 text-muted-foreground/80" />
             <span className="font-medium text-foreground">Từ:</span>
@@ -98,7 +98,7 @@ export function EmailCard({ email }: EmailCardProps) {
           render={<Link href={`/emails/${email.id}`} />}
           variant="outline"
           size="default"
-          className="w-full gap-1.5 rounded-xl text-xs sm:text-sm font-semibold h-9 sm:h-10 hover:bg-muted"
+          className="w-full gap-1.5 rounded-xl text-sm font-semibold h-9 sm:h-10 hover:bg-muted"
         >
           <Mail className="size-3.5 text-muted-foreground" />
           <span>Chi tiết</span>
@@ -108,7 +108,7 @@ export function EmailCard({ email }: EmailCardProps) {
           render={<Link href={`/emails/${email.id}/practice`} />}
           variant="default"
           size="default"
-          className="w-full gap-1.5 rounded-xl text-xs sm:text-sm font-semibold h-9 sm:h-10 shadow-xs"
+          className="w-full gap-1.5 rounded-xl text-sm font-semibold h-9 sm:h-10 shadow-xs"
         >
           <PenLine className="size-3.5" />
           <span>

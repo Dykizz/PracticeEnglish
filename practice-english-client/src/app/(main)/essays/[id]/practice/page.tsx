@@ -127,11 +127,15 @@ export default function EssayPracticePage({
       ) : (
         <FullWritingWorkspace
           promptHeader={
-            <div className="space-y-2">
-              <span className="text-xs sm:text-sm font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
-                <Lightbulb className="size-4" />
-                <span>ĐỀ BÀI BÀI LUẬN ({essay.topicName})</span>
-              </span>
+            <div className="space-y-3">
+              {essay.topicName && (
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-primary/10 text-primary border border-primary/20">
+                    <Lightbulb className="size-3.5" />
+                    Chủ đề: {essay.topicName}
+                  </span>
+                </div>
+              )}
               <p className="text-base sm:text-lg lg:text-xl font-bold text-foreground leading-relaxed">
                 {essay.englishPrompt}
               </p>

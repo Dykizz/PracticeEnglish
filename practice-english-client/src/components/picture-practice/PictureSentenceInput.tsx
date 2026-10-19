@@ -79,7 +79,7 @@ export function PictureSentenceInput({
             size="sm"
             onClick={() => onChange("")}
             disabled={isSubmitting || disabled}
-            className="text-xs h-10 px-3 rounded-xl text-muted-foreground hover:text-foreground"
+            className="text-sm h-10 px-3 rounded-xl text-muted-foreground hover:text-foreground"
           >
             <RotateCcw className="size-3.5 mr-1" />
             Xóa

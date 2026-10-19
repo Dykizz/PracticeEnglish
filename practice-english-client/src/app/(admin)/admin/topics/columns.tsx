@@ -26,7 +26,7 @@ export function getTopicColumns({
         const topic = row.original;
         return (
           <div className="flex flex-col gap-1 py-0.5">
-            <span className="font-semibold text-foreground text-sm md:text-base">{topic.name}</span>
+            <span className="font-semibold text-foreground text-sm">{topic.name}</span>
             <Badge
               variant="outline"
               className="w-fit text-xs font-mono font-normal text-muted-foreground bg-muted/40 px-2 py-0.5 rounded"
@@ -43,7 +43,7 @@ export function getTopicColumns({
       cell: ({ row }) => {
         const description = row.getValue("description") as string | null;
         return (
-          <p className="text-sm md:text-base text-muted-foreground line-clamp-2 max-w-lg">
+          <p className="text-sm text-muted-foreground line-clamp-2 max-w-lg">
             {description || <span className="italic text-muted-foreground/50">Chưa có mô tả</span>}
           </p>
         );
@@ -62,7 +62,7 @@ export function getTopicColumns({
         const total = row.getValue("totalEssays") as number;
         return (
           <div className="text-center">
-            <Badge variant="secondary" className="font-medium text-sm md:text-base px-2.5 py-0.5 rounded-full">
+            <Badge variant="secondary" className="font-semibold text-xs px-2.5 py-0.5 rounded-full">
               {total} bài
             </Badge>
           </div>

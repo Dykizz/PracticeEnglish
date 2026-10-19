@@ -48,11 +48,10 @@ export function EssayGeneralInfoStep({
   }, [topics]);
 
   return (
-    <div className="space-y-4">
-
+    <div className="space-y-5">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="space-y-1.5 md:col-span-1">
-          <label className="text-sm md:text-base font-semibold text-foreground/85">
+          <label className="text-sm sm:text-base font-semibold text-foreground/90">
             Chủ đề liên kết <span className="text-destructive">*</span>
           </label>
           <Select
@@ -62,15 +61,15 @@ export function EssayGeneralInfoStep({
               onChange("topicId", val === "none" ? "" : (val as string));
             }}
           >
-            <SelectTrigger className="h-10 w-full rounded-xl text-sm md:text-base bg-background/50">
+            <SelectTrigger className="h-11 w-full rounded-xl text-base md:text-base bg-background/50">
               <SelectValue placeholder="-- Chọn chủ đề --" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="none" className="text-sm md:text-base text-muted-foreground">
+              <SelectItem value="none" className="text-sm sm:text-base text-muted-foreground">
                 -- Chọn chủ đề --
               </SelectItem>
               {topics.map((t) => (
-                <SelectItem key={t.id} value={t.id} className="text-sm md:text-base">
+                <SelectItem key={t.id} value={t.id} className="text-sm sm:text-base">
                   {t.name}
                 </SelectItem>
               ))}
@@ -79,14 +78,14 @@ export function EssayGeneralInfoStep({
         </div>
 
         <div className="space-y-1.5 md:col-span-2">
-          <label className="text-sm md:text-base font-semibold text-foreground/85">
+          <label className="text-sm sm:text-base font-semibold text-foreground/90">
             Tiêu đề bài viết <span className="text-destructive">*</span>
           </label>
           <Input
             placeholder="Ví dụ: The Benefits of Learning a Second Language"
             value={data.title}
             onChange={(e) => onChange("title", e.target.value)}
-            className="h-10 text-sm! md:text-base! rounded-xl"
+            className="h-11 text-base md:text-base rounded-xl"
             required
           />
         </div>
@@ -94,7 +93,7 @@ export function EssayGeneralInfoStep({
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="space-y-1.5">
-          <label className="text-sm md:text-base font-semibold text-foreground/85">
+          <label className="text-sm sm:text-base font-semibold text-foreground/90">
             Đề bài (Tiếng Việt) <span className="text-destructive">*</span>
           </label>
           <Textarea
@@ -102,13 +101,13 @@ export function EssayGeneralInfoStep({
             value={data.vietnamesePrompt}
             onChange={(e) => onChange("vietnamesePrompt", e.target.value)}
             rows={3}
-            className="text-sm! md:text-base! rounded-xl resize-none leading-relaxed"
+            className="text-base md:text-base rounded-xl resize-none leading-relaxed"
             required
           />
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-sm md:text-base font-semibold text-foreground/85">
+          <label className="text-sm sm:text-base font-semibold text-foreground/90">
             Đề bài (Tiếng Anh) <span className="text-destructive">*</span>
           </label>
           <Textarea
@@ -116,15 +115,15 @@ export function EssayGeneralInfoStep({
             value={data.englishPrompt}
             onChange={(e) => onChange("englishPrompt", e.target.value)}
             rows={3}
-            className="text-sm! md:text-base! rounded-xl resize-none leading-relaxed"
+            className="text-base md:text-base rounded-xl resize-none leading-relaxed"
             required
           />
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         <div className="space-y-1.5">
-          <label className="text-sm md:text-base font-semibold text-foreground/85">
+          <label className="text-sm sm:text-base font-semibold text-foreground/90">
             Bài viết mẫu hoàn chỉnh (Tiếng Việt) <span className="text-destructive">*</span>
           </label>
           <Textarea
@@ -132,13 +131,13 @@ export function EssayGeneralInfoStep({
             value={data.fullVietnameseEssay}
             onChange={(e) => onChange("fullVietnameseEssay", e.target.value)}
             rows={10}
-            className="text-sm! md:text-base! rounded-xl leading-relaxed whitespace-pre-wrap"
+            className="text-base md:text-base rounded-xl leading-relaxed whitespace-pre-wrap"
             required
           />
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-sm md:text-base font-semibold text-foreground/85">
+          <label className="text-sm sm:text-base font-semibold text-foreground/90">
             Bài viết mẫu hoàn chỉnh (Tiếng Anh) <span className="text-destructive">*</span>
           </label>
           <Textarea
@@ -146,7 +145,7 @@ export function EssayGeneralInfoStep({
             value={data.fullEnglishEssay}
             onChange={(e) => onChange("fullEnglishEssay", e.target.value)}
             rows={10}
-            className="text-sm! md:text-base! rounded-xl leading-relaxed whitespace-pre-wrap"
+            className="text-base md:text-base rounded-xl leading-relaxed whitespace-pre-wrap"
             required
           />
         </div>
@@ -154,11 +153,11 @@ export function EssayGeneralInfoStep({
 
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 bg-muted/40 border border-border/70 rounded-2xl">
         <div className="space-y-0.5">
-          <p className="text-sm md:text-base font-semibold text-foreground flex items-center gap-1.5">
-            <Sparkles className="size-4 text-primary" />
+          <p className="text-sm sm:text-base font-semibold text-foreground flex items-center gap-1.5">
+            <Sparkles className="size-4.5 text-primary" />
             <span>Tự động tách câu luyện tập</span>
           </p>
-          <p className="text-xs md:text-sm text-muted-foreground">
+          <p className="text-xs sm:text-sm text-muted-foreground">
             Hệ thống sẽ bóc tách bài văn thành từng câu đơn lẻ tương ứng để học viên luyện dịch ở Bước 2.
           </p>
         </div>
@@ -168,7 +167,7 @@ export function EssayGeneralInfoStep({
             variant="outline"
             size="sm"
             onClick={onSplitSentences}
-            className="gap-2 text-sm font-semibold rounded-xl shrink-0 h-10 px-4 bg-background/80 hover:bg-background border-primary/20 text-primary hover:text-primary hover:border-primary/40 shadow-2xs"
+            className="gap-2 text-sm sm:text-base font-semibold rounded-xl shrink-0 h-10 sm:h-11 px-4 sm:px-5 bg-background/80 hover:bg-background border-primary/20 text-primary hover:text-primary hover:border-primary/40 shadow-2xs cursor-pointer"
           >
             <Sparkles className="size-4" />
             <span>Tự động tách các câu</span>

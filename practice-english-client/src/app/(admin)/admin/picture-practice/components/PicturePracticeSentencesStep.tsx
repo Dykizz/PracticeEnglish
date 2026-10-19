@@ -370,7 +370,7 @@ export function PicturePracticeSentencesStep({
                               onChange={(e) =>
                                 handleUpdateField(index, "firstWord", e.target.value)
                               }
-                              className="h-10 text-sm! md:text-base! rounded-lg font-semibold text-primary"
+                              className="h-10 text-base md:text-base rounded-lg font-semibold text-primary"
                               required
                             />
                           </div>
@@ -384,7 +384,7 @@ export function PicturePracticeSentencesStep({
                               onChange={(e) =>
                                 handleUpdateField(index, "secondWord", e.target.value)
                               }
-                              className="h-10 text-sm! md:text-base! rounded-lg font-semibold text-primary"
+                              className="h-10 text-base md:text-base rounded-lg font-semibold text-primary"
                               required
                             />
                           </div>
@@ -416,7 +416,7 @@ export function PicturePracticeSentencesStep({
                           onChange={(e) =>
                             handleUpdateField(index, "imageUrl", e.target.value)
                           }
-                          className="h-10 text-sm! md:text-base! rounded-xl font-mono"
+                          className="h-10 text-base md:text-base rounded-xl font-mono"
                           required
                         />
                       </div>
@@ -439,7 +439,7 @@ export function PicturePracticeSentencesStep({
                             )
                           }
                           rows={3}
-                          className="text-sm! md:text-base! leading-relaxed text-foreground"
+                          className="text-base md:text-base rounded-xl leading-relaxed text-foreground"
                           required
                         />
                       </div>
@@ -505,7 +505,7 @@ export function PicturePracticeSentencesStep({
                                       )
                                     }
                                     rows={2}
-                                    className="text-sm! md:text-base! rounded-lg resize-none leading-relaxed"
+                                    className="text-base md:text-base rounded-lg resize-none leading-relaxed"
                                     required
                                   />
                                 </div>
@@ -525,7 +525,7 @@ export function PicturePracticeSentencesStep({
                                       )
                                     }
                                     rows={2}
-                                    className="text-sm! md:text-base! rounded-lg resize-none leading-relaxed"
+                                    className="text-base md:text-base rounded-lg resize-none leading-relaxed"
                                     required
                                   />
                                 </div>
@@ -548,7 +548,7 @@ export function PicturePracticeSentencesStep({
                             handleUpdateField(index, "explanation", e.target.value)
                           }
                           rows={2}
-                          className="text-sm! md:text-base! rounded-xl resize-none leading-relaxed"
+                          className="text-base md:text-base rounded-xl resize-none leading-relaxed"
                         />
                       </div>
                     </div>

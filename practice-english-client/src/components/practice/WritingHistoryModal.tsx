@@ -66,18 +66,28 @@ export function WritingHistoryModal({
       }}
     >
       <DialogContent className="max-w-4xl! p-0 overflow-hidden rounded-3xl border-border/80 shadow-2xl max-h-[90vh] flex flex-col">
-        <DialogHeader className="px-5 py-4 border-b border-border/60 bg-muted/20 flex-row items-center justify-between gap-3 space-y-0">
+        <DialogHeader className="px-5 py-3.5 sm:py-4 border-b border-border/60 bg-muted/20 flex-row items-center justify-between gap-3 space-y-0">
           <div className="flex items-center gap-2.5">
             {selectedSubmissionId ? (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setSelectedSubmissionId(null)}
-                className="gap-1.5 text-xs rounded-lg -ml-1.5 h-8 px-2"
-              >
-                <ArrowLeft className="size-4" />
-                <span>Quay lại danh sách</span>
-              </Button>
+              <div className="flex items-center gap-3">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setSelectedSubmissionId(null)}
+                  className="gap-1.5 text-xs rounded-lg -ml-1.5 h-8 px-2 cursor-pointer"
+                >
+                  <ArrowLeft className="size-4" />
+                  <span>Quay lại</span>
+                </Button>
+                <div>
+                  <DialogTitle className="font-bold text-base text-foreground">
+                    Chi tiết bài làm
+                  </DialogTitle>
+                  <DialogDescription className="sr-only">
+                    Kết quả đánh giá và chấm điểm chi tiết bài viết
+                  </DialogDescription>
+                </div>
+              </div>
             ) : (
               <div className="flex items-center gap-2">
                 <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
@@ -96,7 +106,7 @@ export function WritingHistoryModal({
           </div>
         </DialogHeader>
 
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 [scrollbar-width:thin]">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-5 pt-3 sm:pt-4 space-y-4 [scrollbar-width:thin]">
           {selectedSubmissionId ? (
             isLoadingDetail || !detailData ? (
               <div className="flex flex-col items-center justify-center py-16 gap-3 text-muted-foreground">

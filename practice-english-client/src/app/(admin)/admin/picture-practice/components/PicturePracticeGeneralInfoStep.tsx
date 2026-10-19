@@ -43,7 +43,7 @@ export function PicturePracticeGeneralInfoStep({
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         <div className="space-y-1.5 md:col-span-1">
-          <label className="text-sm md:text-base font-semibold text-foreground/85">
+          <label className="text-sm sm:text-base font-semibold text-foreground/90">
             Chủ đề liên kết
           </label>
           <Select
@@ -53,15 +53,15 @@ export function PicturePracticeGeneralInfoStep({
               onChange("topicId", val === "none" ? "" : (val as string));
             }}
           >
-            <SelectTrigger className="h-10 w-full rounded-xl text-sm md:text-base bg-background/50">
+            <SelectTrigger className="h-11 w-full rounded-xl text-base md:text-base bg-background/50">
               <SelectValue placeholder="-- Chọn chủ đề --" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="none" className="text-sm md:text-base">
+              <SelectItem value="none" className="text-sm sm:text-base">
                 Không phân loại (Mặc định)
               </SelectItem>
               {topics.map((t) => (
-                <SelectItem key={t.id} value={t.id} className="text-sm md:text-base">
+                <SelectItem key={t.id} value={t.id} className="text-sm sm:text-base">
                   {t.name}
                 </SelectItem>
               ))}
@@ -73,14 +73,14 @@ export function PicturePracticeGeneralInfoStep({
         </div>
 
         <div className="space-y-1.5 md:col-span-2">
-          <label className="text-sm md:text-base font-semibold text-foreground/85">
+          <label className="text-sm sm:text-base font-semibold text-foreground/90">
             Tiêu đề bộ đề tranh <span className="text-destructive">*</span>
           </label>
           <Input
             placeholder="Ví dụ: Set 1 - Daily Activities in the Office"
             value={data.title}
             onChange={(e) => onChange("title", e.target.value)}
-            className="h-10 text-sm! md:text-base! rounded-xl"
+            className="h-11 text-base md:text-base rounded-xl"
             required
           />
           <p className="text-xs text-muted-foreground">

@@ -134,7 +134,7 @@ export function DataTable<TData, TValue>({
                   table.getColumn(searchKey)?.setFilterValue(event.target.value);
                 }
               }}
-              className="pl-9 pr-9 h-9 text-sm md:text-base rounded-xl"
+              className="pl-9 pr-9 h-9 text-sm rounded-xl"
             />
             {isSearching && (
               <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground animate-spin pointer-events-none" />
@@ -149,7 +149,7 @@ export function DataTable<TData, TValue>({
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id} className="hover:bg-transparent">
                 {headerGroup.headers.map((header) => (
-                  <TableHead key={header.id} className="text-sm md:text-base font-semibold text-foreground py-3">
+                  <TableHead key={header.id} className="text-sm font-semibold text-muted-foreground py-3">
                     {header.isPlaceholder
                       ? null
                       : flexRender(

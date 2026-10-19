@@ -36,7 +36,7 @@ export function PicturePracticeHeader({
             render={<Link href="/picture-practice" />}
             variant="ghost"
             size="sm"
-            className="gap-2 text-muted-foreground hover:text-foreground -ml-2 rounded-xl text-sm md:text-base"
+            className="gap-2 text-muted-foreground hover:text-foreground -ml-2 rounded-xl text-sm"
           >
             <ArrowLeft className="size-4" />
             <span className="hidden sm:inline">Trở về danh sách</span>
@@ -50,7 +50,7 @@ export function PicturePracticeHeader({
             {topicName && (
               <Badge
                 variant="outline"
-                className="text-sm font-semibold border-primary/25 bg-primary/5 text-primary hidden sm:inline-flex px-2.5 py-0.5"
+                className="text-xs font-semibold border-primary/25 bg-primary/5 text-primary hidden sm:inline-flex px-2 py-0.5"
               >
                 {topicName}
               </Badge>
@@ -58,7 +58,7 @@ export function PicturePracticeHeader({
           </div>
         </div>
 
-        <div className="flex items-center gap-3 text-sm md:text-base font-semibold">
+        <div className="flex items-center gap-3 text-sm font-semibold">
           <span className="text-muted-foreground">
             Câu <span className="text-foreground">{currentIndex}</span>/{totalQuestions}
           </span>

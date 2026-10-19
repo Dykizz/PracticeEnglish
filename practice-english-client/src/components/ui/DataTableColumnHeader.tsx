@@ -18,17 +18,17 @@ export function DataTableColumnHeader<TData, TValue>({
   className,
 }: DataTableColumnHeaderProps<TData, TValue>) {
   if (!column.getCanSort()) {
-    return <div className={cn("text-sm md:text-base font-semibold", className)}>{title}</div>;
+    return <div className={cn("text-sm font-semibold text-muted-foreground", className)}>{title}</div>;
   }
 
   const sortedState = column.getIsSorted();
 
   return (
-    <div className={cn("flex items-center ", className)}>
+    <div className={cn("flex items-center", className)}>
       <Button
         variant="ghost"
         size="sm"
-        className="-ml-3 h-8 text-sm md:text-base font-semibold gap-1 text-foreground hover:bg-muted"
+        className="-ml-3 h-8 text-sm font-semibold gap-1 text-muted-foreground hover:text-foreground hover:bg-muted"
         onClick={() => column.toggleSorting(sortedState === "asc")}
       >
         <span>{title}</span>

@@ -9,12 +9,11 @@ import {
   BookOpen,
   Mail,
   Image as ImageIcon,
-  ShieldCheck,
   LogOut,
   ChevronLeft,
   ChevronRight,
+  User as UserIcon,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import {
   Tooltip,
   TooltipContent,
@@ -31,49 +30,57 @@ const adminNavItems = [
     href: "/admin",
     icon: LayoutDashboard,
     exact: true,
+    iconColor: "text-indigo-500",
   },
   {
     title: "Quản lý Chủ đề",
     href: "/admin/topics",
     icon: Layers,
+    iconColor: "text-violet-500",
   },
   {
     title: "Quản lý Bài luận",
     href: "/admin/essays",
     icon: BookOpen,
+    iconColor: "text-emerald-500",
   },
   {
     title: "Quản lý Email",
     href: "/admin/emails",
     icon: Mail,
+    iconColor: "text-sky-500",
   },
   {
     title: "Quản lý Đề tranh",
     href: "/admin/picture-practice",
     icon: ImageIcon,
+    iconColor: "text-amber-500",
   },
 ];
 
 export function AdminSidebar() {
   const pathname = usePathname();
   const user = useAuthStore((state) => state.user);
-  const { handleLogout } = useAuth();
-  const [isCollapsed, toggleSidebar] = useSidebarCollapse("admin_sidebar_collapsed");
+  const { handleLogout, loading } = useAuth();
+  const [isCollapsed, toggleSidebar] = useSidebarCollapse(
+    "admin_sidebar_collapsed"
+  );
 
   return (
     <TooltipProvider delay={100}>
       <aside
         className={cn(
-          "relative border-r border-border/70 bg-card flex flex-col justify-between shrink-0 h-screen sticky top-0 transition-[width] duration-300 ease-in-out select-none z-30",
+          "border-r border-border/70 bg-card/75 backdrop-blur-sm flex flex-col justify-between shrink-0 h-full select-none z-30 transition-[width] duration-300 ease-in-out relative",
           isCollapsed ? "w-20" : "w-64"
         )}
       >
+        {/* Toggle Collapse Button */}
         <button
           type="button"
           onClick={toggleSidebar}
           aria-label={isCollapsed ? "Mở rộng thanh bên" : "Thu nhỏ thanh bên"}
           title={isCollapsed ? "Mở rộng thanh bên" : "Thu nhỏ thanh bên"}
-          className="absolute -right-3.5 top-5 z-40 flex size-7 items-center justify-center rounded-full border border-border/80 bg-card text-muted-foreground shadow-sm hover:bg-accent hover:text-foreground transition-all duration-200 cursor-pointer hover:scale-110 active:scale-95"
+          className="absolute -right-3.5 top-5 z-40 flex size-7 items-center justify-center rounded-full border border-border/80 bg-card text-muted-foreground shadow-sm hover:bg-primary hover:text-primary-foreground hover:border-primary transition-all duration-200 cursor-pointer hover:scale-110 active:scale-95"
         >
           {isCollapsed ? (
             <ChevronRight className="size-4" />
@@ -82,44 +89,37 @@ export function AdminSidebar() {
           )}
         </button>
 
-        <div className="flex flex-col flex-1 overflow-hidden">
+        <div className="flex flex-col flex-1 overflow-hidden min-h-0">
+          {/* Logo Brand Header */}
           <div
             className={cn(
-              "h-16 flex items-center border-b border-border/70 transition-all",
+              "h-16 shrink-0 flex items-center border-b border-border/70 transition-all",
               isCollapsed ? "justify-center px-2" : "justify-between px-4"
             )}
           >
             {!isCollapsed ? (
-              <>
-                <Link href="/admin" className="flex items-center gap-2.5 min-w-0">
-                  <div className="size-8 rounded-xl bg-primary text-primary-foreground flex items-center justify-center font-bold text-base shadow-xs shrink-0">
-                    P
-                  </div>
-                  <div className="flex flex-col min-w-0">
-                    <span className="font-bold text-sm tracking-tight text-foreground truncate">
-                      PracticeEnglish
-                    </span>
-                    <span className="text-[10px] uppercase font-bold text-primary tracking-wider">
-                      Quản trị viên
-                    </span>
-                  </div>
-                </Link>
-                <Badge
-                  variant="secondary"
-                  className="bg-primary/10 text-primary border-primary/20 text-[10px] font-bold px-1.5 py-0.5 shrink-0"
-                >
-                  ADMIN
-                </Badge>
-              </>
+              <Link href="/admin" className="flex items-center gap-2.5 min-w-0">
+                <div className="size-9 rounded-2xl bg-gradient-to-tr from-primary via-emerald-500 to-teal-400 text-white flex items-center justify-center shadow-md shadow-primary/25 shrink-0">
+                  <BookOpen className="size-4.5" />
+                </div>
+                <div className="flex flex-col min-w-0">
+                  <span className="font-black text-sm tracking-tight text-foreground truncate">
+                    Practice<span className="text-primary font-bold">English</span>
+                  </span>
+                  <span className="text-[10px] uppercase font-bold text-primary tracking-wider">
+                    Quản trị viên
+                  </span>
+                </div>
+              </Link>
             ) : (
               <Tooltip>
                 <TooltipTrigger
                   render={
                     <Link
                       href="/admin"
-                      className="size-9 rounded-xl bg-primary text-primary-foreground flex items-center justify-center font-bold text-base shadow-xs hover:opacity-90 transition-opacity"
+                      className="size-9 rounded-2xl bg-gradient-to-tr from-primary to-teal-400 text-white flex items-center justify-center font-bold text-base shadow-sm shadow-primary/25 hover:scale-105 transition-transform"
                     >
-                      P
+                      <BookOpen className="size-4.5" />
                     </Link>
                   }
                 />
@@ -130,14 +130,15 @@ export function AdminSidebar() {
             )}
           </div>
 
-          <div className="flex-1 overflow-y-auto p-3 space-y-5">
+          {/* Navigation items */}
+          <div className="flex-1 overflow-y-auto p-3.5 space-y-5">
             <div className="space-y-1">
               {!isCollapsed && (
-                <span className="px-3 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                  Hệ thống
+                <span className="px-3 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                  Quản lý hệ thống
                 </span>
               )}
-              <nav className="space-y-1 pt-1">
+              <nav className="space-y-1.5 pt-1.5">
                 {adminNavItems.map((item) => {
                   const Icon = item.icon;
                   const isActive = item.exact
@@ -153,13 +154,18 @@ export function AdminSidebar() {
                             <Link
                               href={item.href}
                               className={cn(
-                                "flex items-center justify-center size-10 rounded-xl transition-all cursor-pointer mx-auto",
+                                "flex items-center justify-center size-11 rounded-2xl transition-all duration-200 cursor-pointer mx-auto group relative",
                                 isActive
-                                  ? "bg-primary text-primary-foreground font-semibold shadow-xs"
-                                  : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                                  ? "bg-primary text-primary-foreground font-semibold shadow-md shadow-primary/25 scale-105"
+                                  : "text-muted-foreground hover:bg-muted/70 hover:text-foreground"
                               )}
                             >
-                              <Icon className="size-4.5 shrink-0" />
+                              <Icon
+                                className={cn(
+                                  "size-5 transition-transform duration-200 group-hover:scale-110",
+                                  !isActive && item.iconColor
+                                )}
+                              />
                             </Link>
                           }
                         />
@@ -175,14 +181,25 @@ export function AdminSidebar() {
                       key={item.href}
                       href={item.href}
                       className={cn(
-                        "flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-medium transition-all cursor-pointer",
+                        "group flex items-center justify-between rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer relative",
                         isActive
-                          ? "bg-primary text-primary-foreground font-semibold shadow-xs"
-                          : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                          ? "bg-primary text-primary-foreground shadow-md shadow-primary/20 scale-[1.02]"
+                          : "text-muted-foreground hover:bg-muted/60 hover:text-foreground hover:translate-x-1"
                       )}
                     >
-                      <Icon className="size-4 shrink-0" />
-                      <span className="truncate">{item.title}</span>
+                      <div className="flex items-center gap-3">
+                        <div
+                          className={cn(
+                            "size-8 rounded-xl flex items-center justify-center transition-all duration-200",
+                            isActive
+                              ? "bg-white/20 text-white"
+                              : cn("bg-muted/60", item.iconColor)
+                          )}
+                        >
+                          <Icon className="size-4.5 shrink-0" />
+                        </div>
+                        <span className="truncate">{item.title}</span>
+                      </div>
                     </Link>
                   );
                 })}
@@ -191,92 +208,62 @@ export function AdminSidebar() {
           </div>
         </div>
 
-        <div className="p-3 border-t border-border/70 bg-muted/20 space-y-2">
+        {/* Footer Admin User & Logout */}
+        <div className="p-3 pb-5 border-t border-border/70 shrink-0">
           {!isCollapsed ? (
-            <>
-              <div className="flex items-center gap-3 px-2 py-1.5 min-w-0">
+            <div className="p-2.5 rounded-2xl bg-muted/30 border border-border/60 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5 min-w-0">
                 {user?.avatarUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={user.avatarUrl}
-                    alt={user.fullName || "Admin"}
-                    className="size-9 rounded-full object-cover border border-border shrink-0"
+                    alt={user.fullName}
+                    referrerPolicy="no-referrer"
+                    className="size-8 rounded-full border border-primary/40 object-cover shrink-0"
                   />
                 ) : (
-                  <div className="size-9 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-sm shrink-0">
-                    {user?.fullName?.charAt(0) || "A"}
+                  <div className="size-8 rounded-full bg-primary/15 text-primary flex items-center justify-center font-bold text-xs shrink-0">
+                    <UserIcon className="size-4" />
                   </div>
                 )}
-                <div className="flex-1 min-w-0">
-                  <p className="text-xs font-semibold text-foreground truncate">
+                <div className="flex flex-col min-w-0">
+                  <span className="text-xs font-bold text-foreground truncate">
                     {user?.fullName || "Admin"}
-                  </p>
-                  <p className="text-[11px] text-muted-foreground truncate">
-                    {user?.email}
-                  </p>
+                  </span>
+                  <span className="text-[10px] text-muted-foreground truncate">
+                    {user?.email || "admin@system"}
+                  </span>
                 </div>
-                <ShieldCheck className="size-4 text-primary shrink-0" />
               </div>
 
               <button
                 type="button"
                 onClick={handleLogout}
-                className="flex items-center gap-2 w-full px-3 py-1.5 rounded-lg text-xs font-medium text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
+                disabled={loading}
+                title="Đăng xuất"
+                className="size-8 rounded-xl flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer shrink-0"
               >
-                <LogOut className="size-3.5" />
-                <span>Đăng xuất</span>
+                <LogOut className="size-4" />
               </button>
-            </>
-          ) : (
-            <div className="flex flex-col items-center gap-2 py-1">
-              <Tooltip>
-                <TooltipTrigger
-                  render={
-                    <div className="cursor-default">
-                      {user?.avatarUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={user.avatarUrl}
-                          alt={user.fullName || "Admin"}
-                          className="size-8 rounded-full object-cover border border-border"
-                        />
-                      ) : (
-                        <div className="size-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-xs">
-                          {user?.fullName?.charAt(0) || "A"}
-                        </div>
-                      )}
-                    </div>
-                  }
-                />
-                <TooltipContent side="right" sideOffset={12}>
-                  <div className="text-left">
-                    <p className="font-semibold text-xs text-foreground">
-                      {user?.fullName || "Admin"}
-                    </p>
-                    <p className="text-[10px] text-muted-foreground truncate max-w-[180px]">
-                      {user?.email}
-                    </p>
-                  </div>
-                </TooltipContent>
-              </Tooltip>
-
-              <Tooltip>
-                <TooltipTrigger
-                  render={
-                    <button
-                      type="button"
-                      onClick={handleLogout}
-                      className="flex items-center justify-center size-8 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
-                    >
-                      <LogOut className="size-4" />
-                    </button>
-                  }
-                />
-                <TooltipContent side="right" sideOffset={12}>
-                  Đăng xuất
-                </TooltipContent>
-              </Tooltip>
             </div>
+          ) : (
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    disabled={loading}
+                    className="size-10 mx-auto rounded-2xl flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
+                  >
+                    <LogOut className="size-4.5" />
+                  </button>
+                }
+              />
+              <TooltipContent side="right" sideOffset={12}>
+                Đăng xuất
+              </TooltipContent>
+            </Tooltip>
           )}
         </div>
       </aside>

@@ -106,31 +106,31 @@ export default function AdminDashboardPage() {
   return (
     <div className="space-y-8 pb-16">
       {/* Welcome Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/70 pb-6">
-        <div className="space-y-1">
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-primary/10 via-emerald-500/5 to-teal-500/10 border border-primary/20 p-6 sm:p-7 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+        <div className="space-y-1.5 max-w-2xl">
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
               Bảng điều khiển Quản trị
             </h1>
             <Badge
               variant="outline"
-              className="gap-1 text-xs border-primary/30 text-primary bg-primary/5 font-semibold"
+              className="gap-1 text-xs border-primary/30 text-primary bg-primary/10 font-bold rounded-full px-2.5 py-0.5"
             >
               <ShieldCheck className="size-3.5 text-primary" />
               Admin
             </Badge>
           </div>
-          <p className="text-sm text-muted-foreground">
-            Xin chào <strong className="text-foreground">{user?.fullName || "Quản trị viên"}</strong>, quản lý toàn bộ kho nội dung và đề bài tại đây.
+          <p className="text-sm text-muted-foreground leading-relaxed">
+            Xin chào <strong className="text-foreground">{user?.fullName || "Quản trị viên"}</strong>, quản lý toàn bộ kho nội dung, đề bài và theo dõi số liệu hệ thống tại đây.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <Button
             render={<Link href="/admin/topics" />}
             variant="default"
             size="sm"
-            className="gap-1.5 rounded-xl font-semibold shadow-xs"
+            className="gap-2 rounded-2xl h-10 px-4 font-bold shadow-xs cursor-pointer hover:scale-105 transition-transform"
           >
             <Sparkles className="size-4" />
             <span>Quản lý Chủ đề</span>
@@ -145,27 +145,27 @@ export default function AdminDashboardPage() {
           return (
             <Card
               key={item.title}
-              className="rounded-2xl border-border/70 bg-card hover:border-primary/40 transition-all duration-200 shadow-2xs group"
+              className="rounded-3xl border-border/70 bg-card hover:border-primary/50 hover:shadow-md hover:-translate-y-1 transition-all duration-300 shadow-2xs group overflow-hidden"
             >
               <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-                <span className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
+                <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
                   {item.title}
                 </span>
-                <div className={`p-2 rounded-xl border ${item.color}`}>
-                  <Icon className="size-4.5" />
+                <div className={`size-10 rounded-2xl flex items-center justify-center border shadow-2xs ${item.color}`}>
+                  <Icon className="size-5" />
                 </div>
               </CardHeader>
               <CardContent className="space-y-1">
-                <div className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+                <div className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
                   {item.count}
                 </div>
-                <div className="flex items-center justify-between text-sm text-muted-foreground pt-1">
+                <div className="flex items-center justify-between text-xs text-muted-foreground pt-1.5 font-medium">
                   <span>{item.subtitle}</span>
                   <Link
                     href={item.href}
-                    className="inline-flex items-center gap-0.5 text-primary font-medium hover:underline"
+                    className="inline-flex items-center gap-0.5 text-primary font-bold hover:underline"
                   >
-                    <span>Xem</span>
+                    <span>Chi tiết</span>
                     <ArrowUpRight className="size-3.5" />
                   </Link>
                 </div>

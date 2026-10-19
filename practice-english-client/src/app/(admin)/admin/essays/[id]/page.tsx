@@ -158,10 +158,9 @@ export default function AdminEssayDetailPage({
             className="sticky top-0 z-10 bg-background/95 backdrop-blur-md shadow-xs"
           />
 
-          <div className="flex items-center justify-between text-sm md:text-base text-muted-foreground px-1">
-            <span>Chi tiết từng câu luyện dịch theo thứ tự bài học</span>
-            <span className="font-semibold text-foreground">Tổng cộng {essay.sentences.length} câu</span>
-          </div>
+          <p className="text-sm text-muted-foreground px-1">
+            Chi tiết từng câu luyện dịch theo thứ tự bài học
+          </p>
 
           <div className="space-y-4 max-h-[calc(100vh-280px)] min-h-[400px] overflow-y-auto px-2 pb-2 scroll-smooth ">
             {essay.sentences && essay.sentences.length > 0 ? (

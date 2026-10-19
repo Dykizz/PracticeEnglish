@@ -339,18 +339,20 @@ export function EmailForm({ initialData, isEdit = false }: EmailFormProps) {
             </TabsTrigger>
           </TabsList>
 
-          <div className="flex items-center gap-2.5 self-end sm:self-auto flex-wrap">{
-            !isEdit &&<Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setIsAiModalOpen(true)}
-              disabled={isSubmitting}
-              className="rounded-xl p-5 text-sm font-semibold gap-2 border-primary/40 bg-primary/5 hover:bg-primary/10 text-primary shadow-xs"
-            >
-              <Sparkles className="size-4 text-primary animate-pulse" />
-              <span>Soạn đề bằng AI</span>
-            </Button>}
+          <div className="flex items-center gap-2.5 self-end sm:self-auto flex-wrap">
+            {!isEdit && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setIsAiModalOpen(true)}
+                disabled={isSubmitting}
+                className="rounded-xl h-10 px-4 text-sm font-semibold gap-2 border-primary/40 bg-primary/5 hover:bg-primary/10 text-primary shadow-xs cursor-pointer"
+              >
+                <Sparkles className="size-4 text-primary animate-pulse" />
+                <span>Soạn đề bằng AI</span>
+              </Button>
+            )}
 
             <Button
               type="button"
@@ -358,7 +360,7 @@ export function EmailForm({ initialData, isEdit = false }: EmailFormProps) {
               size="sm"
               onClick={() => router.back()}
               disabled={isSubmitting}
-              className="rounded-xl p-5 text-sm font-medium"
+              className="rounded-xl h-10 px-4 text-sm font-medium cursor-pointer"
             >
               Hủy bỏ
             </Button>
@@ -366,7 +368,7 @@ export function EmailForm({ initialData, isEdit = false }: EmailFormProps) {
               type="submit"
               size="sm"
               disabled={isSubmitting}
-              className="rounded-xl p-5 text-sm font-semibold gap-2 shadow-xs"
+              className="rounded-xl h-10 px-5 text-sm font-semibold gap-2 shadow-xs cursor-pointer"
             >
               {isSubmitting ? (
                 <Loader2 className="size-4.5 animate-spin" />

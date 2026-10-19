@@ -26,7 +26,7 @@ export function getEmailColumns({
         return (
           <div className="flex flex-col gap-1 py-1 max-w-[280px]">
             <span
-              className="font-semibold text-foreground text-sm md:text-base truncate"
+              className="font-semibold text-foreground text-sm truncate"
               title={email.title}
             >
               {email.title}
@@ -34,7 +34,7 @@ export function getEmailColumns({
             {email.subject && (
               <Badge
                 variant="outline"
-                className="w-fit text-sm font-normal text-muted-foreground bg-muted/40 px-2.5 py-0.5 rounded-md truncate max-w-[260px]"
+                className="w-fit text-xs font-normal text-muted-foreground bg-muted/40 px-2 py-0.5 rounded-md truncate max-w-[260px]"
                 title={`Subject: ${email.subject}`}
               >
                 Re: {email.subject}
@@ -51,13 +51,13 @@ export function getEmailColumns({
         const email = row.original;
         return (
           <div className="flex flex-col gap-1 py-1 max-w-[240px]">
-            <div className="flex items-center gap-1.5 text-sm md:text-base">
+            <div className="flex items-center gap-1.5 text-xs sm:text-sm">
               <span className="text-muted-foreground w-8 shrink-0">Từ:</span>
               <span className="font-medium text-foreground truncate" title={email.sender}>
                 {email.sender || "—"}
               </span>
             </div>
-            <div className="flex items-center gap-1.5 text-sm md:text-base">
+            <div className="flex items-center gap-1.5 text-xs sm:text-sm">
               <span className="text-muted-foreground w-8 shrink-0">Tới:</span>
               <span className="font-medium text-foreground truncate" title={email.recipient}>
                 {email.recipient || "—"}
@@ -82,7 +82,7 @@ export function getEmailColumns({
           <div className="text-center">
             <Badge
               variant="secondary"
-              className="font-medium text-sm md:text-base px-2.5 py-0.5 rounded-full"
+              className="font-semibold text-xs px-2.5 py-0.5 rounded-full"
             >
               {total} câu
             </Badge>
@@ -107,8 +107,8 @@ export function getEmailColumns({
               variant={count > 0 ? "secondary" : "outline"}
               className={
                 count > 0
-                  ? "bg-primary/10 text-primary border-primary/25 font-semibold text-xs md:text-sm px-2.5 py-0.5 rounded-full"
-                  : "text-muted-foreground bg-muted/40 font-normal text-xs md:text-sm px-2.5 py-0.5 rounded-full"
+                  ? "bg-primary/10 text-primary border-primary/25 font-semibold text-xs px-2.5 py-0.5 rounded-full"
+                  : "text-muted-foreground bg-muted/40 font-normal text-xs px-2.5 py-0.5 rounded-full"
               }
             >
               {count} lượt
@@ -129,7 +129,7 @@ export function getEmailColumns({
       cell: ({ row }) => {
         const dateStr = row.getValue("createdAt") as string;
         return (
-          <div className="text-center text-sm md:text-base text-muted-foreground whitespace-nowrap">
+          <div className="text-center text-xs text-muted-foreground whitespace-nowrap">
             {formatDateOnly(dateStr, "-")}
           </div>
         );

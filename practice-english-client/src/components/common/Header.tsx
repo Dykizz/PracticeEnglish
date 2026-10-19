@@ -2,11 +2,18 @@
 
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { LogOut, Bell, BookOpen, User as UserIcon, ShieldCheck } from "lucide-react";
+import {
+  LogOut,
+  Bell,
+  BookOpen,
+  User as UserIcon,
+  ShieldCheck,
+} from "lucide-react";
 import { useAuthStore } from "@/store/use-auth-store";
 import { useAuth } from "@/hooks/use-auth";
 import { GoogleLogin } from "@react-oauth/google";
 import { Role } from "@/types/auth";
+import { ThemeToggle } from "@/components/common/ThemeToggle";
 
 export default function Header() {
   const user = useAuthStore((state) => state.user);
@@ -15,61 +22,85 @@ export default function Header() {
     useAuth();
 
   return (
-    <header className="h-16 border-b bg-background/95 backdrop-blur px-6 flex items-center justify-between sticky top-0 z-30">
+    <header className="h-16 border-b border-border/70 bg-background/85 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30 transition-all">
+      {/* Brand & Logo */}
       <div className="flex items-center gap-3">
         <Link
           href="/dashboard"
-          className="flex items-center gap-2 font-bold text-xl text-primary"
+          className="flex items-center gap-2.5 font-black text-xl tracking-tight group"
         >
-          <BookOpen className="h-6 w-6" />
-          <span>Practice English</span>
+          <div className="size-10 rounded-2xl bg-gradient-to-tr from-primary via-emerald-500 to-teal-400 text-white flex items-center justify-center shadow-md shadow-primary/25 group-hover:scale-105 group-hover:rotate-2 transition-transform duration-200">
+            <BookOpen className="size-5" />
+          </div>
+          <span className="text-foreground font-black text-xl leading-none">
+            Practice<span className="text-primary font-bold">English</span>
+          </span>
         </Link>
       </div>
 
-      <div className="flex items-center gap-3">
+      {/* Right Controls */}
+      <div className="flex items-center gap-2.5 sm:gap-3">
         {isAuthenticated && user?.roles?.includes(Role.Admin) && (
           <Button
             render={<Link href="/admin" />}
             variant="outline"
             size="sm"
-            className="gap-1.5 rounded-xl border-primary/30 text-primary hover:bg-primary/10 font-semibold shadow-2xs h-9 cursor-pointer"
+            className="gap-1.5 rounded-full border-primary/30 text-primary hover:bg-primary/10 font-semibold shadow-2xs h-9 cursor-pointer transition-all hover:scale-105"
           >
             <ShieldCheck className="size-4" />
-            <span className="hidden sm:inline">Trang quản trị</span>
+            <span className="hidden md:inline">Trang quản trị</span>
           </Button>
         )}
 
-        <Button variant="ghost" size="icon" aria-label="Thông báo">
-          <Bell className="h-5 w-5" />
-        </Button>
+        {/* Theme Toggle */}
+        <ThemeToggle />
 
+        {/* Notifications */}
+        <div className="relative">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="rounded-full size-9 text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-all cursor-pointer"
+            aria-label="Thông báo"
+          >
+            <Bell className="size-4.5" />
+          </Button>
+          <span className="absolute top-1.5 right-1.5 size-2 bg-emerald-500 rounded-full ring-2 ring-background animate-ping" />
+          <span className="absolute top-1.5 right-1.5 size-2 bg-emerald-500 rounded-full ring-2 ring-background" />
+        </div>
+
+        {/* Authentication State */}
         {isAuthenticated && user ? (
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 text-sm font-medium">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <div className="flex items-center gap-2 pl-2 pr-3 py-1 rounded-full bg-muted/40 hover:bg-muted/70 border border-border/60 transition-all cursor-default text-xs sm:text-sm font-semibold text-foreground">
               {user.avatarUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={user.avatarUrl}
                   alt={user.fullName}
                   referrerPolicy="no-referrer"
-                  className="h-8 w-8 rounded-full border object-cover"
+                  className="size-7 rounded-full border-2 border-primary/40 object-cover shadow-2xs"
                 />
               ) : (
-                <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary">
-                  <UserIcon className="h-4 w-4" />
+                <div className="size-7 rounded-full bg-primary/15 text-primary flex items-center justify-center font-bold">
+                  <UserIcon className="size-3.5" />
                 </div>
               )}
-              <span className="hidden sm:inline-block">{user.fullName}</span>
+              <span className="hidden sm:inline-block max-w-[120px] truncate">
+                {user.fullName}
+              </span>
             </div>
+
             <Button
               variant="outline"
               size="sm"
               onClick={handleLogout}
               disabled={loading}
-              className="gap-2"
+              className="gap-1.5 rounded-full text-xs font-semibold h-9 px-3 border-border/80 hover:bg-destructive/10 hover:text-destructive hover:border-destructive/30 transition-all cursor-pointer"
+              title="Đăng xuất"
             >
-              <LogOut className="h-4 w-4" />
-              <span className="hidden sm:inline-block">
+              <LogOut className="size-3.5" />
+              <span className="hidden lg:inline-block">
                 {loading ? "Đang xử lý..." : "Đăng xuất"}
               </span>
             </Button>
@@ -77,7 +108,7 @@ export default function Header() {
         ) : (
           <div className="flex items-center">
             {loading ? (
-              <span className="text-xs text-muted-foreground">
+              <span className="text-xs text-muted-foreground animate-pulse">
                 Đang xử lý...
               </span>
             ) : (

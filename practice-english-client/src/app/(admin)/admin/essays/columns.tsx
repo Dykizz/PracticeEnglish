@@ -29,14 +29,14 @@ export function getEssayColumns({
         return (
           <div className="flex flex-col gap-1 py-1 max-w-[240px]">
             <span
-              className="font-semibold text-foreground text-sm md:text-base truncate"
+              className="font-semibold text-foreground text-sm truncate"
               title={essay.title}
             >
               {essay.title}
             </span>
             <Badge
               variant="outline"
-              className="w-fit text-sm font-normal text-muted-foreground bg-muted/40 px-2.5 py-0.5 rounded-md"
+              className="w-fit text-xs font-normal text-muted-foreground bg-muted/40 px-2 py-0.5 rounded-md"
             >
               {topicName}
             </Badge>
@@ -52,13 +52,13 @@ export function getEssayColumns({
         return (
           <div className="space-y-1 max-w-xl xl:max-w-2xl py-1">
             <p
-              className="text-sm md:text-base text-foreground font-medium line-clamp-1 whitespace-normal"
+              className="text-sm text-foreground font-medium line-clamp-1 whitespace-normal"
               title={essay.vietnamesePrompt}
             >
               {essay.vietnamesePrompt}
             </p>
             <p
-              className="text-sm md:text-base text-muted-foreground italic line-clamp-1 whitespace-normal"
+              className="text-xs text-muted-foreground italic line-clamp-1 whitespace-normal"
               title={essay.englishPrompt}
             >
               {essay.englishPrompt}
@@ -82,7 +82,7 @@ export function getEssayColumns({
           <div className="text-center">
             <Badge
               variant="secondary"
-              className="font-medium text-sm md:text-base px-2.5 py-0.5 rounded-full"
+              className="font-semibold text-xs px-2.5 py-0.5 rounded-full"
             >
               {total} câu
             </Badge>
@@ -107,8 +107,8 @@ export function getEssayColumns({
               variant={count > 0 ? "secondary" : "outline"}
               className={
                 count > 0
-                  ? "bg-primary/10 text-primary border-primary/25 font-semibold text-xs md:text-sm px-2.5 py-0.5 rounded-full"
-                  : "text-muted-foreground bg-muted/40 font-normal text-xs md:text-sm px-2.5 py-0.5 rounded-full"
+                  ? "bg-primary/10 text-primary border-primary/25 font-semibold text-xs px-2.5 py-0.5 rounded-full"
+                  : "text-muted-foreground bg-muted/40 font-normal text-xs px-2.5 py-0.5 rounded-full"
               }
             >
               {count} lượt
@@ -129,7 +129,7 @@ export function getEssayColumns({
       cell: ({ row }) => {
         const dateStr = row.getValue("createdAt") as string;
         return (
-          <div className="text-center text-sm md:text-base text-muted-foreground whitespace-nowrap">
+          <div className="text-center text-xs text-muted-foreground whitespace-nowrap">
             {formatDateOnly(dateStr, "-")}
           </div>
         );

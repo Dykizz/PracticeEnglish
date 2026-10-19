@@ -13,6 +13,7 @@ interface PracticeModeTabsProps {
   sentenceDescription?: string;
   fullDescription?: string;
   className?: string;
+  hideDescription?: boolean;
 }
 
 export function PracticeModeTabs({
@@ -23,6 +24,7 @@ export function PracticeModeTabs({
   sentenceDescription = "Chế độ luyện dịch từng câu có gợi ý chi tiết",
   fullDescription = "Chế độ tự do viết toàn bộ bài và AI chấm điểm",
   className,
+  hideDescription = false,
 }: PracticeModeTabsProps) {
   return (
     <div
@@ -31,37 +33,39 @@ export function PracticeModeTabs({
         className
       )}
     >
-      <div className="inline-flex rounded-xl bg-muted/50 p-1.5 border border-border/60">
+      <div className="inline-flex rounded-xl bg-muted/50 p-1 border border-border/60">
         <button
           onClick={() => onModeChange("sentence")}
           className={cn(
-            "flex items-center gap-2 px-4 py-2 text-sm sm:text-base font-medium rounded-lg transition-all cursor-pointer",
+            "flex items-center gap-2 px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-all cursor-pointer",
             mode === "sentence"
-              ? "bg-background text-foreground shadow-xs font-semibold"
+              ? "bg-background text-foreground shadow-2xs font-semibold"
               : "text-muted-foreground hover:text-foreground"
           )}
         >
-          <SplitSquareVertical className="size-4.5 text-primary" />
+          <SplitSquareVertical className="size-4 text-primary" />
           <span>{sentenceLabel}</span>
         </button>
 
         <button
           onClick={() => onModeChange("full")}
           className={cn(
-            "flex items-center gap-2 px-4 py-2 text-sm sm:text-base font-medium rounded-lg transition-all cursor-pointer",
+            "flex items-center gap-2 px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-all cursor-pointer",
             mode === "full"
-              ? "bg-background text-foreground shadow-xs font-semibold"
+              ? "bg-background text-foreground shadow-2xs font-semibold"
               : "text-muted-foreground hover:text-foreground"
           )}
         >
-          <PenTool className="size-4.5 text-primary" />
+          <PenTool className="size-4 text-primary" />
           <span>{fullLabel}</span>
         </button>
       </div>
 
-      <span className="text-sm text-muted-foreground hidden sm:inline">
-        {mode === "sentence" ? sentenceDescription : fullDescription}
-      </span>
+      {!hideDescription && (
+        <span className="text-xs sm:text-sm text-muted-foreground hidden lg:inline">
+          {mode === "sentence" ? sentenceDescription : fullDescription}
+        </span>
+      )}
     </div>
   );
 }

@@ -2,11 +2,11 @@
 
 import { ReactNode } from "react";
 import { AlertTriangle, Loader2 } from "lucide-react";
+import { cn } from "@/lib/utils";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -43,52 +43,56 @@ export function DeleteConfirmDialog({
 
   return (
     <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
-      <DialogContent className="sm:max-w-md p-6 gap-5">
-        <DialogHeader className="gap-2">
+      <DialogContent className="sm:max-w-md p-0 overflow-hidden rounded-2xl border-border/70">
+        <div className="p-6 space-y-4">
           <div
-            className={`size-11 rounded-2xl flex items-center justify-center shrink-0 ${
+            className={cn(
+              "size-12 rounded-2xl flex items-center justify-center shrink-0 shadow-2xs",
               canDelete
                 ? "bg-destructive/10 text-destructive"
                 : "bg-amber-500/10 text-amber-600 dark:text-amber-400"
-            }`}
+            )}
           >
-            <AlertTriangle className="size-5" />
+            <AlertTriangle className="size-6" />
           </div>
-          <div>
+
+          <DialogHeader className="gap-1.5 text-left pr-8">
             <DialogTitle className="text-lg font-bold text-foreground">
               {title || defaultTitle}
             </DialogTitle>
             <DialogDescription
-              className="text-sm text-muted-foreground mt-1.5 leading-relaxed"
+              className="text-sm text-muted-foreground leading-relaxed"
               render={<div />}
             >
               {description ? (
                 description
               ) : (
-                <div>
-                  Bạn có chắc chắn muốn xóa {itemTypeLabel}{" "}
-                  {itemTitle && (
-                    <strong className="text-foreground">
-                      &ldquo;{itemTitle}&rdquo;
-                    </strong>
-                  )}
-                  ?
+                <div className="space-y-2.5">
+                  <p>
+                    Bạn có chắc chắn muốn xóa {itemTypeLabel}{" "}
+                    {itemTitle && (
+                      <strong className="text-foreground">
+                        &ldquo;{itemTitle}&rdquo;
+                      </strong>
+                    )}
+                    ?
+                  </p>
                   {totalSubmissions && totalSubmissions > 0 ? (
-                    <span className="block mt-2 text-amber-600 dark:text-amber-400 font-medium">
-                      Lưu ý: {itemTypeLabel.charAt(0).toUpperCase() + itemTypeLabel.slice(1)} này đã có {totalSubmissions} lượt nộp bài của học viên. Hệ thống sẽ xóa mềm (ẩn bài) để bảo toàn dữ liệu lịch sử bài làm cho học viên.
-                    </span>
+                    <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-600 dark:text-amber-400 leading-relaxed font-medium">
+                      <strong>Lưu ý:</strong> {itemTypeLabel.charAt(0).toUpperCase() + itemTypeLabel.slice(1)} này đã có <strong>{totalSubmissions} lượt nộp bài</strong> của học viên. Hệ thống sẽ chuyển sang trạng thái lưu trữ (xóa mềm) để bảo toàn lịch sử bài làm.
+                    </div>
                   ) : (
-                    <span className="block mt-1">
-                      {itemTypeLabel.charAt(0).toUpperCase() + itemTypeLabel.slice(1)} này chưa có lượt làm bài nào và sẽ được xóa hoàn toàn khỏi cơ sở dữ liệu.
-                    </span>
+                    <p className="text-xs text-muted-foreground/80">
+                      Hành động này sẽ xóa hoàn toàn dữ liệu khỏi hệ thống và không thể hoàn tác.
+                    </p>
                   )}
                 </div>
               )}
             </DialogDescription>
-          </div>
-        </DialogHeader>
+          </DialogHeader>
+        </div>
 
-        <DialogFooter className="gap-2 sm:gap-2 border-t border-border/50 pt-4">
+        <div className="px-6 py-4 bg-muted/20 border-t border-border/60 flex items-center justify-end gap-2.5">
           {canDelete ? (
             <>
               <Button
@@ -97,7 +101,7 @@ export function DeleteConfirmDialog({
                 size="sm"
                 onClick={onClose}
                 disabled={isPending}
-                className="rounded-xl h-10 px-4 text-sm font-medium cursor-pointer"
+                className="rounded-xl h-10 px-4 text-sm font-medium cursor-pointer hover:bg-muted"
               >
                 Hủy bỏ
               </Button>
@@ -107,7 +111,7 @@ export function DeleteConfirmDialog({
                 size="sm"
                 onClick={onConfirm}
                 disabled={isPending}
-                className="rounded-xl h-10 px-4 text-sm font-semibold gap-2 cursor-pointer"
+                className="rounded-xl h-10 px-4 text-sm font-semibold gap-2 cursor-pointer shadow-xs"
               >
                 {isPending && <Loader2 className="size-4 animate-spin" />}
                 <span>Xác nhận xóa</span>
@@ -116,15 +120,15 @@ export function DeleteConfirmDialog({
           ) : (
             <Button
               type="button"
-              variant="default"
+              variant="outline"
               size="sm"
               onClick={onClose}
-              className="rounded-xl h-10 px-5 text-sm font-semibold cursor-pointer ml-auto"
+              className="rounded-xl h-10 px-5 text-sm font-semibold cursor-pointer hover:bg-muted"
             >
               Đã hiểu
             </Button>
           )}
-        </DialogFooter>
+        </div>
       </DialogContent>
     </Dialog>
   );

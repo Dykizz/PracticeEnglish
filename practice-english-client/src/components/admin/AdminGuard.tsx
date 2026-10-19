@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ShieldAlert, Loader2, ArrowLeft } from "lucide-react";
+import { ShieldAlert, Shield, Loader2, ArrowLeft } from "lucide-react";
 import { useAuthStore } from "@/store/use-auth-store";
 import { Button } from "@/components/ui/button";
 import { Role } from "@/types/auth";
@@ -29,11 +29,21 @@ export function AdminGuard({ children }: AdminGuardProps) {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-muted/20 gap-3">
-        <Loader2 className="size-8 animate-spin text-primary" />
-        <span className="text-sm font-medium text-muted-foreground">
-          Đang kiểm tra quyền quản trị viên...
-        </span>
+      <div className="min-h-screen flex items-center justify-center p-6 bg-muted/20">
+        <div className="max-w-sm w-full bg-card border border-border/80 rounded-3xl p-8 text-center space-y-4 shadow-lg animate-in fade-in-50 zoom-in-95 duration-200">
+          <div className="relative mx-auto flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+            <Loader2 className="size-7 animate-spin" />
+            <Shield className="size-3.5 absolute text-primary/70" />
+          </div>
+          <div className="space-y-1.5">
+            <h3 className="text-base font-semibold tracking-tight text-foreground">
+              Kiểm tra quyền truy cập
+            </h3>
+            <p className="text-xs sm:text-sm text-muted-foreground">
+              Đang xác thực thông tin quản trị viên...
+            </p>
+          </div>
+        </div>
       </div>
     );
   }
@@ -41,7 +51,7 @@ export function AdminGuard({ children }: AdminGuardProps) {
   if (!isAdmin) {
     return (
       <div className="min-h-screen flex items-center justify-center p-6 bg-muted/20">
-        <div className="max-w-md w-full bg-card border border-border/80 rounded-3xl p-8 text-center space-y-5 shadow-lg">
+        <div className="max-w-md w-full bg-card border border-border/80 rounded-3xl p-8 text-center space-y-5 shadow-lg animate-in fade-in-50 zoom-in-95 duration-200">
           <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
             <ShieldAlert className="size-7" />
           </div>

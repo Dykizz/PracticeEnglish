@@ -99,16 +99,16 @@ export default function AdminTopicsPage() {
         itemTypeLabel="chủ đề"
         description={
           hasEssays ? (
-            <div className="space-y-2">
-              <p>
-                Không thể xóa chủ đề{" "}
+            <div className="space-y-2.5">
+              <p className="text-sm text-foreground/85">
+                Chủ đề{" "}
                 <strong className="text-foreground">
                   &ldquo;{deletingTopic?.name}&rdquo;
-                </strong>
-                .
+                </strong>{" "}
+                hiện đang chứa <strong>{deletingTopic?.totalEssays} bài luận</strong>.
               </p>
-              <p className="text-xs text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-2">
-                Chủ đề đang có <strong>{deletingTopic?.totalEssays} bài luận</strong>. Vui lòng chuyển hoặc xóa bài luận trước khi xóa chủ đề.
+              <p className="text-xs text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/25 rounded-xl px-3.5 py-2.5 leading-relaxed font-medium">
+                Vui lòng xóa hoặc chuyển các bài luận sang chủ đề khác trước khi thực hiện xóa chủ đề này.
               </p>
             </div>
           ) : undefined

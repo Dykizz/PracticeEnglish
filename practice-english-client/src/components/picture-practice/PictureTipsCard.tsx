@@ -4,12 +4,12 @@ import { Card } from "@/components/ui/card";
 export function PictureTipsCard() {
   return (
     <Card className="rounded-2xl border-border/70 bg-card p-5 space-y-2 shadow-2xs">
-      <div className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-muted-foreground">
+      <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
         <Lightbulb className="size-4 text-amber-500" />
         <span>Bí quyết đạt điểm tối đa (Score 3/3)</span>
       </div>
 
-      <div className="space-y-2.5 text-sm sm:text-md text-muted-foreground leading-relaxed">
+      <div className="space-y-2.5 text-sm text-muted-foreground leading-relaxed">
         <div className="flex items-start gap-2.5">
           <CheckCircle2 className="size-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
           <span>

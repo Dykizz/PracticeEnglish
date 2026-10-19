@@ -30,10 +30,10 @@ export function SentenceBreakdown({
   return (
     <Card className="rounded-2xl border-border/70 shadow-xs p-5 sm:p-7 space-y-4 bg-card">
       <div className="flex items-center justify-between border-b border-border/50 pb-3">
-        <span className="text-sm md:text-base font-semibold uppercase tracking-wider text-muted-foreground">
+        <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
           {title}
         </span>
-        <span className="text-sm md:text-base font-semibold text-primary">
+        <span className="text-xs font-semibold text-primary">
           {sentences.length} câu
         </span>
       </div>
@@ -68,7 +68,7 @@ export function SentenceBreakdown({
                 <div className="flex-1 space-y-2">
                   <p
                     className={cn(
-                      "text-base sm:text-lg leading-relaxed transition-colors whitespace-pre-wrap",
+                      "text-sm sm:text-base leading-relaxed transition-colors whitespace-pre-wrap",
                       isSelected
                         ? "font-semibold text-foreground"
                         : "font-medium text-foreground/90 group-hover:text-foreground"
@@ -80,7 +80,7 @@ export function SentenceBreakdown({
 
                   {isSelected && (
                     <p
-                      className="text-sm md:text-base text-muted-foreground leading-relaxed pt-2 border-t border-primary/20 animate-in fade-in-50 duration-200 whitespace-pre-wrap"
+                      className="text-sm text-muted-foreground leading-relaxed pt-2 border-t border-primary/20 animate-in fade-in-50 duration-200 whitespace-pre-wrap"
                       style={{ tabSize: 4 }}
                     >
                       {sentence.vietnameseText}
@@ -97,10 +97,10 @@ export function SentenceBreakdown({
                             onSelectSentence(sentence.orderIndex);
                             onSelectVocab?.(v);
                           }}
-                          className="inline-flex items-center gap-1.5 text-sm md:text-base px-3 py-1.5 rounded-lg bg-secondary/80 hover:bg-secondary text-secondary-foreground transition-colors cursor-pointer border border-border/40"
+                          className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-lg bg-secondary/80 hover:bg-secondary text-secondary-foreground transition-colors cursor-pointer border border-border/40"
                         >
                           <span className="font-semibold text-primary">{v.word}</span>
-                          <span className="text-sm text-muted-foreground">({v.meaning})</span>
+                          <span className="text-xs text-muted-foreground">({v.meaning})</span>
                         </button>
                       ))}
                     </div>

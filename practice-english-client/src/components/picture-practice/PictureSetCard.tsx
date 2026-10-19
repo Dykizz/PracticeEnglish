@@ -24,7 +24,7 @@ export function PictureSetCard({ set, topicName }: PictureSetCardProps) {
   const isCompleted = progress?.isCompleted ?? false;
 
   return (
-    <Card className="group flex flex-col justify-between transition-all duration-200 hover:border-primary/40 hover:shadow-md rounded-2xl bg-card border-border/70">
+    <Card className="group flex flex-col justify-between transition-all duration-300 hover:border-primary/50 hover:shadow-lg hover:-translate-y-1 rounded-3xl bg-card border-border/70 overflow-hidden">
       <CardHeader className="space-y-2.5 pb-2">
         <div className="flex items-center justify-between gap-2">
           {topicName || set.topicName ? (
@@ -69,13 +69,13 @@ export function PictureSetCard({ set, topicName }: PictureSetCardProps) {
           )}
         </div>
 
-        <CardTitle className="line-clamp-2 text-base sm:text-lg font-bold tracking-tight transition-colors group-hover:text-primary leading-snug">
+        <CardTitle className="line-clamp-2 text-base font-bold tracking-tight transition-colors group-hover:text-primary leading-snug min-h-[2.75rem] flex items-start">
           <Link href={`/picture-practice/${set.id}`}>{set.title}</Link>
         </CardTitle>
       </CardHeader>
 
       <CardContent className="pt-0 pb-4 space-y-3">
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+        <div className="flex items-center gap-2 text-sm text-muted-foreground min-h-[2.5rem]">
           <ImageIcon className="size-4 text-primary shrink-0" />
           <span>Gói gồm {set.totalQuestions} ảnh mô tả kèm 2 từ khóa gợi ý</span>
         </div>
@@ -92,7 +92,7 @@ export function PictureSetCard({ set, topicName }: PictureSetCardProps) {
           render={<Link href={`/picture-practice/${set.id}`} />}
           variant="default"
           size="default"
-          className="w-full gap-2 rounded-xl text-xs sm:text-sm font-semibold h-9 sm:h-10 shadow-xs"
+          className="w-full gap-2 rounded-xl text-sm font-semibold h-9 sm:h-10 shadow-xs"
         >
           <span>
             {isCompleted

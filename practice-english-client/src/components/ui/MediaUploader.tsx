@@ -10,6 +10,7 @@ import { toast } from "sonner";
 interface MediaUploaderProps {
   value?: string;
   onChange: (url: string) => void;
+  onFileSelect?: (file: File) => void;
   folder?: string;
   accept?: string;
   className?: string;
@@ -18,6 +19,7 @@ interface MediaUploaderProps {
 export function MediaUploader({
   value,
   onChange,
+  onFileSelect,
   folder = "picture-practice",
   accept = "image/*",
   className,
@@ -33,6 +35,8 @@ export function MediaUploader({
     const file = e.target.files?.[0];
     if (!file) return;
 
+    onFileSelect?.(file);
+
     try {
       const res = await uploadFile(file);
       onChange(res.secureUrl);
@@ -47,19 +51,16 @@ export function MediaUploader({
   const handleDelete = async () => {
     if (!value) return;
 
-    if (value.includes("res.cloudinary.com")) {
-      try {
-        setIsDeleting(true);
-        await mediaService.deleteMedia(value);
-        toast.success("Đã xóa tệp khỏi hệ thống lưu trữ.");
-        onChange("");
-      } catch (error: any) {
-        toast.error(error?.message || "Không thể xóa tệp trên máy chủ lưu trữ.");
-      } finally {
-        setIsDeleting(false);
-      }
-    } else {
+    try {
+      setIsDeleting(true);
+      await mediaService.deleteMedia(value);
+      toast.success("Đã xóa tệp khỏi hệ thống lưu trữ.");
       onChange("");
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : "Không thể xóa tệp trên máy chủ lưu trữ.";
+      toast.error(msg);
+    } finally {
+      setIsDeleting(false);
     }
   };
 

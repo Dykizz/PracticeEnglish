@@ -1,56 +1,46 @@
 import { apiClient } from "@/lib/api-client";
+import { compressImage } from "@/lib/media-compressor";
 import { ApiResponse } from "@/types/api";
 import {
-  CloudinaryUploadResult,
-  SignUploadRequest,
-  SignUploadResponse,
+  MediaUploadResult,
+  PresignedUploadRequest,
+  PresignedUploadResponse,
 } from "@/types/media";
 
 export type UploadProgressPhase = "uploading" | "processing";
 
 export const mediaService = {
-  async getUploadSignature(payload: SignUploadRequest): Promise<SignUploadResponse> {
-    const response = await apiClient.post<ApiResponse<SignUploadResponse>>(
-      "/media/sign",
+  async getPresignedUrl(payload: PresignedUploadRequest): Promise<PresignedUploadResponse> {
+    const response = await apiClient.post<ApiResponse<PresignedUploadResponse>>(
+      "/media/presign",
       payload
     );
 
     if (!response.data.data) {
-      throw new Error(
-        response.data.message || "Không thể khởi tạo chữ ký tải lên."
-      );
+      throw new Error(response.data.message || "Không thể khởi tạo URL tải lên.");
     }
 
     return response.data.data;
   },
 
-  async uploadDirectToCloudinary(
+  async uploadDirectToR2(
     file: File,
-    signData: SignUploadResponse,
+    uploadUrl: string,
+    publicUrl: string,
     onProgress?: (progress: number, phase: UploadProgressPhase) => void
-  ): Promise<CloudinaryUploadResult> {
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("api_key", signData.apiKey);
-    formData.append("timestamp", signData.timestamp.toString());
-    formData.append("signature", signData.signature);
-    formData.append("folder", signData.folder);
-
-    const uploadUrl = `https://api.cloudinary.com/v1_1/${signData.cloudName}/${signData.resourceType}/upload`;
+  ): Promise<MediaUploadResult> {
+    const contentType = file.type || "application/octet-stream";
 
     return new Promise((resolve, reject) => {
       const xhr = new XMLHttpRequest();
-      xhr.open("POST", uploadUrl);
+      xhr.open("PUT", uploadUrl);
+      xhr.setRequestHeader("Content-Type", contentType);
 
       if (onProgress && xhr.upload) {
         xhr.upload.onprogress = (event) => {
           if (event.lengthComputable) {
             const percentage = Math.round((event.loaded / event.total) * 100);
-            if (percentage < 100) {
-              onProgress(percentage, "uploading");
-            } else {
-              onProgress(100, "processing");
-            }
+            onProgress(percentage, percentage < 100 ? "uploading" : "processing");
           }
         };
 
@@ -61,43 +51,61 @@ export const mediaService = {
 
       xhr.onload = () => {
         if (xhr.status >= 200 && xhr.status < 300) {
-          try {
-            const data = JSON.parse(xhr.responseText);
-            resolve({
-              url: data.url,
-              secureUrl: data.secure_url,
-              publicId: data.public_id,
-              format: data.format,
-              resourceType: data.resource_type,
-              bytes: data.bytes,
-              duration: data.duration,
-            });
-          } catch (err) {
-            reject(new Error("Phản hồi không hợp lệ từ dịch vụ lưu trữ."));
-          }
+          resolve({
+            url: publicUrl,
+            secureUrl: publicUrl,
+            bytes: file.size,
+          });
         } else {
-          try {
-            const errorData = JSON.parse(xhr.responseText);
-            reject(
-              new Error(
-                errorData.error?.message || `Tải file thất bại (HTTP ${xhr.status})`
-              )
-            );
-          } catch {
-            reject(new Error(`Tải file thất bại (HTTP ${xhr.status})`));
-          }
+          reject(
+            new Error(
+              `Tải tệp lên Cloudflare R2 thất bại (HTTP ${xhr.status}). Vui lòng kiểm tra CORS trên Cloudflare.`
+            )
+          );
         }
       };
 
       xhr.onerror = () => {
-        reject(new Error("Lỗi kết nối khi tải file lên máy chủ lưu trữ."));
+        reject(
+          new Error(
+            "Lỗi kết nối khi tải tệp lên Cloudflare R2. Vui lòng đảm bảo CORS Policy của Bucket đã cho phép phương thức PUT."
+          )
+        );
       };
 
-      xhr.send(formData);
+      xhr.send(file);
     });
   },
 
+  async uploadMedia(
+    file: File,
+    folder = "general",
+    onProgress?: (progress: number, phase: UploadProgressPhase) => void
+  ): Promise<MediaUploadResult> {
+    let fileToUpload = file;
+    if (file.type.startsWith("image/")) {
+      fileToUpload = await compressImage(file, {
+        outputType: "image/webp",
+        quality: 0.85,
+        maxWidth: 1920,
+        maxHeight: 1920,
+      });
+    }
+
+    const contentType = fileToUpload.type || "application/octet-stream";
+
+    const { uploadUrl, publicUrl } = await this.getPresignedUrl({
+      fileName: fileToUpload.name,
+      folder,
+      contentType,
+    });
+
+    return this.uploadDirectToR2(fileToUpload, uploadUrl, publicUrl, onProgress);
+  },
+
   async deleteMedia(imageUrl: string): Promise<void> {
+    if (!imageUrl) return;
+
     const response = await apiClient.delete<ApiResponse<null>>("/media", {
       data: { imageUrl },
     });

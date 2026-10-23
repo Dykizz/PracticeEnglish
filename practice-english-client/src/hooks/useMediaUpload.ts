@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { mediaService, UploadProgressPhase } from "@/services/media-service";
-import { CloudinaryUploadResult } from "@/types/media";
+import { MediaUploadResult } from "@/types/media";
 
 export type UploadStatus =
   | "idle"
@@ -42,7 +42,7 @@ export function useMediaUpload(options?: UseMediaUploadOptions) {
   const uploadFile = async (
     file: File,
     overrideFolder?: string
-  ): Promise<CloudinaryUploadResult> => {
+  ): Promise<MediaUploadResult> => {
     if (options?.maxSizeBytes && file.size > options.maxSizeBytes) {
       const maxMb = (options.maxSizeBytes / (1024 * 1024)).toFixed(1);
       const errorMsg = `Dung lượng tệp vượt quá giới hạn cho phép (${maxMb}MB).`;
@@ -73,45 +73,22 @@ export function useMediaUpload(options?: UseMediaUploadOptions) {
 
     clearProcessingTimer();
     setIsUploading(true);
-    setStatus("signing");
-    setProgress(10);
-    setStatusText("Đang chuẩn bị...");
+    setStatus("uploading");
+    setProgress(15);
+    setStatusText("Đang tải lên (15%)...");
 
     try {
-      const signData = await mediaService.getUploadSignature({
-        resourceType,
-        folder,
-      });
-
-      setStatus("uploading");
-      setProgress(15);
-      setStatusText("Đang tải lên (15%)...");
-
-      const result = await mediaService.uploadDirectToCloudinary(
+      const result = await mediaService.uploadMedia(
         file,
-        signData,
+        folder,
         (currentProgress: number, phase: UploadProgressPhase) => {
           if (phase === "uploading") {
-            const mapped = Math.min(75, Math.round(15 + (currentProgress / 100) * 60));
+            const mapped = Math.min(85, Math.round(15 + (currentProgress / 100) * 70));
             setProgress((prev) => Math.max(prev, mapped));
             setStatusText(`Đang tải lên (${mapped}%)...`);
           } else if (phase === "processing") {
             setStatus("processing");
             setStatusText(`Đang xử lý ${itemLabel}...`);
-
-            if (!processingIntervalRef.current) {
-              processingIntervalRef.current = setInterval(() => {
-                setProgress((prev) => {
-                  if (prev < 94) {
-                    const step = prev < 85 ? 2 : 1;
-                    const next = Math.min(94, prev + step);
-                    setStatusText(`Đang xử lý ${itemLabel} (${next}%)...`);
-                    return next;
-                  }
-                  return prev;
-                });
-              }, 250);
-            }
           }
         }
       );

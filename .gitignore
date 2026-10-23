@@ -43,3 +43,8 @@ out/
 .env.local
 .env.*.local
 .env
+
+## 8. AI / ML Model Weights & Large Binary Models
+*.onnx
+*.onnx.data
+*.bin

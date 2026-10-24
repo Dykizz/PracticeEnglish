@@ -9,6 +9,7 @@ import {
   Image as ImageIcon,
   Mail,
   History,
+  Mic,
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
@@ -44,6 +45,12 @@ const navItems = [
     href: "/picture-practice",
     icon: ImageIcon,
     iconColor: "text-amber-500",
+  },
+  {
+    title: "Luyện Speaking",
+    href: "/speaking-practice",
+    icon: Mic,
+    iconColor: "text-violet-500",
   },
   {
     title: "Lịch sử bài viết",

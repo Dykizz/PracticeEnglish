@@ -1,5 +1,6 @@
 using Microsoft.SemanticKernel;
 using PracticeEnglish.Api.DTOs.Pictures;
+using PracticeEnglish.Api.Helpers;
 using PracticeEnglish.Api.Interfaces;
 
 namespace PracticeEnglish.Api.Services;
@@ -50,20 +51,7 @@ public class PictureGenerationService(
             using var responseMessage = await httpClient.GetAsync(request.ImageUrl.Trim(), cancellationToken);
             responseMessage.EnsureSuccessStatusCode();
 
-            var mimeType = responseMessage.Content.Headers.ContentType?.MediaType;
-            if (string.IsNullOrWhiteSpace(mimeType))
-            {
-                var cleanUrl = request.ImageUrl.Split('?')[0];
-                var extension = Path.GetExtension(cleanUrl).ToLowerInvariant();
-                mimeType = extension switch
-                {
-                    ".png" => "image/png",
-                    ".webp" => "image/webp",
-                    ".gif" => "image/gif",
-                    ".bmp" => "image/bmp",
-                    _ => "image/jpeg"
-                };
-            }
+            var mimeType = responseMessage.ResolveMimeType(request.ImageUrl);
 
             var imageBytes = await responseMessage.Content.ReadAsByteArrayAsync(cancellationToken);
             imageContent = new ImageContent(new ReadOnlyMemory<byte>(imageBytes), mimeType);

@@ -1,7 +1,9 @@
+using System.Net;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.SemanticKernel;
 using Microsoft.SemanticKernel.ChatCompletion;
+using PracticeEnglish.Api.Exceptions;
 using PracticeEnglish.Api.Interfaces;
 
 namespace PracticeEnglish.Api.Services;
@@ -70,6 +72,12 @@ public class AiEvaluationEngine(
 
             rawJson = response.Content?.Trim() ?? string.Empty;
 
+            if (string.IsNullOrWhiteSpace(rawJson) && response.Items?.Count > 0)
+            {
+                var textParts = response.Items.OfType<TextContent>().Select(t => t.Text);
+                rawJson = string.Join("\n", textParts).Trim();
+            }
+
             if (rawJson.StartsWith("```json", StringComparison.OrdinalIgnoreCase))
             {
                 rawJson = rawJson[7..];
@@ -91,7 +99,31 @@ public class AiEvaluationEngine(
                 return JsonSerializer.Deserialize<T>(rawJson, JsonOptions);
             }
 
-            logger.LogWarning("Semantic Kernel trả về phản hồi rỗng cho kiểu dữ liệu {TargetType}", typeof(T).Name);
+            var metadataStr = response.Metadata != null ? JsonSerializer.Serialize(response.Metadata) : "null";
+            logger.LogWarning("Semantic Kernel trả về phản hồi rỗng cho kiểu dữ liệu {TargetType}. Metadata: {Metadata}, Items count: {ItemsCount}", 
+                typeof(T).Name, metadataStr, response.Items?.Count ?? 0);
+        }
+        catch (Exception ex) when (ex is HttpOperationException { StatusCode: HttpStatusCode.ServiceUnavailable }
+                               || ex is HttpRequestException { StatusCode: HttpStatusCode.ServiceUnavailable }
+                               || ex.Message.Contains("503")
+                               || ex.InnerException?.Message.Contains("503") == true)
+        {
+            logger.LogWarning(ex, "Máy chủ Google AI phản hồi mã 503 (Service Unavailable) khi xử lý kiểu dữ liệu {TargetType}.", typeof(T).Name);
+            throw new AppException("Máy chủ Google AI hiện đang quá tải (503 Service Unavailable). Vui lòng thử lại sau giây lát.", HttpStatusCode.BadRequest);
+        }
+        catch (HttpOperationException ex) when (ex.StatusCode == HttpStatusCode.TooManyRequests || (int?)ex.StatusCode == 429)
+        {
+            logger.LogWarning(ex, "Google AI API đạt giới hạn lượt yêu cầu (429 Too Many Requests).");
+            throw new AppException("Hệ thống AI đạt giới hạn lượt yêu cầu trong thời gian ngắn (429). Vui lòng đợi vài giây và thử lại.", HttpStatusCode.BadRequest);
+        }
+        catch (AppException)
+        {
+            throw;
+        }
+        catch (HttpOperationException ex)
+        {
+            logger.LogError(ex, "Semantic Kernel HttpOperationException [{StatusCode}] khi xử lý kiểu {TargetType}. Chi tiết từ AI: {ResponseContent}. Raw content: {RawJson}", 
+                ex.StatusCode, typeof(T).Name, ex.ResponseContent, rawJson);
         }
         catch (Exception ex)
         {

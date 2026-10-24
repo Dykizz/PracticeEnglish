@@ -32,8 +32,7 @@ public class TtsController(
         return SynthesizeAudioFileAsync(text, speed, format, cancellationToken);
     }
 
-    private async Task<IActionResult> 
-    (
+    private async Task<IActionResult> SynthesizeAudioFileAsync(
         string? text,
         float speed,
         string? format,

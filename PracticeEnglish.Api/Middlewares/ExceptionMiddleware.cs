@@ -52,6 +52,17 @@ public class ExceptionMiddleware(RequestDelegate next, ILogger<ExceptionMiddlewa
                 message = exception.Message;
                 break;
 
+            case Microsoft.SemanticKernel.HttpOperationException httpEx when httpEx.StatusCode == HttpStatusCode.ServiceUnavailable || (int?)httpEx.StatusCode == 503:
+            case Exception ex when ex.Message.Contains("503") || ex.InnerException?.Message.Contains("503") == true:
+                statusCode = HttpStatusCode.BadRequest;
+                message = "Máy chủ Google AI hiện đang quá tải (503 Service Unavailable). Vui lòng thử lại sau giây lát.";
+                break;
+
+            case Microsoft.SemanticKernel.HttpOperationException httpEx when httpEx.StatusCode == HttpStatusCode.TooManyRequests || (int?)httpEx.StatusCode == 429:
+                statusCode = HttpStatusCode.BadRequest;
+                message = "Hệ thống AI đạt giới hạn lượt yêu cầu trong thời gian ngắn (429). Vui lòng đợi vài giây và thử lại.";
+                break;
+
             default:
                 if (env.IsDevelopment())
                 {

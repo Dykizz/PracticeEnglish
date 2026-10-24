@@ -23,6 +23,7 @@ public class AppDbContext : IdentityDbContext<AppUser>
     public DbSet<EssaySubmission> EssaySubmissions => Set<EssaySubmission>();
     public DbSet<EmailPracticeSubmission> EmailPracticeSubmissions => Set<EmailPracticeSubmission>();
     public DbSet<PicturePracticeSubmission> PicturePracticeSubmissions => Set<PicturePracticeSubmission>();
+    public DbSet<SpeakingPractice> SpeakingPractices => Set<SpeakingPractice>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -221,6 +222,34 @@ public class AppDbContext : IdentityDbContext<AppUser>
                   .OnDelete(DeleteBehavior.Cascade);
 
             entity.Navigation(s => s.EmailPractice).IsRequired(false);
+        });
+
+        builder.Entity<SpeakingPractice>(entity =>
+        {
+            entity.HasQueryFilter(s => s.DeletedAt == null);
+            entity.HasIndex(s => s.DeletedAt);
+            entity.Property(s => s.Title).HasMaxLength(255).IsRequired();
+            entity.Property(s => s.ImageUrl).IsRequired();
+
+            entity.HasOne(s => s.Topic)
+                  .WithMany(t => t.SpeakingPractices)
+                  .HasForeignKey(s => s.TopicId)
+                  .OnDelete(DeleteBehavior.SetNull);
+
+            entity.OwnsOne(s => s.BrainstormGuide, b =>
+            {
+                b.ToJson();
+                b.OwnsMany(g => g.Subjects);
+            });
+
+            entity.OwnsOne(s => s.ModelAnswer, b =>
+            {
+                b.ToJson();
+                b.OwnsMany(m => m.Sections, sec =>
+                {
+                    sec.OwnsMany(s => s.PhoneticTags);
+                });
+            });
         });
     }
 }

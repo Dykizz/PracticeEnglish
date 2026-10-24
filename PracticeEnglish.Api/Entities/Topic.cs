@@ -9,4 +9,5 @@ public class Topic
 
     public ICollection<Essay> Essays { get; set; } = [];
     public ICollection<PicturePracticeSet> PicturePracticeSets { get; set; } = [];
+    public ICollection<SpeakingPractice> SpeakingPractices { get; set; } = [];
 }

@@ -8,7 +8,9 @@ public static class ImageMediaHelper
     /// </summary>
     public static string ResolveMimeType(string? contentType, string? fallbackUrlOrFileName = null)
     {
-        if (!string.IsNullOrWhiteSpace(contentType))
+        if (!string.IsNullOrWhiteSpace(contentType) 
+            && contentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase)
+            && !contentType.Equals("image/svg+xml", StringComparison.OrdinalIgnoreCase))
         {
             return contentType;
         }

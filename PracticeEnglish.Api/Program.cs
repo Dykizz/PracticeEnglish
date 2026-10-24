@@ -5,9 +5,12 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.SemanticKernel;
+using Amazon.S3;
+using Microsoft.Extensions.Options;
 using PracticeEnglish.Api.Data;
 using PracticeEnglish.Api.DTOs.Common;
 using PracticeEnglish.Api.Entities;
+using PracticeEnglish.Api.Helpers;
 using PracticeEnglish.Api.Interfaces;
 using PracticeEnglish.Api.Middlewares;
 using PracticeEnglish.Api.Services;
@@ -48,7 +51,26 @@ builder.Services.AddScoped<IPictureEvaluationService, PictureEvaluationService>(
 builder.Services.AddScoped<IPictureGenerationService, PictureGenerationService>();
 builder.Services.AddScoped<IEmailEvaluationService, EmailEvaluationService>();
 builder.Services.AddScoped<IEmailGenerationService, EmailGenerationService>();
-builder.Services.AddScoped<IMediaService, MediaService>();
+builder.Services.AddScoped<ISpeakingPracticeGenerationService, SpeakingPracticeGenerationService>();
+builder.Services.AddScoped<ISpeakingPracticeEvaluationService, SpeakingPracticeEvaluationService>();
+builder.Services.AddScoped<ISpeakingPracticeService, SpeakingPracticeService>();
+
+// Cấu hình Cloudflare R2 Storage (Options Pattern & IAmazonS3 Singleton)
+builder.Services.Configure<R2Settings>(builder.Configuration.GetSection(R2Settings.SectionName));
+builder.Services.AddSingleton<IAmazonS3>(sp =>
+{
+    var r2 = sp.GetRequiredService<IOptions<R2Settings>>().Value;
+    var config = new AmazonS3Config
+    {
+        ServiceURL = r2.ServiceUrl,
+        AuthenticationRegion = "auto",
+        ForcePathStyle = true
+    };
+    return new AmazonS3Client(r2.AccessKeyId, r2.SecretAccessKey, config);
+});
+builder.Services.AddScoped<IStorageService, R2StorageService>();
+
+builder.Services.AddSingleton<IKokoroTtsService, KokoroTtsService>();
 
 // Cấu hình Microsoft Semantic Kernel đa nhà cung cấp (Multi-provider)
 var activeProvider = builder.Configuration["AiSettings:ActiveProvider"]?.ToLowerInvariant() ?? "gemini";
@@ -68,7 +90,7 @@ switch (activeProvider)
     case "gemini":
     default:
         var geminiKey = builder.Configuration["AiSettings:Gemini:ApiKey"];
-        var geminiModel = builder.Configuration["AiSettings:Gemini:Model"] ?? "gemini-2.0-flash";
+        var geminiModel = builder.Configuration["AiSettings:Gemini:Model"] ?? "gemini-3.1-flash-lite";
         if (!string.IsNullOrWhiteSpace(geminiKey))
         {
             kernelBuilder.AddGoogleAIGeminiChatCompletion(modelId: geminiModel, apiKey: geminiKey);

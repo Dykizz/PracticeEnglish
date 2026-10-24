@@ -23,7 +23,8 @@ public class TopicService(AppDbContext context) : ITopicService
                 Slug = t.Slug,
                 Description = t.Description,
                 TotalEssays = t.Essays.Count,
-                TotalPicturePracticeSets = t.PicturePracticeSets.Count
+                TotalPicturePracticeSets = t.PicturePracticeSets.Count,
+                TotalSpeakingPractices = t.SpeakingPractices.Count(s => s.DeletedAt == null)
             })
             .ToListAsync();
     }
@@ -40,7 +41,8 @@ public class TopicService(AppDbContext context) : ITopicService
                 Slug = t.Slug,
                 Description = t.Description,
                 TotalEssays = t.Essays.Count,
-                TotalPicturePracticeSets = t.PicturePracticeSets.Count
+                TotalPicturePracticeSets = t.PicturePracticeSets.Count,
+                TotalSpeakingPractices = t.SpeakingPractices.Count(s => s.DeletedAt == null)
             })
             .FirstOrDefaultAsync();
 

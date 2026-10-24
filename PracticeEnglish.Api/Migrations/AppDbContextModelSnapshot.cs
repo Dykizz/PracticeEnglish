@@ -598,6 +598,48 @@ namespace PracticeEnglish.Api.Migrations
                     b.ToTable("PictureSentences");
                 });
 
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.SpeakingPractice", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ImageUrl")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("PrepTimeTotal")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SpeakTimeTotal")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<Guid?>("TopicId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DeletedAt");
+
+                    b.HasIndex("TopicId");
+
+                    b.ToTable("SpeakingPractices");
+                });
+
             modelBuilder.Entity("PracticeEnglish.Api.Entities.Topic", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1173,6 +1215,148 @@ namespace PracticeEnglish.Api.Migrations
                     b.Navigation("PracticeSet");
 
                     b.Navigation("SampleAnswers");
+                });
+
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.SpeakingPractice", b =>
+                {
+                    b.HasOne("PracticeEnglish.Api.Entities.Topic", "Topic")
+                        .WithMany()
+                        .HasForeignKey("TopicId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.OwnsOne("PracticeEnglish.Api.Entities.SpeakingBrainstormGuide", "BrainstormGuide", b1 =>
+                        {
+                            b1.Property<Guid>("SpeakingPracticeId");
+
+                            b1.PrimitiveCollection<string>("Objects")
+                                .IsRequired();
+
+                            b1.PrimitiveCollection<string>("Places")
+                                .IsRequired();
+
+                            b1.HasKey("SpeakingPracticeId");
+
+                            b1.ToTable("SpeakingPractices");
+
+                            b1
+                                .ToJson("BrainstormGuide")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("SpeakingPracticeId");
+
+                            b1.OwnsMany("PracticeEnglish.Api.Entities.SpeakingSubjectItem", "Subjects", b2 =>
+                                {
+                                    b2.Property<Guid>("SpeakingBrainstormGuideSpeakingPracticeId");
+
+                                    b2.Property<int>("__synthesizedOrdinal")
+                                        .ValueGeneratedOnAdd();
+
+                                    b2.Property<string>("Desc")
+                                        .IsRequired();
+
+                                    b2.Property<string>("Id");
+
+                                    b2.Property<string>("Label")
+                                        .IsRequired();
+
+                                    b2.HasKey("SpeakingBrainstormGuideSpeakingPracticeId", "__synthesizedOrdinal");
+
+                                    b2.ToTable("SpeakingPractices");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("SpeakingBrainstormGuideSpeakingPracticeId");
+                                });
+
+                            b1.Navigation("Subjects");
+                        });
+
+                    b.OwnsOne("PracticeEnglish.Api.Entities.SpeakingModelAnswer", "ModelAnswer", b1 =>
+                        {
+                            b1.Property<Guid>("SpeakingPracticeId");
+
+                            b1.Property<string>("FullAudioUrl");
+
+                            b1.HasKey("SpeakingPracticeId");
+
+                            b1.ToTable("SpeakingPractices");
+
+                            b1
+                                .ToJson("ModelAnswer")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("SpeakingPracticeId");
+
+                            b1.OwnsMany("PracticeEnglish.Api.Entities.SpeakingModelSentenceItem", "Sections", b2 =>
+                                {
+                                    b2.Property<Guid>("SpeakingModelAnswerSpeakingPracticeId");
+
+                                    b2.Property<int>("__synthesizedOrdinal")
+                                        .ValueGeneratedOnAdd();
+
+                                    b2.Property<string>("AudioUrl");
+
+                                    b2.Property<string>("English")
+                                        .IsRequired();
+
+                                    b2.Property<string>("Ipa");
+
+                                    b2.Property<string>("Label")
+                                        .IsRequired();
+
+                                    b2.PrimitiveCollection<string>("StressedWords")
+                                        .IsRequired();
+
+                                    b2.Property<string>("Type")
+                                        .IsRequired();
+
+                                    b2.Property<string>("Vietnamese")
+                                        .IsRequired();
+
+                                    b2.HasKey("SpeakingModelAnswerSpeakingPracticeId", "__synthesizedOrdinal");
+
+                                    b2.ToTable("SpeakingPractices");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("SpeakingModelAnswerSpeakingPracticeId");
+
+                                    b2.OwnsMany("PracticeEnglish.Api.Entities.SpeakingPhoneticTagItem", "PhoneticTags", b3 =>
+                                        {
+                                            b3.Property<Guid>("SpeakingModelSentenceItemSpeakingModelAnswerSpeakingPracticeId");
+
+                                            b3.Property<int>("SpeakingModelSentenceItem__synthesizedOrdinal");
+
+                                            b3.Property<int>("__synthesizedOrdinal")
+                                                .ValueGeneratedOnAdd();
+
+                                            b3.Property<string>("Label")
+                                                .IsRequired();
+
+                                            b3.Property<string>("Note")
+                                                .IsRequired();
+
+                                            b3.HasKey("SpeakingModelSentenceItemSpeakingModelAnswerSpeakingPracticeId", "SpeakingModelSentenceItem__synthesizedOrdinal", "__synthesizedOrdinal");
+
+                                            b3.ToTable("SpeakingPractices");
+
+                                            b3.WithOwner()
+                                                .HasForeignKey("SpeakingModelSentenceItemSpeakingModelAnswerSpeakingPracticeId", "SpeakingModelSentenceItem__synthesizedOrdinal");
+                                        });
+
+                                    b2.Navigation("PhoneticTags");
+                                });
+
+                            b1.Navigation("Sections");
+                        });
+
+                    b.Navigation("BrainstormGuide")
+                        .IsRequired();
+
+                    b.Navigation("ModelAnswer")
+                        .IsRequired();
+
+                    b.Navigation("Topic");
                 });
 
             modelBuilder.Entity("PracticeEnglish.Api.Entities.UserEmailPracticeProgress", b =>

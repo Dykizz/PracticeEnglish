@@ -9,6 +9,7 @@ import {
   BookOpen,
   Mail,
   Image as ImageIcon,
+  Mic,
   LogOut,
   ChevronLeft,
   ChevronRight,
@@ -55,6 +56,12 @@ const adminNavItems = [
     href: "/admin/picture-practice",
     icon: ImageIcon,
     iconColor: "text-amber-500",
+  },
+  {
+    title: "Quản lý Luyện nói",
+    href: "/admin/speaking-practice",
+    icon: Mic,
+    iconColor: "text-rose-500",
   },
 ];
 

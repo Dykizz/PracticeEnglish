@@ -411,7 +411,7 @@ export function PicturePracticeSentencesStep({
                           />
                         </label>
                         <Input
-                          placeholder="https://res.cloudinary.com/... hoặc tải ảnh lên ở nút bên trên"
+                          placeholder="URL hình ảnh hoặc tải ảnh lên ở nút bên trên"
                           value={sentence.imageUrl}
                           onChange={(e) =>
                             handleUpdateField(index, "imageUrl", e.target.value)

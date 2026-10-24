@@ -5,6 +5,7 @@ export interface TopicDto {
   description?: string | null;
   totalEssays: number;
   totalPicturePracticeSets?: number;
+  totalSpeakingPractices?: number;
 }
 
 export interface CreateTopicDto {

@@ -28,7 +28,7 @@ public class GenerateSpeakingPracticeSuggestionRequestDto : IValidatableObject
 public class SpeakingBasicInfoSuggestionDto
 {
     [Required]
-    [Description("Tiêu đề ngắn gọn, súc tích bằng tiếng Việt miêu tả đúng nội dung bức tranh đề thi (VD: Miêu tả tranh: Mua sắm & Ngồi ngoài trời).")]
+    [Description("Tiêu đề ngắn gọn, súc tích bằng tiếng Việt miêu tả đúng nội dung bức tranh đề thi (VD: Mua sắm và Ngồi ngoài trời).")]
     public string Title { get; set; } = string.Empty;
 
     [Description("Thời gian chuẩn bị theo chuẩn TOEIC (mặc định 45 giây).")]
@@ -48,7 +48,7 @@ public class SpeakingSubjectSuggestionDto
     public string Label { get; set; } = string.Empty;
 
     [Required]
-    [Description("Mô tả tóm tắt trang phục, tư thế hoặc hành động (VD: 'T-shirt, jeans - sitting on the steps').")]
+    [Description("Mô tả tóm tắt trang phục, tư thế hoặc hành động bằng tiếng Anh (VD: 'T-shirt, jeans - sitting on the steps').")]
     public string Desc { get; set; } = string.Empty;
 }
 
@@ -56,15 +56,15 @@ public class SpeakingSubjectSuggestionDto
 public class SpeakingBrainstormSuggestionDto
 {
     [Required]
-    [Description("Danh sách 1-3 người hoặc chủ thể chính trong ảnh kèm đặc điểm ngoại hình, trang phục, tư thế hành động.")]
+    [Description("Danh sách 1-2 người hoặc chủ thể chính hoặc nhóm người đói lập trong ảnh kèm đặc điểm ngoại hình, trang phục, tư thế hành động bằng tiếng Anh.")]
     public List<SpeakingSubjectSuggestionDto> Subjects { get; set; } = [];
 
     [Required]
-    [Description("Danh sách 2-4 đồ vật trọng tâm nổi bật trong ảnh.")]
+    [Description("Danh sách 2-4 đồ vật trọng tâm nổi bật trong ảnh bằng tiếng Anh.")]
     public List<string> Objects { get; set; } = [];
 
     [Required]
-    [Description("Danh sách 2-4 từ/cụm từ bối cảnh, vị trí, địa điểm xung quanh.")]
+    [Description("Danh sách 2-4 từ/cụm từ bối cảnh, vị trí, địa điểm xung quanh bằng tiếng Anh.")]
     public List<string> Places { get; set; } = [];
 }
 
@@ -88,7 +88,7 @@ public class AiSpeakingSentenceDto
     public string Type { get; set; } = string.Empty;
 
     [Required]
-    [Description("Câu tiếng Anh tự nhiên chuẩn TOEIC (khoảng 10-18 từ, ngữ pháp chuẩn mực, từ vựng phong phú).")]
+    [Description("Một hoặc nhiều câu tiếng Anh tự nhiên chuẩn TOEIC (khoảng 10-18 từ mỗi câu, ngữ pháp chuẩn mực, từ vựng phong phú).")]
     public string English { get; set; } = string.Empty;
 
     [Required]

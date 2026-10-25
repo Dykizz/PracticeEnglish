@@ -14,12 +14,7 @@ public class AiExecutionSettingsFactory(IConfiguration config) : IAiExecutionSet
 
         return activeProvider switch
         {
-            "openai" => new OpenAIPromptExecutionSettings
-            {
-                Temperature = temperature,
-                ResponseFormat = responseSchemaType,
-                MaxTokens = 8192
-            },
+            "openai" => CreateOpenAiSettings(responseSchemaType, temperature),
             "gemini" => new GeminiPromptExecutionSettings
             {
                 Temperature = temperature,
@@ -35,6 +30,23 @@ public class AiExecutionSettingsFactory(IConfiguration config) : IAiExecutionSet
                     { "response_format", responseSchemaType }
                 }
             }
+        };
+    }
+
+    private OpenAIPromptExecutionSettings CreateOpenAiSettings(Type responseSchemaType, float temperature)
+    {
+        var model = config["AiSettings:OpenAI:Model"]?.ToLowerInvariant() ?? "gpt-6-luna";
+
+        bool isFixedTemperatureModel = model.StartsWith("gpt-6")
+            || model.Contains("luna")
+            || model.Contains("sol")
+            || model.Contains("astra");
+
+        return new OpenAIPromptExecutionSettings
+        {
+            Temperature = isFixedTemperatureModel ? 1.0f : temperature,
+            ResponseFormat = responseSchemaType,
+            MaxTokens = 8192
         };
     }
 }

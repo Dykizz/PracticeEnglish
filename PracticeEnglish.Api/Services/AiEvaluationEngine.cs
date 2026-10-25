@@ -108,12 +108,12 @@ public class AiEvaluationEngine(
                                || ex.Message.Contains("503")
                                || ex.InnerException?.Message.Contains("503") == true)
         {
-            logger.LogWarning(ex, "Máy chủ Google AI phản hồi mã 503 (Service Unavailable) khi xử lý kiểu dữ liệu {TargetType}.", typeof(T).Name);
-            throw new AppException("Máy chủ Google AI hiện đang quá tải (503 Service Unavailable). Vui lòng thử lại sau giây lát.", HttpStatusCode.BadRequest);
+            logger.LogWarning(ex, "Máy chủ AI phản hồi mã 503 (Service Unavailable) khi xử lý kiểu dữ liệu {TargetType}.", typeof(T).Name);
+            throw new AppException("Máy chủ AI hiện đang quá tải (503 Service Unavailable). Vui lòng thử lại sau giây lát.", HttpStatusCode.BadRequest);
         }
         catch (HttpOperationException ex) when (ex.StatusCode == HttpStatusCode.TooManyRequests || (int?)ex.StatusCode == 429)
         {
-            logger.LogWarning(ex, "Google AI API đạt giới hạn lượt yêu cầu (429 Too Many Requests).");
+            logger.LogWarning(ex, "AI API đạt giới hạn lượt yêu cầu (429 Too Many Requests).");
             throw new AppException("Hệ thống AI đạt giới hạn lượt yêu cầu trong thời gian ngắn (429). Vui lòng đợi vài giây và thử lại.", HttpStatusCode.BadRequest);
         }
         catch (AppException)

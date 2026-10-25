@@ -101,7 +101,7 @@ switch (activeProvider)
 {
     case "openai":
         var openAiKey = builder.Configuration["AiSettings:OpenAI:ApiKey"];
-        var openAiModel = builder.Configuration["AiSettings:OpenAI:Model"] ?? "gpt-4o-mini";
+        var openAiModel = builder.Configuration["AiSettings:OpenAI:Model"] ?? "gpt-6-luna";
         if (!string.IsNullOrWhiteSpace(openAiKey))
         {
             kernelBuilder.AddOpenAIChatCompletion(modelId: openAiModel, apiKey: openAiKey);

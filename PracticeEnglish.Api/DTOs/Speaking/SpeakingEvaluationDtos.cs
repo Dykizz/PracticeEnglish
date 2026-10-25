@@ -1,167 +1,166 @@
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 using PracticeEnglish.Api.DTOs.Sentences;
 
 namespace PracticeEnglish.Api.DTOs.Speaking;
 
-[Description("5 câu do người dùng tự soạn theo sườn 5 bước chuẩn TOEIC Speaking Part 2")]
+#region 1. Request DTOs (Dữ liệu đầu vào từ Client)
+
+[Description("5 phần nội dung do người dùng tự soạn theo sườn 5 bước chuẩn TOEIC Speaking Part 2 (mỗi phần có thể gồm một hoặc nhiều câu)")]
 public class SpeakingUserDraftStepsDto
 {
-    [Description("Câu 1: Khái quát bức tranh (Intro)")]
+    [Description("Phần 1: Khái quát bức tranh (Intro) - có thể gồm 1 hoặc nhiều câu")]
     public string? Intro { get; set; }
 
-    [Description("Câu 2: Miêu tả người/chủ thể chính (Subject)")]
+    [Description("Phần 2: Miêu tả người/chủ thể chính (Subject) - có thể gồm 1 hoặc nhiều câu")]
     public string? Subject { get; set; }
 
-    [Description("Câu 3: Miêu tả đồ vật hoặc người phụ (Object)")]
+    [Description("Phần 3: Miêu tả đồ vật hoặc người phụ (Object) - có thể gồm 1 hoặc nhiều câu")]
     public string? Object { get; set; }
 
-    [Description("Câu 4: Miêu tả bối cảnh / hậu cảnh (Background)")]
+    [Description("Phần 4: Miêu tả bối cảnh / hậu cảnh (Background) - có thể gồm 1 hoặc nhiều câu")]
     public string? Background { get; set; }
 
-    [Description("Câu 5: Cảm nhận / kết luận tổng quan (Conclusion)")]
+    [Description("Phần 5: Cảm nhận / kết luận tổng quan (Conclusion) - có thể gồm 1 hoặc nhiều câu")]
     public string? Conclusion { get; set; }
+
+    [JsonIgnore]
+    public bool HasAnySentence =>
+        !string.IsNullOrWhiteSpace(Intro) ||
+        !string.IsNullOrWhiteSpace(Subject) ||
+        !string.IsNullOrWhiteSpace(Object) ||
+        !string.IsNullOrWhiteSpace(Background) ||
+        !string.IsNullOrWhiteSpace(Conclusion);
+
+    [JsonIgnore]
+    public bool HasAnyContent => HasAnySentence;
+
+    public string? GetStepText(string key) => key?.ToLowerInvariant() switch
+    {
+        "intro" => Intro,
+        "subject" => Subject,
+        "object" => Object,
+        "background" => Background,
+        "conclusion" => Conclusion,
+        _ => null
+    };
 }
 
-[Description("Yêu cầu chấm điểm sườn 5 bước bài thi TOEIC Speaking Part 2")]
+[Description("Yêu cầu chấm điểm sườn 5 phần bài thi TOEIC Speaking Part 2")]
 public class EvaluateSpeakingStepsRequestDto : IValidatableObject
 {
-    [Description("Tiêu đề hoặc ngữ cảnh của bài luyện tập (VD: Miêu tả tranh: Mua sắm & Ngồi ngoài trời)")]
-    public string? ContextTitle { get; set; }
+    [Required(ErrorMessage = "Vui lòng cung cấp ID bài luyện nói (PracticeId).")]
+    [Description("ID của đề thi luyện nói (hệ thống tự động nạp ảnh và bài mẫu từ DB)")]
+    public Guid PracticeId { get; set; }
 
-    [Description("Chủ đề bài thi (VD: Shopping & Outdoors)")]
-    public string? ContextTopic { get; set; }
-
-    [Description("Bài mẫu tham khảo hoặc bối cảnh tranh để AI đối chiếu")]
-    public string? ReferenceContext { get; set; }
-
-    [Description("Đường dẫn URL của bức tranh đề bài để AI quan sát và đối chiếu trực quan")]
-    public string? ImageUrl { get; set; }
-
-    [Required(ErrorMessage = "Dữ liệu các câu trả lời của bạn không được để trống.")]
-    [Description("Nội dung 5 câu do người dùng tự viết")]
+    [Required(ErrorMessage = "Dữ liệu các phần trả lời của bạn không được để trống.")]
+    [Description("Nội dung 5 phần do người dùng tự viết (mỗi phần có thể gồm một hoặc nhiều câu)")]
     public SpeakingUserDraftStepsDto UserSentences { get; set; } = new();
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
-        var hasAtLeastOne = !string.IsNullOrWhiteSpace(UserSentences.Intro) ||
-                            !string.IsNullOrWhiteSpace(UserSentences.Subject) ||
-                            !string.IsNullOrWhiteSpace(UserSentences.Object) ||
-                            !string.IsNullOrWhiteSpace(UserSentences.Background) ||
-                            !string.IsNullOrWhiteSpace(UserSentences.Conclusion);
-
-        if (!hasAtLeastOne)
+        if (PracticeId == Guid.Empty)
         {
             yield return new ValidationResult(
-                "Vui lòng nhập câu trả lời cho ít nhất 1 bước trong sườn 5 bước để AI đánh giá.",
+                "ID bài luyện nói không hợp lệ.",
+                [nameof(PracticeId)]);
+        }
+
+        if (UserSentences == null || !UserSentences.HasAnyContent)
+        {
+            yield return new ValidationResult(
+                "Vui lòng nhập nội dung cho ít nhất 1 phần trong sườn 5 bước để AI đánh giá.",
                 [nameof(UserSentences)]);
         }
     }
 }
 
-[Description("Chi tiết nhận xét và sửa lỗi cho 1 bước")]
-public class SpeakingStepFeedbackDetailDto
+[Description("Yêu cầu chấm điểm bài nói TOEIC Speaking Part 2 từ bản thu âm")]
+public class EvaluateSpeakingSpeechFormRequestDto
 {
-    [Required]
-    [Description("Điểm của bước này trên thang điểm 0 - 100")]
-    public int Score { get; set; }
+    [Required(ErrorMessage = "Vui lòng cung cấp ID bài luyện nói (PracticeId).")]
+    [Description("ID của đề thi luyện nói (hệ thống tự động nạp ảnh và bài mẫu từ DB)")]
+    public Guid PracticeId { get; set; }
 
-    [Required]
-    [Description("Đạt yêu cầu hay chưa (true nếu câu miêu tả hoàn chỉnh, đúng tranh và Score >= 70)")]
-    public bool IsSatisfied { get; set; }
-
-    [Required]
-    [Description("Câu miêu tả hoàn chỉnh chuẩn TOEIC Part 2 dựa trên câu học viên và nội dung thực tế bức tranh đề thi. Đã sửa hết lỗi sai ngữ pháp/chính tả và BẮT BUỘC bổ sung đầy đủ chi tiết bức tranh.")]
-    public string CorrectedSentence { get; set; } = string.Empty;
-
-    [Description("Phiên âm IPA quốc tế của câu sửa lỗi (chuẩn giọng Mỹ General American, có trọng âm và ký hiệu nối âm ‿)")]
-    public string CorrectedSentenceIpa { get; set; } = string.Empty;
-
-    [Description("Bản dịch nghĩa tiếng Việt tương ứng, tự nhiên của câu sửa lỗi")]
-    public string CorrectedSentenceVi { get; set; } = string.Empty;
-
-    [Required]
-    [Description("Câu diễn đạt tự nhiên, chuẩn mực nâng cao")]
-    public string BetterAlternative { get; set; } = string.Empty;
-
-    [Required]
-    [Description("Phiên âm IPA quốc tế của câu nâng cao")]
-    public string BetterAlternativeIpa { get; set; } = string.Empty;
-
-    [Description("Bản dịch nghĩa tiếng Việt tương ứng, tự nhiên của câu nâng cao")]
-    public string BetterAlternativeVi { get; set; } = string.Empty;
-
-    [Description("Danh sách các lỗi ngữ pháp, từ vựng hoặc chính tả cụ thể trong câu của thí sinh (nếu có lỗi) giống như hệ thống sửa bài Essay.")]
-    public List<SentenceIssueDto> Issues { get; set; } = [];
+    [Required(ErrorMessage = "Vui lòng cung cấp file âm thanh ghi âm bài nói.")]
+    [Description("File âm thanh ghi âm bài nói gửi từ client để Whisper gỡ băng")]
+    public required IFormFile AudioFile { get; set; }
 }
 
-[Description("Điểm số 4 tiêu chí cốt lõi của TOEIC Speaking ETS")]
+#endregion
+
+#region 2. AI Evaluation Schema DTOs (Cấu trúc sinh dữ liệu từ AI Gemini)
+
+[Description("Điểm số và lý do chấm chi tiết cho 4 tiêu chí cốt lõi của TOEIC Speaking ETS")]
 public class SpeakingEvaluationScoresDto
 {
     [Description("Điểm Ngữ pháp (Grammar - 0 đến 100)")]
     public int Grammar { get; set; }
 
+    [Description("Lý do chấm điểm Ngữ pháp chi tiết bằng tiếng Việt: chỉ rõ điểm mạnh, lỗi ngữ pháp cụ thể và cấu trúc cần cải thiện")]
+    public string GrammarFeedback { get; set; } = string.Empty;
+
     [Description("Điểm Từ vựng (Vocabulary - 0 đến 100)")]
     public int Vocabulary { get; set; }
 
-    [Description("Điểm Hoàn thành nhiệm vụ & Bám sát tranh 5 bước (Task Completion - 0 đến 100)")]
+    [Description("Lý do chấm điểm Từ vựng chi tiết bằng tiếng Việt: nhận xét vốn từ, độ chuẩn xác với ngữ cảnh bức tranh và collocations")]
+    public string VocabularyFeedback { get; set; } = string.Empty;
+
+    [Description("Điểm Hoàn thành nhiệm vụ & Bám sát tranh 5 phần (Task Completion - 0 đến 100)")]
     public int TaskCompletion { get; set; }
+
+    [Description("Lý do chấm điểm Bám sát tranh bằng tiếng Việt: đối chiếu chi tiết với các đối tượng trong ảnh và độ hoàn thiện các phần")]
+    public string TaskCompletionFeedback { get; set; } = string.Empty;
 
     [Description("Điểm Mạch lạc & Liên kết (Cohesion - 0 đến 100)")]
     public int Cohesion { get; set; }
+
+    [Description("Lý do chấm điểm Mạch lạc bằng tiếng Việt: nhận xét trật tự miêu tả, liên từ định vị không gian và sự kết nối giữa các câu, các phần")]
+    public string CohesionFeedback { get; set; } = string.Empty;
 }
 
-[Description("Lỗi ngữ pháp/từ vựng cụ thể do AI phát hiện")]
-public class AiSpeakingIssueDto
-{
-    [Description("Từ hoặc cụm từ bị sai trong câu viết của thí sinh")]
-    public string OriginalText { get; set; } = string.Empty;
-
-    [Description("Từ hoặc cụm từ sửa lại cho chuẩn xác")]
-    public string Correction { get; set; } = string.Empty;
-
-    [Description("Phân loại lỗi: grammar, vocabulary, spelling, hoặc punctuation")]
-    public string Type { get; set; } = "grammar";
-
-    [Description("Giải thích ngắn gọn bằng tiếng Việt lý do sai")]
-    public string Explanation { get; set; } = string.Empty;
-}
-
-[Description("Chi tiết nhận xét từ AI cho 1 bước")]
+[Description("Chi tiết nhận xét từ AI cho 1 phần")]
 public class AiSpeakingStepFeedbackDto
 {
-    [Description("Tên bước: Intro, Subject, Object, Background, hoặc Conclusion")]
+    [Description("Tên phần: Intro, Subject, Object, Background, hoặc Conclusion")]
     public string StepKey { get; set; } = string.Empty;
 
-    [Description("Điểm của bước này trên thang điểm 0 - 100")]
+    [Description("Nội dung/câu nói thực tế của thí sinh được bóc tách từ bài thu âm ứng với phần này (hoặc nội dung gốc học viên đã nhập, có thể gồm nhiều câu). Nếu thí sinh chưa nói/chưa nhập phần này thì để trống \"\"")]
+    public string SpokenSentence { get; set; } = string.Empty;
+
+    [Description("Điểm của phần này trên thang điểm 0 - 100 (Nếu thí sinh chưa làm phần này, chấm 0 điểm)")]
     public int Score { get; set; }
 
-    [Description("Đạt yêu cầu hay chưa (true nếu câu miêu tả hoàn chỉnh, đúng tranh và Score >= 70)")]
+    [Description("Đạt yêu cầu hay chưa (true nếu phần miêu tả hoàn chỉnh, đúng tranh và Score >= 70)")]
     public bool IsSatisfied { get; set; }
 
-    [Description("Câu miêu tả hoàn chỉnh chuẩn TOEIC Part 2 dựa trên câu học viên và nội dung thực tế bức tranh đề thi. Đã sửa hết lỗi sai ngữ pháp/chính tả và BẮT BUỘC bổ sung đầy đủ chi tiết bức tranh (ví dụ: 'This is a picture of a business meeting in an office.'). Tuyệt đối không để lại câu cụt lủn chung chung.")]
+    [Required]
+    [Description("BẮT BUỘC: Phần/câu miêu tả hoàn chỉnh chuẩn TOEIC Part 2 theo bức tranh (sửa lỗi nếu thí sinh đã nói/nhập, hoặc câu gợi ý chuẩn mực nếu thí sinh chưa làm, có thể gồm 1 hoặc nhiều câu). TUYỆT ĐỐI KHÔNG ĐƯỢC ĐỂ TRỐNG.")]
     public string CorrectedSentence { get; set; } = string.Empty;
 
-    [Description("Phiên âm IPA quốc tế đầy đủ cả câu sửa lỗi (chuẩn giọng Mỹ General American, có trọng âm ˈ, ˌ và ký hiệu nối âm ‿)")]
+    [Required]
+    [Description("Phiên âm IPA quốc tế đầy đủ cho phần sửa lỗi/gợi ý (chuẩn giọng Mỹ General American, có trọng âm ˈ, ˌ và ký hiệu nối âm ‿). TUYỆT ĐỐI KHÔNG ĐƯỢC ĐỂ TRỐNG.")]
     public string CorrectedSentenceIpa { get; set; } = string.Empty;
 
-    [Description("Bản dịch nghĩa tiếng Việt tương ứng, tự nhiên của câu sửa lỗi")]
+    [Required]
+    [Description("Bản dịch nghĩa tiếng Việt tương ứng, tự nhiên của phần sửa lỗi/gợi ý. TUYỆT ĐỐI KHÔNG ĐƯỢC ĐỂ TRỐNG.")]
     public string CorrectedSentenceVi { get; set; } = string.Empty;
 
-    [Description("Câu diễn đạt tự nhiên, chuẩn mực nâng cao")]
+    [Description("Phần diễn đạt tự nhiên, chuẩn mực nâng cao Band 7-8 (có thể gồm 1 hoặc nhiều câu)")]
     public string BetterAlternative { get; set; } = string.Empty;
 
-    [Description("Phiên âm IPA quốc tế của câu nâng cao (chuẩn giọng Mỹ General American)")]
+    [Description("Phiên âm IPA quốc tế của phần nâng cao (chuẩn giọng Mỹ General American)")]
     public string BetterAlternativeIpa { get; set; } = string.Empty;
 
-    [Description("Bản dịch nghĩa tiếng Việt tương ứng, tự nhiên của câu nâng cao")]
+    [Description("Bản dịch nghĩa tiếng Việt tương ứng, tự nhiên của phần nâng cao")]
     public string BetterAlternativeVi { get; set; } = string.Empty;
 
-    [Description("Danh sách các lỗi ngữ pháp, từ vựng hoặc chính tả cụ thể trong câu của thí sinh nếu có")]
-    public List<AiSpeakingIssueDto> Issues { get; set; } = [];
+    [Description("Danh sách các lỗi ngữ pháp, từ vựng hoặc chính tả cụ thể trong phần của thí sinh nếu có")]
+    public List<SentenceIssueDto> Issues { get; set; } = [];
 }
 
-[Description("Cấu trúc AI sinh ra khi chấm sườn 5 bước")]
+[Description("Cấu trúc AI sinh ra khi chấm sườn 5 phần")]
 public class AiSpeakingStepsEvaluationDto
 {
     [Description("Tổng điểm bài thi trên thang điểm 0 - 100")]
@@ -176,25 +175,69 @@ public class AiSpeakingStepsEvaluationDto
     [Description("Điểm chi tiết 4 tiêu chí đánh giá")]
     public SpeakingEvaluationScoresDto Scores { get; set; } = new();
 
-    [Description("Danh sách kết quả chấm điểm cho 5 bước lần lượt: Intro, Subject, Object, Background, Conclusion")]
+    [Description("BẮT BUỘC trả về danh sách ĐỦ 5 phần tử tương ứng 5 phần lần lượt: Intro, Subject, Object, Background, Conclusion")]
     public List<AiSpeakingStepFeedbackDto> Steps { get; set; } = [];
 
-    [Description("Tổng hợp toàn bộ 5 câu đã được gọt giũa thành bài nói 30 giây hoàn chỉnh")]
+    [Description("Tổng hợp toàn bộ 5 phần đã được gọt giũa thành bài nói 30 giây hoàn chỉnh")]
     public string CombinedSpeech { get; set; } = string.Empty;
 
     [Description("Bản dịch nghĩa tiếng Việt của toàn bộ bài nói 30 giây hoàn chỉnh")]
     public string CombinedSpeechVi { get; set; } = string.Empty;
 }
 
-[Description("Nhận xét cho một bước trả về cho Client")]
-public class SpeakingStepFeedbackDto : SpeakingStepFeedbackDetailDto
+#endregion
+
+#region 3. Result & Feedback DTOs (Kết quả trả về cho Client)
+
+[Description("Kết quả gỡ băng bài nói từ Cloudflare Whisper")]
+public class SpeechTranscriptionResultDto
+{
+    public string Text { get; set; } = string.Empty;
+    public int WordCount { get; set; }
+    public string Provider { get; set; } = "cloudflare";
+}
+
+[Description("Nhận xét cho một phần trả về cho Client")]
+public class SpeakingStepFeedbackDto
 {
     public string StepKey { get; set; } = string.Empty;
     public string StepLabel { get; set; } = string.Empty;
     public string UserSentence { get; set; } = string.Empty;
+
+    [Required]
+    [Description("Điểm của phần này trên thang điểm 0 - 100")]
+    public int Score { get; set; }
+
+    [Required]
+    [Description("Đạt yêu cầu hay chưa (true nếu phần miêu tả hoàn chỉnh, đúng tranh và Score >= 70)")]
+    public bool IsSatisfied { get; set; }
+
+    [Required]
+    [Description("Phần miêu tả hoàn chỉnh chuẩn TOEIC Part 2 dựa trên nội dung học viên và thực tế bức tranh đề thi (có thể gồm 1 hoặc nhiều câu)")]
+    public string CorrectedSentence { get; set; } = string.Empty;
+
+    [Description("Phiên âm IPA quốc tế của phần sửa lỗi (chuẩn giọng Mỹ General American, có trọng âm và ký hiệu nối âm ‿)")]
+    public string CorrectedSentenceIpa { get; set; } = string.Empty;
+
+    [Description("Bản dịch nghĩa tiếng Việt tương ứng, tự nhiên của phần sửa lỗi")]
+    public string CorrectedSentenceVi { get; set; } = string.Empty;
+
+    [Required]
+    [Description("Phần diễn đạt tự nhiên, chuẩn mực nâng cao (có thể gồm 1 hoặc nhiều câu)")]
+    public string BetterAlternative { get; set; } = string.Empty;
+
+    [Required]
+    [Description("Phiên âm IPA quốc tế của phần nâng cao")]
+    public string BetterAlternativeIpa { get; set; } = string.Empty;
+
+    [Description("Bản dịch nghĩa tiếng Việt tương ứng, tự nhiên của phần nâng cao")]
+    public string BetterAlternativeVi { get; set; } = string.Empty;
+
+    [Description("Danh sách các lỗi ngữ pháp, từ vựng hoặc chính tả cụ thể trong phần của thí sinh (nếu có lỗi)")]
+    public List<SentenceIssueDto> Issues { get; set; } = [];
 }
 
-[Description("Kết quả chấm điểm sườn 5 bước hoàn chỉnh trả về cho Client")]
+[Description("Kết quả chấm điểm sườn 5 phần hoàn chỉnh trả về cho Client")]
 public class SpeakingStepsEvaluationResultDto
 {
     public int OverallScore { get; set; }
@@ -204,4 +247,12 @@ public class SpeakingStepsEvaluationResultDto
     public List<SpeakingStepFeedbackDto> StepFeedbacks { get; set; } = [];
     public string CombinedSpeech { get; set; } = string.Empty;
     public string CombinedSpeechVi { get; set; } = string.Empty;
+
+    [Description("Nội dung lời thoại bài nói chính thức được gỡ băng hoặc sử dụng để chấm")]
+    public string? TranscribedText { get; set; }
+
+    [Description("Nguồn gỡ băng: 'cloudflare' (Whisper) hoặc 'google'")]
+    public string? TranscriptionProvider { get; set; }
 }
+
+#endregion

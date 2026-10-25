@@ -10,57 +10,95 @@ namespace PracticeEnglish.Api.Services;
 public class SpeakingPracticeEvaluationService(
     IAiEvaluationEngine aiEngine,
     IHttpClientFactory httpClientFactory,
+    ICloudflareWhisperService whisperService,
+    ISpeakingPracticeService practiceService,
     ILogger<SpeakingPracticeEvaluationService> logger) : ISpeakingPracticeEvaluationService
 {
     private const string SystemMessage =
-        "Bạn là chuyên gia giám khảo khảo thí kỳ thi TOEIC Speaking (ETS) chuyên sâu phần Part 2 (Describe a Picture). " +
-        "Nhiệm vụ của bạn là quan sát kỹ bức ảnh đề thi (nếu có) và đánh giá, chấm điểm toàn diện các câu trả lời do học viên tự soạn theo sườn 5 bước chuẩn TOEIC: " +
-        "1. Khái quát (Intro), 2. Người chính (Subject), 3. Đồ vật (Object), 4. Hậu cảnh (Background), 5. Kết luận (Conclusion).";
+        "Bạn là giám khảo kỳ thi TOEIC Speaking (ETS) chuyên sâu Part 2 (Describe a Picture). " +
+        "Nhiệm vụ của bạn là quan sát tranh và đánh giá bài làm của thí sinh theo sườn miêu tả tranh 5 phần (mỗi phần có thể gồm một hoặc nhiều câu). " +
+        "Nhận xét chi tiết bằng tiếng Việt và tuân thủ chặt chẽ cấu trúc schema được cung cấp.";
 
     public async Task<SpeakingStepsEvaluationResultDto> EvaluateStepsAsync(
         EvaluateSpeakingStepsRequestDto request,
         CancellationToken cancellationToken = default)
     {
-        var userPrompt = BuildUserPrompt(request);
+        var practice = await practiceService.GetByIdAsync(request.PracticeId, cancellationToken);
+        var imageUrl = practice.ImageUrl;
+        var referenceContext = ExtractReferenceContext(practice.ModelAnswer);
+        var userPrompt = BuildUserPrompt(request.UserSentences, referenceContext);
 
         logger.LogInformation(
-            "Bắt đầu chấm bài nói 5 bước TOEIC Part 2 cho đề '{Title}' (Topic: '{Topic}', ImageUrl: '{ImageUrl}')...",
-            request.ContextTitle ?? "Chung",
-            request.ContextTopic ?? "Chung",
-            request.ImageUrl ?? "None");
+            "Bắt đầu chấm bài viết sườn 5 phần TOEIC Part 2 cho đề '{Id}'...",
+            practice.Id);
 
-        AiSpeakingStepsEvaluationDto? aiResult = null;
+        var aiResult = await ExecuteAiEvaluationAsync(userPrompt, imageUrl, cancellationToken);
+        return MapToResult(aiResult, request.UserSentences);
+    }
 
-        // Nếu có ImageUrl, tải ảnh và gửi cho AI dưới dạng Multimodal (ImageContent)
-        if (!string.IsNullOrWhiteSpace(request.ImageUrl))
+    public async Task<SpeakingStepsEvaluationResultDto> EvaluateSpeechAsync(
+        EvaluateSpeakingSpeechFormRequestDto request,
+        CancellationToken cancellationToken = default)
+    {
+        var practice = await practiceService.GetByIdAsync(request.PracticeId, cancellationToken);
+        var imageUrl = practice.ImageUrl;
+        var referenceContext = ExtractReferenceContext(practice.ModelAnswer);
+        if (request.AudioFile == null || request.AudioFile.Length == 0)
         {
-            try
-            {
-                var httpClient = httpClientFactory.CreateClient();
-                using var responseMessage = await httpClient.GetAsync(request.ImageUrl.Trim(), cancellationToken);
-                if (responseMessage.IsSuccessStatusCode)
-                {
-                    var mimeType = responseMessage.ResolveMimeType(request.ImageUrl);
-                    var imageBytes = await responseMessage.Content.ReadAsByteArrayAsync(cancellationToken);
-                    var imageContent = new ImageContent(new ReadOnlyMemory<byte>(imageBytes), mimeType);
-
-                    logger.LogInformation("Đã tải ảnh đề bài ({Bytes} bytes, mime: {Mime}), gửi cho AI quan sát trực tiếp...", imageBytes.Length, mimeType);
-
-                    aiResult = await aiEngine.EvaluateWithMediaAsync<AiSpeakingStepsEvaluationDto>(
-                        SystemMessage,
-                        userPrompt,
-                        [imageContent],
-                        temperature: 0.35f,
-                        cancellationToken: cancellationToken);
-                }
-            }
-            catch (Exception ex)
-            {
-                logger.LogWarning(ex, "Không thể tải ảnh từ URL '{ImageUrl}', chuyển sang chấm bằng bối cảnh văn bản.", request.ImageUrl);
-            }
+            throw new AppException("Vui lòng cung cấp file âm thanh ghi âm bài nói.", System.Net.HttpStatusCode.BadRequest);
         }
 
-        // Fallback chấm bằng text nếu không có ảnh hoặc tải ảnh thất bại
+        SpeechTranscriptionResultDto whisperResult;
+        try
+        {
+            using var stream = request.AudioFile.OpenReadStream();
+            whisperResult = await whisperService.TranscribeAudioAsync(stream, cancellationToken);
+        }
+        catch (Exception ex) when (ex is not AppException)
+        {
+            logger.LogError(ex, "Lỗi khi gỡ băng Cloudflare Whisper trên Backend.");
+            throw new AppException($"Hệ thống nhận diện giọng nói gặp sự cố: {ex.Message}. Vui lòng thử lại sau.", System.Net.HttpStatusCode.BadGateway);
+        }
+
+        var spokenTranscript = whisperResult.Text?.Trim() ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(spokenTranscript))
+        {
+            throw new AppException("Hệ thống không nhận diện được giọng nói trong bản thu âm. Vui lòng nói to rõ hơn hoặc kiểm tra lại micro.", System.Net.HttpStatusCode.BadRequest);
+        }
+
+        var userPrompt = BuildSpokenSpeechUserPrompt(
+            referenceContext,
+            spokenTranscript);
+
+        logger.LogInformation(
+            "Bắt đầu chấm bài nói TOEIC Part 2 cho đề '{Id}' (Provider: Cloudflare Whisper)...",
+            practice.Id);
+
+        var aiResult = await ExecuteAiEvaluationAsync(userPrompt, imageUrl, cancellationToken);
+        var result = MapToResult(aiResult);
+        result.TranscribedText = spokenTranscript;
+        result.TranscriptionProvider = "cloudflare-whisper";
+        return result;
+    }
+
+    private async Task<AiSpeakingStepsEvaluationDto> ExecuteAiEvaluationAsync(
+        string userPrompt,
+        string? imageUrl,
+        CancellationToken cancellationToken)
+    {
+        var imageContent = await TryLoadImageContentAsync(imageUrl, cancellationToken);
+        AiSpeakingStepsEvaluationDto? aiResult = null;
+
+        if (imageContent != null)
+        {
+            aiResult = await aiEngine.EvaluateWithMediaAsync<AiSpeakingStepsEvaluationDto>(
+                SystemMessage,
+                userPrompt,
+                [imageContent],
+                temperature: 0.35f,
+                cancellationToken: cancellationToken);
+        }
+
         aiResult ??= await aiEngine.EvaluateAsync<AiSpeakingStepsEvaluationDto>(
             SystemMessage,
             userPrompt,
@@ -69,70 +107,101 @@ public class SpeakingPracticeEvaluationService(
 
         if (aiResult == null)
         {
-            throw new AppException("AI không thể chấm điểm bài nói sườn 5 bước vào lúc này. Vui lòng thử lại sau giây lát.", System.Net.HttpStatusCode.BadRequest);
+            throw new AppException("AI không thể chấm điểm bài nói vào lúc này. Vui lòng thử lại sau giây lát.", System.Net.HttpStatusCode.BadRequest);
         }
 
-        return MapToResult(aiResult, request.UserSentences);
+        return aiResult;
     }
 
-    private static string BuildUserPrompt(EvaluateSpeakingStepsRequestDto request)
+    private async Task<ImageContent?> TryLoadImageContentAsync(string? imageUrl, CancellationToken cancellationToken)
     {
-        var sentences = request.UserSentences;
+        if (string.IsNullOrWhiteSpace(imageUrl))
+        {
+            return null;
+        }
 
-        var introText = string.IsNullOrWhiteSpace(sentences.Intro) ? "(Học viên chưa viết câu này)" : sentences.Intro.Trim();
-        var subjectText = string.IsNullOrWhiteSpace(sentences.Subject) ? "(Học viên chưa viết câu này)" : sentences.Subject.Trim();
-        var objectText = string.IsNullOrWhiteSpace(sentences.Object) ? "(Học viên chưa viết câu này)" : sentences.Object.Trim();
-        var backgroundText = string.IsNullOrWhiteSpace(sentences.Background) ? "(Học viên chưa viết câu này)" : sentences.Background.Trim();
-        var conclusionText = string.IsNullOrWhiteSpace(sentences.Conclusion) ? "(Học viên chưa viết câu này)" : sentences.Conclusion.Trim();
+        try
+        {
+            var httpClient = httpClientFactory.CreateClient();
+            using var responseMessage = await httpClient.GetAsync(imageUrl.Trim(), cancellationToken);
+            if (responseMessage.IsSuccessStatusCode)
+            {
+                var mimeType = responseMessage.ResolveMimeType(imageUrl);
+                var imageBytes = await responseMessage.Content.ReadAsByteArrayAsync(cancellationToken);
+                return new ImageContent(new ReadOnlyMemory<byte>(imageBytes), mimeType);
+            }
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Không thể tải ảnh từ URL '{ImageUrl}', chuyển sang chấm bằng bối cảnh văn bản.", imageUrl);
+        }
 
-        var contextDescription = string.IsNullOrWhiteSpace(request.ReferenceContext)
-            ? "Bức tranh đề thi TOEIC Speaking Part 2 tiêu chuẩn."
-            : request.ReferenceContext.Trim();
+        return null;
+    }
 
-        return $$$"""
-            Hãy quan sát kỹ bức ảnh đề thi TOEIC Speaking Part 2 (nếu có) và đánh giá chi tiết bài nói 5 bước của học viên:
+    private static string? ExtractReferenceContext(SpeakingModelAnswerDto? modelAnswer)
+    {
+        return modelAnswer?.Sections?.Count > 0
+            ? string.Join(" ", modelAnswer.Sections
+                .Select(s => s.English)
+                .Where(s => !string.IsNullOrWhiteSpace(s)))
+            : null;
+    }
 
-            [BỐI CẢNH ĐỀ THI]:
-            - Tiêu đề: {{{request.ContextTitle ?? "Miêu tả tranh TOEIC Part 2"}}}
-            - Chủ đề: {{{request.ContextTopic ?? "General TOEIC Topic"}}}
-            - Ngữ cảnh & Bài mẫu tham khảo: {{{contextDescription}}}
+    private static string BuildSpokenSpeechUserPrompt(
+        string? referenceContext,
+        string actualTranscript)
+    {
+        return $"""
+            [BỐI CẢNH & BÀI MẪU]:
+            {referenceContext ?? "Tranh đề thi TOEIC Speaking Part 2."}
 
-            [BÀI LÀM CỦA HỌC VIÊN]:
-            1. Intro: "{{{introText}}}"
-            2. Subject: "{{{subjectText}}}"
-            3. Object: "{{{objectText}}}"
-            4. Background: "{{{backgroundText}}}"
-            5. Conclusion: "{{{conclusionText}}}"
+            [LỜI THOẠI BÀI NÓI (TRANSCRIPT)]:
+            "{actualTranscript}"
 
-            [QUY TẮC ĐÁNH GIÁ & SỬA LỖI]:
-            1. Bám sát hình ảnh: Đối chiếu trực tiếp với tranh (người, hành động, trang phục, đồ vật, vị trí, hậu cảnh) để đánh giá độ chính xác của từng câu.
-            2. Thang điểm chấm từng bước (Score: 0 - 100):
-               • 85 - 100 (Xuất sắc): Câu hoàn chỉnh, từ vựng và ngữ pháp tự nhiên, miêu tả chuẩn xác vai trò của bước theo tranh.
-               • 70 - 84 (Đạt yêu cầu): Miêu tả đúng tranh và hoàn thành nhiệm vụ của bước; có thể có lỗi ngữ pháp/từ vựng rất nhỏ không ảnh hưởng đến nghĩa.
-               • 45 - 69 (Chưa đạt): Câu thiếu thông tin cốt lõi, cụt lủn hoặc có lỗi ngữ pháp rõ rệt.
-               • 0 - 44 (Yếu / Bỏ trống): Câu cụt lủn tối nghĩa, sai lệch nghiêm trọng hoặc học viên chưa làm.
-            3. Câu sửa lỗi & Câu nâng cao:
-               - CorrectedSentence: BẮT BUỘC là câu miêu tả hoàn chỉnh nội dung thực tế trong tranh chuẩn TOEIC Speaking. Tuyệt đối không để câu cụt lủn thiếu thông tin.
-               - Kèm đầy đủ phiên âm IPA chuẩn Mỹ (General American có trọng âm, nối âm) và bản dịch nghĩa tiếng Việt tự nhiên cho cả câu sửa lỗi và câu nâng cao.
-            4. Bắt lỗi chi tiết (Issues):
-               - Soi kỹ từng từ ngữ (chia thì, mạo từ, giới từ, từ vựng, chính tả). Chỉ để danh sách rỗng khi câu hoàn toàn đúng chuẩn hoặc học viên bỏ trống.
-            5. Toàn bộ nhận xét đánh giá tổng quan và giải thích lỗi Issues viết bằng tiếng Việt dễ hiểu.
+            [CHỈ DẪN CHẤM THI]:
+            1. Bóc tách transcript vào đúng các phần tương ứng trong 5 Steps (Intro, Subject, Object, Background, Conclusion). Phần nào thí sinh không nói đến thì để SpokenSentence = "", Score = 0 nhưng vẫn gợi ý CorrectedSentence theo tranh.
+            2. Thí sinh thi nói 30s không bắt buộc nói đủ 5 phần (có thể bỏ qua Background hoặc Conclusion nếu đã tả kỹ Subject/Object). Đánh giá chất lượng thực tế các phần đã nói, không trừ điểm TaskCompletion hay OverallScore vì thiếu phần phụ.
+            3. Toàn bộ nhận xét và phản hồi (Feedback, Issues) viết bằng tiếng Việt.
             """;
     }
 
+    private static string BuildUserPrompt(
+        SpeakingUserDraftStepsDto sentences,
+        string? referenceContext)
+    {
+        return $$$"""
+            [BỐI CẢNH & BÀI MẪU]:
+            {{{referenceContext ?? "Tranh đề thi TOEIC Speaking Part 2."}}}
+
+            [BÀI LÀM CỦA HỌC VIÊN]:
+            1. Intro: "{{{sentences.Intro?.Trim()}}}"
+            2. Subject: "{{{sentences.Subject?.Trim()}}}"
+            3. Object: "{{{sentences.Object?.Trim()}}}"
+            4. Background: "{{{sentences.Background?.Trim()}}}"
+            5. Conclusion: "{{{sentences.Conclusion?.Trim()}}}"
+
+            [CHỈ DẪN CHẤM THI]:
+            1. Chấm điểm từng phần học viên đã làm dựa trên mức độ bám sát tranh thực tế. Phần nào học viên để trống thì chấm Score = 0 nhưng vẫn gợi ý CorrectedSentence theo tranh.
+            2. Học viên không bắt buộc làm đủ 5 phần (có thể bỏ qua bối cảnh hoặc kết luận). Không trừ điểm TaskCompletion hay OverallScore vì thiếu phần phụ nếu các phần đã làm bám sát tranh tốt.
+            3. Toàn bộ nhận xét và phản hồi (Feedback, Issues) viết bằng tiếng Việt.
+            """;
+    }
+
+    private static readonly (string Key, string Label)[] CanonicalSteps =
+    [
+        ("Intro", "1. Khái quát"),
+        ("Subject", "2. Người chính"),
+        ("Object", "3. Đồ vật"),
+        ("Background", "4. Hậu cảnh"),
+        ("Conclusion", "5. Kết luận")
+    ];
+
     private static SpeakingStepsEvaluationResultDto MapToResult(
         AiSpeakingStepsEvaluationDto raw,
-        SpeakingUserDraftStepsDto userSentences)
+        SpeakingUserDraftStepsDto? userSentences = null)
     {
-        var stepDict = (raw.Steps ?? []).ToDictionary(
-            s => s.StepKey?.Trim() ?? string.Empty,
-            StringComparer.OrdinalIgnoreCase);
-
-        var introDetail = stepDict.GetValueOrDefault("Intro") ?? raw.Steps?.ElementAtOrDefault(0) ?? new();
-        var subjectDetail = stepDict.GetValueOrDefault("Subject") ?? raw.Steps?.ElementAtOrDefault(1) ?? new();
-        var objectDetail = stepDict.GetValueOrDefault("Object") ?? raw.Steps?.ElementAtOrDefault(2) ?? new();
-        var backgroundDetail = stepDict.GetValueOrDefault("Background") ?? raw.Steps?.ElementAtOrDefault(3) ?? new();
-        var conclusionDetail = stepDict.GetValueOrDefault("Conclusion") ?? raw.Steps?.ElementAtOrDefault(4) ?? new();
+        var steps = raw.Steps ?? [];
 
         return new SpeakingStepsEvaluationResultDto
         {
@@ -142,51 +211,34 @@ public class SpeakingPracticeEvaluationService(
             Scores = raw.Scores,
             CombinedSpeech = raw.CombinedSpeech,
             CombinedSpeechVi = raw.CombinedSpeechVi,
-            StepFeedbacks =
-            [
-                ToFeedbackDto("Intro", "1. Khái quát", userSentences.Intro ?? string.Empty, introDetail),
-                ToFeedbackDto("Subject", "2. Người chính", userSentences.Subject ?? string.Empty, subjectDetail),
-                ToFeedbackDto("Object", "3. Đồ vật", userSentences.Object ?? string.Empty, objectDetail),
-                ToFeedbackDto("Background", "4. Bối cảnh", userSentences.Background ?? string.Empty, backgroundDetail),
-                ToFeedbackDto("Conclusion", "5. Kết luận", userSentences.Conclusion ?? string.Empty, conclusionDetail)
-            ]
-        };
-    }
+            StepFeedbacks = CanonicalSteps.Select((step, index) =>
+            {
+                var detail = steps.FirstOrDefault(s =>
+                    string.Equals(s.StepKey?.Trim(), step.Key, StringComparison.OrdinalIgnoreCase))
+                    ?? steps.ElementAtOrDefault(index)
+                    ?? new();
 
-    private static SpeakingStepFeedbackDto ToFeedbackDto(
-        string key,
-        string label,
-        string userSentence,
-        AiSpeakingStepFeedbackDto detail) => new()
-    {
-        StepKey = key,
-        StepLabel = label,
-        UserSentence = userSentence,
-        Score = detail.Score,
-        IsSatisfied = detail.IsSatisfied,
-        CorrectedSentence = detail.CorrectedSentence,
-        CorrectedSentenceIpa = detail.CorrectedSentenceIpa,
-        CorrectedSentenceVi = detail.CorrectedSentenceVi,
-        BetterAlternative = detail.BetterAlternative,
-        BetterAlternativeIpa = detail.BetterAlternativeIpa,
-        BetterAlternativeVi = detail.BetterAlternativeVi,
-        Issues = detail.Issues?.Select(i => new SentenceIssueDto
-        {
-            OriginalText = i.OriginalText ?? string.Empty,
-            Correction = i.Correction ?? string.Empty,
-            Type = ParseIssueType(i.Type),
-            Explanation = i.Explanation ?? string.Empty
-        }).ToList() ?? []
-    };
+                var draft = userSentences?.GetStepText(step.Key)?.Trim();
+                var userSentence = !string.IsNullOrWhiteSpace(draft)
+                    ? draft
+                    : detail.SpokenSentence?.Trim() ?? string.Empty;
 
-    private static SentenceIssueType ParseIssueType(string? type)
-    {
-        return type?.Trim().ToLowerInvariant() switch
-        {
-            "vocabulary" => SentenceIssueType.Vocabulary,
-            "spelling" => SentenceIssueType.Spelling,
-            "punctuation" => SentenceIssueType.Punctuation,
-            _ => SentenceIssueType.Grammar
+                return new SpeakingStepFeedbackDto
+                {
+                    StepKey = step.Key,
+                    StepLabel = step.Label,
+                    UserSentence = userSentence,
+                    Score = detail.Score,
+                    IsSatisfied = detail.IsSatisfied,
+                    CorrectedSentence = detail.CorrectedSentence,
+                    CorrectedSentenceIpa = detail.CorrectedSentenceIpa,
+                    CorrectedSentenceVi = detail.CorrectedSentenceVi,
+                    BetterAlternative = detail.BetterAlternative,
+                    BetterAlternativeIpa = detail.BetterAlternativeIpa,
+                    BetterAlternativeVi = detail.BetterAlternativeVi,
+                    Issues = detail.Issues
+                };
+            }).ToList()
         };
     }
 }

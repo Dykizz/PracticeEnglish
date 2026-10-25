@@ -5,15 +5,17 @@ import Link from "next/link";
 import { Loader2, Mic, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { useSpeakingTimer } from "@/hooks/useSpeakingTimer";
-import { useAudioRecorder } from "@/hooks/useAudioRecorder";
-import { useSpeakingPracticeDetail } from "@/hooks/useSpeakingPractice";
+import { toast } from "sonner";
+import {
+  useSpeakingPracticeDetail,
+  useEvaluateSpeakingSpeech,
+} from "@/hooks/useSpeakingPractice";
 import { SpeakingStepsEvaluationResult } from "@/types/speaking-practice";
 import { SpeakingPracticeHeader } from "../components/SpeakingPracticeHeader";
-import { SpeakingPracticeMediaCard } from "../components/SpeakingPracticeMediaCard";
+import { SpeakingPracticeMediaCard } from "../components/media-card";
 import { SpeakingBrainstormCard } from "../components/SpeakingBrainstormCard";
 import { SpeakingModelSentenceList } from "../components/SpeakingModelSentenceList";
-import { SpeakingPracticePracticeView } from "../components/SpeakingPracticePracticeView";
+import { SpeakingPracticePracticeView } from "../components/practice-view";
 import { SpeakingEvaluationSummaryCard } from "../components/SpeakingEvaluationSummaryCard";
 import { SpeakingPracticeQuickNotesCard } from "../components/SpeakingPracticeQuickNotesCard";
 
@@ -47,33 +49,6 @@ export default function SpeakingPracticeDetailPage({
     useState<SpeakingStepsEvaluationResult | null>(null);
   const [isEditingAfterEvaluation, setIsEditingAfterEvaluation] = useState(false);
 
-  const {
-    isRecording,
-    recordedAudioUrl,
-    startRecording,
-    stopRecording,
-    clearRecording,
-  } = useAudioRecorder();
-
-  const {
-    timerPhase,
-    timeLeft,
-    isTimerRunning,
-    startTimer,
-    pauseTimer,
-    resumeTimer,
-    resetTimer,
-  } = useSpeakingTimer({
-    prepDuration: currentSet?.prepTimeTotal ?? 45,
-    speakDuration: currentSet?.speakTimeTotal ?? 30,
-    onStartSpeakPhase: () => {
-      startRecording();
-    },
-    onEndSpeakPhase: () => {
-      stopRecording();
-    },
-  });
-
   const fullScript = useMemo(() => {
     return (
       currentSet?.modelAnswer?.sections?.map((s) => s.english).join(" ") || ""
@@ -85,6 +60,43 @@ export default function SpeakingPracticeDetailPage({
     navigator.clipboard.writeText(fullScript);
     setIsCopied(true);
     setTimeout(() => setIsCopied(false), 2000);
+  };
+
+  const evaluateSpeechMutation = useEvaluateSpeakingSpeech();
+
+  const handleEvaluateSpeech = async (audioBlob: Blob) => {
+    if (!currentSet) return;
+    if (!audioBlob) {
+      toast.warning("Vui lòng ghi âm bài nói trước khi chấm điểm.");
+      return;
+    }
+
+    try {
+      const result = await evaluateSpeechMutation.mutateAsync({
+        practiceId: currentSet.id,
+        audioFile: audioBlob,
+      });
+
+      setEvaluationResult(result);
+      setViewMode("practice");
+      setIsEditingAfterEvaluation(false);
+
+      if (result.stepFeedbacks?.length) {
+        setUserDraftSentences((prev) => {
+          const next = { ...prev };
+          result.stepFeedbacks.forEach((sf) => {
+            if (sf.userSentence?.trim()) {
+              next[sf.stepKey] = sf.userSentence.trim();
+            }
+          });
+          return next;
+        });
+      }
+
+      toast.success("AI đã chấm điểm xong bài nói của bạn!");
+    } catch (e: unknown) {
+      console.error("Speech evaluation error:", e);
+    }
   };
 
   const handleResetPractice = () => {
@@ -156,22 +168,9 @@ export default function SpeakingPracticeDetailPage({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-5 space-y-5 lg:sticky lg:top-20">
           <SpeakingPracticeMediaCard
-            imageUrl={currentSet.imageUrl}
-            imageAlt={currentSet.title}
-            fullScript={fullScript}
-            fullAudioUrl={currentSet.modelAnswer?.fullAudioUrl}
-            timerPhase={timerPhase}
-            timeLeft={timeLeft}
-            isTimerRunning={isTimerRunning}
-            onStartTimer={startTimer}
-            onPauseTimer={pauseTimer}
-            onResumeTimer={resumeTimer}
-            onResetTimer={resetTimer}
-            isRecording={isRecording}
-            recordedAudioUrl={recordedAudioUrl}
-            onStartRecording={startRecording}
-            onStopRecording={stopRecording}
-            onClearRecording={clearRecording}
+            practice={currentSet}
+            onEvaluateSpeech={handleEvaluateSpeech}
+            isEvaluatingSpeech={evaluateSpeechMutation.isPending}
           />
 
           {viewMode === "analysis" ? (
@@ -207,13 +206,10 @@ export default function SpeakingPracticeDetailPage({
             </div>
           ) : (
             <SpeakingPracticePracticeView
+              practiceId={currentSet.id}
               userDraftSentences={userDraftSentences}
               setUserDraftSentences={setUserDraftSentences}
               onSwitchToAnalysis={() => setViewMode("analysis")}
-              contextTitle={currentSet.title}
-              contextTopic={currentSet.topicName}
-              referenceContext={fullScript}
-              imageUrl={currentSet.imageUrl}
               evaluationResult={evaluationResult}
               setEvaluationResult={setEvaluationResult}
               isEditingAfterEvaluation={isEditingAfterEvaluation}

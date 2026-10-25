@@ -107,10 +107,7 @@ export interface SpeakingUserDraftSteps {
 }
 
 export interface EvaluateSpeakingStepsPayload {
-  contextTitle?: string;
-  contextTopic?: string;
-  referenceContext?: string;
-  imageUrl?: string;
+  practiceId: string;
   userSentences: SpeakingUserDraftSteps;
 }
 
@@ -131,9 +128,13 @@ export interface SpeakingStepFeedbackItem {
 
 export interface SpeakingEvaluationScores {
   grammar: number;
+  grammarFeedback?: string;
   vocabulary: number;
+  vocabularyFeedback?: string;
   taskCompletion: number;
+  taskCompletionFeedback?: string;
   cohesion: number;
+  cohesionFeedback?: string;
 }
 
 export interface SpeakingStepsEvaluationResult {
@@ -144,6 +145,13 @@ export interface SpeakingStepsEvaluationResult {
   stepFeedbacks: SpeakingStepFeedbackItem[];
   combinedSpeech: string;
   combinedSpeechVi?: string;
+  transcribedText?: string;
+  transcriptionProvider?: string;
+}
+
+export interface EvaluateSpeakingSpeechPayload {
+  practiceId: string;
+  audioFile: Blob | File;
 }
 
 export interface SpeakingGeneralInfoFormState {

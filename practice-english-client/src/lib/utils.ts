@@ -89,3 +89,22 @@ export function countWords(text?: string | null): number {
   if (!text || !text.trim()) return 0;
   return text.trim().split(/\s+/).length;
 }
+
+/**
+ * Định dạng số giây sang dạng hiển thị thời gian "m:ss" (hoặc "h:mm:ss" nếu thời lượng >= 1 giờ)
+ */
+export function formatTime(secs: number): string {
+  if (!Number.isFinite(secs) || secs < 0) return "0:00";
+  const hours = Math.floor(secs / 3600);
+  const minutes = Math.floor((secs % 3600) / 60);
+  const seconds = Math.floor(secs % 60);
+  const formattedSeconds = seconds.toString().padStart(2, "0");
+
+  if (hours > 0) {
+    const formattedMinutes = minutes.toString().padStart(2, "0");
+    return `${hours}:${formattedMinutes}:${formattedSeconds}`;
+  }
+
+  return `${minutes}:${formattedSeconds}`;
+}
+

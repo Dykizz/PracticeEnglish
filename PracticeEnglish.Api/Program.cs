@@ -1,3 +1,4 @@
+using System.Net.Http.Headers;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
@@ -57,6 +58,26 @@ builder.Services.AddScoped<ISpeakingPracticeService, SpeakingPracticeService>();
 
 // Cấu hình Cloudflare R2 Storage (Options Pattern & IAmazonS3 Singleton)
 builder.Services.Configure<R2Settings>(builder.Configuration.GetSection(R2Settings.SectionName));
+
+// Cấu hình Cloudflare Whisper Service (Typed HttpClient chuẩn .NET)
+builder.Services.AddHttpClient<ICloudflareWhisperService, CloudflareWhisperService>((sp, client) =>
+{
+    var r2 = sp.GetRequiredService<IOptions<R2Settings>>().Value;
+    var accountId = r2.AccountId?.Trim();
+    var apiToken = r2.TokenValue?.Trim();
+
+    if (!string.IsNullOrWhiteSpace(accountId))
+    {
+        client.BaseAddress = new Uri($"https://api.cloudflare.com/client/v4/accounts/{accountId}/ai/run/");
+    }
+
+    if (!string.IsNullOrWhiteSpace(apiToken))
+    {
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", apiToken);
+    }
+
+    client.Timeout = TimeSpan.FromSeconds(60);
+});
 builder.Services.AddSingleton<IAmazonS3>(sp =>
 {
     var r2 = sp.GetRequiredService<IOptions<R2Settings>>().Value;

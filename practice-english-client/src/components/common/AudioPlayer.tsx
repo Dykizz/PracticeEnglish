@@ -12,8 +12,9 @@ import {
   Rewind,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { cn, formatTime } from "@/lib/utils";
 import { useTtsAudio } from "@/hooks/useTts";
+import { AudioWaveformVisualizer } from "./AudioWaveformVisualizer";
 
 export interface AudioPlayerProps {
   src?: string | null;
@@ -28,6 +29,13 @@ export interface AudioPlayerProps {
   title?: string;
 }
 
+/**
+ * Trình phát âm thanh đa năng (AudioPlayer) hỗ trợ 3 giao diện:
+ * - "full": Khung phát hoàn chỉnh kèm sóng âm (Waveform), tua nhanh/lùi, chỉnh tốc độ.
+ * - "inline": Thanh phát ngang nhỏ gọn cho từng câu văn hoặc item danh sách.
+ * - "mini": Nút play tối giản.
+ * Tự động tích hợp sinh giọng đọc TTS nếu chỉ truyền prop `text`.
+ */
 export function AudioPlayer({
   src: initialSrc,
   text,
@@ -44,12 +52,10 @@ export function AudioPlayer({
   const [duration, setDuration] = useState(0);
   const [playbackSpeed, setPlaybackSpeed] = useState(1.0);
   const [isMuted, setIsMuted] = useState(false);
-  const [isDragging, setIsDragging] = useState(false);
   const [hasRequestedAudio, setHasRequestedAudio] = useState(autoPlay);
   const playAfterLoadRef = useRef(false);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const timelineRef = useRef<HTMLDivElement | null>(null);
 
   const { data: synthesizedUrl, isLoading: isTtsLoading } = useTtsAudio(
     { text, speed: 1.0 },
@@ -97,55 +103,6 @@ export function AudioPlayer({
     }
   };
 
-  const handleSeek = React.useCallback(
-    (clientX: number) => {
-      if (!timelineRef.current || !audioRef.current || !duration) return;
-      const rect = timelineRef.current.getBoundingClientRect();
-      const pos = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-      const newTime = pos * duration;
-      audioRef.current.currentTime = newTime;
-      setCurrentTime(newTime);
-    },
-    [duration]
-  );
-
-  const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
-    setIsDragging(true);
-    handleSeek(e.clientX);
-  };
-
-  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
-    setIsDragging(true);
-    handleSeek(e.touches[0].clientX);
-  };
-
-  useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      if (isDragging) handleSeek(e.clientX);
-    };
-    const handleMouseUp = () => {
-      if (isDragging) setIsDragging(false);
-    };
-    const handleTouchMove = (e: TouchEvent) => {
-      if (isDragging) handleSeek(e.touches[0].clientX);
-    };
-    const handleTouchEnd = () => {
-      if (isDragging) setIsDragging(false);
-    };
-
-    if (isDragging) {
-      window.addEventListener("mousemove", handleMouseMove);
-      window.addEventListener("mouseup", handleMouseUp);
-      window.addEventListener("touchmove", handleTouchMove);
-      window.addEventListener("touchend", handleTouchEnd);
-    }
-    return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
-      window.removeEventListener("mouseup", handleMouseUp);
-      window.removeEventListener("touchmove", handleTouchMove);
-      window.removeEventListener("touchend", handleTouchEnd);
-    };
-  }, [isDragging, handleSeek]);
 
   const handleSkip = (seconds: number) => {
     if (!audioRef.current || !duration) return;
@@ -176,15 +133,6 @@ export function AudioPlayer({
     setIsMuted(newMuted);
   };
 
-  const formatTime = (secs: number) => {
-    if (isNaN(secs) || secs < 0) return "0:00";
-    const m = Math.floor(secs / 60);
-    const s = Math.floor(secs % 60);
-    return `${m}:${s < 10 ? "0" : ""}${s}`;
-  };
-
-  const progressPercent = duration > 0 ? (currentTime / duration) * 100 : 0;
-
   if (variant === "inline") {
     return (
       <div
@@ -197,8 +145,11 @@ export function AudioPlayer({
           <audio
             ref={audioRef}
             src={audioSrc}
-            onTimeUpdate={() => !isDragging && setCurrentTime(audioRef.current?.currentTime || 0)}
-            onLoadedMetadata={() => setDuration(audioRef.current?.duration || 0)}
+            onTimeUpdate={() => setCurrentTime(audioRef.current?.currentTime || 0)}
+            onLoadedMetadata={() => {
+              const dur = audioRef.current?.duration || 0;
+              if (isFinite(dur)) setDuration(dur);
+            }}
             onEnded={() => {
               setIsPlaying(false);
               onEnded?.();
@@ -226,22 +177,20 @@ export function AudioPlayer({
           {formatTime(currentTime)}
         </span>
 
-        <div
-          ref={timelineRef}
-          onMouseDown={handleMouseDown}
-          onTouchStart={handleTouchStart}
-          className="relative flex-1 h-6 flex items-center cursor-pointer group select-none"
-        >
-          <div className="w-full h-1.5 rounded-full bg-muted/60 overflow-hidden relative">
-            <div
-              className="h-full bg-primary rounded-full transition-all duration-75"
-              style={{ width: `${progressPercent}%` }}
-            />
-          </div>
-
-          <div
-            className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 size-3.5 rounded-full bg-primary border-2 border-background shadow-xs transition-transform group-hover:scale-125"
-            style={{ left: `${progressPercent}%` }}
+        <div className="flex-1 min-w-[120px] px-1">
+          <AudioWaveformVisualizer
+            currentTime={currentTime}
+            duration={duration}
+            isPlaying={isPlaying}
+            audioSrc={audioSrc}
+            barCount={42}
+            height={28}
+            onSeek={(newTime) => {
+              if (audioRef.current) {
+                audioRef.current.currentTime = newTime;
+                setCurrentTime(newTime);
+              }
+            }}
           />
         </div>
 
@@ -291,8 +240,11 @@ export function AudioPlayer({
         <audio
           ref={audioRef}
           src={audioSrc}
-          onTimeUpdate={() => !isDragging && setCurrentTime(audioRef.current?.currentTime || 0)}
-          onLoadedMetadata={() => setDuration(audioRef.current?.duration || 0)}
+          onTimeUpdate={() => setCurrentTime(audioRef.current?.currentTime || 0)}
+          onLoadedMetadata={() => {
+            const dur = audioRef.current?.duration || 0;
+            if (isFinite(dur)) setDuration(dur);
+          }}
           onEnded={() => {
             setIsPlaying(false);
             onEnded?.();
@@ -411,22 +363,20 @@ export function AudioPlayer({
         </div>
       </div>
 
-      <div
-        ref={timelineRef}
-        onMouseDown={handleMouseDown}
-        onTouchStart={handleTouchStart}
-        className="relative h-4 flex items-center cursor-pointer group select-none pt-0.5"
-      >
-        <div className="w-full h-1.5 group-hover:h-2 rounded-full bg-muted/80 overflow-hidden relative transition-all">
-          <div
-            className="h-full bg-primary rounded-full transition-all duration-75"
-            style={{ width: `${progressPercent}%` }}
-          />
-        </div>
-
-        <div
-          className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 size-3.5 rounded-full bg-primary border-2 border-background shadow-xs transition-transform group-hover:scale-125"
-          style={{ left: `${progressPercent}%` }}
+      <div className="pt-1 px-0.5">
+        <AudioWaveformVisualizer
+          currentTime={currentTime}
+          duration={duration}
+          isPlaying={isPlaying}
+          audioSrc={audioSrc}
+          barCount={60}
+          height={42}
+          onSeek={(newTime) => {
+            if (audioRef.current) {
+              audioRef.current.currentTime = newTime;
+              setCurrentTime(newTime);
+            }
+          }}
         />
       </div>
     </div>

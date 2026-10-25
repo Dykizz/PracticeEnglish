@@ -7,4 +7,8 @@ public interface ISpeakingPracticeEvaluationService
     Task<SpeakingStepsEvaluationResultDto> EvaluateStepsAsync(
         EvaluateSpeakingStepsRequestDto request,
         CancellationToken cancellationToken = default);
+
+    Task<SpeakingStepsEvaluationResultDto> EvaluateSpeechAsync(
+        EvaluateSpeakingSpeechFormRequestDto request,
+        CancellationToken cancellationToken = default);
 }

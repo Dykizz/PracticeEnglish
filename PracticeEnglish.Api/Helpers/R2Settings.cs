@@ -9,6 +9,7 @@ public class R2Settings
     public string SecretAccessKey { get; set; } = string.Empty;
     public string BucketName { get; set; } = string.Empty;
     public string PublicCustomDomain { get; set; } = string.Empty;
+    public string TokenValue { get; set; } = string.Empty;
 
     public string ServiceUrl => $"https://{AccountId}.r2.cloudflarestorage.com";
 }

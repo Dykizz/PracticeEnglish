@@ -11,6 +11,7 @@ import {
   GenerateSpeakingPracticeSuggestionPayload,
   GeneratedSpeakingPracticeSuggestionDto,
   EvaluateSpeakingStepsPayload,
+  EvaluateSpeakingSpeechPayload,
   SpeakingStepsEvaluationResult,
 } from "@/types/speaking-practice";
 
@@ -92,6 +93,53 @@ export const speakingPracticeService = {
 
     if (!response.data?.data) {
       throw new Error(response.data?.message || "Không thể nhận dữ liệu chấm điểm từ AI.");
+    }
+    return response.data.data;
+  },
+
+  async transcribeAudio(
+    audioFile: Blob | File
+  ): Promise<{ text: string; wordCount: number; provider: string }> {
+    const formData = new FormData();
+    formData.append("audioFile", audioFile, "recording.webm");
+
+    const response = await apiClient.post<{
+      success: boolean;
+      data: { text: string; wordCount: number; provider: string };
+      message?: string;
+    }>("/speaking-practice/transcribe", formData, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    });
+
+    if (!response.data?.data) {
+      throw new Error(response.data?.message || "Không thể nhận diện giọng nói từ máy chủ.");
+    }
+    return response.data.data;
+  },
+
+  async evaluateSpeech(
+    payload: EvaluateSpeakingSpeechPayload
+  ): Promise<SpeakingStepsEvaluationResult> {
+    const formData = new FormData();
+    formData.append("practiceId", payload.practiceId);
+    if (payload.audioFile) {
+      formData.append("audioFile", payload.audioFile, "recording.webm");
+    }
+
+    const response = await apiClient.post<{
+      success: boolean;
+      data: SpeakingStepsEvaluationResult;
+      message?: string;
+    }>("/speaking-practice/evaluate-speech", formData, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    });
+
+    if (!response.data?.data) {
+      throw new Error(response.data?.message || "Không thể nhận kết quả chấm điểm từ máy chủ.");
     }
     return response.data.data;
   },

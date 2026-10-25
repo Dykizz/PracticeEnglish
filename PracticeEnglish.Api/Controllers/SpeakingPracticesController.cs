@@ -11,7 +11,8 @@ namespace PracticeEnglish.Api.Controllers;
 public class SpeakingPracticesController(
     ISpeakingPracticeGenerationService generationService,
     ISpeakingPracticeEvaluationService evaluationService,
-    ISpeakingPracticeService practiceService) : BaseApiController
+    ISpeakingPracticeService practiceService,
+    ICloudflareWhisperService whisperService) : BaseApiController
 {
     [HttpGet]
     public async Task<ActionResult<ApiResponse<PagedResult<SpeakingPracticeDetailDto>>>> GetSpeakingSets(
@@ -87,5 +88,37 @@ public class SpeakingPracticesController(
         return Ok(ApiResponse<SpeakingStepsEvaluationResultDto>.SuccessResult(
             result,
             "AI đã hoàn thành đánh giá và chấm điểm sườn 5 bước của bạn."));
+    }
+
+    [HttpPost("transcribe")]
+    [Consumes("multipart/form-data")]
+    public async Task<ActionResult<ApiResponse<SpeechTranscriptionResultDto>>> Transcribe(
+        IFormFile audioFile,
+        CancellationToken cancellationToken)
+    {
+        if (audioFile == null || audioFile.Length == 0)
+        {
+            return BadRequest(ApiResponse<SpeechTranscriptionResultDto>.FailureResult(
+                "Vui lòng cung cấp file ghi âm để gỡ băng."));
+        }
+
+        using var stream = audioFile.OpenReadStream();
+        var result = await whisperService.TranscribeAudioAsync(stream, cancellationToken);
+
+        return Ok(ApiResponse<SpeechTranscriptionResultDto>.SuccessResult(
+            result,
+            "Gỡ băng bằng Whisper Cloud thành công."));
+    }
+
+    [HttpPost("evaluate-speech")]
+    [Consumes("multipart/form-data")]
+    public async Task<ActionResult<ApiResponse<SpeakingStepsEvaluationResultDto>>> EvaluateSpeech(
+        [FromForm] EvaluateSpeakingSpeechFormRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        var result = await evaluationService.EvaluateSpeechAsync(request, cancellationToken);
+        return Ok(ApiResponse<SpeakingStepsEvaluationResultDto>.SuccessResult(
+            result,
+            "AI đã hoàn thành đánh giá và chấm điểm bài nói của bạn."));
     }
 }

@@ -8,6 +8,7 @@ import {
   UpdateSpeakingPracticePayload,
   GenerateSpeakingPracticeSuggestionPayload,
   EvaluateSpeakingStepsPayload,
+  EvaluateSpeakingSpeechPayload,
   SpeakingModelSentence,
   SpeakingSetParams,
 } from "@/types/speaking-practice";
@@ -94,6 +95,26 @@ export function useEvaluateSpeakingSteps() {
       speakingPracticeService.evaluateSteps(payload),
     onError: (err: Error) => {
       toast.error(err.message || "Có lỗi xảy ra khi yêu cầu AI chấm điểm 5 bước.");
+    },
+  });
+}
+
+export function useEvaluateSpeakingSpeech() {
+  return useMutation({
+    mutationFn: (payload: EvaluateSpeakingSpeechPayload) =>
+      speakingPracticeService.evaluateSpeech(payload),
+    onError: (err: Error) => {
+      toast.error(err.message || "Có lỗi xảy ra khi AI chấm điểm bài nói.");
+    },
+  });
+}
+
+export function useTranscribeSpeakingAudio() {
+  return useMutation({
+    mutationFn: (audioFile: Blob | File) =>
+      speakingPracticeService.transcribeAudio(audioFile),
+    onError: (err: Error) => {
+      toast.error(err.message || "Có lỗi xảy ra khi nhận diện bài nói từ máy chủ.");
     },
   });
 }

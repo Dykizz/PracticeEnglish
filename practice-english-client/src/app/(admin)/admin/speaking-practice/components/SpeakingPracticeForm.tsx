@@ -159,6 +159,7 @@ export function SpeakingPracticeForm({
 
         <TabsContent
           value="general"
+          keepMounted
           className="space-y-5 animate-in fade-in duration-150"
         >
           <SpeakingPracticeGeneralStep
@@ -172,6 +173,7 @@ export function SpeakingPracticeForm({
 
         <TabsContent
           value="brainstorm"
+          keepMounted
           className="space-y-5 animate-in fade-in duration-150"
         >
           <SpeakingPracticeBrainstormStep
@@ -182,6 +184,7 @@ export function SpeakingPracticeForm({
 
         <TabsContent
           value="model"
+          keepMounted
           className="space-y-5 animate-in fade-in duration-150"
         >
           <SpeakingPracticeModelStep
@@ -192,6 +195,7 @@ export function SpeakingPracticeForm({
 
         <TabsContent
           value="preview"
+          keepMounted
           className="space-y-5 animate-in fade-in duration-150"
         >
           <SpeakingPracticePreviewStep data={formData} />

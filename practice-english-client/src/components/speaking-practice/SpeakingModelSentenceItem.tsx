@@ -12,7 +12,12 @@ export const renderSentenceWithStress = (
   stressedWords: string[] = []
 ) => {
   const cleanWord = (w: string) => w.toLowerCase().replace(/[^a-z0-9]/g, "");
-  const stressedSet = new Set(stressedWords.map(cleanWord));
+  const stressedSet = new Set(
+    stressedWords
+      .flatMap((phrase) => phrase.split(/\s+/))
+      .map(cleanWord)
+      .filter(Boolean)
+  );
   const words = sentence.split(" ");
 
   return (

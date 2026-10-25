@@ -15,7 +15,7 @@ import {
   SpeakingPracticeCardSkeleton,
 } from "./components/SpeakingPracticeCard";
 
-const ITEMS_PER_PAGE = 6;
+const ITEMS_PER_PAGE = 8;
 
 export default function SpeakingPracticeListPage() {
   const [selectedTopic, setSelectedTopic] = useState("all");

@@ -33,7 +33,8 @@ public static class MappingExtensions
             Description = topic.Description,
             TotalEssays = topic.Essays?.Count ?? 0,
             TotalPicturePracticeSets = topic.PicturePracticeSets?.Count ?? 0,
-            TotalSpeakingPractices = topic.SpeakingPractices?.Count(s => s.DeletedAt == null) ?? 0
+            TotalSpeakingPractices = topic.SpeakingPractices?.Count(s => s.DeletedAt == null) ?? 0,
+            TotalContextArticles = topic.ContextArticles?.Count(a => a.DeletedAt == null && a.IsPublished) ?? 0
         };
     }
 

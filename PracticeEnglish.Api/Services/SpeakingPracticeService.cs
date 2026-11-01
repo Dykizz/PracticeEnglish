@@ -9,7 +9,10 @@ using PracticeEnglish.Api.Interfaces;
 
 namespace PracticeEnglish.Api.Services;
 
-public class SpeakingPracticeService(AppDbContext context) : ISpeakingPracticeService
+public class SpeakingPracticeService(
+    AppDbContext context,
+    IStorageService storageService,
+    ILogger<SpeakingPracticeService> logger) : ISpeakingPracticeService
 {
     private const int DefaultPrepTimeSeconds = 45;
     private const int DefaultSpeakTimeSeconds = 30;
@@ -101,6 +104,34 @@ public class SpeakingPracticeService(AppDbContext context) : ISpeakingPracticeSe
             await EnsureTopicExistsAsync(request.TopicId.Value, cancellationToken);
         }
 
+        // Thu thập danh sách audio URL cũ của đề thi để so sánh
+        var oldAudios = new List<string>();
+        if (entity.ModelAnswer?.Sections != null)
+        {
+            oldAudios.AddRange(entity.ModelAnswer.Sections
+                .Where(s => !string.IsNullOrWhiteSpace(s.AudioUrl))
+                .Select(s => s.AudioUrl!));
+        }
+        if (!string.IsNullOrWhiteSpace(entity.ModelAnswer?.FullAudioUrl))
+        {
+            oldAudios.Add(entity.ModelAnswer.FullAudioUrl);
+        }
+
+        var newAudios = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (request.ModelAnswer?.Sections != null)
+        {
+            foreach (var s in request.ModelAnswer.Sections.Where(s => !string.IsNullOrWhiteSpace(s.AudioUrl)))
+            {
+                newAudios.Add(s.AudioUrl!);
+            }
+        }
+        if (!string.IsNullOrWhiteSpace(request.ModelAnswer?.FullAudioUrl))
+        {
+            newAudios.Add(request.ModelAnswer.FullAudioUrl);
+        }
+
+        var orphanedAudios = oldAudios.Where(u => !newAudios.Contains(u)).ToList();
+
         entity.Title = request.Title.Trim();
         entity.TopicId = request.TopicId;
         entity.ImageUrl = request.ImageUrl.Trim();
@@ -111,6 +142,22 @@ public class SpeakingPracticeService(AppDbContext context) : ISpeakingPracticeSe
         entity.UpdatedAt = DateTime.UtcNow;
 
         await context.SaveChangesAsync(cancellationToken);
+
+        if (orphanedAudios.Count > 0)
+        {
+            foreach (var url in orphanedAudios)
+            {
+                try
+                {
+                    await storageService.DeleteAsync(url, cancellationToken);
+                    logger.LogInformation("Đã dọn dẹp audio cũ trên Cloudflare R2 (Speaking): {Url}", url);
+                }
+                catch (Exception ex)
+                {
+                    logger.LogWarning(ex, "Không thể xóa audio cũ trên Cloudflare R2 (Speaking): {Url}", url);
+                }
+            }
+        }
 
         return await GetByIdAsync(entity.Id, cancellationToken);
     }

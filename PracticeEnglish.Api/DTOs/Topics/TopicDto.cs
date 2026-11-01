@@ -9,4 +9,5 @@ public class TopicDto
     public int TotalEssays { get; set; }
     public int TotalPicturePracticeSets { get; set; }
     public int TotalSpeakingPractices { get; set; }
+    public int TotalContextArticles { get; set; }
 }

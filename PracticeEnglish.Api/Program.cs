@@ -41,6 +41,8 @@ builder.Services.AddIdentityCore<AppUser>(opt =>
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ITopicService, TopicService>();
+builder.Services.AddScoped<IVocabularyService, VocabularyService>();
+builder.Services.AddScoped<IContextArticleService, ContextArticleService>();
 builder.Services.AddScoped<IEssayService, EssayService>();
 builder.Services.AddScoped<IPicturePracticeService, PicturePracticeService>();
 builder.Services.AddScoped<IEmailPracticeService, EmailPracticeService>();
@@ -182,6 +184,7 @@ app.MapControllers();
 using (var scope = app.Services.CreateScope())
 {
     var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await context.Database.MigrateAsync();
     var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
     await DbInitializer.SeedAsync(context, roleManager);
 }

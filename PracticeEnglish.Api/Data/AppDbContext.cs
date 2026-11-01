@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using PracticeEnglish.Api.Entities;
+using PracticeEnglish.Api.Entities.Enums;
 
 namespace PracticeEnglish.Api.Data;
 
@@ -24,6 +25,9 @@ public class AppDbContext : IdentityDbContext<AppUser>
     public DbSet<EmailPracticeSubmission> EmailPracticeSubmissions => Set<EmailPracticeSubmission>();
     public DbSet<PicturePracticeSubmission> PicturePracticeSubmissions => Set<PicturePracticeSubmission>();
     public DbSet<SpeakingPractice> SpeakingPractices => Set<SpeakingPractice>();
+    public DbSet<ContextArticle> ContextArticles => Set<ContextArticle>();
+    public DbSet<ContextSentence> ContextSentences => Set<ContextSentence>();
+    public DbSet<Vocabulary> Vocabularies => Set<Vocabulary>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -250,6 +254,63 @@ public class AppDbContext : IdentityDbContext<AppUser>
                     sec.OwnsMany(s => s.PhoneticTags);
                 });
             });
+        });
+
+        builder.Entity<ContextArticle>(entity =>
+        {
+            entity.HasQueryFilter(a => a.DeletedAt == null);
+            entity.HasIndex(a => a.DeletedAt);
+            entity.HasIndex(a => a.Slug).IsUnique();
+            entity.HasIndex(a => new { a.TopicId, a.Level });
+
+            entity.Property(a => a.Slug).HasMaxLength(255).IsRequired();
+            entity.Property(a => a.TitleEn).HasMaxLength(255).IsRequired();
+            entity.Property(a => a.TitleVi).HasMaxLength(255).IsRequired();
+            entity.Property(a => a.Level)
+                  .HasConversion<string>()
+                  .HasMaxLength(20)
+                  .IsRequired();
+
+            entity.HasOne(a => a.Topic)
+                  .WithMany(t => t.ContextArticles)
+                  .HasForeignKey(a => a.TopicId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<ContextSentence>(entity =>
+        {
+            entity.HasQueryFilter(s => s.Article!.DeletedAt == null);
+            entity.HasIndex(s => new { s.ArticleId, s.ParagraphIndex, s.OrderIndex });
+
+            entity.Property(s => s.EnglishText).IsRequired();
+            entity.Property(s => s.VietnameseText).IsRequired();
+            entity.Property(s => s.AudioUrl).HasMaxLength(500);
+
+            entity.HasOne(s => s.Article)
+                  .WithMany(a => a.Sentences)
+                  .HasForeignKey(s => s.ArticleId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<Vocabulary>(entity =>
+        {
+            entity.HasIndex(v => v.Word).IsUnique();
+            entity.HasIndex(v => v.CefrLevel);
+
+            entity.Property(v => v.Word).HasMaxLength(100).IsRequired();
+            entity.Property(v => v.Phonetic).HasMaxLength(100);
+            entity.Property(v => v.PartOfSpeech)
+                  .HasConversion<string>()
+                  .HasMaxLength(20)
+                  .IsRequired();
+            entity.Property(v => v.CefrLevel)
+                  .HasConversion<string>()
+                  .HasMaxLength(10)
+                  .IsRequired();
+
+            entity.Property(v => v.VietnameseMeaning).HasMaxLength(300).IsRequired();
+            entity.Property(v => v.ExampleAudioUrl).HasColumnName("AudioUrl").HasMaxLength(500);
+            entity.Ignore(v => v.AudioUrl);
         });
     }
 }

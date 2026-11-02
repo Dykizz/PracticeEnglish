@@ -120,7 +120,7 @@ public class ContextArticleService(
 
     public async Task<ContextArticleDetailDto> UpdateAsync(Guid id, UpdateContextArticleDto request, CancellationToken ct = default)
     {
-        var article = await context.ContextArticles.Include(a => a.Sentences).FirstOrDefaultAsync(a => a.Id == id, ct)
+        var article = await context.ContextArticles.FirstOrDefaultAsync(a => a.Id == id, ct)
             ?? throw new NotFoundException($"Không tìm thấy bài đọc với ID '{id}'.");
 
         if (!await context.Topics.AnyAsync(t => t.Id == request.TopicId, ct))
@@ -131,22 +131,38 @@ public class ContextArticleService(
             throw new AppException($"Slug '{slug}' đã được sử dụng bởi bài viết khác.");
 
         // Thu thập danh sách audio URL cũ để so sánh dọn dẹp R2
-        var oldAudioUrls = article.Sentences
-            .Where(s => !string.IsNullOrWhiteSpace(s.AudioUrl))
+        var oldAudioUrls = await context.ContextSentences
+            .AsNoTracking()
+            .Where(s => s.ArticleId == id && !string.IsNullOrWhiteSpace(s.AudioUrl))
             .Select(s => s.AudioUrl!)
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+            .ToListAsync(ct);
+
+        var oldAudioSet = new HashSet<string>(oldAudioUrls, StringComparer.OrdinalIgnoreCase);
 
         var newAudioUrls = request.Sentences
             .Where(s => !string.IsNullOrWhiteSpace(s.AudioUrl))
             .Select(s => s.AudioUrl!)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-        var orphanedAudioUrls = oldAudioUrls.Except(newAudioUrls).ToList();
+        var orphanedAudioUrls = oldAudioSet.Except(newAudioUrls).ToList();
 
         request.VocabularyIds = await SyncVocabularyIdsAsync(request, ct);
         article.ApplyUpdate(request, slug);
-        context.ContextSentences.RemoveRange(article.Sentences);
-        article.Sentences = request.Sentences.Select(s => s.ToEntity(article.Id)).ToList();
+
+        // Xóa câu cũ bằng ExecuteDeleteAsync để tránh xung đột Change Tracker của EF Core
+        await context.ContextSentences
+            .Where(s => s.ArticleId == id)
+            .ExecuteDeleteAsync(ct);
+
+        // Thêm các câu mới với AddRangeAsync để EF Core gán trạng thái Added
+        if (request.Sentences.Count > 0)
+        {
+            var newSentences = request.Sentences
+                .Select(s => s.ToEntity(article.Id))
+                .ToList();
+
+            await context.ContextSentences.AddRangeAsync(newSentences, ct);
+        }
 
         await context.SaveChangesAsync(ct);
 

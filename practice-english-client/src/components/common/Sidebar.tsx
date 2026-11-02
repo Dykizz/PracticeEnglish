@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import {
   LayoutDashboard,
+  BookOpen,
   PenLine,
   Image as ImageIcon,
   Mail,
@@ -27,6 +28,12 @@ const navItems = [
     href: "/dashboard",
     icon: LayoutDashboard,
     iconColor: "text-indigo-500",
+  },
+  {
+    title: "Bài đọc ngữ cảnh",
+    href: "/context-articles",
+    icon: BookOpen,
+    iconColor: "text-teal-500",
   },
   {
     title: "Luyện viết Essay",

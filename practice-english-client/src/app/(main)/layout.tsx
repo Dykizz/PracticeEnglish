@@ -20,7 +20,9 @@ export default function MainLayout({
       <div className="flex flex-1 items-start min-w-0 relative z-10">
         <Sidebar />
         <main className="flex-1 min-w-0 p-4 sm:p-6 md:p-8 pb-24 md:pb-12">
-          <div className="mx-auto max-w-6xl">{children}</div>
+          <div className="mx-auto max-w-6xl has-[[data-vocab-open=true]]:max-w-none transition-all duration-300">
+            {children}
+          </div>
         </main>
       </div>
       <MobileNav />

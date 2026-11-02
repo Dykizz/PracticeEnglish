@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Lora } from "next/font/google";
 import AuthInitializer from "@/components/common/AuthInitializer";
 import GoogleProvider from "@/providers/google-provider";
 import QueryProvider from "@/providers/QueryProvider";
@@ -17,6 +17,11 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const lora = Lora({
+  variable: "--font-lora",
+  subsets: ["latin", "vietnamese"],
+});
+
 export const metadata: Metadata = {
   title: "Practice English",
   description: "Ứng dụng luyện tập tiếng Anh",
@@ -30,7 +35,7 @@ export default function RootLayout({
   return (
     <html
       lang="vi"
-      className={`${geistSans.variable} ${geistMono.variable} h-full subpixel-antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${lora.variable} h-full subpixel-antialiased`}
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col" suppressHydrationWarning>

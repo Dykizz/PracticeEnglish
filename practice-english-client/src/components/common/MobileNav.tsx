@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
+  BookOpen,
   PenLine,
   Mail,
   Image as ImageIcon,
@@ -17,6 +18,12 @@ const mobileNavItems = [
     href: "/dashboard",
     icon: LayoutDashboard,
     color: "group-hover:text-indigo-500",
+  },
+  {
+    title: "Bài đọc",
+    href: "/context-articles",
+    icon: BookOpen,
+    color: "group-hover:text-teal-500",
   },
   {
     title: "Viết Essay",

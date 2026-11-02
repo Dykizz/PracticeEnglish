@@ -6,6 +6,7 @@ export interface TopicDto {
   totalEssays: number;
   totalPicturePracticeSets?: number;
   totalSpeakingPractices?: number;
+  totalContextArticles?: number;
 }
 
 export interface CreateTopicDto {

@@ -10,6 +10,7 @@ import {
   Mail,
   Image as ImageIcon,
   Mic,
+  BookMarked,
   LogOut,
   ChevronLeft,
   ChevronRight,
@@ -38,6 +39,12 @@ const adminNavItems = [
     href: "/admin/topics",
     icon: Layers,
     iconColor: "text-violet-500",
+  },
+  {
+    title: "Đọc Ngữ Cảnh",
+    href: "/admin/context-articles",
+    icon: BookMarked,
+    iconColor: "text-teal-500",
   },
   {
     title: "Quản lý Bài luận",

@@ -1,7 +1,5 @@
 import { apiClient } from "@/lib/api-client";
 import { ApiResponse, PagedResult } from "@/types/api";
-import { ttsService } from "@/services/tts-service";
-import { mediaService } from "@/services/media-service";
 import {
   SpeakingPracticeDetailDto,
   SpeakingModelSentence,
@@ -14,6 +12,12 @@ import {
   EvaluateSpeakingSpeechPayload,
   SpeakingStepsEvaluationResult,
 } from "@/types/speaking-practice";
+
+import {
+  synthesizeSingleAudio,
+  synthesizeAudioBatch,
+  uploadBlobAudioToR2,
+} from "@/lib/audio-batch-synthesizer";
 
 export const speakingPracticeService = {
   async getSpeakingSets(
@@ -144,38 +148,15 @@ export const speakingPracticeService = {
     return response.data.data;
   },
 
-  async synthesizeSentenceAudio(
-    text: string,
-  ): Promise<string> {
-    const trimmed = text.trim();
-    if (!trimmed) return "";
-
-    const blob = await ttsService.synthesize({ text: trimmed });
-    return URL.createObjectURL(blob);
+  async synthesizeSentenceAudio(text: string): Promise<string> {
+    return await synthesizeSingleAudio(text);
   },
 
   async uploadBlobAudioToR2(
     blobUrl: string,
     namePrefix: string
   ): Promise<string> {
-    if (!blobUrl || !blobUrl.startsWith("blob:")) {
-      return blobUrl;
-    }
-
-    try {
-      const response = await fetch(blobUrl);
-      const blob = await response.blob();
-      const file = new File(
-        [blob],
-        `${namePrefix}-${Date.now()}.opus`,
-        { type: "audio/ogg" }
-      );
-      const res = await mediaService.uploadMedia(file, "speaking-practice/audio");
-      return res.secureUrl;
-    } catch (error) {
-      console.error(`Lỗi tải audio lên Cloudflare R2 (${namePrefix}):`, error);
-      throw new Error(`Tải audio (${namePrefix}) lên Cloudflare R2 thất bại.`);
-    }
+    return await uploadBlobAudioToR2(blobUrl, namePrefix, "speaking-practice/audio");
   },
 
   async bulkSynthesizeSentencesAudio(
@@ -184,49 +165,21 @@ export const speakingPracticeService = {
     sections: { index: number; audioUrl?: string }[];
     fullAudioUrl?: string;
   }> {
-    // 1. Chạy song song sinh audio cho từng câu mẫu
-    const sentencesPromise = Promise.all(
-      sections.map(async (sec, idx) => {
-        if (!sec.english.trim()) {
-          return { index: idx, audioUrl: sec.audioUrl };
-        }
-        try {
-          const audioUrl = await speakingPracticeService.synthesizeSentenceAudio(
-            sec.english
-          );
-          return { index: idx, audioUrl };
-        } catch (e) {
-          console.error(`Lỗi sinh audio bước ${sec.label}:`, e);
-          return { index: idx, audioUrl: sec.audioUrl };
-        }
-      })
-    );
+    const sectionTexts = sections.map((s) => s.english.trim());
+    const fullScript = sectionTexts.filter(Boolean).join(" ");
+    const allTexts = fullScript ? [...sectionTexts, fullScript] : sectionTexts;
 
-    // 2. Chạy song song sinh audio bài đọc tổng hợp (toàn bộ 5 câu nối liền nhau)
-    const fullScript = sections
-      .map((s) => s.english.trim())
-      .filter(Boolean)
-      .join(" ");
+    const batchRes = await synthesizeAudioBatch(allTexts, { concurrency: 3 });
 
-    const fullAudioPromise = (async () => {
-      if (!fullScript) return undefined;
-      try {
-        return await speakingPracticeService.synthesizeSentenceAudio(
-          fullScript
-        );
-      } catch (e) {
-        console.error("Lỗi sinh audio bài đọc tổng:", e);
-        return undefined;
-      }
-    })();
+    const updatedSections = sections.map((sec, idx) => ({
+      index: idx,
+      audioUrl: batchRes.urls[idx] || sec.audioUrl,
+    }));
 
-    const [sentencesResult, fullAudioUrl] = await Promise.all([
-      sentencesPromise,
-      fullAudioPromise,
-    ]);
+    const fullAudioUrl = fullScript ? (batchRes.urls[sections.length] || undefined) : undefined;
 
     return {
-      sections: sentencesResult,
+      sections: updatedSections,
       fullAudioUrl,
     };
   },

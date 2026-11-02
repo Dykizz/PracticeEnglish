@@ -18,10 +18,10 @@ export function useTopics() {
 
 export function useTopicMap() {
   const query = useTopics();
-  const topics = query.data ?? [];
+  const topics = useMemo(() => query.data ?? [], [query.data]);
   const topicMap = useMemo(
-    () => new Map(topics.map((t) => [t.id, t.name])),
-    [topics]
+    () => new Map((query.data ?? []).map((t) => [t.id, t.name])),
+    [query.data]
   );
 
   return {

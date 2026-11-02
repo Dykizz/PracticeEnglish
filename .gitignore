@@ -48,3 +48,9 @@ out/
 *.onnx
 *.onnx.data
 *.bin
+
+## 9. AI Agent & Local Configs / Design Notes
+.agents/
+.cursor/
+GEMINI.md
+VOCABULARY_SCHEMA_DESIGN.md

@@ -24,7 +24,7 @@ export function useSpeakingPracticeSets(params?: SpeakingSetParams) {
 
 export function useSpeakingPracticeDetail(id?: string) {
   return useQuery({
-    queryKey: [...SPEAKING_PRACTICE_QUERY_KEY, id],
+    queryKey: [...SPEAKING_PRACTICE_QUERY_KEY, "detail", id],
     queryFn: () => speakingPracticeService.getSpeakingSetDetail(id!),
     enabled: !!id,
   });

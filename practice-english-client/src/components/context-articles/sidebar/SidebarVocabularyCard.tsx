@@ -3,7 +3,7 @@
 import React from "react";
 import { Volume2, ChevronDown, ChevronUp } from "lucide-react";
 import { VocabularyItem } from "@/types/vocabulary";
-import { getCefrBadgeStyle } from "@/lib/vocabulary-json-helpers";
+import { getCefrBadgeStyle, getPartOfSpeechLabel } from "@/lib/vocabulary-json-helpers";
 import { SidebarVocabularyDetails } from "./SidebarVocabularyDetails";
 import { cn } from "@/lib/utils";
 
@@ -54,7 +54,7 @@ export function SidebarVocabularyCard({
               {item.cefrLevel}
             </span>
             <span className="text-[11px] text-muted-foreground italic">
-              ({item.partOfSpeech})
+              ({getPartOfSpeechLabel(item.partOfSpeech)})
             </span>
           </div>
           <div className="text-xs text-muted-foreground font-mono tracking-wide mt-0.5">

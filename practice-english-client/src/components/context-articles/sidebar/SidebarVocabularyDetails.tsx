@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
-import { Volume2, Lightbulb } from "lucide-react";
+import { Volume2, Lightbulb, Bookmark } from "lucide-react";
 import { VocabularyItem } from "@/types/vocabulary";
 import { speakWord, stopSpeech } from "@/lib/speech";
+import { SaveToDeckModal } from "@/components/decks/dialogs/SaveToDeckModal";
 import { cn } from "@/lib/utils";
 
 interface SidebarVocabularyDetailsProps {
@@ -15,6 +16,7 @@ let activeExampleAudio: HTMLAudioElement | null = null;
 
 export function SidebarVocabularyDetails({ item }: SidebarVocabularyDetailsProps) {
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
+  const [isSaveModalOpen, setIsSaveModalOpen] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const exampleText = (item.example || "").trim();
@@ -94,7 +96,6 @@ export function SidebarVocabularyDetails({ item }: SidebarVocabularyDetailsProps
       className="mt-2 space-y-2 pt-1 text-xs animate-in fade-in-0 slide-in-from-top-1 duration-200"
       onClick={(e) => e.stopPropagation()}
     >
-      {/* Ví dụ & Dịch nghĩa & Phát câu */}
       {exampleText && (
         <div className="p-2.5 rounded-xl bg-muted/40 border border-border/60 space-y-1">
           <div className="flex items-center justify-between gap-2">
@@ -134,7 +135,6 @@ export function SidebarVocabularyDetails({ item }: SidebarVocabularyDetailsProps
         </div>
       )}
 
-      {/* Cụm từ hay dùng (Collocations) */}
       {item.collocations && item.collocations.length > 0 && (
         <div className="space-y-1">
           <div className="text-[10px] uppercase font-bold text-muted-foreground">
@@ -153,7 +153,6 @@ export function SidebarVocabularyDetails({ item }: SidebarVocabularyDetailsProps
         </div>
       )}
 
-      {/* Mẹo ghi nhớ (Mnemonic) */}
       {item.mnemonic && (
         <div className="flex items-start gap-2 p-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-900 dark:text-amber-200">
           <Lightbulb className="size-3.5 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
@@ -166,6 +165,26 @@ export function SidebarVocabularyDetails({ item }: SidebarVocabularyDetailsProps
             </div>
           </div>
         </div>
+      )}
+
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          setIsSaveModalOpen(true);
+        }}
+        className="w-full flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg border border-border/80 bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground text-xs font-medium transition-all cursor-pointer hover:border-amber-500/40 hover:text-amber-600 dark:hover:text-amber-400"
+      >
+        <Bookmark className="size-3.5 text-amber-500" />
+        <span>Lưu vào Bộ thẻ SRS</span>
+      </button>
+
+      {isSaveModalOpen && (
+        <SaveToDeckModal
+          isOpen={isSaveModalOpen}
+          onClose={() => setIsSaveModalOpen(false)}
+          vocabulary={item}
+        />
       )}
     </div>
   );

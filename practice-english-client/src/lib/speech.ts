@@ -21,7 +21,7 @@ export function speakWord(text: string, rate = 0.9): Promise<void> {
       return;
     }
 
-    synth.cancel(); // Stop any pending speech
+    synth.cancel(); // Dừng phát các âm thanh đang chờ trước đó
 
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = "en-US";

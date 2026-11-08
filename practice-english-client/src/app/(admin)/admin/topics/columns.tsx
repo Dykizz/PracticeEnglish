@@ -12,6 +12,18 @@ interface TopicColumnsProps {
   onDelete: (topic: TopicDto) => void;
 }
 
+function CountCell({ count = 0 }: { count?: number }) {
+  return (
+    <div className="text-center text-sm">
+      {count > 0 ? (
+        <span className="font-semibold text-foreground">{count}</span>
+      ) : (
+        <span className="text-muted-foreground/40 font-normal">0</span>
+      )}
+    </div>
+  );
+}
+
 export function getTopicColumns({
   onEdit,
   onDelete,
@@ -54,20 +66,44 @@ export function getTopicColumns({
       header: ({ column }) => (
         <DataTableColumnHeader
           column={column}
-          title="Số bài luận"
+          title="Bài luận"
           className="justify-center"
         />
       ),
-      cell: ({ row }) => {
-        const total = row.getValue("totalEssays") as number;
-        return (
-          <div className="text-center">
-            <Badge variant="secondary" className="font-semibold text-xs px-2.5 py-0.5 rounded-full">
-              {total} bài
-            </Badge>
-          </div>
-        );
-      },
+      cell: ({ row }) => <CountCell count={row.original.totalEssays} />,
+    },
+    {
+      accessorKey: "totalSpeakingPractices",
+      header: ({ column }) => (
+        <DataTableColumnHeader
+          column={column}
+          title="Luyện nói"
+          className="justify-center"
+        />
+      ),
+      cell: ({ row }) => <CountCell count={row.original.totalSpeakingPractices} />,
+    },
+    {
+      accessorKey: "totalPicturePracticeSets",
+      header: ({ column }) => (
+        <DataTableColumnHeader
+          column={column}
+          title="Luyện tranh"
+          className="justify-center"
+        />
+      ),
+      cell: ({ row }) => <CountCell count={row.original.totalPicturePracticeSets} />,
+    },
+    {
+      accessorKey: "totalContextArticles",
+      header: ({ column }) => (
+        <DataTableColumnHeader
+          column={column}
+          title="Bài đọc"
+          className="justify-center"
+        />
+      ),
+      cell: ({ row }) => <CountCell count={row.original.totalContextArticles} />,
     },
     {
       id: "actions",

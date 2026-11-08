@@ -42,7 +42,17 @@ export default function AdminTopicsPage() {
     []
   );
 
-  const hasEssays = Boolean(deletingTopic && deletingTopic.totalEssays > 0);
+  const totalContentCount = useMemo(() => {
+    if (!deletingTopic) return 0;
+    return (
+      (deletingTopic.totalEssays || 0) +
+      (deletingTopic.totalSpeakingPractices || 0) +
+      (deletingTopic.totalPicturePracticeSets || 0) +
+      (deletingTopic.totalContextArticles || 0)
+    );
+  }, [deletingTopic]);
+
+  const hasContent = totalContentCount > 0;
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
@@ -87,9 +97,9 @@ export default function AdminTopicsPage() {
       <DeleteConfirmDialog
         open={!!deletingTopic}
         onClose={() => setDeletingTopic(null)}
-        canDelete={!hasEssays}
+        canDelete={!hasContent}
         onConfirm={async () => {
-          if (deletingTopic && !hasEssays) {
+          if (deletingTopic && !hasContent) {
             await deleteTopicMutation.mutateAsync(deletingTopic.id);
             setDeletingTopic(null);
           }
@@ -98,17 +108,17 @@ export default function AdminTopicsPage() {
         itemTitle={deletingTopic?.name}
         itemTypeLabel="chủ đề"
         description={
-          hasEssays ? (
+          hasContent ? (
             <div className="space-y-2.5">
               <p className="text-sm text-foreground/85">
                 Chủ đề{" "}
                 <strong className="text-foreground">
                   &ldquo;{deletingTopic?.name}&rdquo;
                 </strong>{" "}
-                hiện đang chứa <strong>{deletingTopic?.totalEssays} bài luận</strong>.
+                hiện đang chứa <strong>{totalContentCount} nội dung liên kết</strong> (bài luận, luyện nói, luyện tranh hoặc bài đọc).
               </p>
               <p className="text-xs text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/25 rounded-xl px-3.5 py-2.5 leading-relaxed font-medium">
-                Vui lòng xóa hoặc chuyển các bài luận sang chủ đề khác trước khi thực hiện xóa chủ đề này.
+                Vui lòng xóa hoặc chuyển các nội dung liên kết sang chủ đề khác trước khi thực hiện xóa chủ đề này.
               </p>
             </div>
           ) : undefined

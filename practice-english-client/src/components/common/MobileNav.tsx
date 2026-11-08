@@ -9,6 +9,7 @@ import {
   Mail,
   Image as ImageIcon,
   History,
+  Layers,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -24,6 +25,12 @@ const mobileNavItems = [
     href: "/context-articles",
     icon: BookOpen,
     color: "group-hover:text-teal-500",
+  },
+  {
+    title: "Từ vựng",
+    href: "/decks",
+    icon: Layers,
+    color: "group-hover:text-amber-500",
   },
   {
     title: "Viết Essay",

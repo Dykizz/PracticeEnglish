@@ -11,6 +11,7 @@ import {
   Image as ImageIcon,
   Mic,
   BookMarked,
+  BookA,
   LogOut,
   ChevronLeft,
   ChevronRight,
@@ -45,6 +46,12 @@ const adminNavItems = [
     href: "/admin/context-articles",
     icon: BookMarked,
     iconColor: "text-teal-500",
+  },
+  {
+    title: "Quản lý Bộ từ vựng",
+    href: "/admin/decks",
+    icon: BookA,
+    iconColor: "text-amber-500",
   },
   {
     title: "Quản lý Bài luận",
@@ -88,7 +95,7 @@ export function AdminSidebar() {
           isCollapsed ? "w-20" : "w-64"
         )}
       >
-        {/* Toggle Collapse Button */}
+        {/* Nút thu gọn / mở rộng thanh bên */}
         <button
           type="button"
           onClick={toggleSidebar}
@@ -104,7 +111,7 @@ export function AdminSidebar() {
         </button>
 
         <div className="flex flex-col flex-1 overflow-hidden min-h-0">
-          {/* Logo Brand Header */}
+          {/* Tiêu đề Logo */}
           <div
             className={cn(
               "h-16 shrink-0 flex items-center border-b border-border/70 transition-all",
@@ -144,7 +151,7 @@ export function AdminSidebar() {
             )}
           </div>
 
-          {/* Navigation items */}
+          {/* Danh mục điều hướng */}
           <div className="flex-1 overflow-y-auto p-3.5 space-y-5">
             <div className="space-y-1">
               {!isCollapsed && (
@@ -222,7 +229,7 @@ export function AdminSidebar() {
           </div>
         </div>
 
-        {/* Footer Admin User & Logout */}
+        {/* Thông tin tài khoản Admin & Đăng xuất */}
         <div className="p-3 pb-5 border-t border-border/70 shrink-0">
           {!isCollapsed ? (
             <div className="p-2.5 rounded-2xl bg-muted/30 border border-border/60 flex items-center justify-between gap-2">

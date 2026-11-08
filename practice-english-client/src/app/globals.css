@@ -61,7 +61,7 @@
 }
 
 :root {
-  /* Emerald / Teal Theme - Light Mode */
+  /* Bảng màu Emerald / Teal - Giao diện Sáng (Light Mode) */
   --background: oklch(0.99 0.005 160);
   --foreground: oklch(0.18 0.02 170);
   --card: oklch(1 0 0);
@@ -98,7 +98,7 @@
 }
 
 .dark {
-  /* Emerald / Teal Theme - Dark Mode */
+  /* Bảng màu Emerald / Teal - Giao diện Tối (Dark Mode) */
   --background: oklch(0.14 0.02 170);
   --foreground: oklch(0.96 0.01 160);
   --card: oklch(0.18 0.02 170);
@@ -155,7 +155,7 @@
     font-weight: 600;
   }
 
-  /* Micro text enhancement for better readability */
+  /* Tối ưu kích cỡ văn bản siêu nhỏ */
   .text-\[10px\] {
     font-size: 0.6875rem;
   }
@@ -163,13 +163,13 @@
     font-size: 0.75rem;
   }
 
-  /* Selection highlight style */
+  /* Tùy chỉnh màu khối văn bản được chọn */
   ::selection {
     background-color: oklch(0.55 0.17 162 / 20%);
     color: inherit;
   }
 
-  /* Thin & rounded custom scrollbars */
+  /* Tùy biến thanh cuộn mảnh & bo tròn */
   ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
@@ -183,5 +183,19 @@
   }
   ::-webkit-scrollbar-thumb:hover {
     background: oklch(0.55 0.17 162 / 50%);
+  }
+
+  .perspective-1000 {
+    perspective: 1000px;
+  }
+  .transform-style-3d {
+    transform-style: preserve-3d;
+  }
+  .backface-hidden {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .rotate-y-180 {
+    transform: rotateY(180deg);
   }
 }

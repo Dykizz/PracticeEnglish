@@ -11,6 +11,7 @@ import {
   Mail,
   History,
   Mic,
+  Layers,
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
@@ -34,6 +35,12 @@ const navItems = [
     href: "/context-articles",
     icon: BookOpen,
     iconColor: "text-teal-500",
+  },
+  {
+    title: "Học từ vựng (SRS)",
+    href: "/decks",
+    icon: Layers,
+    iconColor: "text-amber-500",
   },
   {
     title: "Luyện viết Essay",
@@ -81,7 +88,7 @@ export default function Sidebar() {
           isCollapsed ? "w-20" : "w-64"
         )}
       >
-        {/* Toggle Collapse Button */}
+        {/* Nút thu gọn / mở rộng thanh bên */}
         <button
           type="button"
           onClick={toggleSidebar}
@@ -96,7 +103,7 @@ export default function Sidebar() {
           )}
         </button>
 
-        {/* Navigation Items */}
+        {/* Danh mục điều hướng */}
         <div className="flex-1 overflow-y-auto p-3.5 space-y-6">
           <nav className="space-y-1.5">
             {navItems.map((item) => {

@@ -11,15 +11,19 @@ import {
   CheckCircle2,
   Clock,
   Sparkles,
+  BookA,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useQuery } from "@tanstack/react-query";
 import { useAuthStore } from "@/store/use-auth-store";
 import { useTopics } from "@/hooks/useTopics";
 import { useEssays } from "@/hooks/useEssays";
 import { useEmailPractices } from "@/hooks/useEmailPractices";
 import { usePicturePracticeSets } from "@/hooks/usePicturePractice";
+import { deckService } from "@/services/deck-service";
+import { adminDeckKeys } from "@/app/(admin)/admin/decks/hooks/useAdminDecks";
 
 export default function AdminDashboardPage() {
   const user = useAuthStore((state) => state.user);
@@ -28,6 +32,11 @@ export default function AdminDashboardPage() {
   const { data: essayData, isPending: essaysLoading } = useEssays({ pageSize: 1 });
   const { data: emailData, isPending: emailsLoading } = useEmailPractices({ pageSize: 1 });
   const { data: pictureData, isPending: picturesLoading } = usePicturePracticeSets({ pageSize: 1 });
+  const { data: adminDecksData, isPending: decksLoading } = useQuery({
+    queryKey: adminDeckKeys.list({ isSystem: true, pageSize: 1 }),
+    queryFn: () => deckService.getDecks({ isSystem: true, pageSize: 1 }),
+    staleTime: 60 * 1000,
+  });
 
   const stats = [
     {
@@ -37,6 +46,14 @@ export default function AdminDashboardPage() {
       icon: Layers,
       href: "/admin/topics",
       color: "text-blue-500 bg-blue-500/10 border-blue-500/20",
+    },
+    {
+      title: "Bộ từ vựng (Decks)",
+      count: decksLoading ? "..." : adminDecksData?.totalItems ?? 0,
+      subtitle: "Gói luyện thi & chuyên đề",
+      icon: BookA,
+      href: "/admin/decks",
+      color: "text-amber-500 bg-amber-500/10 border-amber-500/20",
     },
     {
       title: "Bài tập Luận (Essay)",
@@ -75,6 +92,15 @@ export default function AdminDashboardPage() {
       icon: Layers,
     },
     {
+      id: "decks",
+      title: "Quản lý Bộ từ vựng (Decks)",
+      description: "Quản lý kho từ điển tiếng Anh chuẩn, AI tự động điền, nhập JSON hàng loạt và tích hợp bộ thẻ SRS.",
+      status: "Đang hoạt động",
+      isNext: false,
+      href: "/admin/decks",
+      icon: BookA,
+    },
+    {
       id: "essays",
       title: "Quản lý Bài luận (Essays)",
       description: "Tạo bài luận mới, nhập đề bài song ngữ, chỉnh sửa danh sách câu và gợi ý từ vựng.",
@@ -105,7 +131,7 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="space-y-8 pb-16">
-      {/* Welcome Banner */}
+      {/* Banner Chào mừng */}
       <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-primary/10 via-emerald-500/5 to-teal-500/10 border border-primary/20 p-6 sm:p-7 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-5">
         <div className="space-y-1.5 max-w-2xl">
           <div className="flex items-center gap-2">
@@ -138,7 +164,7 @@ export default function AdminDashboardPage() {
         </div>
       </div>
 
-      {/* Metrics Grid */}
+      {/* Thống kê nhanh */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         {stats.map((item) => {
           const Icon = item.icon;
@@ -175,7 +201,7 @@ export default function AdminDashboardPage() {
         })}
       </div>
 
-      {/* Modules Roadmap Grid */}
+      {/* Lộ trình mô-đun quản trị */}
       <div className="space-y-4">
         <div>
           <h2 className="text-lg sm:text-xl font-bold tracking-tight text-foreground">

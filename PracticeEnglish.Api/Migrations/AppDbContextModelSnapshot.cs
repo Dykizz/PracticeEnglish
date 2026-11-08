@@ -173,6 +173,9 @@ namespace PracticeEnglish.Api.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int>("DailyGoal")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Email")
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
@@ -337,6 +340,78 @@ namespace PracticeEnglish.Api.Migrations
                     b.HasIndex("ArticleId", "ParagraphIndex", "OrderIndex");
 
                     b.ToTable("ContextSentences");
+                });
+
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.Deck", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Color")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedByUserId")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<bool>("IsPublic")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsSystem")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("LearnerCount")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("IsPublic");
+
+                    b.HasIndex("IsSystem");
+
+                    b.ToTable("Decks");
+                });
+
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.DeckVocabulary", b =>
+                {
+                    b.Property<Guid>("DeckId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("VocabularyId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("OrderIndex")
+                        .HasColumnType("integer");
+
+                    b.HasKey("DeckId", "VocabularyId");
+
+                    b.HasIndex("VocabularyId");
+
+                    b.HasIndex("DeckId", "OrderIndex");
+
+                    b.ToTable("DeckVocabularies");
                 });
 
             modelBuilder.Entity("PracticeEnglish.Api.Entities.EmailPractice", b =>
@@ -765,6 +840,30 @@ namespace PracticeEnglish.Api.Migrations
                     b.ToTable("Topics");
                 });
 
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.UserDailyStudyStat", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("ReviewCount")
+                        .HasColumnType("integer");
+
+                    b.Property<DateOnly>("StudyDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "StudyDate")
+                        .IsUnique();
+
+                    b.ToTable("UserDailyStudyStats");
+                });
+
             modelBuilder.Entity("PracticeEnglish.Api.Entities.UserEmailPracticeProgress", b =>
                 {
                     b.Property<Guid>("Id")
@@ -861,15 +960,59 @@ namespace PracticeEnglish.Api.Migrations
                     b.ToTable("UserPictureSetProgresses");
                 });
 
-            modelBuilder.Entity("PracticeEnglish.Api.Entities.Vocabulary", b =>
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.UserVocabProgress", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<string>("AudioUrl")
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
+                    b.Property<int>("AgainCount")
+                        .HasColumnType("integer");
+
+                    b.Property<double>("EaseFactor")
+                        .HasColumnType("double precision");
+
+                    b.Property<double>("IntervalDays")
+                        .HasColumnType("double precision");
+
+                    b.Property<DateTime?>("LastReviewedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("NextReviewAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Repetition")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("VocabularyId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VocabularyId");
+
+                    b.HasIndex("UserId", "NextReviewAt");
+
+                    b.HasIndex("UserId", "VocabularyId")
+                        .IsUnique();
+
+                    b.ToTable("UserVocabProgresses");
+                });
+
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.Vocabulary", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
 
                     b.Property<string>("CefrLevel")
                         .IsRequired()
@@ -888,6 +1031,11 @@ namespace PracticeEnglish.Api.Migrations
 
                     b.Property<string>("Example")
                         .HasColumnType("text");
+
+                    b.Property<string>("ExampleAudioUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("AudioUrl");
 
                     b.Property<string>("ExampleVi")
                         .HasColumnType("text");
@@ -918,8 +1066,7 @@ namespace PracticeEnglish.Api.Migrations
 
                     b.HasIndex("CefrLevel");
 
-                    b.HasIndex("Word")
-                        .IsUnique();
+                    b.HasIndex("Word");
 
                     b.ToTable("Vocabularies");
                 });
@@ -978,7 +1125,7 @@ namespace PracticeEnglish.Api.Migrations
             modelBuilder.Entity("PracticeEnglish.Api.Entities.ContextArticle", b =>
                 {
                     b.HasOne("PracticeEnglish.Api.Entities.Topic", "Topic")
-                        .WithMany()
+                        .WithMany("ContextArticles")
                         .HasForeignKey("TopicId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -995,6 +1142,35 @@ namespace PracticeEnglish.Api.Migrations
                         .IsRequired();
 
                     b.Navigation("Article");
+                });
+
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.Deck", b =>
+                {
+                    b.HasOne("PracticeEnglish.Api.Entities.AppUser", "CreatedByUser")
+                        .WithMany("CreatedDecks")
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("CreatedByUser");
+                });
+
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.DeckVocabulary", b =>
+                {
+                    b.HasOne("PracticeEnglish.Api.Entities.Deck", "Deck")
+                        .WithMany("DeckVocabularies")
+                        .HasForeignKey("DeckId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("PracticeEnglish.Api.Entities.Vocabulary", "Vocabulary")
+                        .WithMany("DeckVocabularies")
+                        .HasForeignKey("VocabularyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Deck");
+
+                    b.Navigation("Vocabulary");
                 });
 
             modelBuilder.Entity("PracticeEnglish.Api.Entities.EmailPracticeSentence", b =>
@@ -1542,6 +1718,17 @@ namespace PracticeEnglish.Api.Migrations
                     b.Navigation("Topic");
                 });
 
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.UserDailyStudyStat", b =>
+                {
+                    b.HasOne("PracticeEnglish.Api.Entities.AppUser", "User")
+                        .WithMany("DailyStudyStats")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("PracticeEnglish.Api.Entities.UserEmailPracticeProgress", b =>
                 {
                     b.HasOne("PracticeEnglish.Api.Entities.EmailPractice", "EmailPractice")
@@ -1596,8 +1783,31 @@ namespace PracticeEnglish.Api.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.UserVocabProgress", b =>
+                {
+                    b.HasOne("PracticeEnglish.Api.Entities.AppUser", "User")
+                        .WithMany("VocabProgresses")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("PracticeEnglish.Api.Entities.Vocabulary", "Vocabulary")
+                        .WithMany("UserProgresses")
+                        .HasForeignKey("VocabularyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+
+                    b.Navigation("Vocabulary");
+                });
+
             modelBuilder.Entity("PracticeEnglish.Api.Entities.AppUser", b =>
                 {
+                    b.Navigation("CreatedDecks");
+
+                    b.Navigation("DailyStudyStats");
+
                     b.Navigation("EmailPracticeProgresses");
 
                     b.Navigation("EmailPracticeSubmissions");
@@ -1609,11 +1819,18 @@ namespace PracticeEnglish.Api.Migrations
                     b.Navigation("PicturePracticeSubmissions");
 
                     b.Navigation("PictureSetProgresses");
+
+                    b.Navigation("VocabProgresses");
                 });
 
             modelBuilder.Entity("PracticeEnglish.Api.Entities.ContextArticle", b =>
                 {
                     b.Navigation("Sentences");
+                });
+
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.Deck", b =>
+                {
+                    b.Navigation("DeckVocabularies");
                 });
 
             modelBuilder.Entity("PracticeEnglish.Api.Entities.EmailPractice", b =>
@@ -1645,11 +1862,20 @@ namespace PracticeEnglish.Api.Migrations
 
             modelBuilder.Entity("PracticeEnglish.Api.Entities.Topic", b =>
                 {
+                    b.Navigation("ContextArticles");
+
                     b.Navigation("Essays");
 
                     b.Navigation("PicturePracticeSets");
 
                     b.Navigation("SpeakingPractices");
+                });
+
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.Vocabulary", b =>
+                {
+                    b.Navigation("DeckVocabularies");
+
+                    b.Navigation("UserProgresses");
                 });
 #pragma warning restore 612, 618
         }

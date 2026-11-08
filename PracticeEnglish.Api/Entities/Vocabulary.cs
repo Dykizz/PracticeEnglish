@@ -28,5 +28,8 @@ public class Vocabulary
     }
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+    public ICollection<DeckVocabulary> DeckVocabularies { get; set; } = [];
+    public ICollection<UserVocabProgress> UserProgresses { get; set; } = [];
 }
 

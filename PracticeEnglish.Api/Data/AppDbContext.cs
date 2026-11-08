@@ -28,6 +28,10 @@ public class AppDbContext : IdentityDbContext<AppUser>
     public DbSet<ContextArticle> ContextArticles => Set<ContextArticle>();
     public DbSet<ContextSentence> ContextSentences => Set<ContextSentence>();
     public DbSet<Vocabulary> Vocabularies => Set<Vocabulary>();
+    public DbSet<Deck> Decks => Set<Deck>();
+    public DbSet<DeckVocabulary> DeckVocabularies => Set<DeckVocabulary>();
+    public DbSet<UserVocabProgress> UserVocabProgresses => Set<UserVocabProgress>();
+    public DbSet<UserDailyStudyStat> UserDailyStudyStats => Set<UserDailyStudyStat>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -294,7 +298,7 @@ public class AppDbContext : IdentityDbContext<AppUser>
 
         builder.Entity<Vocabulary>(entity =>
         {
-            entity.HasIndex(v => v.Word).IsUnique();
+            entity.HasIndex(v => v.Word);
             entity.HasIndex(v => v.CefrLevel);
 
             entity.Property(v => v.Word).HasMaxLength(100).IsRequired();
@@ -311,6 +315,69 @@ public class AppDbContext : IdentityDbContext<AppUser>
             entity.Property(v => v.VietnameseMeaning).HasMaxLength(300).IsRequired();
             entity.Property(v => v.ExampleAudioUrl).HasColumnName("AudioUrl").HasMaxLength(500);
             entity.Ignore(v => v.AudioUrl);
+        });
+
+        builder.Entity<Deck>(entity =>
+        {
+            entity.HasIndex(d => d.CreatedByUserId);
+            entity.HasIndex(d => d.IsSystem);
+            entity.HasIndex(d => d.IsPublic);
+
+            entity.Property(d => d.Title).HasMaxLength(200).IsRequired();
+            entity.Property(d => d.Description).HasMaxLength(500);
+            entity.Property(d => d.Category).HasMaxLength(100);
+            entity.Property(d => d.Color).HasMaxLength(100);
+
+            entity.HasOne(d => d.CreatedByUser)
+                  .WithMany(u => u.CreatedDecks)
+                  .HasForeignKey(d => d.CreatedByUserId)
+                  .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        builder.Entity<DeckVocabulary>(entity =>
+        {
+            entity.HasKey(dv => new { dv.DeckId, dv.VocabularyId });
+            entity.HasIndex(dv => new { dv.DeckId, dv.OrderIndex });
+
+            entity.HasOne(dv => dv.Deck)
+                  .WithMany(d => d.DeckVocabularies)
+                  .HasForeignKey(dv => dv.DeckId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(dv => dv.Vocabulary)
+                  .WithMany(v => v.DeckVocabularies)
+                  .HasForeignKey(dv => dv.VocabularyId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<UserVocabProgress>(entity =>
+        {
+            entity.HasIndex(p => new { p.UserId, p.VocabularyId }).IsUnique();
+            entity.HasIndex(p => new { p.UserId, p.NextReviewAt });
+            entity.Property(p => p.State)
+                  .HasConversion<string>()
+                  .HasMaxLength(20)
+                  .IsRequired();
+
+            entity.HasOne(p => p.User)
+                  .WithMany(u => u.VocabProgresses)
+                  .HasForeignKey(p => p.UserId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(p => p.Vocabulary)
+                  .WithMany(v => v.UserProgresses)
+                  .HasForeignKey(p => p.VocabularyId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<UserDailyStudyStat>(entity =>
+        {
+            entity.HasIndex(s => new { s.UserId, s.StudyDate }).IsUnique();
+
+            entity.HasOne(s => s.User)
+                  .WithMany(u => u.DailyStudyStats)
+                  .HasForeignKey(s => s.UserId)
+                  .OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

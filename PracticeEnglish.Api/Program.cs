@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.SemanticKernel;
+using System.Text.Json.Serialization;
 using Amazon.S3;
 using Microsoft.Extensions.Options;
 using PracticeEnglish.Api.Data;
@@ -15,6 +16,8 @@ using PracticeEnglish.Api.Helpers;
 using PracticeEnglish.Api.Interfaces;
 using PracticeEnglish.Api.Middlewares;
 using PracticeEnglish.Api.Services;
+using PracticeEnglish.Api.Services.Background;
+using PracticeEnglish.Api.Services.Background.Handlers;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -42,6 +45,8 @@ builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ITopicService, TopicService>();
 builder.Services.AddScoped<IVocabularyService, VocabularyService>();
+builder.Services.AddScoped<IDeckService, DeckService>();
+builder.Services.AddScoped<ISrsStudyService, SrsStudyService>();
 builder.Services.AddScoped<IContextArticleService, ContextArticleService>();
 builder.Services.AddScoped<IEssayService, EssayService>();
 builder.Services.AddScoped<IPicturePracticeService, PicturePracticeService>();
@@ -94,6 +99,12 @@ builder.Services.AddSingleton<IAmazonS3>(sp =>
 builder.Services.AddScoped<IStorageService, R2StorageService>();
 
 builder.Services.AddSingleton<IKokoroTtsService, KokoroTtsService>();
+
+// Cấu hình Generic Audio Generation Background Engine
+builder.Services.AddSingleton<AudioJobStateStore>();
+builder.Services.AddSingleton<AudioGenerationQueue>();
+builder.Services.AddScoped<IAudioJobHandler, DeckAudioJobHandler>();
+builder.Services.AddHostedService<AudioGenerationBackgroundWorker>();
 
 // Cấu hình Microsoft Semantic Kernel đa nhà cung cấp (Multi-provider)
 var activeProvider = builder.Configuration["AiSettings:ActiveProvider"]?.ToLowerInvariant() ?? "gemini";
@@ -158,6 +169,10 @@ builder.Services.AddCors(options =>
 });
 
 builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    })
     .ConfigureApiBehaviorOptions(options =>
     {
         options.InvalidModelStateResponseFactory = context =>

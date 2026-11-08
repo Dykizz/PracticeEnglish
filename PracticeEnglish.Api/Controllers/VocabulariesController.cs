@@ -66,5 +66,14 @@ public class VocabulariesController(IVocabularyService vocabularyService) : Base
         await vocabularyService.DeleteAsync(id, ct);
         return Ok(ApiResponse.SuccessResult("Xóa từ vựng thành công."));
     }
+
+    [Authorize(Roles = AppRoles.Admin)]
+    [HttpPost("batch")]
+    public async Task<ActionResult<ApiResponse<IReadOnlyList<VocabularyDto>>>> BatchUpsert(
+        [FromBody] IEnumerable<CreateVocabularyDto> requests, CancellationToken ct)
+    {
+        var vocabs = await vocabularyService.BatchUpsertAsync(requests, ct);
+        return Ok(ApiResponse<IReadOnlyList<VocabularyDto>>.SuccessResult(vocabs, $"Đã cập nhật/tạo mới {vocabs.Count} từ vựng."));
+    }
 }
 

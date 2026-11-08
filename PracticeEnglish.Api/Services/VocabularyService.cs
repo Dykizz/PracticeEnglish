@@ -9,7 +9,10 @@ using PracticeEnglish.Api.Interfaces;
 
 namespace PracticeEnglish.Api.Services;
 
-public class VocabularyService(AppDbContext context) : IVocabularyService
+public class VocabularyService(
+    AppDbContext context,
+    IStorageService storageService,
+    ILogger<VocabularyService> logger) : IVocabularyService
 {
     public async Task<PagedResult<VocabularyDto>> GetVocabulariesAsync(VocabularyParams queryParams, CancellationToken ct = default)
     {
@@ -94,13 +97,6 @@ public class VocabularyService(AppDbContext context) : IVocabularyService
 
     public async Task<VocabularyDto> CreateAsync(CreateVocabularyDto request, CancellationToken ct = default)
     {
-        var normalizedWord = request.Word.Trim().ToLower();
-        var exists = await context.Vocabularies.AnyAsync(v => v.Word.ToLower() == normalizedWord, ct);
-        if (exists)
-        {
-            throw new AppException($"Từ vựng '{request.Word}' đã tồn tại trong hệ thống.");
-        }
-
         var vocab = request.ToEntity();
         context.Vocabularies.Add(vocab);
         await context.SaveChangesAsync(ct);
@@ -113,15 +109,7 @@ public class VocabularyService(AppDbContext context) : IVocabularyService
         var vocab = await context.Vocabularies.FindAsync([id], cancellationToken: ct)
             ?? throw new NotFoundException($"Không tìm thấy từ vựng với ID '{id}'.");
 
-        var normalizedWord = request.Word.Trim().ToLower();
-        var duplicateExists = await context.Vocabularies.AnyAsync(v => v.Word.ToLower() == normalizedWord && v.Id != id, ct);
-        if (duplicateExists)
-        {
-            throw new AppException($"Từ vựng '{request.Word}' đã được sử dụng bởi một mục khác.");
-        }
-
         vocab.ApplyUpdate(request);
-
         await context.SaveChangesAsync(ct);
         return vocab.ToDto();
     }
@@ -131,30 +119,60 @@ public class VocabularyService(AppDbContext context) : IVocabularyService
         var vocab = await context.Vocabularies.FindAsync([id], cancellationToken: ct)
             ?? throw new NotFoundException($"Không tìm thấy từ vựng với ID '{id}'.");
 
+        var audioUrl = vocab.ExampleAudioUrl;
         context.Vocabularies.Remove(vocab);
         await context.SaveChangesAsync(ct);
+
+        if (!string.IsNullOrEmpty(audioUrl))
+        {
+            try
+            {
+                await storageService.DeleteAsync(audioUrl, ct);
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(ex, "Lỗi khi xóa file audio trên Cloudflare R2: {Url}", audioUrl);
+            }
+        }
     }
 
     public async Task<IReadOnlyList<VocabularyDto>> BatchUpsertAsync(IEnumerable<CreateVocabularyDto> requests, CancellationToken ct = default)
     {
         var distinctRequests = requests
-            .GroupBy(r => r.Word.ToLower())
+            .Where(r => !string.IsNullOrWhiteSpace(r.Word))
+            .GroupBy(r => (
+                Word: r.Word.Trim().ToLower(),
+                PartOfSpeech: r.PartOfSpeech,
+                CefrLevel: r.CefrLevel
+            ))
             .Select(g => g.Last())
             .ToList();
 
         if (distinctRequests.Count == 0) return [];
 
-        var words = distinctRequests.Select(r => r.Word.ToLower()).ToList();
+        var words = distinctRequests.Select(r => r.Word.Trim().ToLower()).Distinct().ToList();
         var existingVocabs = await context.Vocabularies
             .Where(v => words.Contains(v.Word.ToLower()))
-            .ToDictionaryAsync(v => v.Word.ToLower(), ct);
+            .ToListAsync(ct);
+
+        var existingDict = existingVocabs
+            .GroupBy(v => (
+                Word: v.Word.Trim().ToLower(),
+                PartOfSpeech: v.PartOfSpeech,
+                CefrLevel: v.CefrLevel
+            ))
+            .ToDictionary(g => g.Key, g => g.First());
 
         var resultList = new List<VocabularyDto>();
 
         foreach (var req in distinctRequests)
         {
-            var normalized = req.Word.ToLower();
-            if (existingVocabs.TryGetValue(normalized, out var existing))
+            var key = (
+                Word: req.Word.Trim().ToLower(),
+                PartOfSpeech: req.PartOfSpeech,
+                CefrLevel: req.CefrLevel
+            );
+            if (existingDict.TryGetValue(key, out var existing))
             {
                 existing.ApplyUpdate(req);
                 resultList.Add(existing.ToDto());

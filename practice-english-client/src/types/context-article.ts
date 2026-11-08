@@ -122,6 +122,9 @@ export interface CreateVocabularyPayload {
 
 export type UpdateVocabularyPayload = CreateVocabularyPayload;
 
+export type CreateVocabularyDto = CreateVocabularyPayload;
+export type UpdateVocabularyDto = UpdateVocabularyPayload;
+
 export interface CreateContextArticlePayload {
   topicId: string;
   slug?: string | null;

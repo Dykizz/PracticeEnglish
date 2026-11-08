@@ -49,6 +49,7 @@ export function parseVocabularyJson(jsonString: string): { items: VocabularyItem
     const record = parsed as Record<string, unknown>;
     const possibleArray =
       record.vocabularies ||
+      record.words ||
       Object.values(record).find((v) => Array.isArray(v));
 
     if (Array.isArray(possibleArray)) {
@@ -56,64 +57,73 @@ export function parseVocabularyJson(jsonString: string): { items: VocabularyItem
     } else {
       return {
         items: [],
-        error: "Dữ liệu JSON phải là một mảng danh sách từ vựng (ví dụ: [ { \"word\": \"...\" } ])",
+        error: "Dữ liệu JSON phải là một mảng danh sách từ vựng (ví dụ: [ { \"word\": \"...\" } ]) hoặc chứa thuộc tính 'vocabularies' / 'words'",
       };
     }
   } else {
     return { items: [], error: "Dữ liệu JSON không hợp lệ" };
   }
 
-  const items: VocabularyItem[] = rawList
-    .map((rawItem: unknown, idx: number) => {
-      if (!rawItem || typeof rawItem !== "object") return null;
-      const item = rawItem as Record<string, unknown>;
+  const seenKeys = new Set<string>();
+  const items: VocabularyItem[] = [];
 
-      const word = String(item.word || "").trim();
-      if (!word) return null;
+  for (let idx = 0; idx < rawList.length; idx++) {
+    const rawItem = rawList[idx];
+    if (!rawItem || typeof rawItem !== "object") continue;
+    const item = rawItem as Record<string, unknown>;
 
-      const phonetic = String(item.phonetic || "").trim();
+    const word = String(item.word || "").trim();
+    if (!word) continue;
 
-      const rawPos = String(item.partOfSpeech || PartOfSpeech.Noun).trim();
-      const partOfSpeech: PartOfSpeech =
-        Object.values(PartOfSpeech).find(
-          (pos) => pos.toLowerCase() === rawPos.toLowerCase()
-        ) || PartOfSpeech.Noun;
+    const phonetic = String(item.phonetic || "").trim();
 
-      const rawLevel = String(item.cefrLevel || CefrLevel.B1).trim();
-      const cefrLevel: CefrLevel =
-        Object.values(CefrLevel).find(
-          (lvl) => lvl.toUpperCase() === rawLevel.toUpperCase()
-        ) || CefrLevel.B1;
+    const rawPos = String(item.partOfSpeech || PartOfSpeech.Noun).trim();
+    const partOfSpeech: PartOfSpeech =
+      Object.values(PartOfSpeech).find(
+        (pos) => pos.toLowerCase() === rawPos.toLowerCase()
+      ) || PartOfSpeech.Noun;
 
-      const vietnameseMeaning = String(item.vietnameseMeaning || "").trim();
-      const englishDefinition = String(item.englishDefinition || "").trim();
-      const example = String(item.example || "").trim();
-      const exampleVi = String(item.exampleVi || "").trim();
+    const rawLevel = String(item.cefrLevel || CefrLevel.B1).trim();
+    const cefrLevel: CefrLevel =
+      Object.values(CefrLevel).find(
+        (lvl) => lvl.toUpperCase() === rawLevel.toUpperCase()
+      ) || CefrLevel.B1;
 
-      let collocations: string[] = [];
-      if (Array.isArray(item.collocations)) {
-        collocations = item.collocations.map((c) => String(c).trim()).filter(Boolean);
-      } else if (typeof item.collocations === "string") {
-        collocations = item.collocations.split(",").map((c) => c.trim()).filter(Boolean);
-      }
+    // Trùng từ vẫn giữ; chỉ loại bỏ khi cả 3: từ (word), từ loại (partOfSpeech) và level (cefrLevel) đều giống nhau
+    const uniqueKey = `${word.toLowerCase()}::${partOfSpeech.toLowerCase()}::${cefrLevel.toLowerCase()}`;
+    if (seenKeys.has(uniqueKey)) {
+      continue;
+    }
+    seenKeys.add(uniqueKey);
 
-      const mnemonic = String(item.mnemonic || "").trim();
+    const vietnameseMeaning = String(item.vietnameseMeaning || "").trim();
+    const englishDefinition = String(item.englishDefinition || "").trim();
+    const example = String(item.example || "").trim();
+    const exampleVi = String(item.exampleVi || "").trim();
 
-      return {
-        id: (item.id as string) || `vocab-${Date.now().toString(36)}-${idx + 1}`,
-        word,
-        phonetic,
-        partOfSpeech,
-        cefrLevel,
-        vietnameseMeaning,
-        englishDefinition,
-        example,
-        exampleVi,
-        collocations,
-        mnemonic,
-      };
-    })
-    .filter(Boolean) as VocabularyItem[];
+    let collocations: string[] = [];
+    if (Array.isArray(item.collocations)) {
+      collocations = item.collocations.map((c) => String(c).trim()).filter(Boolean);
+    } else if (typeof item.collocations === "string") {
+      collocations = item.collocations.split(",").map((c) => c.trim()).filter(Boolean);
+    }
+
+    const mnemonic = String(item.mnemonic || "").trim();
+
+    items.push({
+      id: (item.id as string) || `vocab-${Date.now().toString(36)}-${idx + 1}`,
+      word,
+      phonetic,
+      partOfSpeech,
+      cefrLevel,
+      vietnameseMeaning,
+      englishDefinition,
+      example,
+      exampleVi,
+      collocations,
+      mnemonic,
+    });
+  }
 
   return { items };
 }
@@ -126,6 +136,16 @@ export const PART_OF_SPEECH_MAP: Record<PartOfSpeech, string> = {
   [PartOfSpeech.Phrase]: "Cụm từ",
   [PartOfSpeech.Idiom]: "Thành ngữ",
 };
+
+export function getPartOfSpeechLabel(pos?: string | null): string {
+  if (!pos) return "";
+  const direct = PART_OF_SPEECH_MAP[pos as PartOfSpeech];
+  if (direct) return direct;
+  const match = Object.entries(PART_OF_SPEECH_MAP).find(
+    ([key]) => key.toLowerCase() === pos.toLowerCase()
+  );
+  return match ? match[1] : pos;
+}
 
 export const CEFR_LEVEL_MAP: Record<CefrLevel, string> = {
   [CefrLevel.A1]: "Căn bản",
@@ -156,3 +176,57 @@ export function getCefrBadgeStyle(level: CefrLevel | string): string {
       return "bg-muted text-muted-foreground border-border";
   }
 }
+
+export interface DeckExportableWord {
+  word: string;
+  phonetic?: string | null;
+  partOfSpeech: PartOfSpeech;
+  cefrLevel: CefrLevel;
+  vietnameseMeaning: string;
+  englishDefinition?: string | null;
+  example?: string | null;
+  exampleVi?: string | null;
+  collocations?: string[] | null;
+  mnemonic?: string | null;
+}
+
+/**
+ * Định dạng danh sách từ vựng thành chuỗi JSON thuần mảng [...] chuẩn để xuất hoặc chia sẻ.
+ */
+export function formatDeckToJson(deck: {
+  title?: string;
+  description?: string | null;
+  category?: string | null;
+  words: DeckExportableWord[];
+}): string {
+  const exportList = deck.words.map((w) => ({
+    word: w.word.trim(),
+    phonetic: w.phonetic?.trim() || null,
+    partOfSpeech: w.partOfSpeech,
+    cefrLevel: w.cefrLevel,
+    vietnameseMeaning: w.vietnameseMeaning.trim(),
+    englishDefinition: w.englishDefinition?.trim() || null,
+    example: w.example?.trim() || null,
+    exampleVi: w.exampleVi?.trim() || null,
+    collocations: w.collocations || [],
+    mnemonic: w.mnemonic?.trim() || null,
+  }));
+
+  return JSON.stringify(exportList, null, 2);
+}
+
+/**
+ * Tải trực tiếp nội dung chuỗi JSON về máy dưới dạng tệp tin .json
+ */
+export function downloadJsonFile(content: string, filename: string) {
+  const blob = new Blob([content], { type: "application/json;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.setAttribute("download", filename);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+

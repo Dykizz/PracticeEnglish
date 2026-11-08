@@ -145,17 +145,13 @@ public class SpeakingPracticeService(
 
         if (orphanedAudios.Count > 0)
         {
-            foreach (var url in orphanedAudios)
+            try
             {
-                try
-                {
-                    await storageService.DeleteAsync(url, cancellationToken);
-                    logger.LogInformation("Đã dọn dẹp audio cũ trên Cloudflare R2 (Speaking): {Url}", url);
-                }
-                catch (Exception ex)
-                {
-                    logger.LogWarning(ex, "Không thể xóa audio cũ trên Cloudflare R2 (Speaking): {Url}", url);
-                }
+                await storageService.DeleteRangeAsync(orphanedAudios, cancellationToken);
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(ex, "Không thể dọn dẹp hàng loạt audio cũ trên Cloudflare R2 (Speaking)");
             }
         }
 

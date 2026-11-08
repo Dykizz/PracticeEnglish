@@ -8,10 +8,12 @@ import {
   VocabularySuggestionDto,
 } from "@/types/context-article";
 
+const BASE_URL = "/vocabularies";
+
 export const vocabularyService = {
   async getVocabularies(params?: VocabularyParams): Promise<PagedResult<VocabularyDto>> {
     const response = await apiClient.get<ApiResponse<PagedResult<VocabularyDto>>>(
-      "/vocabularies",
+      BASE_URL,
       { params }
     );
     if (!response.data.data) {
@@ -22,7 +24,7 @@ export const vocabularyService = {
 
   async getSuggestions(keyword: string, limit = 10): Promise<VocabularySuggestionDto[]> {
     const response = await apiClient.get<ApiResponse<VocabularySuggestionDto[]>>(
-      "/vocabularies/suggestions",
+      `${BASE_URL}/suggestions`,
       { params: { keyword, limit } }
     );
     return response.data.data ?? [];
@@ -30,17 +32,17 @@ export const vocabularyService = {
 
   async getById(id: string): Promise<VocabularyDto> {
     const response = await apiClient.get<ApiResponse<VocabularyDto>>(
-      `/vocabularies/${id}`
+      `${BASE_URL}/${id}`
     );
     if (!response.data.data) {
-      throw new Error(response.data.message || "Không thể tải chi tiết từ vựng.");
+      throw new Error(response.data.message || "Không thể tìm thấy thông tin từ vựng.");
     }
     return response.data.data;
   },
 
   async createVocabulary(payload: CreateVocabularyPayload): Promise<VocabularyDto> {
     const response = await apiClient.post<ApiResponse<VocabularyDto>>(
-      "/vocabularies",
+      BASE_URL,
       payload
     );
     if (!response.data.data) {
@@ -51,7 +53,7 @@ export const vocabularyService = {
 
   async updateVocabulary(id: string, payload: UpdateVocabularyPayload): Promise<VocabularyDto> {
     const response = await apiClient.put<ApiResponse<VocabularyDto>>(
-      `/vocabularies/${id}`,
+      `${BASE_URL}/${id}`,
       payload
     );
     if (!response.data.data) {
@@ -61,7 +63,6 @@ export const vocabularyService = {
   },
 
   async deleteVocabulary(id: string): Promise<void> {
-    await apiClient.delete<ApiResponse>(`/vocabularies/${id}`);
+    await apiClient.delete<ApiResponse>(`${BASE_URL}/${id}`);
   },
 };
-

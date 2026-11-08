@@ -74,6 +74,44 @@ public class R2StorageService(
         }
     }
 
+    public async Task DeleteRangeAsync(IEnumerable<string> fileUrls, CancellationToken cancellationToken = default)
+    {
+        if (fileUrls == null) return;
+
+        var validKeys = new List<KeyVersion>();
+        foreach (var url in fileUrls)
+        {
+            if (TryExtractKey(url, out var key))
+            {
+                validKeys.Add(new KeyVersion { Key = key });
+            }
+        }
+
+        if (validKeys.Count == 0) return;
+
+        try
+        {
+            // Cloudflare R2 / S3 cho phép xóa tối đa 1.000 objects trong 1 request duy nhất
+            foreach (var chunk in validKeys.Chunk(1000))
+            {
+                var request = new DeleteObjectsRequest
+                {
+                    BucketName = _settings.BucketName,
+                    Objects = chunk.ToList()
+                };
+
+                await s3Client.DeleteObjectsAsync(request, cancellationToken);
+            }
+
+            logger.LogInformation("Đã xóa hàng loạt {Count} tệp thành công trên Cloudflare R2.", validKeys.Count);
+        }
+        catch (AmazonS3Exception ex)
+        {
+            logger.LogError(ex, "Lỗi khi xóa hàng loạt {Count} file trên Cloudflare R2", validKeys.Count);
+            throw new AppException($"Xóa hàng loạt file trên R2 thất bại: {ex.Message}", System.Net.HttpStatusCode.BadGateway);
+        }
+    }
+
     public PresignedUrlResult GetPresignedUploadUrl(
         string fileName,
         string folder = "general",

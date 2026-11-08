@@ -80,8 +80,22 @@ export function VocabulariesEditorStep({
       onChange(items);
       toast.success(`Đã thay thế và nạp thành công ${items.length} từ vựng từ JSON!`);
     } else {
-      onChange([...vocabularyList, ...items]);
-      toast.success(`Đã bổ sung thêm ${items.length} từ vựng mới từ JSON!`);
+      const existingKeys = new Set(
+        vocabularyList.map(
+          (v) => `${v.word.trim().toLowerCase()}::${(v.partOfSpeech || "").toLowerCase()}::${(v.cefrLevel || "").toLowerCase()}`
+        )
+      );
+      const newItems = items.filter(
+        (item) => !existingKeys.has(`${item.word.trim().toLowerCase()}::${(item.partOfSpeech || "").toLowerCase()}::${(item.cefrLevel || "").toLowerCase()}`)
+      );
+      const skippedCount = items.length - newItems.length;
+
+      onChange([...vocabularyList, ...newItems]);
+      if (skippedCount > 0) {
+        toast.success(`Đã bổ sung ${newItems.length} từ mới (bỏ qua ${skippedCount} từ đã trùng word, từ loại và level)!`);
+      } else {
+        toast.success(`Đã bổ sung thêm ${newItems.length} từ vựng mới từ JSON!`);
+      }
     }
   };
 

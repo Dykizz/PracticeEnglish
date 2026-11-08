@@ -176,17 +176,13 @@ public class ContextArticleService(
 
     private async Task CleanupOrphanedAudiosAsync(IEnumerable<string> audioUrls, CancellationToken ct)
     {
-        foreach (var url in audioUrls)
+        try
         {
-            try
-            {
-                await storageService.DeleteAsync(url, ct);
-                logger.LogInformation("Đã dọn dẹp audio cũ trên Cloudflare R2: {Url}", url);
-            }
-            catch (Exception ex)
-            {
-                logger.LogWarning(ex, "Không thể xóa audio cũ trên Cloudflare R2: {Url}", url);
-            }
+            await storageService.DeleteRangeAsync(audioUrls, ct);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Không thể dọn dẹp hàng loạt audio cũ trên Cloudflare R2");
         }
     }
 

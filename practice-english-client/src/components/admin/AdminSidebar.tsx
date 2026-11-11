@@ -7,7 +7,6 @@ import {
   LayoutDashboard,
   Layers,
   BookOpen,
-  Mail,
   Image as ImageIcon,
   Mic,
   BookMarked,
@@ -42,8 +41,8 @@ const adminNavItems = [
     iconColor: "text-violet-500",
   },
   {
-    title: "Đọc Ngữ Cảnh",
-    href: "/admin/context-articles",
+    title: "Bài học & Bài đọc",
+    href: "/admin/articles",
     icon: BookMarked,
     iconColor: "text-teal-500",
   },
@@ -52,18 +51,6 @@ const adminNavItems = [
     href: "/admin/decks",
     icon: BookA,
     iconColor: "text-amber-500",
-  },
-  {
-    title: "Quản lý Bài luận",
-    href: "/admin/essays",
-    icon: BookOpen,
-    iconColor: "text-emerald-500",
-  },
-  {
-    title: "Quản lý Email",
-    href: "/admin/emails",
-    icon: Mail,
-    iconColor: "text-sky-500",
   },
   {
     title: "Quản lý Đề tranh",

@@ -45,10 +45,9 @@ export default function AdminTopicsPage() {
   const totalContentCount = useMemo(() => {
     if (!deletingTopic) return 0;
     return (
-      (deletingTopic.totalEssays || 0) +
+      (deletingTopic.totalArticles || 0) +
       (deletingTopic.totalSpeakingPractices || 0) +
-      (deletingTopic.totalPicturePracticeSets || 0) +
-      (deletingTopic.totalContextArticles || 0)
+      (deletingTopic.totalPicturePracticeSets || 0)
     );
   }, [deletingTopic]);
 

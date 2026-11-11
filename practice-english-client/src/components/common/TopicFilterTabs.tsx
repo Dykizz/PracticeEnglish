@@ -10,7 +10,7 @@ interface TopicFilterTabsProps {
   onSelectTopic: (slug: string) => void;
   isLoading?: boolean;
   showCounts?: boolean;
-  countKey?: "totalEssays" | "totalPicturePracticeSets" | "totalSpeakingPractices";
+  countKey?: "totalArticles" | "totalPicturePracticeSets" | "totalSpeakingPractices";
   className?: string;
 }
 
@@ -20,7 +20,7 @@ export function TopicFilterTabs({
   onSelectTopic,
   isLoading = false,
   showCounts = false,
-  countKey = "totalEssays",
+  countKey = "totalArticles",
   className,
 }: TopicFilterTabsProps) {
   const getTopicCount = (t: TopicDto) => {
@@ -30,7 +30,7 @@ export function TopicFilterTabs({
     if (countKey === "totalSpeakingPractices") {
       return t.totalSpeakingPractices || 0;
     }
-    return t.totalEssays || 0;
+    return t.totalArticles || 0;
   };
 
   const totalAllCount = showCounts

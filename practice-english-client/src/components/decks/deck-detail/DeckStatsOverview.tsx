@@ -23,7 +23,7 @@ export function DeckStatsOverview({
 }: DeckStatsOverviewProps) {
   const statCards = [
     {
-      filterKey: "due" as const,
+      filterKey: WordListFilter.Due,
       title: "Cần ôn tập",
       value: counts.due,
       desc: "Đã đến hạn SM-2",
@@ -33,7 +33,7 @@ export function DeckStatsOverview({
       border: "border-rose-500/25",
     },
     {
-      filterKey: "new" as const,
+      filterKey: WordListFilter.New,
       title: "Chưa học",
       value: counts.newWords,
       desc: "Từ mới trong deck",
@@ -43,7 +43,7 @@ export function DeckStatsOverview({
       border: "border-emerald-500/25",
     },
     {
-      filterKey: "learning" as const,
+      filterKey: WordListFilter.Learning,
       title: "Đang củng cố",
       value: counts.learning,
       desc: "Khoảng cách < 21 ngày",
@@ -53,7 +53,7 @@ export function DeckStatsOverview({
       border: "border-sky-500/25",
     },
     {
-      filterKey: "mastered" as const,
+      filterKey: WordListFilter.Mastered,
       title: "Đã thuộc lòng",
       value: counts.mastered,
       desc: "Khoảng cách >= 21 ngày",
@@ -73,7 +73,7 @@ export function DeckStatsOverview({
         return (
           <div
             key={card.title}
-            onClick={() => onSelectFilter(isSelected ? "all" : card.filterKey)}
+            onClick={() => onSelectFilter(isSelected ? WordListFilter.All : card.filterKey)}
             className={cn(
               "p-4 rounded-2xl border bg-card/70 hover:bg-card hover:shadow-md transition-all duration-200 cursor-pointer",
               card.border,

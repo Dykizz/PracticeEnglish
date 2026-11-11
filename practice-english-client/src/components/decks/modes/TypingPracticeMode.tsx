@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { LevelBadge } from "@/components/common/LevelBadge";
 import { SrsRating, StudyCardDto } from "@/types/deck";
-import { CefrLevel, PartOfSpeech } from "@/types/context-article";
+import { CefrLevel, PartOfSpeech } from "@/types/vocabulary";
 import { getPartOfSpeechLabel } from "@/lib/vocabulary-json-helpers";
 import { LetterCellGrid } from "./LetterCellGrid";
 

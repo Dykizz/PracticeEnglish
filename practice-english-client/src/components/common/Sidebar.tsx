@@ -6,9 +6,7 @@ import { cn } from "@/lib/utils";
 import {
   LayoutDashboard,
   BookOpen,
-  PenLine,
   Image as ImageIcon,
-  Mail,
   History,
   Mic,
   Layers,
@@ -31,8 +29,8 @@ const navItems = [
     iconColor: "text-indigo-500",
   },
   {
-    title: "Bài đọc ngữ cảnh",
-    href: "/context-articles",
+    title: "Bài đọc & Luyện viết",
+    href: "/articles",
     icon: BookOpen,
     iconColor: "text-teal-500",
   },
@@ -41,18 +39,6 @@ const navItems = [
     href: "/decks",
     icon: Layers,
     iconColor: "text-amber-500",
-  },
-  {
-    title: "Luyện viết Essay",
-    href: "/essays",
-    icon: PenLine,
-    iconColor: "text-emerald-500",
-  },
-  {
-    title: "Luyện viết Email",
-    href: "/emails",
-    icon: Mail,
-    iconColor: "text-sky-500",
   },
   {
     title: "Miêu tả tranh",

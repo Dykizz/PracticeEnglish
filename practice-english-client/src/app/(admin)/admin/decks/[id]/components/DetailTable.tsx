@@ -4,7 +4,7 @@ import { Volume2, Eye, Pencil, Trash2, Plus, FileJson, BookA, Lightbulb, ArrowUp
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { VocabularyDto } from "@/types/context-article";
+import { VocabularyDto } from "@/types/vocabulary";
 import { getCefrBadgeStyle, getPartOfSpeechLabel } from "@/lib/vocabulary-json-helpers";
 import { speakWord } from "@/lib/speech";
 import { cn } from "@/lib/utils";

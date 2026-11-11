@@ -34,7 +34,7 @@ export default function DeckDetailPage() {
     deleteDeck,
   } = useDeckDetail(deckId);
 
-  const [activeFilter, setActiveFilter] = useState<WordListFilter>("all");
+  const [activeFilter, setActiveFilter] = useState<WordListFilter>(WordListFilter.All);
   const [isEditDeckOpen, setIsEditDeckOpen] = useState(false);
   const [isDeleteDeckOpen, setIsDeleteDeckOpen] = useState(false);
   const [isExportDeckOpen, setIsExportDeckOpen] = useState(false);

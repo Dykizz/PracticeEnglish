@@ -8,13 +8,19 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PaginationControl } from "@/components/common/PaginationControl";
 import { DeckDetailDto, DeckSummaryDto, DeckWordDto, SrsState } from "@/types/deck";
-import { VocabularyDto, CreateVocabularyDto, UpdateVocabularyDto } from "@/types/context-article";
+import { VocabularyDto, CreateVocabularyDto, UpdateVocabularyDto } from "@/types/vocabulary";
 import { VocabularyItemCard } from "./VocabularyItemCard";
 import { WordModal } from "@/components/decks/dialogs/WordModal";
 import { ImportJsonVocabModal } from "@/components/decks/dialogs/ImportJsonVocabModal";
 import { DeleteConfirmDialog } from "@/components/admin/DeleteConfirmDialog";
 
-export type WordListFilter = "all" | "due" | "new" | "learning" | "mastered";
+export enum WordListFilter {
+  All = "all",
+  Due = "due",
+  New = "new",
+  Learning = "learning",
+  Mastered = "mastered",
+}
 
 interface VocabularyListSectionProps {
   deck: DeckDetailDto | DeckSummaryDto;
@@ -30,11 +36,11 @@ interface VocabularyListSectionProps {
 
 const PAGE_SIZE = 9;
 const TABS = [
-  { key: "all" as const, label: "Tất cả", active: "data-active:text-primary after:bg-primary", badge: "bg-muted text-muted-foreground" },
-  { key: "due" as const, label: "Cần ôn", active: "data-active:text-rose-500 after:bg-rose-500", badge: "bg-rose-500/15 text-rose-500" },
-  { key: "learning" as const, label: "Đang học", active: "data-active:text-sky-500 after:bg-sky-500", badge: "bg-sky-500/15 text-sky-500" },
-  { key: "mastered" as const, label: "Đã thuộc", active: "data-active:text-violet-500 after:bg-violet-500", badge: "bg-violet-500/15 text-violet-500" },
-  { key: "new" as const, label: "Từ mới", active: "data-active:text-emerald-500 after:bg-emerald-500", badge: "bg-emerald-500/15 text-emerald-500" },
+  { key: WordListFilter.All, label: "Tất cả", active: "data-active:text-primary after:bg-primary", badge: "bg-muted text-muted-foreground" },
+  { key: WordListFilter.Due, label: "Cần ôn", active: "data-active:text-rose-500 after:bg-rose-500", badge: "bg-rose-500/15 text-rose-500" },
+  { key: WordListFilter.Learning, label: "Đang học", active: "data-active:text-sky-500 after:bg-sky-500", badge: "bg-sky-500/15 text-sky-500" },
+  { key: WordListFilter.Mastered, label: "Đã thuộc", active: "data-active:text-violet-500 after:bg-violet-500", badge: "bg-violet-500/15 text-violet-500" },
+  { key: WordListFilter.New, label: "Từ mới", active: "data-active:text-emerald-500 after:bg-emerald-500", badge: "bg-emerald-500/15 text-emerald-500" },
 ];
 
 export function VocabularyListSection({
@@ -70,10 +76,10 @@ export function VocabularyListSection({
 
   const filteredItems = useMemo(() => {
     return wordItems.filter((item) => {
-      if (activeFilter === "due" && !item.isDue) return false;
-      if (activeFilter === "new" && item.state !== SrsState.New) return false;
-      if (activeFilter === "mastered" && item.state !== SrsState.Mastered) return false;
-      if (activeFilter === "learning" && (item.isDue || item.state === SrsState.New || item.state === SrsState.Mastered)) return false;
+      if (activeFilter === WordListFilter.Due && !item.isDue) return false;
+      if (activeFilter === WordListFilter.New && item.state !== SrsState.New) return false;
+      if (activeFilter === WordListFilter.Mastered && item.state !== SrsState.Mastered) return false;
+      if (activeFilter === WordListFilter.Learning && (item.isDue || item.state === SrsState.New || item.state === SrsState.Mastered)) return false;
       if (!searchTerm.trim()) return true;
       const term = searchTerm.toLowerCase();
       return item.word.toLowerCase().includes(term) || item.vietnameseMeaning.toLowerCase().includes(term);

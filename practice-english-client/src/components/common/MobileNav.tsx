@@ -5,8 +5,6 @@ import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
   BookOpen,
-  PenLine,
-  Mail,
   Image as ImageIcon,
   History,
   Layers,
@@ -21,8 +19,8 @@ const mobileNavItems = [
     color: "group-hover:text-indigo-500",
   },
   {
-    title: "Bài đọc",
-    href: "/context-articles",
+    title: "Bài đọc & Viết",
+    href: "/articles",
     icon: BookOpen,
     color: "group-hover:text-teal-500",
   },
@@ -31,18 +29,6 @@ const mobileNavItems = [
     href: "/decks",
     icon: Layers,
     color: "group-hover:text-amber-500",
-  },
-  {
-    title: "Viết Essay",
-    href: "/essays",
-    icon: PenLine,
-    color: "group-hover:text-emerald-500",
-  },
-  {
-    title: "Viết Email",
-    href: "/emails",
-    icon: Mail,
-    color: "group-hover:text-sky-500",
   },
   {
     title: "Tả tranh",

@@ -3,7 +3,7 @@
 import { Volume2, Sparkles, BookOpen } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { LevelBadge } from "@/components/common/LevelBadge";
-import { VocabularyDto } from "@/types/context-article";
+import { VocabularyDto } from "@/types/vocabulary";
 import { getPartOfSpeechLabel } from "@/lib/vocabulary-json-helpers";
 
 interface CardFrontProps {

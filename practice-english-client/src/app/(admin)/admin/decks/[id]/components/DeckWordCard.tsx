@@ -3,7 +3,7 @@
 import { Volume2, Eye, Pencil, Trash2, ArrowUp, ArrowDown, Sparkles, Loader2, RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { VocabularyDto } from "@/types/context-article";
+import { VocabularyDto } from "@/types/vocabulary";
 import { getCefrBadgeStyle, getPartOfSpeechLabel } from "@/lib/vocabulary-json-helpers";
 import { speakWord } from "@/lib/speech";
 import { cn } from "@/lib/utils";

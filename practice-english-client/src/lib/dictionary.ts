@@ -31,8 +31,11 @@ const POS_PRIORITY: PartOfSpeech[] = [
   PartOfSpeech.Verb,
   PartOfSpeech.Noun,
   PartOfSpeech.Adverb,
+  PartOfSpeech.PhrasalVerb,
   PartOfSpeech.Phrase,
   PartOfSpeech.Idiom,
+  PartOfSpeech.Preposition,
+  PartOfSpeech.Conjunction,
 ];
 
 /**
@@ -52,13 +55,18 @@ export function parsePartOfSpeech(rawPos?: string | null): PartOfSpeech {
     case "adverb":
     case "adv":
       return PartOfSpeech.Adverb;
-    case "phrase":
     case "phrasal verb":
+      return PartOfSpeech.PhrasalVerb;
+    case "phrase":
     case "collocation":
     case "prepositional phrase":
       return PartOfSpeech.Phrase;
     case "idiom":
       return PartOfSpeech.Idiom;
+    case "preposition":
+      return PartOfSpeech.Preposition;
+    case "conjunction":
+      return PartOfSpeech.Conjunction;
     default: {
       const matched = Object.values(PartOfSpeech).find(
         (pos) => pos.toLowerCase() === lower
@@ -123,7 +131,10 @@ export async function lookupEnglishWord(
         .catch(() => null)
     : Promise.resolve(null);
 
-  const [transData, dictData] = await Promise.all([transPromise, dictPromise]);
+  const [transData, dictData] = await Promise.all([
+    transPromise,
+    dictPromise,
+  ]);
 
   // A. Xử lý dữ liệu dịch từ Google Translate
   if (Array.isArray(transData) && Array.isArray(transData[0])) {
@@ -223,8 +234,8 @@ export async function lookupEnglishWord(
     });
   }
 
-  // Chuẩn hóa kết quả
-  const finalVietnamese = toSentenceCase(vietnameseMeaning || cleanText);
+  // Chuẩn hóa kết quả (nếu không có nghĩa tiếng Việt thì để trống, tuyệt đối không gán từ tiếng Anh vào nghĩa tiếng Việt)
+  const finalVietnamese = vietnameseMeaning ? toSentenceCase(vietnameseMeaning) : "";
   const finalPhonetic = phonetic || (isPhrase ? "[Cụm từ]" : `/${cleanText}/`);
   const finalDefinition =
     englishDefinition ||

@@ -14,6 +14,7 @@ import { DeckGridView } from "./components/DeckGridView";
 import { DeckTableView } from "./components/DeckTableView";
 import { DeckModal } from "@/components/decks/dialogs/DeckModal";
 import { useActiveAudioJobs } from "@/hooks/useAudioJob";
+import { AudioJobTargetType } from "@/types/audio-job";
 
 export default function AdminDecksPage() {
   const {
@@ -43,7 +44,7 @@ export default function AdminDecksPage() {
   const [editingDeck, setEditingDeck] = useState<DeckSummaryDto | null>(null);
   const [deletingDeck, setDeletingDeck] = useState<DeckSummaryDto | null>(null);
 
-  const { data: activeAudioJobs } = useActiveAudioJobs("Deck");
+  const { data: activeAudioJobs } = useActiveAudioJobs(AudioJobTargetType.Deck);
   const activeJobDeckIds = useMemo(
     () => new Set((activeAudioJobs || []).map((j) => j.targetId)),
     [activeAudioJobs]

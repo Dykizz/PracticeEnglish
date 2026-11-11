@@ -61,18 +61,20 @@ export function SentenceAudioControls({
         </Button>
       )}
 
-      {/* Nút Nghe thử / Ẩn player */}
-      <Button
-        type="button"
-        size="xs"
-        variant={isPlayerOpen ? "default" : "outline"}
-        onClick={handleToggle}
-        className="rounded-xl text-xs font-semibold gap-1.5 h-8.5 px-3 cursor-pointer"
-        title={hasAudio ? (isPlayerOpen ? "Ẩn thanh player" : "Mở player nghe thử") : "Chưa có audio"}
-      >
-        <Volume2 className="size-3.5" />
-        <span>{isPlayerOpen ? "Ẩn player" : "Nghe thử"}</span>
-      </Button>
+      {/* Nút Nghe thử / Ẩn player — chỉ hiển thị khi đã có audio hoặc đang mở player */}
+      {(hasAudio || isPlayerOpen) && (
+        <Button
+          type="button"
+          size="xs"
+          variant={isPlayerOpen ? "default" : "outline"}
+          onClick={handleToggle}
+          className="rounded-xl text-xs font-semibold gap-1.5 h-8.5 px-3 cursor-pointer"
+          title={isPlayerOpen ? "Ẩn thanh player" : "Mở player nghe thử"}
+        >
+          <Volume2 className="size-3.5" />
+          <span>{isPlayerOpen ? "Ẩn player" : "Nghe thử"}</span>
+        </Button>
+      )}
 
       {/* Nút gỡ audio nếu đã có */}
       {hasAudio && onRemoveAudio && (

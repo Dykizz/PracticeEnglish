@@ -233,6 +233,9 @@ export function DataTable<TData, TValue>({
               <span className="font-semibold text-foreground">
                 {pageCount || 1}
               </span>
+              {totalCount !== undefined && (
+                <span className="ml-1">({totalCount} mục)</span>
+              )}
             </div>
           </div>
           <div className="flex items-center gap-1.5">

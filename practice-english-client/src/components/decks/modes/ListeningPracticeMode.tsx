@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { LevelBadge } from "@/components/common/LevelBadge";
 import { SrsRating, StudyCardDto } from "@/types/deck";
-import { VocabularyDto } from "@/types/context-article";
+import { VocabularyDto } from "@/types/vocabulary";
 import { generateQuizOptions } from "@/lib/quiz-generator";
 import { getPartOfSpeechLabel } from "@/lib/vocabulary-json-helpers";
 

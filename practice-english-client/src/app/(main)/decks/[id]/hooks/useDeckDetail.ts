@@ -13,7 +13,7 @@ import {
 import {
   CreateVocabularyDto,
   UpdateVocabularyDto,
-} from "@/types/context-article";
+} from "@/types/vocabulary";
 import { useAuthStore } from "@/store/use-auth-store";
 import { deckKeys } from "../../hooks/useDecksDashboard";
 import { adminDeckKeys } from "@/app/(admin)/admin/decks/hooks/useAdminDecks";

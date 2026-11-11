@@ -1,6 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { ArticleLevel } from "@/types/context-article";
+import { ArticleLevel } from "@/types/article";
 import { CefrLevel } from "@/types/vocabulary";
 
 interface LevelBadgeProps {

@@ -5,7 +5,7 @@ import { Volume2, Calendar, RotateCw, CheckCircle2, Clock, PlusCircle, Pencil, T
 import { Badge } from "@/components/ui/badge";
 import { LevelBadge } from "@/components/common/LevelBadge";
 import { DeckWordDto, SrsState } from "@/types/deck";
-import { VocabularyDto } from "@/types/context-article";
+import { VocabularyDto } from "@/types/vocabulary";
 import { speakWord } from "@/lib/speech";
 import { ttsService } from "@/services/tts-service";
 import { getPartOfSpeechLabel } from "@/lib/vocabulary-json-helpers";

@@ -3,8 +3,6 @@
 import Link from "next/link";
 import {
   Layers,
-  BookOpen,
-  Mail,
   Image as ImageIcon,
   ArrowUpRight,
   ShieldCheck,
@@ -12,6 +10,7 @@ import {
   Clock,
   Sparkles,
   BookA,
+  BookMarked,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -19,8 +18,7 @@ import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import { useAuthStore } from "@/store/use-auth-store";
 import { useTopics } from "@/hooks/useTopics";
-import { useEssays } from "@/hooks/useEssays";
-import { useEmailPractices } from "@/hooks/useEmailPractices";
+import { useArticles } from "@/hooks/useArticles";
 import { usePicturePracticeSets } from "@/hooks/usePicturePractice";
 import { deckService } from "@/services/deck-service";
 import { adminDeckKeys } from "@/app/(admin)/admin/decks/hooks/useAdminDecks";
@@ -29,8 +27,7 @@ export default function AdminDashboardPage() {
   const user = useAuthStore((state) => state.user);
 
   const { data: topics = [], isPending: topicsLoading } = useTopics();
-  const { data: essayData, isPending: essaysLoading } = useEssays({ pageSize: 1 });
-  const { data: emailData, isPending: emailsLoading } = useEmailPractices({ pageSize: 1 });
+  const { data: articlesData, isPending: articlesLoading } = useArticles({ pageSize: 1 });
   const { data: pictureData, isPending: picturesLoading } = usePicturePracticeSets({ pageSize: 1 });
   const { data: adminDecksData, isPending: decksLoading } = useQuery({
     queryKey: adminDeckKeys.list({ isSystem: true, pageSize: 1 }),
@@ -56,20 +53,12 @@ export default function AdminDashboardPage() {
       color: "text-amber-500 bg-amber-500/10 border-amber-500/20",
     },
     {
-      title: "Bài tập Luận (Essay)",
-      count: essaysLoading ? "..." : essayData?.totalItems ?? 0,
-      subtitle: "Bài luyện viết song ngữ",
-      icon: BookOpen,
-      href: "/admin/essays",
-      color: "text-emerald-500 bg-emerald-500/10 border-emerald-500/20",
-    },
-    {
-      title: "Bài tập Email công sở",
-      count: emailsLoading ? "..." : emailData?.totalItems ?? 0,
-      subtitle: "Mẫu email thương mại",
-      icon: Mail,
-      href: "/admin/emails",
-      color: "text-purple-500 bg-purple-500/10 border-purple-500/20",
+      title: "Bài học & Bài đọc (Articles)",
+      count: articlesLoading ? "..." : articlesData?.totalItems ?? 0,
+      subtitle: "Bài đọc ngữ cảnh, Essay & Email",
+      icon: BookMarked,
+      href: "/admin/articles",
+      color: "text-teal-500 bg-teal-500/10 border-teal-500/20",
     },
     {
       title: "Bộ đề Miêu tả tranh",
@@ -101,22 +90,13 @@ export default function AdminDashboardPage() {
       icon: BookA,
     },
     {
-      id: "essays",
-      title: "Quản lý Bài luận (Essays)",
-      description: "Tạo bài luận mới, nhập đề bài song ngữ, chỉnh sửa danh sách câu và gợi ý từ vựng.",
-      status: "Sắp triển khai",
-      isNext: true,
-      href: "/admin/essays",
-      icon: BookOpen,
-    },
-    {
-      id: "emails",
-      title: "Quản lý Luyện viết Email",
-      description: "Cấu hình thư đến (incoming email), yêu cầu phản hồi và câu chuẩn bị luyện tập.",
-      status: "Đang lên kế hoạch",
+      id: "articles",
+      title: "Quản lý Bài học & Bài đọc (Articles)",
+      description: "Quản lý toàn bộ bài đọc ngữ cảnh, bài luận IELTS/TOEIC và email thương mại hợp nhất.",
+      status: "Đang hoạt động",
       isNext: false,
-      href: "/admin/emails",
-      icon: Mail,
+      href: "/admin/articles",
+      icon: BookMarked,
     },
     {
       id: "pictures",

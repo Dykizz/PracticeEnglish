@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect, use } from "react";
-import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
 import { DetailSkeleton } from "@/components/common/DetailSkeleton";
 import { DetailErrorState } from "@/components/common/DetailErrorState";

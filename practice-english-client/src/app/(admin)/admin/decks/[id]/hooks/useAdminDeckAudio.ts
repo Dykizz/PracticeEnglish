@@ -4,7 +4,7 @@ import { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { DeckDetailDto, DeckWordDto } from "@/types/deck";
-import { VocabularyDto, UpdateVocabularyPayload } from "@/types/context-article";
+import { VocabularyDto, UpdateVocabularyPayload } from "@/types/vocabulary";
 import { vocabularyService } from "@/services/vocabulary-service";
 import { mediaService } from "@/services/media-service";
 import {
@@ -14,6 +14,7 @@ import {
 import { ttsService } from "@/services/tts-service";
 import { deckService } from "@/services/deck-service";
 import { useAudioJob } from "@/hooks/useAudioJob";
+import { AudioJobTargetType } from "@/types/audio-job";
 import { adminDeckKeys } from "../../hooks/useAdminDecks";
 
 function toUpdatePayload(w: VocabularyDto, audioUrl: string): UpdateVocabularyPayload {
@@ -37,7 +38,7 @@ export function useAdminDeckAudio(deckId: string, words: DeckWordDto[]) {
     cancelJob: handleCancelBulkAudio,
     isCancelling,
     refresh: refreshAudioJob,
-  } = useAudioJob("Deck", deckId, {
+  } = useAudioJob(AudioJobTargetType.Deck, deckId, {
     onProgress: () => {
       queryClient.invalidateQueries({ queryKey: adminDeckKeys.detail(deckId) });
     },

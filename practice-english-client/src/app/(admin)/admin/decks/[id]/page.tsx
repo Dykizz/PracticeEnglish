@@ -43,7 +43,6 @@ export default function AdminDeckDetailPage() {
     playingWordId,
     generatingVocabIds,
     isGeneratingBulkAudio,
-    audioJob,
     handleCancelBulkAudio,
     isCancelling,
     totalExampleSentences,

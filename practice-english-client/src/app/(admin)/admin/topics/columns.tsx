@@ -62,15 +62,15 @@ export function getTopicColumns({
       },
     },
     {
-      accessorKey: "totalEssays",
+      accessorKey: "totalArticles",
       header: ({ column }) => (
         <DataTableColumnHeader
           column={column}
-          title="Bài luận"
+          title="Bài học"
           className="justify-center"
         />
       ),
-      cell: ({ row }) => <CountCell count={row.original.totalEssays} />,
+      cell: ({ row }) => <CountCell count={row.original.totalArticles} />,
     },
     {
       accessorKey: "totalSpeakingPractices",
@@ -93,17 +93,6 @@ export function getTopicColumns({
         />
       ),
       cell: ({ row }) => <CountCell count={row.original.totalPicturePracticeSets} />,
-    },
-    {
-      accessorKey: "totalContextArticles",
-      header: ({ column }) => (
-        <DataTableColumnHeader
-          column={column}
-          title="Bài đọc"
-          className="justify-center"
-        />
-      ),
-      cell: ({ row }) => <CountCell count={row.original.totalContextArticles} />,
     },
     {
       id: "actions",

@@ -12,7 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { CefrLevel, PartOfSpeech } from "@/types/context-article";
+import { CefrLevel, PartOfSpeech } from "@/types/vocabulary";
 import { DeckViewMode } from "@/types/deck";
 import { PART_OF_SPEECH_MAP, CEFR_LEVEL_MAP } from "@/lib/vocabulary-json-helpers";
 
@@ -25,9 +25,7 @@ const CEFR_ITEMS: Record<string, string> = {
 
 const POS_ITEMS: Record<string, string> = {
   all: "Tất cả từ loại",
-  [PartOfSpeech.Noun]: `${PART_OF_SPEECH_MAP[PartOfSpeech.Noun]} (Noun)`, [PartOfSpeech.Verb]: `${PART_OF_SPEECH_MAP[PartOfSpeech.Verb]} (Verb)`,
-  [PartOfSpeech.Adjective]: `${PART_OF_SPEECH_MAP[PartOfSpeech.Adjective]} (Adj)`, [PartOfSpeech.Adverb]: `${PART_OF_SPEECH_MAP[PartOfSpeech.Adverb]} (Adv)`,
-  [PartOfSpeech.Phrase]: `${PART_OF_SPEECH_MAP[PartOfSpeech.Phrase]} (Phrase)`, [PartOfSpeech.Idiom]: `${PART_OF_SPEECH_MAP[PartOfSpeech.Idiom]} (Idiom)`,
+  ...PART_OF_SPEECH_MAP,
 };
 
 interface DetailToolbarProps {

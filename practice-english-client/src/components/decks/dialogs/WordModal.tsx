@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { VocabularyDto, CreateVocabularyPayload, PartOfSpeech, CefrLevel } from "@/types/context-article";
+import { VocabularyDto, CreateVocabularyPayload, PartOfSpeech, CefrLevel } from "@/types/vocabulary";
 import { DeckSummaryDto } from "@/types/deck";
 import { PART_OF_SPEECH_MAP, CEFR_LEVEL_MAP } from "@/lib/vocabulary-json-helpers";
 import { TagInput } from "@/components/decks/common/TagInput";
@@ -180,6 +180,7 @@ function WordModalContent({
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-foreground">Từ loại</label>
               <Select
+                items={PART_OF_SPEECH_MAP}
                 value={form.partOfSpeech}
                 onValueChange={(val) => val && updateField("partOfSpeech", val as PartOfSpeech)}
               >
@@ -189,7 +190,7 @@ function WordModalContent({
                 <SelectContent className="rounded-xl">
                   {Object.values(PartOfSpeech).map((pos) => (
                     <SelectItem key={pos} value={pos}>
-                      {PART_OF_SPEECH_MAP[pos]} ({pos})
+                      {PART_OF_SPEECH_MAP[pos]}
                     </SelectItem>
                   ))}
                 </SelectContent>

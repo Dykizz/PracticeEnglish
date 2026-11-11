@@ -12,7 +12,7 @@ import {
   CreateVocabularyPayload,
   CefrLevel,
   PartOfSpeech,
-} from "@/types/context-article";
+} from "@/types/vocabulary";
 import { DetailToolbar } from "./DetailToolbar";
 import { DetailTable } from "./DetailTable";
 import { DeckWordCard } from "./DeckWordCard";

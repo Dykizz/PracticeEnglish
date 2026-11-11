@@ -16,13 +16,11 @@ import {
   Package,
   MapPin,
   Calendar,
-  Volume2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
-import { AudioPlayer } from "@/components/common/AudioPlayer";
 import { SpeakingModelSentenceItem } from "@/components/speaking-practice/SpeakingModelSentenceItem";
 import { SpeakingCombinedSpeechPlayer } from "@/components/speaking-practice/SpeakingCombinedSpeechPlayer";
 import { useSpeakingPracticeDetail } from "@/hooks/useSpeakingPractice";
@@ -58,9 +56,7 @@ export default function AdminSpeakingPracticeDetailPage({
     );
   }, [set]);
 
-  const wordCount = useMemo(() => {
-    return countWords(combinedSpeech);
-  }, [combinedSpeech]);
+  const wordCount = countWords(combinedSpeech);
 
   if (isLoading) {
     return (

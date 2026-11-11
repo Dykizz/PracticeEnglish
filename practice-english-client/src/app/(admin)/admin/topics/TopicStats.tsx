@@ -10,13 +10,13 @@ interface TopicStatsProps {
 
 export function TopicStats({ topics, isLoading }: TopicStatsProps) {
   const totalTopics = topics.length;
-  const totalEssays = useMemo(
-    () => topics.reduce((acc, t) => acc + (t.totalEssays || 0), 0),
+  const totalArticles = useMemo(
+    () => topics.reduce((acc, t) => acc + (t.totalArticles || 0), 0),
     [topics]
   );
   const topTopic = useMemo(() => {
     if (topics.length === 0) return null;
-    return [...topics].sort((a, b) => (b.totalEssays || 0) - (a.totalEssays || 0))[0];
+    return [...topics].sort((a, b) => (b.totalArticles || 0) - (a.totalArticles || 0))[0];
   }, [topics]);
 
   const stats = [
@@ -28,16 +28,16 @@ export function TopicStats({ topics, isLoading }: TopicStatsProps) {
       color: "bg-blue-500/10 text-blue-500",
     },
     {
-      title: "Tổng số bài luận",
-      value: totalEssays,
-      desc: "Bài luận thuộc các chủ đề",
+      title: "Tổng số bài học",
+      value: totalArticles,
+      desc: "Bài đọc, bài luận & email thuộc các chủ đề",
       icon: BookOpen,
       color: "bg-emerald-500/10 text-emerald-500",
     },
     {
       title: "Chủ đề nổi bật nhất",
       value: topTopic ? topTopic.name : "Chưa có",
-      desc: topTopic ? `${topTopic.totalEssays} bài viết` : "Chưa có dữ liệu bài học",
+      desc: topTopic ? `${topTopic.totalArticles} bài học` : "Chưa có dữ liệu bài học",
       icon: CheckCircle2,
       color: "bg-purple-500/10 text-purple-500",
     },

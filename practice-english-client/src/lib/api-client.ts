@@ -105,8 +105,14 @@ apiClient.interceptors.response.use(
         error.message ||
         'Đã xảy ra lỗi, vui lòng thử lại sau.';
 
-      const isInitialSilentCheck = originalRequest?.url?.includes('/auth/refresh-token');
-      if (!isInitialSilentCheck) {
+      const isSilentCheck =
+        axios.isCancel(error) ||
+        error.code === 'ERR_CANCELED' ||
+        originalRequest?.url?.includes('/auth/refresh-token') ||
+        originalRequest?.url?.includes('/vocabularies/by-word') ||
+        Boolean((originalRequest as { skipErrorToast?: boolean })?.skipErrorToast);
+
+      if (!isSilentCheck) {
         toast.error(errorMessage);
       }
     }

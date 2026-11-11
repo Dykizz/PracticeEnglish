@@ -1,18 +1,15 @@
 "use client";
 
-import { useMemo } from "react";
 import Link from "next/link";
 import {
   Zap,
   Target,
-  PenLine,
-  Mail,
   Image as ImageIcon,
   ArrowRight,
   Sparkles,
   BookOpen,
+  BookA,
   CheckCircle2,
-  Clock,
   Compass,
   Lightbulb,
 } from "lucide-react";
@@ -20,54 +17,45 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useAuthStore } from "@/store/use-auth-store";
-import { useEssays } from "@/hooks/useEssays";
+import { useArticles } from "@/hooks/useArticles";
 import { usePicturePracticeSets } from "@/hooks/usePicturePractice";
-import { useEmailPractices } from "@/hooks/useEmailPractices";
 
 export default function DashboardPage() {
   const user = useAuthStore((state) => state.user);
 
   // Time of day greeting
-  const greeting = useMemo(() => {
-    const hour = new Date().getHours();
-    if (hour < 12) return { text: "Chào buổi sáng", icon: "☀️" };
-    if (hour < 18) return { text: "Chào buổi chiều", icon: "🌤️" };
-    return { text: "Chào buổi tối", icon: "🌙" };
-  }, []);
+  const hour = new Date().getHours();
+  const greeting =
+    hour < 12
+      ? { text: "Chào buổi sáng", icon: "☀️" }
+      : hour < 18
+      ? { text: "Chào buổi chiều", icon: "🌤️" }
+      : { text: "Chào buổi tối", icon: "🌙" };
 
   // User formatted name with capitalized first letter
-  const formattedName = useMemo(() => {
-    if (!user?.fullName) return "bạn";
-    const lastName = user.fullName.trim().split(" ").pop() || "bạn";
-    return lastName.charAt(0).toUpperCase() + lastName.slice(1);
-  }, [user?.fullName]);
+  const lastName = user?.fullName?.trim().split(" ").pop() || "bạn";
+  const formattedName = lastName.charAt(0).toUpperCase() + lastName.slice(1);
 
   // Fetch recent items for recommendations
-  const { data: essayData, isPending: essaysLoading } = useEssays({
+  const { data: articleData, isPending: articlesLoading } = useArticles({
     pageNumber: 1,
     pageSize: 3,
   });
 
-  const { data: pictureData, isPending: picturesLoading } =
-    usePicturePracticeSets({
-      pageNumber: 1,
-      pageSize: 3,
-    });
-
-  const { data: emailData } = useEmailPractices({
+  const { data: pictureData } = usePicturePracticeSets({
     pageNumber: 1,
     pageSize: 3,
   });
 
-  const recentEssays = essayData?.items ?? [];
+  const recentArticles = articleData?.items ?? [];
   const recentPictureSets = pictureData?.items ?? [];
 
   // Find any in-progress item
-  const inProgressEssay = recentEssays.find(
-    (e) =>
-      e.userProgress &&
-      !e.userProgress.isCompleted &&
-      e.userProgress.lastCompletedSentenceIndex > 0
+  const inProgressArticle = recentArticles.find(
+    (a) =>
+      a.userProgress &&
+      !a.userProgress.isCompleted &&
+      a.userProgress.lastCompletedSentenceIndex > 0
   );
 
   return (
@@ -104,12 +92,12 @@ export default function DashboardPage() {
               Luyện phản xạ nhanh
             </Button>
             <Button
-              render={<Link href="/essays" />}
+              render={<Link href="/articles" />}
               variant="outline"
               className="rounded-2xl h-11 px-5 font-semibold bg-background/80 hover:bg-muted/80 border-border/80 cursor-pointer gap-2 transition-transform hover:scale-105"
             >
               <Compass className="size-4 text-primary" />
-              Xem kho đề thi
+              Xem kho bài học
             </Button>
           </div>
         </div>
@@ -117,35 +105,18 @@ export default function DashboardPage() {
 
       {/* 2. STATS & OVERVIEW BAR */}
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Total Essays */}
+        {/* Total Articles */}
         <Card className="rounded-2xl border-border/70 bg-gradient-to-br from-emerald-500/5 to-transparent hover:border-emerald-500/30 transition-all duration-200 hover:shadow-sm">
           <CardContent className="p-4 sm:p-5 flex items-center gap-3.5">
             <div className="size-12 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 shadow-2xs">
-              <PenLine className="size-6" />
+              <BookOpen className="size-6" />
             </div>
             <div>
               <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                Bài viết luận
+                Bài học & Bài đọc
               </div>
               <div className="text-xl sm:text-2xl font-black text-foreground mt-0.5">
-                {essayData?.totalItems ?? 0} <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">bài mẫu</span>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Total Emails */}
-        <Card className="rounded-2xl border-border/70 bg-gradient-to-br from-sky-500/5 to-transparent hover:border-sky-500/30 transition-all duration-200 hover:shadow-sm">
-          <CardContent className="p-4 sm:p-5 flex items-center gap-3.5">
-            <div className="size-12 rounded-2xl bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0 shadow-2xs">
-              <Mail className="size-6 text-sky-500" />
-            </div>
-            <div>
-              <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                Email công sở
-              </div>
-              <div className="text-xl sm:text-2xl font-black text-foreground mt-0.5">
-                {emailData?.totalItems ?? 0} <span className="text-xs font-bold text-sky-500">tình huống</span>
+                {articleData?.totalItems ?? 0} <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">bài</span>
               </div>
             </div>
           </CardContent>
@@ -162,7 +133,7 @@ export default function DashboardPage() {
                 Miêu tả tranh
               </div>
               <div className="text-xl sm:text-2xl font-black text-foreground mt-0.5">
-                {pictureData?.totalItems ?? 0} <span className="text-xs font-bold text-amber-500">bộ đề</span>
+                {pictureData?.totalItems ?? 0} <span className="text-xs font-bold text-amber-600 dark:text-amber-400">bộ đề</span>
               </div>
             </div>
           </CardContent>
@@ -187,33 +158,33 @@ export default function DashboardPage() {
       </section>
 
       {/* 3. CONTINUE LEARNING (Nếu có bài đang dở) */}
-      {inProgressEssay && (
+      {inProgressArticle && (
         <section className="rounded-2xl border border-primary/30 bg-primary/5 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
             <div className="size-10 rounded-xl bg-primary text-primary-foreground flex items-center justify-center shrink-0 font-bold">
-              <PenLine className="size-5" />
+              <BookOpen className="size-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-xs font-bold uppercase text-primary tracking-wide">
-                  Tiếp tục bài viết dang dở
+                  Tiếp tục bài học dang dở
                 </span>
                 <Badge variant="outline" className="text-[10px] bg-background">
                   Đang làm
                 </Badge>
               </div>
               <div className="font-bold text-foreground text-sm sm:text-base mt-0.5">
-                {inProgressEssay.title}
+                {inProgressArticle.titleEn}
               </div>
               <div className="text-xs text-muted-foreground">
-                Đã hoàn thành {inProgressEssay.userProgress?.lastCompletedSentenceIndex}/
-                {inProgressEssay.totalSentences} câu
+                Đã hoàn thành {inProgressArticle.userProgress?.lastCompletedSentenceIndex}/
+                {inProgressArticle.totalSentences} câu
               </div>
             </div>
           </div>
           <Button
             render={
-              <Link href={`/essays/${inProgressEssay.id}/practice`} />
+              <Link href={`/articles/${inProgressArticle.slug || inProgressArticle.id}`} />
             }
             size="sm"
             className="rounded-xl font-bold cursor-pointer shrink-0 gap-1.5"
@@ -238,54 +209,54 @@ export default function DashboardPage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {/* Track 1: Essay */}
+          {/* Track 1: Articles */}
           <Link
-            href="/essays"
+            href="/articles"
             className="group relative overflow-hidden rounded-3xl border border-border/80 bg-card p-6 transition-all duration-300 hover:border-emerald-500/40 hover:shadow-lg hover:-translate-y-1 flex flex-col justify-between"
           >
             <div className="space-y-4">
               <div className="size-12 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center group-hover:scale-110 transition-transform duration-200">
-                <PenLine className="size-6" />
+                <BookOpen className="size-6" />
               </div>
 
               <div>
                 <h3 className="text-lg font-black text-foreground group-hover:text-emerald-600 transition-colors">
-                  Luyện viết Essay
+                  Bài đọc & Luyện viết
                 </h3>
                 <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
-                  Luyện dịch từng câu song ngữ, mở rộng từ vựng C1/C2 theo ngữ cảnh và cấu trúc luận điểm logic.
+                  Luyện đọc ngữ cảnh, tra từ tức thì, luyện viết luận IELTS/TOEIC và phản hồi email thương mại.
                 </p>
               </div>
             </div>
 
             <div className="mt-6 pt-4 border-t border-border/50 flex items-center justify-between text-xs font-bold text-emerald-600 dark:text-emerald-400">
-              <span>{recentEssays.length > 0 ? `${essayData?.totalItems ?? 20}+ bài luận mẫu` : "Khám phá ngay"}</span>
-              <ArrowRight className="size-4 group-hover:translate-x-1.5 transition-transform" />
+              <span>{recentArticles.length > 0 ? `${articleData?.totalItems ?? 10}+ bài học` : "Khám phá ngay"}</span>
+              <ArrowRight className="size-4 group-hover:translate-x-1 transition-transform" />
             </div>
           </Link>
 
-          {/* Track 2: Email */}
+          {/* Track 2: Decks */}
           <Link
-            href="/emails"
-            className="group relative overflow-hidden rounded-3xl border border-border/80 bg-card p-6 transition-all duration-300 hover:border-sky-500/40 hover:shadow-lg hover:-translate-y-1 flex flex-col justify-between"
+            href="/decks"
+            className="group relative overflow-hidden rounded-3xl border border-border/80 bg-card p-6 transition-all duration-300 hover:border-amber-500/40 hover:shadow-lg hover:-translate-y-1 flex flex-col justify-between"
           >
             <div className="space-y-4">
-              <div className="size-12 rounded-2xl bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center group-hover:scale-110 transition-transform duration-200">
-                <Mail className="size-6" />
+              <div className="size-12 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center group-hover:scale-110 transition-transform duration-200">
+                <BookA className="size-6" />
               </div>
 
               <div>
-                <h3 className="text-lg font-black text-foreground group-hover:text-sky-600 transition-colors">
-                  Luyện viết Email
+                <h3 className="text-lg font-black text-foreground group-hover:text-amber-600 transition-colors">
+                  Học từ vựng (SRS)
                 </h3>
                 <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
-                  Rèn luyện phản hồi email công việc theo chuẩn TOEIC Writing Part 2 với văn phong lịch sự, chuyên nghiệp.
+                  Ghi nhớ từ vựng lâu dài theo thuật toán ngắt quãng SRS, flashcards thông minh và phát âm chuẩn bản xứ.
                 </p>
               </div>
             </div>
 
-            <div className="mt-6 pt-4 border-t border-border/50 flex items-center justify-between text-xs font-bold text-sky-600 dark:text-sky-400">
-              <span>{emailData?.totalItems ? `${emailData.totalItems}+ tình huống` : "Khám phá ngay"}</span>
+            <div className="mt-6 pt-4 border-t border-border/50 flex items-center justify-between text-xs font-bold text-amber-600 dark:text-amber-400">
+              <span>Luyện thẻ ghi nhớ</span>
               <ArrowRight className="size-4 group-hover:translate-x-1.5 transition-transform" />
             </div>
           </Link>
@@ -328,7 +299,7 @@ export default function DashboardPage() {
               Đề xuất luyện tập hôm nay
             </h2>
             <Link
-              href="/essays"
+              href="/articles"
               className="text-xs font-bold text-primary hover:underline flex items-center gap-1"
             >
               Xem tất cả
@@ -337,22 +308,22 @@ export default function DashboardPage() {
           </div>
 
           <div className="space-y-3">
-            {essaysLoading ? (
+            {articlesLoading ? (
               <div className="p-8 text-center text-xs text-muted-foreground">
                 Đang tải gợi ý đề bài...
               </div>
-            ) : recentEssays.length > 0 ? (
-              recentEssays.slice(0, 3).map((essay) => (
+            ) : recentArticles.length > 0 ? (
+              recentArticles.slice(0, 3).map((article) => (
                 <div
-                  key={essay.id}
+                  key={article.id}
                   className="p-4 rounded-2xl bg-card border border-border/70 hover:border-primary/40 hover:shadow-sm transition-all duration-200 flex items-center justify-between gap-4 group"
                 >
                   <div className="space-y-1 min-w-0 flex-1">
                     <div className="flex items-center gap-2">
                       <span className="text-[11px] font-bold text-primary px-2 py-0.5 rounded-full bg-primary/10">
-                        {essay.totalSentences} câu
+                        {article.totalSentences} câu
                       </span>
-                      {essay.userProgress?.isCompleted && (
+                      {article.userProgress?.isCompleted && (
                         <Badge
                           variant="secondary"
                           className="text-[10px] bg-emerald-500/10 text-emerald-600 flex items-center gap-1"
@@ -363,26 +334,26 @@ export default function DashboardPage() {
                       )}
                     </div>
                     <div className="font-bold text-sm sm:text-base text-foreground truncate group-hover:text-primary transition-colors">
-                      {essay.title}
+                      {article.titleEn}
                     </div>
-                    <div className="text-xs text-muted-foreground line-clamp-1">
-                      {essay.vietnamesePrompt || essay.englishPrompt}
+                    <div className="text-xs text-muted-foreground line-clamp-1 italic">
+                      {article.titleVi || article.summary || article.promptHtml}
                     </div>
                   </div>
 
                   <Button
-                    render={<Link href={`/essays/${essay.id}`} />}
+                    render={<Link href={`/articles/${article.slug || article.id}`} />}
                     size="sm"
                     variant="outline"
                     className="rounded-xl font-bold cursor-pointer shrink-0 hover:bg-primary hover:text-primary-foreground hover:border-primary transition-all text-xs h-9 px-3.5"
                   >
-                    Luyện viết
+                    Học ngay
                   </Button>
                 </div>
               ))
             ) : (
               <div className="p-8 text-center text-xs text-muted-foreground rounded-2xl border border-dashed">
-                Chưa có bài luận nào được tạo.
+                Chưa có bài học nào được tạo.
               </div>
             )}
           </div>

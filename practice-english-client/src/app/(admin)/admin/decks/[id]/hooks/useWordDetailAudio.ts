@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
-import { VocabularyDto } from "@/types/context-article";
+import { VocabularyDto } from "@/types/vocabulary";
 import { ttsService } from "@/services/tts-service";
 import { speakWord } from "@/lib/speech";
 import { toast } from "sonner";

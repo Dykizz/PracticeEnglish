@@ -471,5 +471,24 @@ public class SrsStudyService(AppDbContext context) : ISrsStudyService
         longestStreak = Math.Max(longestStreak, currentStreak);
         return (currentStreak, longestStreak);
     }
+
+    public async Task<IReadOnlyList<QuizDistractorItemDto>> GetDistractorPoolAsync(int limit = 40, CancellationToken ct = default)
+    {
+        var clampedLimit = Math.Clamp(limit, 10, 100);
+
+        return await context.Vocabularies
+            .AsNoTracking()
+            .Where(v => !string.IsNullOrEmpty(v.VietnameseMeaning) && !string.IsNullOrEmpty(v.Word))
+            .OrderBy(_ => EF.Functions.Random())
+            .Take(clampedLimit)
+            .Select(v => new QuizDistractorItemDto(
+                v.Id,
+                v.Word,
+                v.PartOfSpeech,
+                v.CefrLevel,
+                v.VietnameseMeaning
+            ))
+            .ToListAsync(ct);
+    }
 }
 

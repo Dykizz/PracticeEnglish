@@ -6,6 +6,7 @@ import {
   DeckDetailDto,
   DeckWordDto,
   StudyCardDto,
+  QuizDistractorItemDto,
   UserVocabProgressDto,
   StudyStreakDto,
   DeckParams,
@@ -134,6 +135,16 @@ export const deckService = {
       throw new Error(res.data.message || "Không thể tải hàng đợi từ vựng ôn tập.");
     }
     return res.data.data;
+  },
+
+  async getDistractorPool(limit: number = 40): Promise<QuizDistractorItemDto[]> {
+    const res = await apiClient.get<ApiResponse<QuizDistractorItemDto[]>>(
+      `${BASE_URL}/study/distractor-pool`,
+      {
+        params: { limit },
+      }
+    );
+    return res.data.data ?? [];
   },
 
   async recordStudyRating(payload: RecordStudyRatingDto): Promise<UserVocabProgressDto> {

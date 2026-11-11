@@ -11,5 +11,6 @@ public interface ISrsStudyService
     Task<UserVocabProgressDto> UpdateWordStateAsync(string userId, Guid vocabId, UpdateWordProgressStateDto request, CancellationToken ct = default);
     Task<StudyStreakDto> GetStreakStatsAsync(string userId, CancellationToken ct = default);
     Task<int> UpdateDailyGoalAsync(string userId, int dailyGoal, CancellationToken ct = default);
+    Task<IReadOnlyList<QuizDistractorItemDto>> GetDistractorPoolAsync(int limit = 40, CancellationToken ct = default);
 }
 

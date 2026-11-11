@@ -3,7 +3,9 @@ import {
   VocabularyDto,
   CreateVocabularyDto,
   UpdateVocabularyDto,
-} from "./context-article";
+  PartOfSpeech,
+  CefrLevel,
+} from "./vocabulary";
 
 export type { CreateVocabularyDto, UpdateVocabularyDto };
 
@@ -127,6 +129,14 @@ export interface StudyCardDto {
   progress: UserVocabProgressDto;
   isDue?: boolean;
   isAgainInSession?: boolean;
+}
+
+export interface QuizDistractorItemDto {
+  id: string;
+  word: string;
+  partOfSpeech: PartOfSpeech;
+  cefrLevel: CefrLevel;
+  vietnameseMeaning: string;
 }
 
 export interface StudyStreakDto {

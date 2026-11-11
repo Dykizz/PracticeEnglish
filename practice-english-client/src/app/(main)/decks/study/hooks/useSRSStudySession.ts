@@ -14,6 +14,7 @@ import {
   RecordStudyRatingDto,
   DeckDetailDto,
 } from "@/types/deck";
+import { VocabularyDto } from "@/types/vocabulary";
 import { speakWord, stopSpeech } from "@/lib/speech";
 import { deckKeys } from "../../hooks/useDecksDashboard";
 
@@ -74,6 +75,16 @@ export function useSRSStudySession(deckId?: string, studyFilter?: string) {
     staleTime: 60 * 1000,
   });
 
+  // Tải ngầm kho từ gây nhiễu cho Quiz & Luyện nghe ngay khi vào phiên học
+  const { data: distractorPool = [] } = useQuery({
+    queryKey: ["study-distractor-pool"],
+    queryFn: () => deckService.getDistractorPool(40),
+    enabled: Boolean(isClient && !isAuthLoading),
+    staleTime: 10 * 60 * 1000,
+    gcTime: 20 * 60 * 1000,
+    refetchOnWindowFocus: false,
+  });
+
   const [studyMode, setStudyMode] = useState<StudyMode>(StudyMode.Flashcard);
   const [extraCards, setExtraCards] = useState<StudyCardDto[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -93,7 +104,30 @@ export function useSRSStudySession(deckId?: string, studyFilter?: string) {
   }, []);
 
   const cards = useMemo(() => [...initialCards, ...extraCards], [initialCards, extraCards]);
-  const allVocabularies = useMemo(() => cards.map((c) => c.vocabulary), [cards]);
+
+  // Kết hợp từ vựng trong phiên học với kho distractor tải ngầm để tạo phương án trắc nghiệm chất lượng cao
+  const allVocabularies = useMemo<VocabularyDto[]>(() => {
+    const sessionVocabs = cards.map((c) => c.vocabulary);
+    const poolVocabs: VocabularyDto[] = distractorPool.map((d) => ({
+      id: d.id,
+      word: d.word,
+      partOfSpeech: d.partOfSpeech,
+      cefrLevel: d.cefrLevel,
+      vietnameseMeaning: d.vietnameseMeaning,
+      collocations: [],
+    }));
+
+    const uniqueMap = new Map<string, VocabularyDto>();
+    for (const v of sessionVocabs) {
+      uniqueMap.set(v.id, v);
+    }
+    for (const v of poolVocabs) {
+      if (!uniqueMap.has(v.id)) {
+        uniqueMap.set(v.id, v);
+      }
+    }
+    return Array.from(uniqueMap.values());
+  }, [cards, distractorPool]);
 
   const currentCard = useMemo(() => {
     if (currentIndex >= cards.length) return null;

@@ -146,6 +146,15 @@ public class DecksController(
     }
 
     [Authorize]
+    [HttpGet("study/distractor-pool")]
+    public async Task<ActionResult<ApiResponse<IReadOnlyList<QuizDistractorItemDto>>>> GetDistractorPool(
+        [FromQuery] int limit = 40, CancellationToken ct = default)
+    {
+        var pool = await srsService.GetDistractorPoolAsync(limit, ct);
+        return Ok(ApiResponse<IReadOnlyList<QuizDistractorItemDto>>.SuccessResult(pool));
+    }
+
+    [Authorize]
     [HttpPost("study/rate")]
     public async Task<ActionResult<ApiResponse<UserVocabProgressDto>>> RecordRating(
         [FromBody] RecordStudyRatingDto request, CancellationToken ct)

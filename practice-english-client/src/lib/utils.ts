@@ -108,3 +108,17 @@ export function formatTime(secs: number): string {
   return `${minutes}:${formattedSeconds}`;
 }
 
+/**
+ * Chuẩn hóa an toàn một giá trị về chuỗi đã trim (trả về "" nếu null, undefined hoặc không phải string).
+ */
+export function toTrimmedString(val: unknown): string {
+  return typeof val === "string" ? val.trim() : "";
+}
+
+/**
+ * Chuẩn hóa an toàn một giá trị về chuỗi hoặc null (trả về null nếu rỗng, null, undefined hoặc không phải string).
+ */
+export function toOptionalString(val: unknown): string | null {
+  return typeof val === "string" && val.trim() ? val.trim() : null;
+}
+

@@ -1,26 +1,27 @@
 import { useQuery } from "@tanstack/react-query";
 import { writingSubmissionService } from "@/services/writing-submission-service";
-import { WritingSubmissionParams, WritingType } from "@/types/practice";
+import { ArticleSubmissionParams } from "@/types/article";
 
-export function useWritingSubmissions(params?: WritingSubmissionParams) {
+export function useWritingSubmissions(
+  params?: ArticleSubmissionParams,
+  enabled = true
+) {
   return useQuery({
     queryKey: ["writing-submissions", params],
     queryFn: () => writingSubmissionService.getSubmissions(params),
-    staleTime: 1000 * 30, // 30 seconds
+    enabled,
+    staleTime: 1000 * 30, // 30 giây
   });
 }
 
-export function useWritingSubmissionDetail(
-  submissionId: string | null,
-  type: WritingType = "essay"
-) {
+export function useWritingSubmissionDetail(submissionId: string | null) {
   return useQuery({
-    queryKey: ["writing-submission-detail", submissionId, type],
+    queryKey: ["writing-submission-detail", submissionId],
     queryFn: () =>
       submissionId
-        ? writingSubmissionService.getSubmissionDetail(submissionId, type)
+        ? writingSubmissionService.getSubmissionDetail(submissionId)
         : null,
     enabled: Boolean(submissionId),
-    staleTime: 1000 * 60 * 5, // 5 minutes
+    staleTime: 1000 * 60 * 5, // 5 phút
   });
 }

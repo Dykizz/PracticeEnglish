@@ -11,6 +11,7 @@ import {
   isAudioJobRunning,
   isAudioJobCompleted,
   isAudioJobCancelled,
+  isAudioJobFailed,
 } from "@/types/audio-job";
 
 export const audioJobKeys = {
@@ -88,7 +89,7 @@ export function useAudioJob(
           toast.warning(`Đã dừng tiến trình sinh audio (đã hoàn thành ${job.completed}/${job.total} mục).`);
         }
         options.onCancelled?.(job);
-      } else if (currentStatus === "Failed" || currentStatus === 5) {
+      } else if (isAudioJobFailed(currentStatus)) {
         if (isAudioJobRunning(prevStatus)) {
           toast.error(`Tiến trình sinh audio gặp lỗi: ${job.errorMessage || "Không xác định"}`);
         }

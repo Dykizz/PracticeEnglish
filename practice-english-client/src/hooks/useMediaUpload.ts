@@ -5,13 +5,16 @@ import { toast } from "sonner";
 import { mediaService, UploadProgressPhase } from "@/services/media-service";
 import { MediaUploadResult } from "@/types/media";
 
-export type UploadStatus =
-  | "idle"
-  | "signing"
-  | "uploading"
-  | "processing"
-  | "success"
-  | "error";
+export enum MediaUploadStatus {
+  Idle = "idle",
+  Signing = "signing",
+  Uploading = "uploading",
+  Processing = "processing",
+  Success = "success",
+  Error = "error",
+}
+
+export type UploadStatus = MediaUploadStatus;
 
 export interface UseMediaUploadOptions {
   folder?: string;
@@ -22,7 +25,7 @@ export interface UseMediaUploadOptions {
 export function useMediaUpload(options?: UseMediaUploadOptions) {
   const [isUploading, setIsUploading] = useState(false);
   const [progress, setProgress] = useState(0);
-  const [status, setStatus] = useState<UploadStatus>("idle");
+  const [status, setStatus] = useState<MediaUploadStatus>(MediaUploadStatus.Idle);
   const [statusText, setStatusText] = useState("");
   const processingIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -73,7 +76,7 @@ export function useMediaUpload(options?: UseMediaUploadOptions) {
 
     clearProcessingTimer();
     setIsUploading(true);
-    setStatus("uploading");
+    setStatus(MediaUploadStatus.Uploading);
     setProgress(15);
     setStatusText("Đang tải lên (15%)...");
 
@@ -87,14 +90,14 @@ export function useMediaUpload(options?: UseMediaUploadOptions) {
             setProgress((prev) => Math.max(prev, mapped));
             setStatusText(`Đang tải lên (${mapped}%)...`);
           } else if (phase === "processing") {
-            setStatus("processing");
+            setStatus(MediaUploadStatus.Processing);
             setStatusText(`Đang xử lý ${itemLabel}...`);
           }
         }
       );
 
       clearProcessingTimer();
-      setStatus("success");
+      setStatus(MediaUploadStatus.Success);
       setProgress(100);
       setStatusText("Hoàn tất!");
 
@@ -103,7 +106,7 @@ export function useMediaUpload(options?: UseMediaUploadOptions) {
       return result;
     } catch (error) {
       clearProcessingTimer();
-      setStatus("error");
+      setStatus(MediaUploadStatus.Error);
       setProgress(0);
       const msg = error instanceof Error ? error.message : "Tải tệp lên thất bại.";
       toast.error(msg);
@@ -111,7 +114,7 @@ export function useMediaUpload(options?: UseMediaUploadOptions) {
     } finally {
       clearProcessingTimer();
       setIsUploading(false);
-      setStatus("idle");
+      setStatus(MediaUploadStatus.Idle);
       setProgress(0);
       setStatusText("");
     }

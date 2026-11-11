@@ -15,7 +15,7 @@ import {
 interface PracticeCompletionModalProps {
   title: string;
   totalSentences: number;
-  itemTypeLabel: string; // e.g. "bài luận", "bài email", "bộ đề"
+  itemTypeLabel: string; // VD: "bài luận", "bài email", "bộ đề"
   detailHref?: string;
   listHref: string;
   detailLabel?: string;

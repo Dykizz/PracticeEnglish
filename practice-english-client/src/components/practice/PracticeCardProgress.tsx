@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 interface PracticeCardProgressProps {
   completedCount: number;
   totalCount: number;
+  isCompleted?: boolean;
   lastPracticedAt?: string | null;
   className?: string;
 }
@@ -12,14 +13,17 @@ interface PracticeCardProgressProps {
 export function PracticeCardProgress({
   completedCount,
   totalCount,
+  isCompleted: isCompletedProp = false,
   lastPracticedAt,
   className,
 }: PracticeCardProgressProps) {
-  const percent =
-    totalCount > 0
-      ? Math.min(100, Math.max(0, Math.round((completedCount / totalCount) * 100)))
-      : 0;
-  const isCompleted = completedCount >= totalCount && totalCount > 0;
+  const isCompleted =
+    isCompletedProp || (completedCount >= totalCount && totalCount > 0);
+  const percent = isCompletedProp
+    ? 100
+    : totalCount > 0
+    ? Math.min(100, Math.max(0, Math.round((completedCount / totalCount) * 100)))
+    : 0;
 
   return (
     <div className={cn("space-y-1.5", className)}>
@@ -38,7 +42,7 @@ export function PracticeCardProgress({
         />
       </div>
 
-      {lastPracticedAt && completedCount > 0 && (
+      {lastPracticedAt && (completedCount > 0 || isCompleted) && (
         <div className="flex items-center justify-between text-xs text-muted-foreground pt-0.5">
           <span className="flex items-center gap-1.5">
             <Clock className="size-3 shrink-0 text-muted-foreground/70" />

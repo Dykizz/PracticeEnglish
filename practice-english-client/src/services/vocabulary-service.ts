@@ -6,7 +6,7 @@ import {
   VocabularyDto,
   VocabularyParams,
   VocabularySuggestionDto,
-} from "@/types/context-article";
+} from "@/types/vocabulary";
 
 const BASE_URL = "/vocabularies";
 

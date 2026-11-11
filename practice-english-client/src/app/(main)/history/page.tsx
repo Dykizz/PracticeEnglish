@@ -23,17 +23,17 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { cn, formatDate } from "@/lib/utils";
-import { WritingType } from "@/types/practice";
+import { ArticleType } from "@/types/article";
 import {
   useWritingSubmissions,
   useWritingSubmissionDetail,
 } from "@/hooks/useWritingSubmissions";
-import { FullWritingResultCard } from "@/components/practice/FullWritingResultCard";
+import { FullWritingResultCard } from "@/components/practice/full-writing/FullWritingResultCard";
 import { PaginationControl } from "@/components/common/PaginationControl";
 
 export default function HistoryPage() {
   const router = useRouter();
-  const [selectedType, setSelectedType] = useState<WritingType>("essay");
+  const [selectedType, setSelectedType] = useState<ArticleType>(ArticleType.Essay);
   const [pageNumber, setPageNumber] = useState(1);
   const [selectedSubmissionId, setSelectedSubmissionId] = useState<string | null>(
     null
@@ -46,9 +46,9 @@ export default function HistoryPage() {
   });
 
   const { data: detailData, isLoading: isLoadingDetail } =
-    useWritingSubmissionDetail(selectedSubmissionId, selectedType);
+    useWritingSubmissionDetail(selectedSubmissionId);
 
-  const handleTypeChange = (type: WritingType) => {
+  const handleTypeChange = (type: ArticleType) => {
     setSelectedType(type);
     setPageNumber(1);
     setSelectedSubmissionId(null);
@@ -59,7 +59,6 @@ export default function HistoryPage() {
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto pb-16">
-      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/70 pb-5">
         <div className="space-y-1">
           <div className="flex items-center gap-2.5">
@@ -79,32 +78,32 @@ export default function HistoryPage() {
       {/* Bộ lọc phân loại: Bài luận / Email */}
       <div className="flex items-center gap-2 border-b border-border/70 pb-4">
         <button
-          onClick={() => handleTypeChange("essay")}
+          onClick={() => handleTypeChange(ArticleType.Essay)}
           className={cn(
             "flex items-center gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-all cursor-pointer",
-            selectedType === "essay"
+            selectedType === ArticleType.Essay
               ? "bg-primary text-primary-foreground font-semibold shadow-xs"
               : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
           )}
         >
           <PenLine className="size-3.5" />
           <span>Bài luận</span>
-          {selectedType === "essay" && pagedData?.totalItems !== undefined && (
+          {selectedType === ArticleType.Essay && pagedData?.totalItems !== undefined && (
             <span className="text-xs opacity-90">({pagedData.totalItems})</span>
           )}
         </button>
         <button
-          onClick={() => handleTypeChange("email")}
+          onClick={() => handleTypeChange(ArticleType.Email)}
           className={cn(
             "flex items-center gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-all cursor-pointer",
-            selectedType === "email"
+            selectedType === ArticleType.Email
               ? "bg-primary text-primary-foreground font-semibold shadow-xs"
               : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
           )}
         >
           <Mail className="size-3.5" />
           <span>Email</span>
-          {selectedType === "email" && pagedData?.totalItems !== undefined && (
+          {selectedType === ArticleType.Email && pagedData?.totalItems !== undefined && (
             <span className="text-xs opacity-90">({pagedData.totalItems})</span>
           )}
         </button>
@@ -130,10 +129,10 @@ export default function HistoryPage() {
             </p>
           </div>
           <div className="flex items-center justify-center gap-3 pt-2">
-            <Button render={<Link href="/essays" />} size="sm" className="rounded-xl">
+            <Button render={<Link href="/articles?type=Essay" />} size="sm" className="rounded-xl">
               Luyện viết Essay
             </Button>
-            <Button render={<Link href="/emails" />} variant="outline" size="sm" className="rounded-xl">
+            <Button render={<Link href="/articles?type=Email" />} variant="outline" size="sm" className="rounded-xl">
               Luyện viết Email
             </Button>
           </div>
@@ -144,7 +143,7 @@ export default function HistoryPage() {
             {items.map((sub) => {
               const isHigh = sub.score >= 80;
               const isAcceptable = sub.isAcceptable || sub.score >= 60;
-              const isEssay = sub.type === "essay";
+              const isEssay = sub.articleType === ArticleType.Essay;
 
               return (
                 <Card
@@ -175,7 +174,7 @@ export default function HistoryPage() {
                       </div>
 
                       <h2 className="font-bold text-base text-foreground group-hover:text-primary transition-colors line-clamp-1">
-                        {sub.targetTitle}
+                        {sub.articleTitle}
                       </h2>
 
                       <p className="text-xs text-muted-foreground">
@@ -255,7 +254,7 @@ export default function HistoryPage() {
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <Badge variant="outline" className="text-[10px] font-semibold">
-                  {detailData?.type === "essay" ? "Bài luận" : "Email"}
+                  {detailData?.articleType === ArticleType.Essay ? "Bài luận" : "Email"}
                 </Badge>
                 {detailData?.topicName && (
                   <span className="text-xs text-muted-foreground">
@@ -264,7 +263,7 @@ export default function HistoryPage() {
                 )}
               </div>
               <DialogTitle className="font-bold text-base sm:text-lg text-foreground line-clamp-1">
-                {detailData?.targetTitle || "Chi tiết bài nộp"}
+                {detailData?.articleTitle || "Chi tiết bài nộp"}
               </DialogTitle>
               {detailData ? (
                 <DialogDescription className="text-xs text-muted-foreground flex items-center gap-3 pt-0.5">
@@ -305,11 +304,7 @@ export default function HistoryPage() {
                 retryLabel="Luyện tập lại bài này"
                 retryIcon={<ArrowUpRight className="size-3.5" />}
                 onRetry={() => {
-                  const targetUrl =
-                    detailData.type === "essay"
-                      ? `/essays/${detailData.targetId}/practice`
-                      : `/emails/${detailData.targetId}/practice`;
-                  router.push(targetUrl);
+                  router.push(`/articles/${detailData.articleId}?tab=practice`);
                 }}
               />
             )}

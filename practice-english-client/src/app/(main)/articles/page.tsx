@@ -1,0 +1,289 @@
+"use client";
+
+import { Suspense, useState, useMemo } from "react";
+import { useSearchParams } from "next/navigation";
+import {
+  Layers,
+  RotateCcw,
+  Loader2,
+  BookMarked,
+  BookOpen,
+  PenLine,
+  Mail,
+} from "lucide-react";
+import { useArticles, useArticleStats } from "@/hooks/useArticles";
+import { useTopics } from "@/hooks/useTopics";
+import { useDebounce } from "@/hooks/use-debounce";
+import { ArticleLevel, ARTICLE_LEVEL_LABELS, ArticleType } from "@/types/article";
+import { ArticleCard } from "@/components/articles/article-list/ArticleCard";
+import { SearchInput } from "@/components/common/SearchInput";
+import { PaginationControl } from "@/components/common/PaginationControl";
+import { EmptyState } from "@/components/common/EmptyState";
+import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { VocabularyPageHeader } from "@/components/articles/article-list/VocabularyPageHeader";
+import { cn } from "@/lib/utils";
+
+const PAGE_SIZE = 6;
+
+const LEVEL_FILTER_ITEMS: Record<string, string> = {
+  all: "Tất cả cấp độ",
+  [ArticleLevel.Beginner]: ARTICLE_LEVEL_LABELS[ArticleLevel.Beginner],
+  [ArticleLevel.Intermediate]: ARTICLE_LEVEL_LABELS[ArticleLevel.Intermediate],
+  [ArticleLevel.Advanced]: ARTICLE_LEVEL_LABELS[ArticleLevel.Advanced],
+};
+
+const TYPE_FILTER_TABS: {
+  value: ArticleType | "all";
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+}[] = [
+  { value: "all", label: "Tất cả bài học", icon: BookMarked },
+  { value: ArticleType.Reading, label: "Bài đọc ngữ cảnh", icon: BookOpen },
+  { value: ArticleType.Essay, label: "Luyện viết Essay", icon: PenLine },
+  { value: ArticleType.Email, label: "Email công sở", icon: Mail },
+];
+
+function ArticlesListContent() {
+  const searchParams = useSearchParams();
+  const typeParam = searchParams.get("type");
+
+  const [userSelectedType, setUserSelectedType] = useState<ArticleType | "all" | null>(null);
+
+  const selectedType: ArticleType | "all" =
+    userSelectedType ??
+    (typeParam === ArticleType.Reading
+      ? ArticleType.Reading
+      : typeParam === ArticleType.Essay
+      ? ArticleType.Essay
+      : typeParam === ArticleType.Email
+      ? ArticleType.Email
+      : "all");
+
+  const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search, 300);
+  const [selectedTopicId, setSelectedTopicId] = useState("all");
+  const [selectedLevel, setSelectedLevel] = useState<ArticleLevel | "all">("all");
+  const [pageNumber, setPageNumber] = useState(1);
+
+  const { data: topics = [] } = useTopics();
+  const { data: stats } = useArticleStats();
+
+  const topicFilterItems: Record<string, string> = useMemo(() => {
+    const map: Record<string, string> = { all: "Tất cả chủ đề" };
+    topics.forEach((t) => {
+      map[t.id] = t.name;
+    });
+    return map;
+  }, [topics]);
+
+  const { data, isPending: isLoading } = useArticles({
+    isPublished: true,
+    topicId: selectedTopicId !== "all" ? selectedTopicId : undefined,
+    level: selectedLevel !== "all" ? selectedLevel : undefined,
+    type: selectedType !== "all" ? selectedType : undefined,
+    searchTerm: debouncedSearch.trim() || undefined,
+    pageNumber,
+    pageSize: PAGE_SIZE,
+  });
+
+  const articles = useMemo(() => data?.items ?? [], [data?.items]);
+  const totalItems = data?.totalItems ?? 0;
+  const totalPages = data?.totalPages ?? 1;
+
+  const totalPublishedCount = useMemo(() => {
+    return (
+      stats?.totalPublishedArticles ??
+      topics.reduce((acc, t) => acc + (t.totalArticles ?? 0), 0)
+    );
+  }, [stats?.totalPublishedArticles, topics]);
+
+  const handleResetFilters = () => {
+    setSearch("");
+    setUserSelectedType("all");
+    setSelectedTopicId("all");
+    setSelectedLevel("all");
+    setPageNumber(1);
+  };
+
+  const isFiltered =
+    Boolean(search) ||
+    selectedTopicId !== "all" ||
+    selectedLevel !== "all" ||
+    selectedType !== "all";
+
+  return (
+    <div className="max-w-6xl mx-auto space-y-6 pb-16">
+      <VocabularyPageHeader
+        totalArticles={totalPublishedCount}
+        totalVocab={stats?.totalVocabularies ?? 0}
+        avgReadTime={stats?.averageReadTimeMinutes ?? 0}
+      />
+
+      {/* 1. Bộ lọc Phân loại thể loại bài học (Segmented Control phong cách hiện đại) */}
+      <div className="flex items-center gap-1.5 p-1.5 bg-muted/60 dark:bg-muted/30 rounded-2xl border border-border/70 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden w-fit max-w-full shadow-2xs">
+        {TYPE_FILTER_TABS.map((tab) => {
+          const Icon = tab.icon;
+          const isActive = selectedType === tab.value;
+          return (
+            <button
+              key={tab.value}
+              type="button"
+              onClick={() => {
+                setUserSelectedType(tab.value);
+                setPageNumber(1);
+              }}
+              className={cn(
+                "flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0",
+                isActive
+                  ? "bg-card text-foreground font-bold shadow-xs border border-border/60"
+                  : "text-muted-foreground hover:text-foreground hover:bg-background/40"
+              )}
+            >
+              <Icon className={cn("size-4", isActive ? "text-primary" : "text-muted-foreground")} />
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* 2. Thanh công cụ tìm kiếm và lọc gọn trên 1 dòng */}
+      <div className="flex flex-col md:flex-row gap-2.5 items-stretch md:items-center justify-between">
+        <SearchInput
+          value={search}
+          onChange={(val) => {
+            setSearch(val);
+            setPageNumber(1);
+          }}
+          placeholder="Tìm kiếm theo tiêu đề bài học, từ khóa..."
+          containerClassName="flex-1 w-full"
+        />
+
+        <div className="flex items-center gap-2 shrink-0 flex-wrap sm:flex-nowrap">
+          <Select<string>
+            items={topicFilterItems}
+            value={selectedTopicId}
+            onValueChange={(val) => {
+              if (val) {
+                setSelectedTopicId(val);
+                setPageNumber(1);
+              }
+            }}
+          >
+            <SelectTrigger className="w-full sm:w-[190px] h-11 rounded-xl text-xs sm:text-sm bg-background border-border/80">
+              <SelectValue placeholder="Chủ đề">
+                {topicFilterItems[selectedTopicId] || "Chủ đề"}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {Object.entries(topicFilterItems).map(([val, label]) => (
+                <SelectItem key={val} value={val}>
+                  {label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          <Select<string>
+            items={LEVEL_FILTER_ITEMS}
+            value={selectedLevel}
+            onValueChange={(val) => {
+              if (val) {
+                setSelectedLevel(val as ArticleLevel | "all");
+                setPageNumber(1);
+              }
+            }}
+          >
+            <SelectTrigger className="w-full sm:w-[160px] h-11 rounded-xl text-xs sm:text-sm bg-background border-border/80">
+              <SelectValue placeholder="Cấp độ">
+                {LEVEL_FILTER_ITEMS[selectedLevel] || "Cấp độ"}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {Object.entries(LEVEL_FILTER_ITEMS).map(([val, label]) => (
+                <SelectItem key={val} value={val}>
+                  {label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          {isFiltered && (
+            <Button
+              variant="outline"
+              size="default"
+              onClick={handleResetFilters}
+              className="h-11 px-3.5 rounded-xl text-xs sm:text-sm font-semibold gap-1.5 cursor-pointer text-muted-foreground hover:text-foreground shrink-0"
+              title="Đặt lại bộ lọc tìm kiếm"
+            >
+              <RotateCcw className="size-3.5" />
+              <span className="hidden sm:inline">Đặt lại</span>
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {/* 3. Nội dung danh sách bài học */}
+      {isLoading ? (
+        <div className="flex flex-col items-center justify-center min-h-[300px] gap-3">
+          <Loader2 className="size-8 animate-spin text-primary" />
+          <p className="text-sm text-muted-foreground">Đang tải danh sách bài học...</p>
+        </div>
+      ) : articles.length > 0 ? (
+        <div className="space-y-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {articles.map((article) => (
+              <ArticleCard key={article.id} article={article} />
+            ))}
+          </div>
+
+          <PaginationControl
+            pageNumber={pageNumber}
+            totalPages={totalPages}
+            totalItems={totalItems}
+            itemName="bài học"
+            onPageChange={(page) => setPageNumber(page)}
+          />
+        </div>
+      ) : (
+        <EmptyState
+          icon={Layers}
+          title="Không tìm thấy bài học phù hợp"
+          description="Không có bài học nào khớp với thể loại, từ khóa tìm kiếm hoặc bộ lọc hiện tại. Thử thay đổi từ khóa hoặc đặt lại bộ lọc."
+          action={
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleResetFilters}
+              className="gap-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer"
+            >
+              <RotateCcw className="size-3.5" />
+              <span>Xem tất cả bài học</span>
+            </Button>
+          }
+        />
+      )}
+    </div>
+  );
+}
+
+export default function ArticlesListPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex flex-col items-center justify-center min-h-[300px] gap-3">
+          <Loader2 className="size-8 animate-spin text-primary" />
+          <p className="text-sm text-muted-foreground">Đang tải danh sách bài học...</p>
+        </div>
+      }
+    >
+      <ArticlesListContent />
+    </Suspense>
+  );
+}

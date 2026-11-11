@@ -34,10 +34,10 @@ public class VocabulariesController(IVocabularyService vocabularyService) : Base
     }
 
     [HttpGet("by-word/{word}")]
-    public async Task<ActionResult<ApiResponse<VocabularyDto>>> GetByWord(string word, CancellationToken ct)
+    public async Task<ActionResult<ApiResponse<VocabularyDto?>>> GetByWord(string word, CancellationToken ct)
     {
         var vocab = await vocabularyService.GetByWordAsync(word, ct);
-        return Ok(ApiResponse<VocabularyDto>.SuccessResult(vocab));
+        return Ok(ApiResponse<VocabularyDto?>.SuccessResult(vocab));
     }
 
     [Authorize(Roles = AppRoles.Admin)]

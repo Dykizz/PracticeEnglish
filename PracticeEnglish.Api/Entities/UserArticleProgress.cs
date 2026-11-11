@@ -1,0 +1,16 @@
+namespace PracticeEnglish.Api.Entities;
+
+public class UserArticleProgress
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public string UserId { get; set; } = string.Empty;
+    public Guid ArticleId { get; set; }
+
+    public bool IsCompleted { get; set; }
+    public int LastCompletedSentenceIndex { get; set; }
+    public DateTime LastPracticedAt { get; set; } = DateTime.UtcNow;
+
+    public AppUser? User { get; set; }
+    public Article? Article { get; set; }
+}
+

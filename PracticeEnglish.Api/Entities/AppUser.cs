@@ -13,11 +13,9 @@ public class AppUser : IdentityUser
     public DateTime? RefreshTokenExpiryTime { get; set; }
     public int DailyGoal { get; set; } = 20;
 
-    public ICollection<UserEssayProgress> EssayProgresses { get; set; } = [];
+    public ICollection<UserArticleProgress> ArticleProgresses { get; set; } = [];
     public ICollection<UserPictureSetProgress> PictureSetProgresses { get; set; } = [];
-    public ICollection<UserEmailPracticeProgress> EmailPracticeProgresses { get; set; } = [];
-    public ICollection<EssaySubmission> EssaySubmissions { get; set; } = [];
-    public ICollection<EmailPracticeSubmission> EmailPracticeSubmissions { get; set; } = [];
+    public ICollection<ArticleSubmission> ArticleSubmissions { get; set; } = [];
     public ICollection<PicturePracticeSubmission> PicturePracticeSubmissions { get; set; } = [];
 
     public ICollection<Deck> CreatedDecks { get; set; } = [];

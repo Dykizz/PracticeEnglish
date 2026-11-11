@@ -21,12 +21,6 @@ public class Vocabulary
     public string? Mnemonic { get; set; }
     public string? ExampleAudioUrl { get; set; }
 
-    public string? AudioUrl
-    {
-        get => ExampleAudioUrl;
-        set => ExampleAudioUrl = value;
-    }
-
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public ICollection<DeckVocabulary> DeckVocabularies { get; set; } = [];

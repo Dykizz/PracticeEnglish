@@ -22,10 +22,9 @@ public class TopicService(AppDbContext context) : ITopicService
                 Name = t.Name,
                 Slug = t.Slug,
                 Description = t.Description,
-                TotalEssays = t.Essays.Count,
+                TotalArticles = t.Articles.Count(a => a.DeletedAt == null && a.IsPublished),
                 TotalPicturePracticeSets = t.PicturePracticeSets.Count,
-                TotalSpeakingPractices = t.SpeakingPractices.Count(s => s.DeletedAt == null),
-                TotalContextArticles = t.ContextArticles.Count(a => a.DeletedAt == null && a.IsPublished)
+                TotalSpeakingPractices = t.SpeakingPractices.Count(s => s.DeletedAt == null)
             })
             .ToListAsync();
     }
@@ -41,10 +40,9 @@ public class TopicService(AppDbContext context) : ITopicService
                 Name = t.Name,
                 Slug = t.Slug,
                 Description = t.Description,
-                TotalEssays = t.Essays.Count,
+                TotalArticles = t.Articles.Count(a => a.DeletedAt == null && a.IsPublished),
                 TotalPicturePracticeSets = t.PicturePracticeSets.Count,
-                TotalSpeakingPractices = t.SpeakingPractices.Count(s => s.DeletedAt == null),
-                TotalContextArticles = t.ContextArticles.Count(a => a.DeletedAt == null && a.IsPublished)
+                TotalSpeakingPractices = t.SpeakingPractices.Count(s => s.DeletedAt == null)
             })
             .FirstOrDefaultAsync();
 
@@ -131,7 +129,7 @@ public class TopicService(AppDbContext context) : ITopicService
         var topic = await context.Topics.FindAsync(id)
             ?? throw new NotFoundException($"Không tìm thấy chủ đề với ID '{id}'.");
 
-        var hasContent = await context.Essays.AnyAsync(e => e.TopicId == id)
+        var hasContent = await context.Articles.AnyAsync(a => a.TopicId == id)
             || await context.PicturePracticeSets.AnyAsync(p => p.TopicId == id);
 
         if (hasContent)

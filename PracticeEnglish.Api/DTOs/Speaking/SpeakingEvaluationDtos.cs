@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
-using PracticeEnglish.Api.DTOs.Sentences;
+using PracticeEnglish.Api.DTOs.Common;
 
 namespace PracticeEnglish.Api.DTOs.Speaking;
 

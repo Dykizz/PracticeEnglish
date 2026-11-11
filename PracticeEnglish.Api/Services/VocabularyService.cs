@@ -62,18 +62,6 @@ public class VocabularyService(
             .ToListAsync(ct);
     }
 
-    public async Task<IReadOnlyList<VocabularyDto>> GetByIdsAsync(IEnumerable<Guid> ids, CancellationToken ct = default)
-    {
-        var idList = ids.Distinct().ToList();
-        if (idList.Count == 0) return [];
-
-        return await context.Vocabularies
-            .AsNoTracking()
-            .Where(v => idList.Contains(v.Id))
-            .Select(v => v.ToDto())
-            .ToListAsync(ct);
-    }
-
     public async Task<VocabularyDto> GetByIdAsync(Guid id, CancellationToken ct = default)
     {
         var vocab = await context.Vocabularies
@@ -84,15 +72,65 @@ public class VocabularyService(
         return vocab.ToDto();
     }
 
-    public async Task<VocabularyDto> GetByWordAsync(string word, CancellationToken ct = default)
+    public async Task<VocabularyDto?> GetByWordAsync(string word, CancellationToken ct = default)
     {
+        if (string.IsNullOrWhiteSpace(word))
+            return null;
+
         var normalized = word.Trim().ToLower();
+
+        // 1. Thử tìm chính xác từ vựng
         var vocab = await context.Vocabularies
             .AsNoTracking()
-            .FirstOrDefaultAsync(v => v.Word.ToLower() == normalized, ct)
-            ?? throw new NotFoundException($"Không tìm thấy từ vựng '{word}'.");
+            .FirstOrDefaultAsync(v => v.Word.ToLower() == normalized, ct);
 
-        return vocab.ToDto();
+        if (vocab != null)
+            return vocab.ToDto();
+
+        // 2. Thử tìm theo các biến thể hình thái từ phổ biến (số nhiều: cups -> cup, thì quá khứ: -ed, tiếp diễn: -ing)
+        var candidates = GetWordFormCandidates(normalized);
+        foreach (var candidate in candidates)
+        {
+            vocab = await context.Vocabularies
+                .AsNoTracking()
+                .FirstOrDefaultAsync(v => v.Word.ToLower() == candidate, ct);
+
+            if (vocab != null)
+                return vocab.ToDto();
+        }
+
+        return null;
+    }
+
+    private static List<string> GetWordFormCandidates(string word)
+    {
+        var candidates = new List<string>();
+
+        // Plural: cups -> cup, boxes -> box, ladies -> lady
+        if (word.EndsWith("ies") && word.Length > 4)
+            candidates.Add(word[..^3] + "y");
+        else if (word.EndsWith("es") && word.Length > 3)
+            candidates.Add(word[..^2]);
+        else if (word.EndsWith("s") && word.Length > 2)
+            candidates.Add(word[..^1]);
+
+        // Past tense: played -> play, stopped -> stop, studied -> study
+        if (word.EndsWith("ied") && word.Length > 4)
+            candidates.Add(word[..^3] + "y");
+        else if (word.EndsWith("ed") && word.Length > 3)
+        {
+            candidates.Add(word[..^2]);
+            candidates.Add(word[..^1]); // e.g. liked -> like
+        }
+
+        // Continuous: playing -> play, making -> make
+        if (word.EndsWith("ing") && word.Length > 4)
+        {
+            candidates.Add(word[..^3]);
+            candidates.Add(word[..^3] + "e");
+        }
+
+        return candidates;
     }
 
     public async Task<VocabularyDto> CreateAsync(CreateVocabularyDto request, CancellationToken ct = default)

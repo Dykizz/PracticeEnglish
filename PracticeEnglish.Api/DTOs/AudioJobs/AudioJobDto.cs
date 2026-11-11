@@ -6,7 +6,7 @@ namespace PracticeEnglish.Api.DTOs.AudioJobs;
 public enum AudioJobTargetType
 {
     Deck,
-    ContextArticle,
+    Article,
     SpeakingPractice,
     Vocabulary
 }

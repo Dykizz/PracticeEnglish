@@ -12,21 +12,15 @@ public class AppDbContext : IdentityDbContext<AppUser>
     }
 
     public DbSet<Topic> Topics => Set<Topic>();
-    public DbSet<Essay> Essays => Set<Essay>();
-    public DbSet<EssaySentence> EssaySentences => Set<EssaySentence>();
-    public DbSet<UserEssayProgress> UserEssayProgresses => Set<UserEssayProgress>();
+    public DbSet<Article> Articles => Set<Article>();
+    public DbSet<ArticleSentence> ArticleSentences => Set<ArticleSentence>();
+    public DbSet<UserArticleProgress> UserArticleProgresses => Set<UserArticleProgress>();
+    public DbSet<ArticleSubmission> ArticleSubmissions => Set<ArticleSubmission>();
     public DbSet<PicturePracticeSet> PicturePracticeSets => Set<PicturePracticeSet>();
     public DbSet<PictureSentence> PictureSentences => Set<PictureSentence>();
     public DbSet<UserPictureSetProgress> UserPictureSetProgresses => Set<UserPictureSetProgress>();
-    public DbSet<EmailPractice> EmailPractices => Set<EmailPractice>();
-    public DbSet<EmailPracticeSentence> EmailPracticeSentences => Set<EmailPracticeSentence>();
-    public DbSet<UserEmailPracticeProgress> UserEmailPracticeProgresses => Set<UserEmailPracticeProgress>();
-    public DbSet<EssaySubmission> EssaySubmissions => Set<EssaySubmission>();
-    public DbSet<EmailPracticeSubmission> EmailPracticeSubmissions => Set<EmailPracticeSubmission>();
     public DbSet<PicturePracticeSubmission> PicturePracticeSubmissions => Set<PicturePracticeSubmission>();
     public DbSet<SpeakingPractice> SpeakingPractices => Set<SpeakingPractice>();
-    public DbSet<ContextArticle> ContextArticles => Set<ContextArticle>();
-    public DbSet<ContextSentence> ContextSentences => Set<ContextSentence>();
     public DbSet<Vocabulary> Vocabularies => Set<Vocabulary>();
     public DbSet<Deck> Decks => Set<Deck>();
     public DbSet<DeckVocabulary> DeckVocabularies => Set<DeckVocabulary>();
@@ -44,44 +38,96 @@ public class AppDbContext : IdentityDbContext<AppUser>
             entity.Property(t => t.Slug).HasMaxLength(150).IsRequired();
         });
 
-        builder.Entity<Essay>(entity =>
+        builder.Entity<Article>(entity =>
         {
-            entity.HasQueryFilter(e => e.DeletedAt == null);
-            entity.HasIndex(e => e.DeletedAt);
-            entity.Property(e => e.Title).HasMaxLength(255).IsRequired();
-            entity.HasOne(e => e.Topic)
-                  .WithMany(t => t.Essays)
-                  .HasForeignKey(e => e.TopicId)
+            entity.HasQueryFilter(a => a.DeletedAt == null);
+            entity.HasIndex(a => a.DeletedAt);
+            entity.HasIndex(a => a.Slug).IsUnique();
+            entity.HasIndex(a => new { a.TopicId, a.Type, a.Level });
+
+            entity.Property(a => a.Slug).HasMaxLength(255).IsRequired();
+            entity.Property(a => a.TitleEn).HasMaxLength(255).IsRequired();
+            entity.Property(a => a.TitleVi).HasMaxLength(255);
+            entity.Property(a => a.Summary).HasMaxLength(1000);
+            entity.Property(a => a.AudioUrl).HasMaxLength(500);
+            entity.Property(a => a.Type)
+                  .HasConversion<string>()
+                  .HasMaxLength(20)
+                  .IsRequired();
+            entity.Property(a => a.Level)
+                  .HasConversion<string>()
+                  .HasMaxLength(20)
+                  .IsRequired();
+
+            entity.HasOne(a => a.Topic)
+                  .WithMany(t => t.Articles)
+                  .HasForeignKey(a => a.TopicId)
                   .OnDelete(DeleteBehavior.Cascade);
         });
 
-        builder.Entity<EssaySentence>(entity =>
+        builder.Entity<ArticleSentence>(entity =>
         {
-            entity.HasQueryFilter(s => s.Essay!.DeletedAt == null);
-            entity.HasIndex(s => new { s.EssayId, s.OrderIndex });
-            entity.HasOne(s => s.Essay)
-                  .WithMany(e => e.Sentences)
-                  .HasForeignKey(s => s.EssayId)
+            entity.HasQueryFilter(s => s.Article!.DeletedAt == null);
+            entity.HasIndex(s => new { s.ArticleId, s.ParagraphIndex, s.OrderIndex });
+
+            entity.Property(s => s.EnglishText).IsRequired();
+            entity.Property(s => s.VietnameseText).IsRequired();
+            entity.Property(s => s.AudioUrl).HasMaxLength(500);
+
+            entity.HasOne(s => s.Article)
+                  .WithMany(a => a.Sentences)
+                  .HasForeignKey(s => s.ArticleId)
                   .OnDelete(DeleteBehavior.Cascade);
 
-            entity.OwnsMany(s => s.VocabularyHints, b => b.ToJson());
             entity.OwnsMany(s => s.GrammarHints, b => b.ToJson());
+
+            entity.OwnsMany(s => s.Vocabularies, b =>
+            {
+                b.ToJson();
+                b.Property(v => v.PartOfSpeech).HasConversion<string>();
+                b.Property(v => v.CefrLevel).HasConversion<string>();
+            });
         });
 
-        builder.Entity<UserEssayProgress>(entity =>
+        builder.Entity<UserArticleProgress>(entity =>
         {
-            entity.HasIndex(p => new { p.UserId, p.EssayId }).IsUnique();
+            entity.HasIndex(p => new { p.UserId, p.ArticleId }).IsUnique();
             entity.HasOne(p => p.User)
-                  .WithMany(u => u.EssayProgresses)
+                  .WithMany(u => u.ArticleProgresses)
                   .HasForeignKey(p => p.UserId)
                   .OnDelete(DeleteBehavior.Cascade);
 
-            entity.HasOne(p => p.Essay)
-                  .WithMany(e => e.UserProgresses)
-                  .HasForeignKey(p => p.EssayId)
+            entity.HasOne(p => p.Article)
+                  .WithMany(a => a.UserProgresses)
+                  .HasForeignKey(p => p.ArticleId)
                   .OnDelete(DeleteBehavior.Cascade);
 
-            entity.Navigation(p => p.Essay).IsRequired(false);
+            entity.Navigation(p => p.Article).IsRequired(false);
+        });
+
+        builder.Entity<ArticleSubmission>(entity =>
+        {
+            entity.HasIndex(s => new { s.UserId, s.ArticleId });
+            entity.HasIndex(s => new { s.UserId, s.CreatedAt });
+
+            entity.OwnsOne(s => s.Feedback, b =>
+            {
+                b.ToJson();
+                b.OwnsOne(f => f.CriteriaScores);
+                b.OwnsMany(f => f.Issues);
+            });
+
+            entity.HasOne(s => s.User)
+                  .WithMany(u => u.ArticleSubmissions)
+                  .HasForeignKey(s => s.UserId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(s => s.Article)
+                  .WithMany(a => a.Submissions)
+                  .HasForeignKey(s => s.ArticleId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.Navigation(s => s.Article).IsRequired(false);
         });
 
         builder.Entity<PicturePracticeSet>(entity =>
@@ -148,90 +194,6 @@ public class AppDbContext : IdentityDbContext<AppUser>
             entity.Navigation(s => s.PracticeSet).IsRequired(false);
         });
 
-        builder.Entity<EmailPractice>(entity =>
-        {
-            entity.HasQueryFilter(e => e.DeletedAt == null);
-            entity.HasIndex(e => e.DeletedAt);
-            entity.Property(e => e.Title).HasMaxLength(255).IsRequired();
-        });
-
-        builder.Entity<EmailPracticeSentence>(entity =>
-        {
-            entity.HasQueryFilter(s => s.EmailPractice!.DeletedAt == null);
-            entity.HasIndex(s => new { s.EmailPracticeId, s.OrderIndex }).IsUnique();
-            entity.HasOne(s => s.EmailPractice)
-                  .WithMany(e => e.Sentences)
-                  .HasForeignKey(s => s.EmailPracticeId)
-                  .OnDelete(DeleteBehavior.Cascade);
-
-            entity.OwnsMany(s => s.VocabularyHints, b => b.ToJson());
-            entity.OwnsMany(s => s.GrammarHints, b => b.ToJson());
-        });
-
-        builder.Entity<UserEmailPracticeProgress>(entity =>
-        {
-            entity.HasIndex(p => new { p.UserId, p.EmailPracticeId }).IsUnique();
-            entity.HasOne(p => p.User)
-                  .WithMany(u => u.EmailPracticeProgresses)
-                  .HasForeignKey(p => p.UserId)
-                  .OnDelete(DeleteBehavior.Cascade);
-
-            entity.HasOne(p => p.EmailPractice)
-                  .WithMany(e => e.UserProgresses)
-                  .HasForeignKey(p => p.EmailPracticeId)
-                  .OnDelete(DeleteBehavior.Cascade);
-
-            entity.Navigation(p => p.EmailPractice).IsRequired(false);
-        });
-
-        builder.Entity<EssaySubmission>(entity =>
-        {
-            entity.HasIndex(s => new { s.UserId, s.EssayId });
-            entity.HasIndex(s => new { s.UserId, s.CreatedAt });
-
-            entity.OwnsOne(s => s.Feedback, b =>
-            {
-                b.ToJson();
-                b.OwnsMany(f => f.Issues);
-            });
-
-            entity.HasOne(s => s.User)
-                  .WithMany(u => u.EssaySubmissions)
-                  .HasForeignKey(s => s.UserId)
-                  .OnDelete(DeleteBehavior.Cascade);
-
-            entity.HasOne(s => s.Essay)
-                  .WithMany(e => e.Submissions)
-                  .HasForeignKey(s => s.EssayId)
-                  .OnDelete(DeleteBehavior.Cascade);
-
-            entity.Navigation(s => s.Essay).IsRequired(false);
-        });
-
-        builder.Entity<EmailPracticeSubmission>(entity =>
-        {
-            entity.HasIndex(s => new { s.UserId, s.EmailPracticeId });
-            entity.HasIndex(s => new { s.UserId, s.CreatedAt });
-
-            entity.OwnsOne(s => s.Feedback, b =>
-            {
-                b.ToJson();
-                b.OwnsMany(f => f.Issues);
-            });
-
-            entity.HasOne(s => s.User)
-                  .WithMany(u => u.EmailPracticeSubmissions)
-                  .HasForeignKey(s => s.UserId)
-                  .OnDelete(DeleteBehavior.Cascade);
-
-            entity.HasOne(s => s.EmailPractice)
-                  .WithMany(e => e.Submissions)
-                  .HasForeignKey(s => s.EmailPracticeId)
-                  .OnDelete(DeleteBehavior.Cascade);
-
-            entity.Navigation(s => s.EmailPractice).IsRequired(false);
-        });
-
         builder.Entity<SpeakingPractice>(entity =>
         {
             entity.HasQueryFilter(s => s.DeletedAt == null);
@@ -260,42 +222,6 @@ public class AppDbContext : IdentityDbContext<AppUser>
             });
         });
 
-        builder.Entity<ContextArticle>(entity =>
-        {
-            entity.HasQueryFilter(a => a.DeletedAt == null);
-            entity.HasIndex(a => a.DeletedAt);
-            entity.HasIndex(a => a.Slug).IsUnique();
-            entity.HasIndex(a => new { a.TopicId, a.Level });
-
-            entity.Property(a => a.Slug).HasMaxLength(255).IsRequired();
-            entity.Property(a => a.TitleEn).HasMaxLength(255).IsRequired();
-            entity.Property(a => a.TitleVi).HasMaxLength(255).IsRequired();
-            entity.Property(a => a.Level)
-                  .HasConversion<string>()
-                  .HasMaxLength(20)
-                  .IsRequired();
-
-            entity.HasOne(a => a.Topic)
-                  .WithMany(t => t.ContextArticles)
-                  .HasForeignKey(a => a.TopicId)
-                  .OnDelete(DeleteBehavior.Cascade);
-        });
-
-        builder.Entity<ContextSentence>(entity =>
-        {
-            entity.HasQueryFilter(s => s.Article!.DeletedAt == null);
-            entity.HasIndex(s => new { s.ArticleId, s.ParagraphIndex, s.OrderIndex });
-
-            entity.Property(s => s.EnglishText).IsRequired();
-            entity.Property(s => s.VietnameseText).IsRequired();
-            entity.Property(s => s.AudioUrl).HasMaxLength(500);
-
-            entity.HasOne(s => s.Article)
-                  .WithMany(a => a.Sentences)
-                  .HasForeignKey(s => s.ArticleId)
-                  .OnDelete(DeleteBehavior.Cascade);
-        });
-
         builder.Entity<Vocabulary>(entity =>
         {
             entity.HasIndex(v => v.Word);
@@ -314,7 +240,6 @@ public class AppDbContext : IdentityDbContext<AppUser>
 
             entity.Property(v => v.VietnameseMeaning).HasMaxLength(300).IsRequired();
             entity.Property(v => v.ExampleAudioUrl).HasColumnName("AudioUrl").HasMaxLength(500);
-            entity.Ignore(v => v.AudioUrl);
         });
 
         builder.Entity<Deck>(entity =>

@@ -1,5 +1,4 @@
 using Microsoft.SemanticKernel;
-using PracticeEnglish.Api.DTOs.Sentences;
 using PracticeEnglish.Api.DTOs.Speaking;
 using PracticeEnglish.Api.Exceptions;
 using PracticeEnglish.Api.Helpers;

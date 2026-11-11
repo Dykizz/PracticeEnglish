@@ -262,7 +262,7 @@ public class DeckService(
 
             var audioUrls = vocabs
                 .Select(v => v.ExampleAudioUrl)
-                .Where(u => !string.IsNullOrEmpty(u))
+                .Where(u => !string.IsNullOrEmpty(u) && !u.Contains("/articles/", StringComparison.OrdinalIgnoreCase))
                 .ToList();
 
             context.Vocabularies.RemoveRange(vocabs);
@@ -402,7 +402,7 @@ public class DeckService(
 
         await context.SaveChangesAsync(ct);
 
-        if (!string.IsNullOrEmpty(audioUrl))
+        if (!string.IsNullOrEmpty(audioUrl) && !audioUrl.Contains("/articles/", StringComparison.OrdinalIgnoreCase))
         {
             try
             {

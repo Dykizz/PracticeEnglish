@@ -1,6 +1,6 @@
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
-using PracticeEnglish.Api.DTOs.Sentences;
+using PracticeEnglish.Api.DTOs.Common;
 
 namespace PracticeEnglish.Api.DTOs.Pictures;
 

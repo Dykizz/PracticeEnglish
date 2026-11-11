@@ -10,6 +10,9 @@ public enum PartOfSpeech
     Adjective,
     Adverb,
     Phrase,
-    Idiom
+    PhrasalVerb,
+    Idiom,
+    Preposition,
+    Conjunction
 }
 

@@ -19,7 +19,6 @@ public static class VocabularyMappingExtensions
         Collocations = vocab.Collocations,
         Mnemonic = vocab.Mnemonic,
         ExampleAudioUrl = vocab.ExampleAudioUrl,
-        AudioUrl = vocab.AudioUrl,
         CreatedAt = vocab.CreatedAt
     };
 

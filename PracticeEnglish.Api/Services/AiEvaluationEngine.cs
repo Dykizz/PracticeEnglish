@@ -116,6 +116,10 @@ public class AiEvaluationEngine(
             logger.LogWarning(ex, "AI API đạt giới hạn lượt yêu cầu (429 Too Many Requests).");
             throw new AppException("Hệ thống AI đạt giới hạn lượt yêu cầu trong thời gian ngắn (429). Vui lòng đợi vài giây và thử lại.", HttpStatusCode.BadRequest);
         }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
         catch (AppException)
         {
             throw;

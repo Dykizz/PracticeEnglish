@@ -32,6 +32,7 @@ public class AppDbContext : IdentityDbContext<AppUser>
     public DbSet<ToeicExamSession> ToeicExamSessions => Set<ToeicExamSession>();
     public DbSet<ToeicExamSubmission> ToeicExamSubmissions => Set<ToeicExamSubmission>();
     public DbSet<ToeicQuestionDailyStat> ToeicQuestionDailyStats => Set<ToeicQuestionDailyStat>();
+    public DbSet<UserToeicDictationProgress> UserToeicDictationProgresses => Set<UserToeicDictationProgress>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -465,6 +466,25 @@ public class AppDbContext : IdentityDbContext<AppUser>
                   .OnDelete(DeleteBehavior.Cascade);
 
             entity.Navigation(s => s.Exam).IsRequired(false);
+        });
+
+        builder.Entity<UserToeicDictationProgress>(entity =>
+        {
+            entity.HasQueryFilter(p => p.Exam.DeletedAt == null);
+            entity.HasIndex(p => new { p.UserId, p.ExamId }).IsUnique();
+            entity.Property(p => p.LastSentenceId).HasMaxLength(128);
+
+            entity.HasOne(p => p.User)
+                  .WithMany()
+                  .HasForeignKey(p => p.UserId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(p => p.Exam)
+                  .WithMany(e => e.DictationProgresses)
+                  .HasForeignKey(p => p.ExamId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.Navigation(p => p.Exam).IsRequired(false);
         });
     }
 }

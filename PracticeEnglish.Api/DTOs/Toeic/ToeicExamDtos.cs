@@ -18,6 +18,9 @@ public class ToeicCatalogDto
     public bool IsPublished { get; set; }
     public int? UserHighestScore { get; set; }
     public bool HasActiveSession { get; set; }
+    public int TotalDictationSentences { get; set; }
+    public int DictationCompletedCount { get; set; }
+    public DateTime? DictationLastPracticedAt { get; set; }
 }
 
 public class ToeicExamDetailDto

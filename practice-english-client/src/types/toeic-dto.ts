@@ -45,6 +45,9 @@ export interface ToeicCatalogDto {
   isPublished: boolean;
   userHighestScore?: number | null;
   hasActiveSession: boolean;
+  totalDictationSentences?: number;
+  dictationCompletedCount?: number;
+  dictationLastPracticedAt?: string | null;
 }
 
 // 2. DTO làm bài & luyện tập (/toeic/[id])
@@ -443,4 +446,18 @@ export interface ToeicRecentSubmissionDto {
   accuracyPercentage: number;
   durationMinutes: number;
   completedAt: string;
+}
+
+export interface SaveToeicDictationSentenceRequest {
+  sentenceId: string;
+  partNumber: number;
+}
+
+export interface ToeicDictationProgressDto {
+  examId: string;
+  completedSentenceIds: string[];
+  completedCount: number;
+  lastPartNumber?: number | null;
+  lastSentenceId?: string | null;
+  lastPracticedAt?: string | null;
 }

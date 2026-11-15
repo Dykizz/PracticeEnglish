@@ -3,6 +3,7 @@
 import { useState, useCallback } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { toeicService } from "@/services/toeic-service";
+import { useAuthStore } from "@/store/use-auth-store";
 import { ToeicCatalogDto, ToeicExamSource } from "@/types/toeic-dto";
 import { useDebounce } from "@/hooks/use-debounce";
 
@@ -15,6 +16,8 @@ export interface ToeicCatalogFilterState {
 const DEFAULT_PAGE_SIZE = 9;
 
 export function useToeicCatalog() {
+  const userId = useAuthStore((state) => state.user?.id ?? null);
+  const isAuthLoading = useAuthStore((state) => state.isLoading);
   const [filters, setFilters] = useState<ToeicCatalogFilterState>({
     searchQuery: "",
     source: "ALL",
@@ -30,6 +33,7 @@ export function useToeicCatalog() {
     queryKey: [
       "toeic",
       "catalog",
+      userId,
       {
         pageNumber,
         pageSize: DEFAULT_PAGE_SIZE,
@@ -46,6 +50,7 @@ export function useToeicCatalog() {
         source: filters.source !== "ALL" ? filters.source : undefined,
         year: filters.year !== "ALL" ? filters.year : undefined,
       }),
+    enabled: !isAuthLoading,
     placeholderData: keepPreviousData,
   });
 

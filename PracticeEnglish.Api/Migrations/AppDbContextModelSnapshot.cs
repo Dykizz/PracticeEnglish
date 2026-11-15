@@ -676,6 +676,9 @@ namespace PracticeEnglish.Api.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
 
+                    b.Property<int>("TotalDictationSentences")
+                        .HasColumnType("integer");
+
                     b.Property<int>("TotalQuestions")
                         .HasColumnType("integer");
 
@@ -1085,6 +1088,46 @@ namespace PracticeEnglish.Api.Migrations
                         .IsUnique();
 
                     b.ToTable("UserPictureSetProgresses");
+                });
+
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.UserToeicDictationProgress", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("CompletedCount")
+                        .HasColumnType("integer");
+
+                    b.PrimitiveCollection<List<string>>("CompletedSentenceIds")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
+                    b.Property<Guid>("ExamId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("LastPartNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("LastPracticedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastSentenceId")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExamId");
+
+                    b.HasIndex("UserId", "ExamId")
+                        .IsUnique();
+
+                    b.ToTable("UserToeicDictationProgresses");
                 });
 
             modelBuilder.Entity("PracticeEnglish.Api.Entities.UserVocabProgress", b =>
@@ -2297,6 +2340,24 @@ namespace PracticeEnglish.Api.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.UserToeicDictationProgress", b =>
+                {
+                    b.HasOne("PracticeEnglish.Api.Entities.ToeicExam", "Exam")
+                        .WithMany("DictationProgresses")
+                        .HasForeignKey("ExamId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("PracticeEnglish.Api.Entities.AppUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Exam");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("PracticeEnglish.Api.Entities.UserVocabProgress", b =>
                 {
                     b.HasOne("PracticeEnglish.Api.Entities.AppUser", "User")
@@ -2358,6 +2419,8 @@ namespace PracticeEnglish.Api.Migrations
 
             modelBuilder.Entity("PracticeEnglish.Api.Entities.ToeicExam", b =>
                 {
+                    b.Navigation("DictationProgresses");
+
                     b.Navigation("Groups");
 
                     b.Navigation("Questions");

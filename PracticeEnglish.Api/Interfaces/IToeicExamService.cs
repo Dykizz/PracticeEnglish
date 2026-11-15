@@ -37,6 +37,22 @@ public interface IToeicExamService
         ToeicExamMode mode,
         CancellationToken ct = default);
 
+    Task<ToeicDictationProgressDto> GetDictationProgressAsync(
+        string idOrSlug,
+        string userId,
+        CancellationToken ct = default);
+
+    Task<ToeicDictationProgressDto> MarkDictationSentenceCompletedAsync(
+        string idOrSlug,
+        string userId,
+        SaveToeicDictationSentenceRequest request,
+        CancellationToken ct = default);
+
+    Task ClearDictationProgressAsync(
+        string idOrSlug,
+        string userId,
+        CancellationToken ct = default);
+
     Task<ToeicReviewDto> SubmitExamAsync(
         string idOrSlug,
         string userId,

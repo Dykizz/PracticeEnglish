@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using PracticeEnglish.Api.Entities;
 using PracticeEnglish.Api.Entities.Enums;
 
@@ -118,4 +119,24 @@ public class ToeicPartAggregateStatDto
     public int Total { get; set; }
     public double Accuracy { get; set; }
     public double? AvgSecondsPerQuestion { get; set; }
+}
+
+public class SaveToeicDictationSentenceRequest
+{
+    [Required(ErrorMessage = "SentenceId là bắt buộc.")]
+    [MaxLength(128)]
+    public string SentenceId { get; set; } = string.Empty;
+
+    [Range(1, 4, ErrorMessage = "PartNumber phải từ 1 đến 4.")]
+    public int PartNumber { get; set; }
+}
+
+public class ToeicDictationProgressDto
+{
+    public Guid ExamId { get; set; }
+    public List<string> CompletedSentenceIds { get; set; } = [];
+    public int CompletedCount { get; set; }
+    public int? LastPartNumber { get; set; }
+    public string? LastSentenceId { get; set; }
+    public DateTime? LastPracticedAt { get; set; }
 }

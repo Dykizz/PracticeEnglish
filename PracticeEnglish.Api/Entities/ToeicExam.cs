@@ -14,6 +14,7 @@ public class ToeicExam
     public int Year { get; set; } = DateTime.UtcNow.Year;
 
     public int TotalQuestions { get; set; } = 200;
+    public int TotalDictationSentences { get; set; }
     public int DurationMinutes { get; set; } = 120;
 
     public string? AudioUrl { get; set; }
@@ -30,6 +31,7 @@ public class ToeicExam
     public ICollection<ToeicQuestion> Questions { get; set; } = [];
     public ICollection<ToeicExamSession> Sessions { get; set; } = [];
     public ICollection<ToeicExamSubmission> Submissions { get; set; } = [];
+    public ICollection<UserToeicDictationProgress> DictationProgresses { get; set; } = [];
 }
 
 public class ToeicQuestionGroup

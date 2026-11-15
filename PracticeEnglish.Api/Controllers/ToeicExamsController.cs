@@ -101,6 +101,40 @@ public class ToeicExamsController(
     }
 
     [Authorize]
+    [HttpGet("{idOrSlug}/dictation/progress")]
+    public async Task<ActionResult<ApiResponse<ToeicDictationProgressDto>>> GetDictationProgress(
+        string idOrSlug,
+        CancellationToken ct = default)
+    {
+        var userId = CurrentUserId ?? throw new UnauthorizedException();
+        var progress = await toeicExamService.GetDictationProgressAsync(idOrSlug, userId, ct);
+        return Ok(ApiResponse<ToeicDictationProgressDto>.SuccessResult(progress));
+    }
+
+    [Authorize]
+    [HttpPut("{idOrSlug}/dictation/progress")]
+    public async Task<ActionResult<ApiResponse<ToeicDictationProgressDto>>> MarkDictationSentenceCompleted(
+        string idOrSlug,
+        [FromBody] SaveToeicDictationSentenceRequest request,
+        CancellationToken ct = default)
+    {
+        var userId = CurrentUserId ?? throw new UnauthorizedException();
+        var progress = await toeicExamService.MarkDictationSentenceCompletedAsync(idOrSlug, userId, request, ct);
+        return Ok(ApiResponse<ToeicDictationProgressDto>.SuccessResult(progress, "Đã lưu tiến trình nghe chép."));
+    }
+
+    [Authorize]
+    [HttpDelete("{idOrSlug}/dictation/progress")]
+    public async Task<ActionResult<ApiResponse>> ClearDictationProgress(
+        string idOrSlug,
+        CancellationToken ct = default)
+    {
+        var userId = CurrentUserId ?? throw new UnauthorizedException();
+        await toeicExamService.ClearDictationProgressAsync(idOrSlug, userId, ct);
+        return Ok(ApiResponse.SuccessResult("Đã đặt lại tiến trình nghe chép."));
+    }
+
+    [Authorize]
     [HttpPost("{idOrSlug}/submit")]
     public async Task<ActionResult<ApiResponse<ToeicReviewDto>>> SubmitExam(
         string idOrSlug,

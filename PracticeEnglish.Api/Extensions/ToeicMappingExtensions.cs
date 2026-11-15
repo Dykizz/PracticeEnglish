@@ -8,7 +8,9 @@ public static class ToeicMappingExtensions
     public static ToeicCatalogDto ToCatalogDto(
         this ToeicExam exam,
         int? userHighestScore,
-        bool hasActiveSession) => new()
+        bool hasActiveSession,
+        int dictationCompletedCount = 0,
+        DateTime? dictationLastPracticedAt = null) => new()
         {
             Id = exam.Id,
             Slug = exam.Slug,
@@ -22,7 +24,21 @@ public static class ToeicMappingExtensions
             AvailableParts = exam.AvailableParts,
             IsPublished = exam.IsPublished,
             UserHighestScore = userHighestScore,
-            HasActiveSession = hasActiveSession
+            HasActiveSession = hasActiveSession,
+            TotalDictationSentences = exam.TotalDictationSentences,
+            DictationCompletedCount = dictationCompletedCount,
+            DictationLastPracticedAt = dictationLastPracticedAt
+        };
+
+    public static ToeicDictationProgressDto ToDictationDto(
+        this UserToeicDictationProgress progress) => new()
+        {
+            ExamId = progress.ExamId,
+            CompletedSentenceIds = progress.CompletedSentenceIds,
+            CompletedCount = progress.CompletedCount,
+            LastPartNumber = progress.LastPartNumber,
+            LastSentenceId = progress.LastSentenceId,
+            LastPracticedAt = progress.LastPracticedAt
         };
 
     public static ToeicExamDetailDto ToDetailDto(

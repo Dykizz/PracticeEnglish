@@ -58,6 +58,7 @@ public class ToeicExamService(
 
         Dictionary<Guid, int> highestScores = [];
         HashSet<Guid> activeSessionExamIds = [];
+        Dictionary<Guid, (int CompletedCount, DateTime LastPracticedAt)> dictationProgressMap = [];
 
         if (!string.IsNullOrEmpty(userId) && examIds.Count > 0)
         {
@@ -75,11 +76,27 @@ public class ToeicExamService(
                 .Distinct()
                 .ToListAsync(ct))
                 .ToHashSet();
+
+            var dictationRows = await context.UserToeicDictationProgresses
+                .AsNoTracking()
+                .Where(p => p.UserId == userId && examIds.Contains(p.ExamId))
+                .Select(p => new { p.ExamId, p.CompletedCount, p.LastPracticedAt })
+                .ToListAsync(ct);
+
+            dictationProgressMap = dictationRows.ToDictionary(
+                p => p.ExamId,
+                p => (p.CompletedCount, p.LastPracticedAt));
         }
 
-        var items = pagedExams.Items.Select(e => e.ToCatalogDto(
-            highestScores.TryGetValue(e.Id, out var best) ? best : null,
-            activeSessionExamIds.Contains(e.Id))).ToList();
+        var items = pagedExams.Items.Select(e =>
+        {
+            var hasDictation = dictationProgressMap.TryGetValue(e.Id, out var dp);
+            return e.ToCatalogDto(
+                highestScores.TryGetValue(e.Id, out var best) ? best : null,
+                activeSessionExamIds.Contains(e.Id),
+                hasDictation ? dp.CompletedCount : 0,
+                hasDictation && dp.CompletedCount > 0 ? dp.LastPracticedAt : null);
+        }).ToList();
 
         return new PagedResult<ToeicCatalogDto>(
             items,
@@ -207,6 +224,121 @@ public class ToeicExamService(
         await context.ToeicExamSessions
             .Where(s => s.UserId == userId && s.ExamId == exam.Id && s.Mode == mode)
             .ExecuteDeleteAsync(ct);
+    }
+
+    public async Task<ToeicDictationProgressDto> GetDictationProgressAsync(
+        string idOrSlug,
+        string userId,
+        CancellationToken ct = default)
+    {
+        var exam = await ResolveExamAsync(idOrSlug, includeUnpublished: false, ct);
+
+        var progress = await context.UserToeicDictationProgresses
+            .AsNoTracking()
+            .FirstOrDefaultAsync(p => p.UserId == userId && p.ExamId == exam.Id, ct);
+
+        return progress?.ToDictationDto() ?? new ToeicDictationProgressDto
+        {
+            ExamId = exam.Id
+        };
+    }
+
+    public async Task<ToeicDictationProgressDto> MarkDictationSentenceCompletedAsync(
+        string idOrSlug,
+        string userId,
+        SaveToeicDictationSentenceRequest request,
+        CancellationToken ct = default)
+    {
+        var exam = await ResolveExamAsync(idOrSlug, includeUnpublished: false, ct);
+        var sentenceId = request.SentenceId.Trim();
+        if (string.IsNullOrEmpty(sentenceId))
+        {
+            throw new AppException("SentenceId không hợp lệ.");
+        }
+
+        // Xác thực sentenceId thuộc Part 1–4 của đề thi này
+        var partSentences = await context.ToeicQuestionGroups
+            .AsNoTracking()
+            .Where(g => g.ExamId == exam.Id && g.PartNumber == request.PartNumber && g.PartNumber <= 4)
+            .Select(g => g.TranscriptSentences)
+            .ToListAsync(ct);
+
+        var sentenceExists = partSentences
+            .SelectMany(list => list)
+            .Any(s => string.Equals(s.Id, sentenceId, StringComparison.Ordinal) &&
+                      !string.IsNullOrWhiteSpace(s.EnglishText));
+
+        if (!sentenceExists)
+        {
+            throw new NotFoundException($"Không tìm thấy câu nghe chép '{sentenceId}' trong Part {request.PartNumber}.");
+        }
+
+        var now = DateTime.UtcNow;
+        var existing = await context.UserToeicDictationProgresses
+            .FirstOrDefaultAsync(p => p.UserId == userId && p.ExamId == exam.Id, ct);
+
+        if (existing is not null)
+        {
+            ApplyDictationCompletion(existing, sentenceId, request.PartNumber, now);
+            await context.SaveChangesAsync(ct);
+            return existing.ToDictationDto();
+        }
+
+        var created = new UserToeicDictationProgress
+        {
+            UserId = userId,
+            ExamId = exam.Id
+        };
+        ApplyDictationCompletion(created, sentenceId, request.PartNumber, now);
+        context.UserToeicDictationProgresses.Add(created);
+
+        try
+        {
+            await context.SaveChangesAsync(ct);
+            return created.ToDictationDto();
+        }
+        catch (DbUpdateException)
+        {
+            // Xử lý race condition khi user hoàn thành 2 câu liên tiếp cùng lúc (Unique Index UserId + ExamId)
+            context.ChangeTracker.Clear();
+
+            var concurrent = await context.UserToeicDictationProgresses
+                .FirstOrDefaultAsync(p => p.UserId == userId && p.ExamId == exam.Id, ct)
+                ?? throw new AppException("Không thể lưu tiến trình nghe chép.");
+
+            ApplyDictationCompletion(concurrent, sentenceId, request.PartNumber, now);
+            await context.SaveChangesAsync(ct);
+            return concurrent.ToDictationDto();
+        }
+    }
+
+    public async Task ClearDictationProgressAsync(
+        string idOrSlug,
+        string userId,
+        CancellationToken ct = default)
+    {
+        var exam = await ResolveExamAsync(idOrSlug, includeUnpublished: false, ct);
+
+        await context.UserToeicDictationProgresses
+            .Where(p => p.UserId == userId && p.ExamId == exam.Id)
+            .ExecuteDeleteAsync(ct);
+    }
+
+    private static void ApplyDictationCompletion(
+        UserToeicDictationProgress progress,
+        string sentenceId,
+        int partNumber,
+        DateTime now)
+    {
+        if (!progress.CompletedSentenceIds.Contains(sentenceId, StringComparer.Ordinal))
+        {
+            progress.CompletedSentenceIds.Add(sentenceId);
+        }
+
+        progress.CompletedCount = progress.CompletedSentenceIds.Count;
+        progress.LastPartNumber = partNumber;
+        progress.LastSentenceId = sentenceId;
+        progress.LastPracticedAt = now;
     }
 
     public async Task<ToeicReviewDto> SubmitExamAsync(
@@ -613,6 +745,9 @@ public class ToeicExamService(
         }
 
         var totalQuestions = request.Groups.Sum(g => g.Questions.Count);
+        var totalDictationSentences = request.Groups
+            .Where(g => g.PartNumber <= 4)
+            .Sum(g => g.TranscriptSentences.Count(s => !string.IsNullOrWhiteSpace(s.EnglishText)));
         var availableParts = request.AvailableParts is { Count: > 0 }
             ? request.AvailableParts.Distinct().Order().ToList()
             : request.Groups.Select(g => g.PartNumber).Distinct().Order().ToList();
@@ -641,6 +776,7 @@ public class ToeicExamService(
             exam.Year = request.Year;
             exam.DurationMinutes = request.DurationMinutes;
             exam.TotalQuestions = totalQuestions;
+            exam.TotalDictationSentences = totalDictationSentences;
             exam.AudioUrl = request.AudioUrl;
             exam.AvailableParts = availableParts;
             exam.IsPublished = request.IsPublished;
@@ -660,6 +796,7 @@ public class ToeicExamService(
                 Year = request.Year,
                 DurationMinutes = request.DurationMinutes,
                 TotalQuestions = totalQuestions,
+                TotalDictationSentences = totalDictationSentences,
                 AudioUrl = request.AudioUrl,
                 AvailableParts = availableParts,
                 IsPublished = request.IsPublished

@@ -13,6 +13,7 @@ import {
   ChevronLeft,
   ChevronRight,
   GraduationCap,
+  Headphones,
 } from "lucide-react";
 import {
   Tooltip,
@@ -34,6 +35,12 @@ const navItems = [
     href: "/toeic/lr",
     icon: GraduationCap,
     iconColor: "text-blue-500",
+  },
+  {
+    title: "Nghe chép TOEIC",
+    href: "/toeic/dictation",
+    icon: Headphones,
+    iconColor: "text-emerald-500",
   },
   {
     title: "Bài đọc & Luyện viết",

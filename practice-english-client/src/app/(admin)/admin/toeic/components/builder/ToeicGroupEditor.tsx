@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Eye, FileJson, Plus, Trash2 } from "lucide-react";
+import { Eye, FileJson, Play, Plus, Square, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -474,84 +474,14 @@ export const ToeicGroupEditor = memo(function ToeicGroupEditor({
           )}
 
           {meta.hasTranscript && (
-            <div className="space-y-2.5 pt-1">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-foreground">
-                  Transcript song ngữ ({transcriptSentences.length} câu)
-                </span>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={handleAddTranscriptLine}
-                  className="h-8 rounded-xl text-xs gap-1 cursor-pointer"
-                >
-                  <Plus className="size-3.5" />
-                  <span>Thêm lời thoại</span>
-                </Button>
-              </div>
-
-              {transcriptSentences.map((line, lIdx) => (
-                <div
-                  key={line.id}
-                  className="grid grid-cols-1 sm:grid-cols-[110px_1fr_1fr_32px] gap-2 items-start bg-background rounded-xl border border-border/70 p-2.5"
-                >
-                  <Input
-                    value={line.speaker ?? ""}
-                    onChange={(e) => {
-                      const next = transcriptSentences.map((item, idx) =>
-                        idx === lIdx ? { ...item, speaker: e.target.value } : item
-                      );
-                      onChange({ ...group, transcriptSentences: next });
-                    }}
-                    placeholder="Speaker"
-                    className="h-8 rounded-lg text-xs"
-                  />
-                  <Input
-                    value={line.englishText}
-                    onChange={(e) => {
-                      const next = transcriptSentences.map((item, idx) =>
-                        idx === lIdx
-                          ? { ...item, englishText: e.target.value }
-                          : item
-                      );
-                      onChange({ ...group, transcriptSentences: next });
-                    }}
-                    placeholder="Câu tiếng Anh..."
-                    className="h-8 rounded-lg text-xs"
-                  />
-                  <Input
-                    value={line.vietnameseText}
-                    onChange={(e) => {
-                      const next = transcriptSentences.map((item, idx) =>
-                        idx === lIdx
-                          ? { ...item, vietnameseText: e.target.value }
-                          : item
-                      );
-                      onChange({ ...group, transcriptSentences: next });
-                    }}
-                    placeholder="Dịch tiếng Việt..."
-                    className="h-8 rounded-lg text-xs"
-                  />
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    onClick={() =>
-                      onChange({
-                        ...group,
-                        transcriptSentences: transcriptSentences.filter(
-                          (_, idx) => idx !== lIdx
-                        ),
-                      })
-                    }
-                    className="size-8 rounded-lg text-muted-foreground hover:text-destructive cursor-pointer"
-                  >
-                    <Trash2 className="size-3.5" />
-                  </Button>
-                </div>
-              ))}
-            </div>
+            <TranscriptSentenceEditor
+              audioUrl={group.audioUrl}
+              sentences={transcriptSentences}
+              onAddLine={handleAddTranscriptLine}
+              onChangeSentences={(next) =>
+                onChange({ ...group, transcriptSentences: next })
+              }
+            />
           )}
         </div>
       )}
@@ -640,3 +570,220 @@ export const ToeicGroupEditor = memo(function ToeicGroupEditor({
     </div>
   );
 });
+
+interface TranscriptSentenceEditorProps {
+  audioUrl?: string | null;
+  sentences: NonNullable<UpsertToeicGroupDto["transcriptSentences"]>;
+  onAddLine: () => void;
+  onChangeSentences: (
+    next: NonNullable<UpsertToeicGroupDto["transcriptSentences"]>
+  ) => void;
+}
+
+function parseOptionalSeconds(raw: string): number | null {
+  if (raw.trim() === "") return null;
+  const parsed = Number(raw);
+  if (!Number.isFinite(parsed) || parsed < 0) return null;
+  return Math.round(parsed * 100) / 100;
+}
+
+function TranscriptSentenceEditor({
+  audioUrl,
+  sentences,
+  onAddLine,
+  onChangeSentences,
+}: TranscriptSentenceEditorProps) {
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [playingSentenceId, setPlayingSentenceId] = useState<string | null>(null);
+
+  const activeSentence = useMemo(
+    () => sentences.find((s) => s.id === playingSentenceId) ?? null,
+    [sentences, playingSentenceId]
+  );
+
+  // Poll playback position at 50ms so segment preview stops accurately at endSeconds
+  useEffect(() => {
+    if (!playingSentenceId || !activeSentence) return;
+    const endSec = activeSentence.endSeconds;
+    const startSec = activeSentence.startSeconds ?? 0;
+    if (endSec == null || endSec <= startSec) return;
+
+    const timer = window.setInterval(() => {
+      const audio = audioRef.current;
+      if (!audio || audio.paused) return;
+      if (audio.currentTime >= endSec) {
+        audio.pause();
+        setPlayingSentenceId(null);
+      }
+    }, 50);
+
+    return () => window.clearInterval(timer);
+  }, [playingSentenceId, activeSentence]);
+
+  const handleTogglePlaySentence = (
+    line: NonNullable<UpsertToeicGroupDto["transcriptSentences"]>[number]
+  ) => {
+    const audio = audioRef.current;
+    if (!audio || !audioUrl) return;
+
+    if (playingSentenceId === line.id) {
+      audio.pause();
+      setPlayingSentenceId(null);
+      return;
+    }
+
+    const start = Math.max(0, line.startSeconds ?? 0);
+    if (line.endSeconds != null && line.endSeconds <= start) {
+      toast.warning("Giây kết thúc phải lớn hơn giây bắt đầu.");
+      return;
+    }
+
+    audio.currentTime = start;
+    setPlayingSentenceId(line.id);
+    audio.play().catch(() => {
+      setPlayingSentenceId(null);
+      toast.error("Không thể phát đoạn audio này.");
+    });
+  };
+
+  const updateSentence = (
+    index: number,
+    patch: Partial<NonNullable<UpsertToeicGroupDto["transcriptSentences"]>[number]>
+  ) => {
+    onChangeSentences(
+      sentences.map((item, idx) => (idx === index ? { ...item, ...patch } : item))
+    );
+  };
+
+  return (
+    <div className="space-y-2.5 pt-1">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-xs font-semibold text-foreground">
+          Transcript song ngữ ({sentences.length} câu)
+        </span>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={onAddLine}
+          className="h-8 rounded-xl text-xs gap-1 cursor-pointer"
+        >
+          <Plus className="size-3.5" />
+          <span>Thêm lời thoại</span>
+        </Button>
+      </div>
+
+      {audioUrl && (
+        <audio
+          ref={audioRef}
+          src={audioUrl}
+          controls
+          preload="metadata"
+          onEnded={() => setPlayingSentenceId(null)}
+          onPause={() => setPlayingSentenceId(null)}
+          className="w-full h-9"
+        />
+      )}
+
+      {sentences.map((line, lIdx) => {
+        const isPlaying = playingSentenceId === line.id;
+        return (
+          <div
+            key={line.id}
+            className="grid grid-cols-1 lg:grid-cols-[100px_1fr_1fr_84px_84px_32px_32px] gap-2 items-center bg-background rounded-xl border border-border/70 p-2.5"
+          >
+            <Input
+              value={line.speaker ?? ""}
+              onChange={(e) => updateSentence(lIdx, { speaker: e.target.value })}
+              placeholder="Speaker"
+              className="h-8 rounded-lg text-xs"
+            />
+            <Input
+              value={line.englishText}
+              onChange={(e) =>
+                updateSentence(lIdx, { englishText: e.target.value })
+              }
+              placeholder="Câu tiếng Anh..."
+              className="h-8 rounded-lg text-xs"
+            />
+            <Input
+              value={line.vietnameseText}
+              onChange={(e) =>
+                updateSentence(lIdx, { vietnameseText: e.target.value })
+              }
+              placeholder="Dịch tiếng Việt..."
+              className="h-8 rounded-lg text-xs"
+            />
+            <Input
+              type="number"
+              step="0.01"
+              min="0"
+              value={line.startSeconds ?? ""}
+              onChange={(e) =>
+                updateSentence(lIdx, {
+                  startSeconds: parseOptionalSeconds(e.target.value),
+                })
+              }
+              placeholder="Bắt đầu (s)"
+              title="Giây bắt đầu"
+              aria-label="Giây bắt đầu"
+              className="h-8 rounded-lg text-xs tabular-nums"
+            />
+            <Input
+              type="number"
+              step="0.01"
+              min="0"
+              value={line.endSeconds ?? ""}
+              onChange={(e) =>
+                updateSentence(lIdx, {
+                  endSeconds: parseOptionalSeconds(e.target.value),
+                })
+              }
+              placeholder="Kết thúc (s)"
+              title="Giây kết thúc"
+              aria-label="Giây kết thúc"
+              className="h-8 rounded-lg text-xs tabular-nums"
+            />
+            <Button
+              type="button"
+              variant={isPlaying ? "default" : "outline"}
+              size="icon"
+              disabled={!audioUrl}
+              onClick={() => handleTogglePlaySentence(line)}
+              title={
+                !audioUrl
+                  ? "Chưa có file audio"
+                  : isPlaying
+                    ? "Dừng nghe thử"
+                    : "Nghe thử đoạn câu này"
+              }
+              aria-label={isPlaying ? "Dừng nghe thử" : "Nghe thử đoạn câu này"}
+              className={cn(
+                "size-8 rounded-lg cursor-pointer",
+                !isPlaying && "text-foreground"
+              )}
+            >
+              {isPlaying ? (
+                <Square className="size-3.5 fill-current" />
+              ) : (
+                <Play className="size-3.5" />
+              )}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={() =>
+                onChangeSentences(sentences.filter((_, idx) => idx !== lIdx))
+              }
+              aria-label="Xóa lời thoại"
+              className="size-8 rounded-lg text-muted-foreground hover:text-destructive cursor-pointer"
+            >
+              <Trash2 className="size-3.5" />
+            </Button>
+          </div>
+        );
+      })}
+    </div>
+  );
+}

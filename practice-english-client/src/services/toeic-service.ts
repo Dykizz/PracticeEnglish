@@ -1,10 +1,12 @@
 import { apiClient } from "@/lib/api-client";
 import { ApiResponse, PagedResult } from "@/types/api";
 import {
+  SaveToeicDictationSentenceRequest,
   SaveToeicSessionRequest,
   SubmitToeicExamRequest,
   ToeicAnalyticsDateFilterParams,
   ToeicCatalogDto,
+  ToeicDictationProgressDto,
   ToeicExamAnalyticsDto,
   ToeicExamDetailDto,
   ToeicExamMode,
@@ -91,6 +93,35 @@ export const toeicService = {
     await apiClient.delete<ApiResponse>(
       `${TOEIC_LR_BASE}/${encodeURIComponent(idOrSlug)}/session`,
       { params: { mode } }
+    );
+  },
+
+  async getDictationProgress(
+    idOrSlug: string
+  ): Promise<ToeicDictationProgressDto | null> {
+    const response = await apiClient.get<ApiResponse<ToeicDictationProgressDto>>(
+      `${TOEIC_LR_BASE}/${encodeURIComponent(idOrSlug)}/dictation/progress`
+    );
+    return response.data.data ?? null;
+  },
+
+  async saveDictationSentenceProgress(
+    idOrSlug: string,
+    payload: SaveToeicDictationSentenceRequest
+  ): Promise<ToeicDictationProgressDto> {
+    const response = await apiClient.put<ApiResponse<ToeicDictationProgressDto>>(
+      `${TOEIC_LR_BASE}/${encodeURIComponent(idOrSlug)}/dictation/progress`,
+      payload
+    );
+    if (!response.data.data) {
+      throw new Error(response.data.message || "Không thể lưu tiến trình nghe chép.");
+    }
+    return response.data.data;
+  },
+
+  async clearDictationProgress(idOrSlug: string): Promise<void> {
+    await apiClient.delete<ApiResponse>(
+      `${TOEIC_LR_BASE}/${encodeURIComponent(idOrSlug)}/dictation/progress`
     );
   },
 

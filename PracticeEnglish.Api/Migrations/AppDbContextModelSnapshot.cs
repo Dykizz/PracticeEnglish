@@ -627,6 +627,351 @@ namespace PracticeEnglish.Api.Migrations
                     b.ToTable("SpeakingPractices");
                 });
 
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.ToeicExam", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AudioUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.PrimitiveCollection<List<int>>("AvailableParts")
+                        .IsRequired()
+                        .HasColumnType("integer[]");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<int>("DurationMinutes")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsPublished")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("ParticipantsCount")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<int>("TotalQuestions")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Year")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DeletedAt");
+
+                    b.HasIndex("Slug")
+                        .IsUnique();
+
+                    b.HasIndex("Source", "Year", "IsPublished");
+
+                    b.ToTable("ToeicExams");
+                });
+
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.ToeicExamSession", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("CurrentQuestionNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ElapsedTimeSeconds")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("ExamId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsSubmitted")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("LastActiveAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Mode")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<int>("RemainingTimeSeconds")
+                        .HasColumnType("integer");
+
+                    b.PrimitiveCollection<List<int>>("SelectedParts")
+                        .IsRequired()
+                        .HasColumnType("integer[]");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("TotalDurationSeconds")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExamId", "IsSubmitted", "LastActiveAt");
+
+                    b.HasIndex("UserId", "ExamId", "Mode")
+                        .IsUnique();
+
+                    b.ToTable("ToeicExamSessions");
+                });
+
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.ToeicExamSubmission", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<double>("AccuracyPercentage")
+                        .HasColumnType("double precision");
+
+                    b.Property<string>("CefrLevel")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<DateTime>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("CorrectCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("DurationSpentSeconds")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("ExamId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("ListeningRaw")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ListeningScaledScore")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Mode")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("ProficiencySummary")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int>("ReadingRaw")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ReadingScaledScore")
+                        .HasColumnType("integer");
+
+                    b.PrimitiveCollection<List<int>>("SelectedParts")
+                        .IsRequired()
+                        .HasColumnType("integer[]");
+
+                    b.Property<int>("TotalQuestions")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TotalScore")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "CompletedAt");
+
+                    b.HasIndex("UserId", "ExamId");
+
+                    b.HasIndex("ExamId", "CompletedAt", "Mode")
+                        .IsDescending(false, true, false);
+
+                    b.ToTable("ToeicExamSubmissions");
+                });
+
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.ToeicQuestion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CorrectChoice")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)");
+
+                    b.PrimitiveCollection<List<string>>("EvidenceSentenceIds")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
+                    b.Property<Guid>("ExamId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("GroupId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("PartNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("PromptEn")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("PromptVi")
+                        .HasColumnType("text");
+
+                    b.Property<int>("QuestionNumber")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GroupId");
+
+                    b.HasIndex("ExamId", "QuestionNumber")
+                        .IsUnique();
+
+                    b.HasIndex("ExamId", "PartNumber", "QuestionNumber");
+
+                    b.ToTable("ToeicQuestions");
+                });
+
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.ToeicQuestionDailyStat", b =>
+                {
+                    b.Property<Guid>("ExamId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly>("StatDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Mode")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<int>("QuestionNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("AttemptsCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ChoiceACount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ChoiceBCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ChoiceCCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ChoiceDCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("CorrectCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PartNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SkipCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("WrongCount")
+                        .HasColumnType("integer");
+
+                    b.HasKey("ExamId", "StatDate", "Mode", "QuestionNumber");
+
+                    b.HasIndex("ExamId", "Mode", "StatDate");
+
+                    b.ToTable("ToeicQuestionDailyStats");
+                });
+
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.ToeicQuestionGroup", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AudioUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<Guid>("ExamId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("GroupCode")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("ImageAlt")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("ImageUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("Instructions")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int>("OrderIndex")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PartNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("PassageText")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Title")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExamId", "GroupCode")
+                        .IsUnique();
+
+                    b.HasIndex("ExamId", "PartNumber", "OrderIndex");
+
+                    b.ToTable("ToeicQuestionGroups");
+                });
+
             modelBuilder.Entity("PracticeEnglish.Api.Entities.Topic", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1381,6 +1726,503 @@ namespace PracticeEnglish.Api.Migrations
                     b.Navigation("Topic");
                 });
 
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.ToeicExamSession", b =>
+                {
+                    b.HasOne("PracticeEnglish.Api.Entities.ToeicExam", "Exam")
+                        .WithMany("Sessions")
+                        .HasForeignKey("ExamId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("PracticeEnglish.Api.Entities.AppUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsMany("PracticeEnglish.Api.Entities.ToeicSessionAnswerData", "Answers", b1 =>
+                        {
+                            b1.Property<Guid>("ToeicExamSessionId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<bool>("IsFlagged");
+
+                            b1.Property<int>("QuestionNumber");
+
+                            b1.Property<int?>("SelectedChoice");
+
+                            b1.HasKey("ToeicExamSessionId", "__synthesizedOrdinal");
+
+                            b1.ToTable("ToeicExamSessions");
+
+                            b1
+                                .ToJson("Answers")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ToeicExamSessionId");
+                        });
+
+                    b.Navigation("Answers");
+
+                    b.Navigation("Exam");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.ToeicExamSubmission", b =>
+                {
+                    b.HasOne("PracticeEnglish.Api.Entities.ToeicExam", "Exam")
+                        .WithMany("Submissions")
+                        .HasForeignKey("ExamId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("PracticeEnglish.Api.Entities.AppUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsMany("PracticeEnglish.Api.Entities.ToeicPartPerformanceData", "PartPerformances", b1 =>
+                        {
+                            b1.Property<Guid>("ToeicExamSubmissionId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<double>("AccuracyPercentage");
+
+                            b1.Property<int>("CorrectCount");
+
+                            b1.Property<int>("IncorrectCount");
+
+                            b1.Property<int>("PartNumber");
+
+                            b1.Property<int>("Section");
+
+                            b1.Property<int>("TotalQuestions");
+
+                            b1.Property<int>("UnansweredCount");
+
+                            b1.HasKey("ToeicExamSubmissionId", "__synthesizedOrdinal");
+
+                            b1.ToTable("ToeicExamSubmissions");
+
+                            b1
+                                .ToJson("PartPerformances")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ToeicExamSubmissionId");
+                        });
+
+                    b.OwnsMany("PracticeEnglish.Api.Entities.ToeicSubmittedAnswerData", "Answers", b1 =>
+                        {
+                            b1.Property<Guid>("ToeicExamSubmissionId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<int>("CorrectChoice");
+
+                            b1.Property<bool>("IsCorrect");
+
+                            b1.Property<bool>("IsFlagged");
+
+                            b1.Property<int>("PartNumber");
+
+                            b1.Property<int>("QuestionNumber");
+
+                            b1.Property<int?>("SelectedChoice");
+
+                            b1.HasKey("ToeicExamSubmissionId", "__synthesizedOrdinal");
+
+                            b1.ToTable("ToeicExamSubmissions");
+
+                            b1
+                                .ToJson("Answers")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ToeicExamSubmissionId");
+                        });
+
+                    b.Navigation("Answers");
+
+                    b.Navigation("Exam");
+
+                    b.Navigation("PartPerformances");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.ToeicQuestion", b =>
+                {
+                    b.HasOne("PracticeEnglish.Api.Entities.ToeicExam", "Exam")
+                        .WithMany("Questions")
+                        .HasForeignKey("ExamId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("PracticeEnglish.Api.Entities.ToeicQuestionGroup", "Group")
+                        .WithMany("Questions")
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsOne("PracticeEnglish.Api.Entities.ToeicExplanationData", "Explanation", b1 =>
+                        {
+                            b1.Property<Guid>("ToeicQuestionId");
+
+                            b1.Property<string>("CorrectChoiceAnalysis");
+
+                            b1.Property<string>("GeneralRationale")
+                                .IsRequired();
+
+                            b1.Property<string>("GrammarRule");
+
+                            b1.Property<string>("KeyTakeaway");
+
+                            b1.HasKey("ToeicQuestionId");
+
+                            b1.ToTable("ToeicQuestions");
+
+                            b1
+                                .ToJson("Explanation")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ToeicQuestionId");
+                        });
+
+                    b.OwnsMany("PracticeEnglish.Api.Entities.ToeicVocabularyData", "TargetVocabularies", b1 =>
+                        {
+                            b1.Property<Guid>("ToeicQuestionId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<int>("CefrLevel");
+
+                            b1.PrimitiveCollection<string>("Collocations")
+                                .IsRequired();
+
+                            b1.Property<string>("EnglishDefinition");
+
+                            b1.Property<string>("ExampleEn");
+
+                            b1.Property<string>("ExampleVi");
+
+                            b1.Property<string>("Id");
+
+                            b1.Property<string>("Mnemonic");
+
+                            b1.Property<int>("PartOfSpeech");
+
+                            b1.Property<string>("Phonetic");
+
+                            b1.Property<string>("VietnameseMeaning")
+                                .IsRequired();
+
+                            b1.Property<string>("Word")
+                                .IsRequired();
+
+                            b1.HasKey("ToeicQuestionId", "__synthesizedOrdinal");
+
+                            b1.ToTable("ToeicQuestions");
+
+                            b1
+                                .ToJson("TargetVocabularies")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ToeicQuestionId");
+                        });
+
+                    b.OwnsMany("PracticeEnglish.Api.Entities.ToeicQuestionOptionData", "Options", b1 =>
+                        {
+                            b1.Property<Guid>("ToeicQuestionId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<int>("Choice");
+
+                            b1.Property<string>("DistractorExplanation");
+
+                            b1.Property<string>("TextEn")
+                                .IsRequired();
+
+                            b1.Property<string>("TextVi");
+
+                            b1.HasKey("ToeicQuestionId", "__synthesizedOrdinal");
+
+                            b1.ToTable("ToeicQuestions");
+
+                            b1
+                                .ToJson("Options")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ToeicQuestionId");
+                        });
+
+                    b.Navigation("Exam");
+
+                    b.Navigation("Explanation")
+                        .IsRequired();
+
+                    b.Navigation("Group");
+
+                    b.Navigation("Options");
+
+                    b.Navigation("TargetVocabularies");
+                });
+
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.ToeicQuestionDailyStat", b =>
+                {
+                    b.HasOne("PracticeEnglish.Api.Entities.ToeicExam", "Exam")
+                        .WithMany()
+                        .HasForeignKey("ExamId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("Exam");
+                });
+
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.ToeicQuestionGroup", b =>
+                {
+                    b.HasOne("PracticeEnglish.Api.Entities.ToeicExam", "Exam")
+                        .WithMany("Groups")
+                        .HasForeignKey("ExamId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.OwnsMany("PracticeEnglish.Api.Entities.ToeicPassageData", "Passages", b1 =>
+                        {
+                            b1.Property<Guid>("ToeicQuestionGroupId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<string>("Content")
+                                .IsRequired();
+
+                            b1.Property<string>("HtmlContent");
+
+                            b1.Property<string>("HtmlContentVi");
+
+                            b1.Property<string>("Id");
+
+                            b1.Property<string>("ImageAlt");
+
+                            b1.Property<string>("ImageUrl");
+
+                            b1.Property<int?>("PassageIndex");
+
+                            b1.Property<string>("Title");
+
+                            b1.HasKey("ToeicQuestionGroupId", "__synthesizedOrdinal");
+
+                            b1.ToTable("ToeicQuestionGroups");
+
+                            b1
+                                .ToJson("Passages")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ToeicQuestionGroupId");
+
+                            b1.OwnsMany("PracticeEnglish.Api.Entities.ToeicSentenceData", "BilingualSentences", b2 =>
+                                {
+                                    b2.Property<Guid>("ToeicPassageDataToeicQuestionGroupId");
+
+                                    b2.Property<int>("ToeicPassageData__synthesizedOrdinal");
+
+                                    b2.Property<int>("__synthesizedOrdinal")
+                                        .ValueGeneratedOnAdd();
+
+                                    b2.Property<double?>("AudioEndSeconds");
+
+                                    b2.Property<double?>("AudioStartSeconds");
+
+                                    b2.Property<string>("EnglishText")
+                                        .IsRequired();
+
+                                    b2.Property<string>("Id")
+                                        .IsRequired();
+
+                                    b2.Property<int>("Index");
+
+                                    b2.Property<string>("Speaker");
+
+                                    b2.Property<string>("VietnameseText")
+                                        .IsRequired();
+
+                                    b2.HasKey("ToeicPassageDataToeicQuestionGroupId", "ToeicPassageData__synthesizedOrdinal", "__synthesizedOrdinal");
+
+                                    b2.ToTable("ToeicQuestionGroups");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("ToeicPassageDataToeicQuestionGroupId", "ToeicPassageData__synthesizedOrdinal");
+                                });
+
+                            b1.OwnsMany("PracticeEnglish.Api.Entities.ToeicEvidenceRegionData", "EvidenceRegions", b2 =>
+                                {
+                                    b2.Property<Guid>("ToeicPassageDataToeicQuestionGroupId");
+
+                                    b2.Property<int>("ToeicPassageData__synthesizedOrdinal");
+
+                                    b2.Property<int>("__synthesizedOrdinal")
+                                        .ValueGeneratedOnAdd();
+
+                                    b2.Property<double>("H");
+
+                                    b2.Property<string>("Label");
+
+                                    b2.Property<string>("SentenceId")
+                                        .IsRequired();
+
+                                    b2.Property<double>("W");
+
+                                    b2.Property<double>("X");
+
+                                    b2.Property<double>("Y");
+
+                                    b2.HasKey("ToeicPassageDataToeicQuestionGroupId", "ToeicPassageData__synthesizedOrdinal", "__synthesizedOrdinal");
+
+                                    b2.ToTable("ToeicQuestionGroups");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("ToeicPassageDataToeicQuestionGroupId", "ToeicPassageData__synthesizedOrdinal");
+                                });
+
+                            b1.Navigation("BilingualSentences");
+
+                            b1.Navigation("EvidenceRegions");
+                        });
+
+                    b.OwnsMany("PracticeEnglish.Api.Entities.ToeicEvidenceRegionData", "EvidenceRegions", b1 =>
+                        {
+                            b1.Property<Guid>("ToeicQuestionGroupId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<double>("H");
+
+                            b1.Property<string>("Label");
+
+                            b1.Property<string>("SentenceId")
+                                .IsRequired();
+
+                            b1.Property<double>("W");
+
+                            b1.Property<double>("X");
+
+                            b1.Property<double>("Y");
+
+                            b1.HasKey("ToeicQuestionGroupId", "__synthesizedOrdinal");
+
+                            b1.ToTable("ToeicQuestionGroups");
+
+                            b1
+                                .ToJson("EvidenceRegions")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ToeicQuestionGroupId");
+                        });
+
+                    b.OwnsMany("PracticeEnglish.Api.Entities.ToeicVocabularyData", "TargetVocabularies", b1 =>
+                        {
+                            b1.Property<Guid>("ToeicQuestionGroupId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<int>("CefrLevel");
+
+                            b1.PrimitiveCollection<string>("Collocations")
+                                .IsRequired();
+
+                            b1.Property<string>("EnglishDefinition");
+
+                            b1.Property<string>("ExampleEn");
+
+                            b1.Property<string>("ExampleVi");
+
+                            b1.Property<string>("Id")
+                                .IsRequired();
+
+                            b1.Property<string>("Mnemonic");
+
+                            b1.Property<int>("PartOfSpeech");
+
+                            b1.Property<string>("Phonetic");
+
+                            b1.Property<string>("VietnameseMeaning")
+                                .IsRequired();
+
+                            b1.Property<string>("Word")
+                                .IsRequired();
+
+                            b1.HasKey("ToeicQuestionGroupId", "__synthesizedOrdinal");
+
+                            b1.ToTable("ToeicQuestionGroups");
+
+                            b1
+                                .ToJson("TargetVocabularies")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ToeicQuestionGroupId");
+                        });
+
+                    b.OwnsMany("PracticeEnglish.Api.Entities.ToeicSentenceData", "TranscriptSentences", b1 =>
+                        {
+                            b1.Property<Guid>("ToeicQuestionGroupId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<double?>("AudioEndSeconds");
+
+                            b1.Property<double?>("AudioStartSeconds");
+
+                            b1.Property<string>("EnglishText")
+                                .IsRequired();
+
+                            b1.Property<string>("Id");
+
+                            b1.Property<int>("Index");
+
+                            b1.Property<string>("Speaker");
+
+                            b1.Property<string>("VietnameseText")
+                                .IsRequired();
+
+                            b1.HasKey("ToeicQuestionGroupId", "__synthesizedOrdinal");
+
+                            b1.ToTable("ToeicQuestionGroups");
+
+                            b1
+                                .ToJson("TranscriptSentences")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ToeicQuestionGroupId");
+                        });
+
+                    b.Navigation("EvidenceRegions");
+
+                    b.Navigation("Exam");
+
+                    b.Navigation("Passages");
+
+                    b.Navigation("TargetVocabularies");
+
+                    b.Navigation("TranscriptSentences");
+                });
+
             modelBuilder.Entity("PracticeEnglish.Api.Entities.UserArticleProgress", b =>
                 {
                     b.HasOne("PracticeEnglish.Api.Entities.Article", "Article")
@@ -1485,6 +2327,22 @@ namespace PracticeEnglish.Api.Migrations
                     b.Navigation("Submissions");
 
                     b.Navigation("UserProgresses");
+                });
+
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.ToeicExam", b =>
+                {
+                    b.Navigation("Groups");
+
+                    b.Navigation("Questions");
+
+                    b.Navigation("Sessions");
+
+                    b.Navigation("Submissions");
+                });
+
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.ToeicQuestionGroup", b =>
+                {
+                    b.Navigation("Questions");
                 });
 
             modelBuilder.Entity("PracticeEnglish.Api.Entities.Topic", b =>

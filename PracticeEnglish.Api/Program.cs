@@ -58,6 +58,10 @@ builder.Services.AddScoped<IPictureGenerationService, PictureGenerationService>(
 builder.Services.AddScoped<ISpeakingPracticeGenerationService, SpeakingPracticeGenerationService>();
 builder.Services.AddScoped<ISpeakingPracticeEvaluationService, SpeakingPracticeEvaluationService>();
 builder.Services.AddScoped<ISpeakingPracticeService, SpeakingPracticeService>();
+builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<ToeicAnalyticsCacheEpochStore>();
+builder.Services.AddScoped<IToeicExamService, ToeicExamService>();
+builder.Services.AddScoped<IToeicAnalyticsService, ToeicAnalyticsService>();
 
 // Cấu hình Cloudflare R2 Storage (Options Pattern & IAmazonS3 Singleton)
 builder.Services.Configure<R2Settings>(builder.Configuration.GetSection(R2Settings.SectionName));

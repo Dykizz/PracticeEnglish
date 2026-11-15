@@ -26,6 +26,12 @@ public class AppDbContext : IdentityDbContext<AppUser>
     public DbSet<DeckVocabulary> DeckVocabularies => Set<DeckVocabulary>();
     public DbSet<UserVocabProgress> UserVocabProgresses => Set<UserVocabProgress>();
     public DbSet<UserDailyStudyStat> UserDailyStudyStats => Set<UserDailyStudyStat>();
+    public DbSet<ToeicExam> ToeicExams => Set<ToeicExam>();
+    public DbSet<ToeicQuestionGroup> ToeicQuestionGroups => Set<ToeicQuestionGroup>();
+    public DbSet<ToeicQuestion> ToeicQuestions => Set<ToeicQuestion>();
+    public DbSet<ToeicExamSession> ToeicExamSessions => Set<ToeicExamSession>();
+    public DbSet<ToeicExamSubmission> ToeicExamSubmissions => Set<ToeicExamSubmission>();
+    public DbSet<ToeicQuestionDailyStat> ToeicQuestionDailyStats => Set<ToeicQuestionDailyStat>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -303,6 +309,161 @@ public class AppDbContext : IdentityDbContext<AppUser>
                   .WithMany(u => u.DailyStudyStats)
                   .HasForeignKey(s => s.UserId)
                   .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<ToeicExam>(entity =>
+        {
+            entity.HasQueryFilter(e => e.DeletedAt == null);
+            entity.HasIndex(e => e.DeletedAt);
+            entity.HasIndex(e => e.Slug).IsUnique();
+            entity.HasIndex(e => new { e.Source, e.Year, e.IsPublished });
+
+            entity.Property(e => e.Slug).HasMaxLength(150).IsRequired();
+            entity.Property(e => e.Title).HasMaxLength(255).IsRequired();
+            entity.Property(e => e.Description).HasMaxLength(1000);
+            entity.Property(e => e.AudioUrl).HasMaxLength(500);
+            entity.Property(e => e.Source)
+                  .HasConversion<string>()
+                  .HasMaxLength(20)
+                  .IsRequired();
+        });
+
+        builder.Entity<ToeicQuestionGroup>(entity =>
+        {
+            entity.HasQueryFilter(g => g.Exam.DeletedAt == null);
+            entity.HasIndex(g => new { g.ExamId, g.PartNumber, g.OrderIndex });
+            entity.HasIndex(g => new { g.ExamId, g.GroupCode }).IsUnique();
+
+            entity.Property(g => g.GroupCode).HasMaxLength(64).IsRequired();
+            entity.Property(g => g.Title).HasMaxLength(255);
+            entity.Property(g => g.Instructions).HasMaxLength(500);
+            entity.Property(g => g.AudioUrl).HasMaxLength(500);
+            entity.Property(g => g.ImageUrl).HasMaxLength(500);
+            entity.Property(g => g.ImageAlt).HasMaxLength(255);
+
+            entity.HasOne(g => g.Exam)
+                  .WithMany(e => e.Groups)
+                  .HasForeignKey(g => g.ExamId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.Navigation(g => g.Exam).IsRequired(false);
+
+            entity.OwnsMany(g => g.Passages, b =>
+            {
+                b.ToJson();
+                b.OwnsMany(p => p.EvidenceRegions);
+                b.OwnsMany(p => p.BilingualSentences);
+            });
+            entity.OwnsMany(g => g.TranscriptSentences, b => b.ToJson());
+            entity.OwnsMany(g => g.EvidenceRegions, b => b.ToJson());
+            entity.OwnsMany(g => g.TargetVocabularies, b => b.ToJson());
+        });
+
+        builder.Entity<ToeicQuestion>(entity =>
+        {
+            entity.HasQueryFilter(q => q.Exam.DeletedAt == null);
+            entity.HasIndex(q => new { q.ExamId, q.QuestionNumber }).IsUnique();
+            entity.HasIndex(q => new { q.ExamId, q.PartNumber, q.QuestionNumber });
+
+            entity.Property(q => q.CorrectChoice)
+                  .HasConversion<string>()
+                  .HasMaxLength(5)
+                  .IsRequired();
+
+            entity.HasOne(q => q.Exam)
+                  .WithMany(e => e.Questions)
+                  .HasForeignKey(q => q.ExamId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(q => q.Group)
+                  .WithMany(g => g.Questions)
+                  .HasForeignKey(q => q.GroupId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.Navigation(q => q.Exam).IsRequired(false);
+
+            entity.OwnsMany(q => q.Options, b => b.ToJson());
+            entity.OwnsOne(q => q.Explanation, b => b.ToJson());
+            entity.OwnsMany(q => q.TargetVocabularies, b => b.ToJson());
+        });
+
+        builder.Entity<ToeicExamSession>(entity =>
+        {
+            entity.HasQueryFilter(s => s.Exam.DeletedAt == null);
+            entity.HasIndex(s => new { s.UserId, s.ExamId, s.Mode }).IsUnique();
+            entity.HasIndex(s => new { s.ExamId, s.IsSubmitted, s.LastActiveAt });
+
+            entity.Property(s => s.Mode)
+                  .HasConversion<string>()
+                  .HasMaxLength(20)
+                  .IsRequired();
+
+            entity.HasOne(s => s.User)
+                  .WithMany()
+                  .HasForeignKey(s => s.UserId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(s => s.Exam)
+                  .WithMany(e => e.Sessions)
+                  .HasForeignKey(s => s.ExamId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.Navigation(s => s.Exam).IsRequired(false);
+
+            entity.OwnsMany(s => s.Answers, b => b.ToJson());
+        });
+
+        builder.Entity<ToeicExamSubmission>(entity =>
+        {
+            entity.HasQueryFilter(s => s.Exam.DeletedAt == null);
+            entity.HasIndex(s => new { s.UserId, s.ExamId });
+            entity.HasIndex(s => new { s.UserId, s.CompletedAt });
+            entity.HasIndex(s => new { s.ExamId, s.CompletedAt, s.Mode })
+                  .IsDescending(false, true, false);
+
+            entity.Property(s => s.Mode)
+                  .HasConversion<string>()
+                  .HasMaxLength(20)
+                  .IsRequired();
+            entity.Property(s => s.CefrLevel)
+                  .HasConversion<string>()
+                  .HasMaxLength(10)
+                  .IsRequired();
+            entity.Property(s => s.ProficiencySummary).HasMaxLength(500);
+
+            entity.HasOne(s => s.User)
+                  .WithMany()
+                  .HasForeignKey(s => s.UserId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(s => s.Exam)
+                  .WithMany(e => e.Submissions)
+                  .HasForeignKey(s => s.ExamId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.Navigation(s => s.Exam).IsRequired(false);
+
+            entity.OwnsMany(s => s.Answers, b => b.ToJson());
+            entity.OwnsMany(s => s.PartPerformances, b => b.ToJson());
+        });
+
+        builder.Entity<ToeicQuestionDailyStat>(entity =>
+        {
+            entity.HasQueryFilter(s => s.Exam.DeletedAt == null);
+            entity.HasKey(s => new { s.ExamId, s.StatDate, s.Mode, s.QuestionNumber });
+            entity.HasIndex(s => new { s.ExamId, s.Mode, s.StatDate });
+
+            entity.Property(s => s.Mode)
+                  .HasConversion<string>()
+                  .HasMaxLength(20)
+                  .IsRequired();
+
+            entity.HasOne(s => s.Exam)
+                  .WithMany()
+                  .HasForeignKey(s => s.ExamId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.Navigation(s => s.Exam).IsRequired(false);
         });
     }
 }

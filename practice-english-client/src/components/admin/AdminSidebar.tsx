@@ -11,6 +11,7 @@ import {
   Mic,
   BookMarked,
   BookA,
+  ClipboardCheck,
   LogOut,
   ChevronLeft,
   ChevronRight,
@@ -63,6 +64,12 @@ const adminNavItems = [
     href: "/admin/speaking-practice",
     icon: Mic,
     iconColor: "text-rose-500",
+  },
+  {
+    title: "Bài thi TOEIC",
+    href: "/admin/toeic",
+    icon: ClipboardCheck,
+    iconColor: "text-emerald-500",
   },
 ];
 

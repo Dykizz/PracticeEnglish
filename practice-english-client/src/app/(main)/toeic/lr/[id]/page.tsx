@@ -1,0 +1,462 @@
+"use client";
+
+import { use, useState, useMemo, useCallback } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
+import { useToeicExamData, useToeicExamSession } from "./hooks/useToeicExamSession";
+import { useToeicShortcuts } from "./hooks/useToeicShortcuts";
+import ToeicExamHeader from "./components/ToeicExamHeader";
+import ToeicExamBottomBar from "./components/ToeicExamBottomBar";
+import ToeicContextPane from "./components/ToeicContextPane";
+import ToeicQuestionPane from "./components/ToeicQuestionPane";
+import ToeicQuestionPalette from "./components/ToeicQuestionPalette";
+import ToeicSubmitDialog from "./components/ToeicSubmitDialog";
+import ToeicPartDirectionsView from "./components/ToeicPartDirectionsView";
+import ToeicSplitWorkspace from "../components/ToeicSplitWorkspace";
+import { hasActiveSessionProgress } from "../utils/toeic-session-utils";
+import { ALL_TOEIC_PARTS, ToeicExamMode, ToeicPartNumber } from "@/types/toeic";
+import { ToeicExamDetailDto, ToeicSessionStateDto } from "@/types/toeic-dto";
+import { Button } from "@/components/ui/button";
+import { AlertCircle, ArrowLeft, Loader2, RotateCw } from "lucide-react";
+import { useIsClient } from "@/hooks/useIsClient";
+
+interface ExamPageProps {
+  params: Promise<{ id: string }>;
+}
+
+export default function ToeicExamPage({ params }: ExamPageProps) {
+  const resolvedParams = use(params);
+  const examId = resolvedParams.id;
+  const searchParams = useSearchParams();
+  const isClient = useIsClient();
+
+  const rawMode = searchParams.get("mode") as ToeicExamMode | null;
+  const modeParam =
+    rawMode && Object.values(ToeicExamMode).includes(rawMode)
+      ? rawMode
+      : ToeicExamMode.Full;
+  const partsParam = useMemo(() => {
+    const raw = searchParams.get("parts");
+    if (!raw) return ALL_TOEIC_PARTS;
+    return raw
+      .split(",")
+      .map(Number)
+      .filter((n) => n >= ToeicPartNumber.Part1 && n <= ToeicPartNumber.Part7) as ToeicPartNumber[];
+  }, [searchParams]);
+
+  const durationParam = useMemo(() => {
+    const raw = searchParams.get("duration");
+    if (raw !== null && raw !== undefined) {
+      const parsed = Number(raw);
+      if (!Number.isNaN(parsed)) return parsed;
+    }
+    return modeParam === ToeicExamMode.Full ? 120 : 0;
+  }, [searchParams, modeParam]);
+
+  // Chờ mount ở client để tránh lệch hydration giữa SSR và phiên làm bài
+  if (!isClient) {
+    return <div className="fixed inset-0 z-50 bg-background" />;
+  }
+
+  return (
+    <ToeicExamWorkspace
+      examId={examId}
+      modeParam={modeParam}
+      partsParam={partsParam}
+      durationParam={durationParam}
+    />
+  );
+}
+
+interface ToeicExamWorkspaceProps {
+  examId: string;
+  modeParam: ToeicExamMode;
+  partsParam: ToeicPartNumber[];
+  durationParam: number;
+}
+
+function ToeicExamWorkspace({
+  examId,
+  modeParam,
+  partsParam,
+  durationParam,
+}: ToeicExamWorkspaceProps) {
+  const router = useRouter();
+  const { exam, initialSession, isPending, isError, refetch } = useToeicExamData({
+    examId,
+    initialMode: modeParam,
+    initialParts: partsParam,
+  });
+
+  if (isPending) {
+    return (
+      <div className="fixed inset-0 z-50 bg-background flex flex-col items-center justify-center p-6 gap-3 text-muted-foreground">
+        <Loader2 className="size-8 animate-spin text-primary" />
+        <p className="text-sm font-medium">Đang tải đề thi TOEIC...</p>
+      </div>
+    );
+  }
+
+  if (isError || !exam) {
+    return (
+      <div className="fixed inset-0 z-50 bg-background flex flex-col items-center justify-center p-6 text-center">
+        <div className="size-14 mb-4 rounded-2xl bg-destructive/10 flex items-center justify-center text-destructive">
+          <AlertCircle className="size-7" />
+        </div>
+        <h2 className="text-xl font-bold mb-2">Không thể tải bài thi</h2>
+        <p className="text-sm text-muted-foreground mb-6 max-w-md">
+          Đề thi không tồn tại, đã bị xóa hoặc kết nối tới máy chủ gặp sự cố.
+        </p>
+        <div className="flex items-center gap-3">
+          <Button variant="outline" onClick={() => refetch()} className="rounded-xl gap-2">
+            <RotateCw className="size-4" />
+            Thử lại
+          </Button>
+          <Button onClick={() => router.push("/toeic/lr")} className="rounded-xl">
+            <ArrowLeft className="size-4 mr-2" />
+            Quay lại danh mục đề thi
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <ToeicExamSessionContent
+      key={`${exam.id}-${modeParam}-${partsParam.join(",")}`}
+      exam={exam}
+      initialSession={initialSession}
+      modeParam={modeParam}
+      partsParam={partsParam}
+      durationParam={durationParam}
+    />
+  );
+}
+
+interface ToeicExamSessionContentProps {
+  exam: ToeicExamDetailDto;
+  initialSession: ToeicSessionStateDto | null;
+  modeParam: ToeicExamMode;
+  partsParam: ToeicPartNumber[];
+  durationParam: number;
+}
+
+function ToeicExamSessionContent({
+  exam,
+  initialSession,
+  modeParam,
+  partsParam,
+  durationParam,
+}: ToeicExamSessionContentProps) {
+  const router = useRouter();
+
+  // Khi khác null, cột trái hiển thị hướng dẫn Part và đồng hồ tạm dừng
+  const [activeDirectionsPart, setActiveDirectionsPart] = useState<ToeicPartNumber | null>(() => {
+    if (hasActiveSessionProgress(initialSession)) return null;
+    return (partsParam[0] as ToeicPartNumber) ?? 1;
+  });
+
+  const {
+    activeQuestions,
+    currentItem,
+    currentQuestionNumber,
+    currentIndex,
+    answers,
+    flags,
+    remainingTime,
+    elapsedTime,
+    hasTimeLimit,
+    isPracticeTimeUp,
+    isFullTestTimeUp,
+    isPracticeMode,
+    isSubmitting,
+    isAbandoning,
+    isSubmitDialogOpen,
+    setIsSubmitDialogOpen,
+    handleSelectAnswer,
+    handleToggleFlag,
+    jumpToQuestion,
+    nextQuestion,
+    prevQuestion,
+    handleSubmitExamDirect,
+    handleAbandonSession,
+    answeredCount,
+    flaggedCount,
+    unansweredCount,
+    totalQuestions,
+  } = useToeicExamSession({
+    exam,
+    initialSession,
+    initialMode: modeParam,
+    initialParts: partsParam,
+    initialDurationMinutes: durationParam,
+    isTimerPaused: activeDirectionsPart !== null,
+  });
+
+  const handleNext = useCallback(() => {
+    if (activeDirectionsPart !== null) {
+      setActiveDirectionsPart(null);
+      return;
+    }
+
+    if (currentIndex < activeQuestions.length - 1) {
+      const nextItem = activeQuestions[currentIndex + 1];
+      if (nextItem && nextItem.question.partNumber !== currentItem.question.partNumber) {
+        setActiveDirectionsPart(nextItem.question.partNumber);
+        jumpToQuestion(nextItem.question.questionNumber);
+        return;
+      }
+      nextQuestion();
+    }
+  }, [
+    activeDirectionsPart,
+    currentIndex,
+    activeQuestions,
+    currentItem,
+    jumpToQuestion,
+    nextQuestion,
+  ]);
+
+  const handlePrev = useCallback(() => {
+    if (activeDirectionsPart !== null) {
+      if (currentIndex > 0) {
+        setActiveDirectionsPart(null);
+        prevQuestion();
+      }
+      return;
+    }
+    prevQuestion();
+  }, [activeDirectionsPart, currentIndex, prevQuestion]);
+
+  const isContinuous = modeParam === ToeicExamMode.Full;
+  const isFullTestListeningLocked =
+    isContinuous &&
+    activeDirectionsPart === null &&
+    (currentItem?.question.partNumber ?? ToeicPartNumber.Part1) <= ToeicPartNumber.Part4;
+
+  useToeicShortcuts({
+    currentQuestionNumber,
+    onSelectAnswer: (qNum, choice) => {
+      if (activeDirectionsPart === null) {
+        handleSelectAnswer(qNum, choice);
+      }
+    },
+    onToggleFlag: (qNum) => {
+      if (activeDirectionsPart === null && !isFullTestListeningLocked) {
+        handleToggleFlag(qNum);
+      }
+    },
+    onNext: () => {
+      if (!isFullTestListeningLocked) {
+        handleNext();
+      }
+    },
+    onPrev: () => {
+      if (!isFullTestListeningLocked) {
+        handlePrev();
+      }
+    },
+    enabled: !isSubmitDialogOpen && !isFullTestTimeUp,
+  });
+
+  const [isPaletteOpen, setIsPaletteOpen] = useState<boolean>(false);
+  const [audioVolume, setAudioVolume] = useState<number>(0.8);
+
+  // Câu hỏi đang được chọn để liên kết dẫn chứng hai chiều (Part 3, 4, 6, 7)
+  const [focusedEvidenceQNum, setFocusedEvidenceQNum] = useState<number | null>(null);
+  const activeEvidenceQNum = useMemo(() => {
+    if (!focusedEvidenceQNum || !currentItem) return null;
+    const existsInGroup = currentItem.group.questions.some(
+      (q) => q.questionNumber === focusedEvidenceQNum
+    );
+    return existsInGroup ? focusedEvidenceQNum : null;
+  }, [focusedEvidenceQNum, currentItem]);
+
+  const handleFocusEvidence = useCallback((qNum: number) => {
+    setFocusedEvidenceQNum((prev) => (prev === qNum ? null : qNum));
+  }, []);
+
+  // Tự động chuyển nhóm câu nghe tiếp theo khi hết audio ở chế độ thi liên tục
+  const handleListeningAudioEnded = useCallback(() => {
+    if (!isContinuous || activeDirectionsPart !== null || !currentItem) return;
+    const nextGroupItem = activeQuestions
+      .slice(currentIndex + 1)
+      .find((item) => item.group.id !== currentItem.group.id);
+
+    if (!nextGroupItem) return;
+
+    if (nextGroupItem.question.partNumber !== currentItem.question.partNumber) {
+      setActiveDirectionsPart(nextGroupItem.question.partNumber);
+      jumpToQuestion(nextGroupItem.question.questionNumber);
+      return;
+    }
+
+    jumpToQuestion(nextGroupItem.question.questionNumber);
+  }, [
+    isContinuous,
+    activeDirectionsPart,
+    activeQuestions,
+    currentIndex,
+    currentItem,
+    jumpToQuestion,
+  ]);
+
+  if (!currentItem) {
+    return (
+      <div className="fixed inset-0 z-50 bg-background flex flex-col items-center justify-center p-6 text-center">
+        <h2 className="text-xl font-bold mb-2">Không có câu hỏi phù hợp</h2>
+        <p className="text-sm text-muted-foreground mb-6">
+          Bộ đề thi này hiện chưa có câu hỏi cho các Part đã chọn.
+        </p>
+        <Button onClick={() => router.push("/toeic/lr")} className="rounded-xl">
+          <ArrowLeft className="size-4 mr-2" />
+          Quay lại danh mục đề thi
+        </Button>
+      </div>
+    );
+  }
+
+  const isListeningSection = currentItem.question.partNumber <= 4;
+  // Theo chuẩn ETS CBT: trong phần Listening liên tục, thí sinh không được quay lại
+  const canGoBack = currentIndex > 0 && !(isContinuous && isListeningSection);
+
+  const isClusteredGroup = currentItem.group.questions.length > 1;
+  const isGroupAllAnswered = isClusteredGroup && currentItem.group.questions.every(
+    (q) => answers[q.questionNumber] !== null && answers[q.questionNumber] !== undefined
+  );
+  const isAnswersRevealed = isPracticeMode && (
+    !isClusteredGroup
+      ? (answers[currentItem.question.questionNumber] !== null && answers[currentItem.question.questionNumber] !== undefined)
+      : isGroupAllAnswered
+  );
+
+  return (
+    <div className="fixed inset-0 z-50 bg-background flex flex-col overflow-hidden select-none animate-fade-in font-sans">
+      <ToeicExamHeader
+        partNumber={activeDirectionsPart ?? currentItem.question.partNumber}
+        currentQuestionNumber={currentIndex + 1}
+        remainingTimeSeconds={remainingTime}
+        elapsedTimeSeconds={elapsedTime}
+        totalQuestions={totalQuestions}
+        onSubmitClick={() => setIsSubmitDialogOpen(true)}
+        isPracticeMode={isPracticeMode}
+        hasTimeLimit={hasTimeLimit}
+        isPracticeTimeUp={isPracticeTimeUp}
+        volume={audioVolume}
+        onVolumeChange={setAudioVolume}
+        onAbandonSession={handleAbandonSession}
+        isAbandoning={isAbandoning}
+      />
+
+      <ToeicSplitWorkspace
+        leftPane={
+          activeDirectionsPart !== null ? (
+            <ToeicPartDirectionsView
+              partNumber={activeDirectionsPart}
+              onStartPart={() => setActiveDirectionsPart(null)}
+              isContinuousSimulation={isContinuous}
+              audioVolume={audioVolume}
+            />
+          ) : (
+            <ToeicContextPane
+              group={currentItem.group}
+              isContinuousSimulation={isContinuous}
+              examAudioUrl={exam.audioUrl ?? undefined}
+              audioVolume={audioVolume}
+              isPracticeMode={isPracticeMode}
+              isAnswersRevealed={isAnswersRevealed}
+              focusedEvidenceQNum={activeEvidenceQNum}
+              onSelectQuestion={jumpToQuestion}
+              onListeningAudioEnded={handleListeningAudioEnded}
+            />
+          )
+        }
+        rightPane={
+          activeDirectionsPart !== null ? (
+            <div
+              role="presentation"
+              aria-hidden="true"
+              className="h-full w-full bg-background select-none"
+            />
+          ) : (
+            <ToeicQuestionPane
+              questions={currentItem.group.questions}
+              currentQuestionNumber={currentQuestionNumber}
+              answers={answers}
+              flags={flags}
+              onSelectAnswer={handleSelectAnswer}
+              onToggleFlag={handleToggleFlag}
+              onSelectQuestion={jumpToQuestion}
+              isPracticeMode={isPracticeMode}
+              focusedEvidenceQNum={activeEvidenceQNum}
+              onFocusEvidence={handleFocusEvidence}
+              groupVocabularies={currentItem.group.vocabularies}
+              hideMark={isContinuous && isListeningSection}
+            />
+          )
+        }
+        sidebar={
+          <ToeicQuestionPalette
+            questions={
+              isContinuous
+                ? activeQuestions.filter((item) => item.question.partNumber >= 5)
+                : activeQuestions
+            }
+            currentQuestionNumber={currentQuestionNumber}
+            answers={answers}
+            flags={flags}
+            onJumpToQuestion={(qNum) => {
+              setActiveDirectionsPart(null);
+              jumpToQuestion(qNum);
+            }}
+            isOpen={isPaletteOpen && !(isContinuous && isListeningSection)}
+            onClose={() => setIsPaletteOpen(false)}
+            isPracticeMode={isPracticeMode}
+          />
+        }
+      />
+
+      <ToeicExamBottomBar
+        onPrev={handlePrev}
+        onNext={handleNext}
+        hasPrev={
+          isFullTestListeningLocked
+            ? false
+            : activeDirectionsPart !== null
+              ? currentIndex > 0
+              : canGoBack
+        }
+        hasNext={
+          isFullTestListeningLocked
+            ? false
+            : activeDirectionsPart !== null || currentIndex < activeQuestions.length - 1
+        }
+        isFlagged={!!flags[currentQuestionNumber]}
+        onToggleFlag={() => handleToggleFlag(currentQuestionNumber)}
+        onToggleReview={() => setIsPaletteOpen((prev) => !prev)}
+        isReviewOpen={isPaletteOpen}
+        currentQuestionNumber={currentIndex + 1}
+        answeredCount={answeredCount}
+        totalQuestions={totalQuestions}
+        flaggedCount={flaggedCount}
+        hidePrevNext={isFullTestListeningLocked}
+        hideReview={isContinuous && isListeningSection}
+        hideFlag={isContinuous && isListeningSection}
+      />
+
+      <ToeicSubmitDialog
+        isOpen={isSubmitDialogOpen || isFullTestTimeUp}
+        onClose={() => {
+          if (!isFullTestTimeUp) setIsSubmitDialogOpen(false);
+        }}
+        onConfirmSubmit={handleSubmitExamDirect}
+        totalQuestions={totalQuestions}
+        answeredCount={answeredCount}
+        unansweredCount={unansweredCount}
+        flaggedCount={flaggedCount}
+        isPracticeMode={isPracticeMode}
+        isTimeUp={isFullTestTimeUp}
+        isSubmitting={isSubmitting}
+      />
+    </div>
+  );
+}

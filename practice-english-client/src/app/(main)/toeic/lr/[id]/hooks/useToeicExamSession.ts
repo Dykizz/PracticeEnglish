@@ -1,0 +1,508 @@
+"use client";
+
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { useRouter } from "next/navigation";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  ALL_TOEIC_PARTS,
+  ToeicExamMode,
+  ToeicPartNumber,
+  ToeicOptionChoice,
+} from "@/types/toeic";
+import {
+  SaveToeicSessionRequest,
+  SubmitToeicExamRequest,
+  ToeicExamDetailDto,
+  ToeicExamGroupDto,
+  ToeicExamQuestionDto,
+  ToeicSessionStateDto,
+} from "@/types/toeic-dto";
+import { toeicService } from "@/services/toeic-service";
+import { useAuthStore } from "@/store/use-auth-store";
+import { useDebounce } from "@/hooks/use-debounce";
+import { toast } from "sonner";
+
+interface UseToeicExamDataProps {
+  examId: string;
+  initialMode?: ToeicExamMode;
+  initialParts?: ToeicPartNumber[];
+}
+
+export function useToeicExamData({
+  examId,
+  initialMode = ToeicExamMode.Full,
+  initialParts = ALL_TOEIC_PARTS,
+}: UseToeicExamDataProps) {
+  const user = useAuthStore((state) => state.user);
+  const partsKey = initialParts.join(",");
+
+  const examQuery = useQuery({
+    queryKey: ["toeic", "exam", examId, initialMode, partsKey],
+    queryFn: () =>
+      toeicService.getExam(examId, {
+        mode: initialMode,
+        parts: initialParts,
+        includeSolutions: initialMode !== ToeicExamMode.Full,
+      }),
+    enabled: Boolean(examId),
+  });
+
+  const sessionQuery = useQuery({
+    queryKey: ["toeic", "session", examId, initialMode],
+    queryFn: () => toeicService.getSession(examId, initialMode),
+    enabled: Boolean(examId) && Boolean(user),
+    retry: false,
+  });
+
+  return {
+    exam: examQuery.data ?? null,
+    initialSession: sessionQuery.data ?? null,
+    isPending:
+      examQuery.isPending ||
+      (Boolean(user) && sessionQuery.isPending),
+    isError: examQuery.isError,
+    refetch: examQuery.refetch,
+  };
+}
+
+interface UseToeicExamSessionProps {
+  exam: ToeicExamDetailDto;
+  initialSession: ToeicSessionStateDto | null;
+  initialMode?: ToeicExamMode;
+  initialParts?: ToeicPartNumber[];
+  initialDurationMinutes?: number;
+  isTimerPaused?: boolean;
+}
+
+export function useToeicExamSession({
+  exam,
+  initialSession,
+  initialMode = ToeicExamMode.Full,
+  initialParts = ALL_TOEIC_PARTS,
+  initialDurationMinutes = 120,
+  isTimerPaused = false,
+}: UseToeicExamSessionProps) {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const user = useAuthStore((state) => state.user);
+
+  const allExamQuestions = useMemo(() => {
+    const questions: { question: ToeicExamQuestionDto; group: ToeicExamGroupDto }[] = [];
+    exam.groups.forEach((group) => {
+      group.questions.forEach((q) => {
+        questions.push({ question: q, group });
+      });
+    });
+    return questions.sort((a, b) => a.question.questionNumber - b.question.questionNumber);
+  }, [exam]);
+
+  const activeQuestions = useMemo(() => {
+    if (!initialParts || initialParts.length === 0) return allExamQuestions;
+    return allExamQuestions.filter((item) =>
+      initialParts.includes(item.question.partNumber)
+    );
+  }, [allExamQuestions, initialParts]);
+
+  const isPracticeMode = initialMode === ToeicExamMode.Practice;
+
+  const [currentQuestionNumber, setCurrentQuestionNumber] = useState<number>(() => {
+    const savedNumber = initialSession?.currentQuestionNumber;
+    if (
+      savedNumber !== undefined &&
+      activeQuestions.some((item) => item.question.questionNumber === savedNumber)
+    ) {
+      return savedNumber;
+    }
+    return activeQuestions[0]?.question.questionNumber ?? 1;
+  });
+
+  const [answers, setAnswers] = useState<Record<number, ToeicOptionChoice | null>>(() => {
+    if (!initialSession?.answers) return {};
+    const validNumbers = new Set(activeQuestions.map((item) => item.question.questionNumber));
+    const restored: Record<number, ToeicOptionChoice | null> = {};
+    Object.entries(initialSession.answers).forEach(([k, v]) => {
+      const qNum = Number(k);
+      if (validNumbers.has(qNum)) {
+        restored[qNum] = v as ToeicOptionChoice | null;
+      }
+    });
+    return restored;
+  });
+
+  const [flags, setFlags] = useState<Record<number, boolean>>(() => {
+    if (!initialSession?.flags) return {};
+    const validNumbers = new Set(activeQuestions.map((item) => item.question.questionNumber));
+    return initialSession.flags.reduce<Record<number, boolean>>((acc, qNum) => {
+      if (validNumbers.has(qNum)) {
+        acc[qNum] = true;
+      }
+      return acc;
+    }, {});
+  });
+
+  const [remainingTime, setRemainingTime] = useState<number>(() => {
+    if (
+      typeof initialSession?.remainingTimeSeconds === "number" &&
+      initialSession.remainingTimeSeconds > 0
+    ) {
+      return initialSession.remainingTimeSeconds;
+    }
+    return initialDurationMinutes > 0 ? initialDurationMinutes * 60 : 0;
+  });
+
+  const [elapsedTime, setElapsedTime] = useState<number>(() => {
+    if (
+      typeof initialSession?.elapsedTimeSeconds === "number" &&
+      initialSession.elapsedTimeSeconds > 0
+    ) {
+      return initialSession.elapsedTimeSeconds;
+    }
+    return 0;
+  });
+
+  const hasTimeLimit = initialDurationMinutes > 0;
+
+  const [isPracticeTimeUp, setIsPracticeTimeUp] = useState<boolean>(() => {
+    if (!isPracticeMode || !hasTimeLimit) return false;
+    return (
+      typeof initialSession?.remainingTimeSeconds === "number" &&
+      initialSession.remainingTimeSeconds <= 0
+    );
+  });
+
+  const hasNotifiedTimeUpRef = useRef<boolean>(isPracticeTimeUp);
+  const [isFullTestTimeUp, setIsFullTestTimeUp] = useState<boolean>(false);
+  const [isSubmitDialogOpen, setIsSubmitDialogOpen] = useState<boolean>(false);
+  const hasSubmittedRef = useRef<boolean>(false);
+
+  const hasNotifiedRestoreRef = useRef<boolean>(false);
+  useEffect(() => {
+    if (initialSession && !hasNotifiedRestoreRef.current) {
+      hasNotifiedRestoreRef.current = true;
+      toast.info("Đã tự động khôi phục tiến độ làm bài gần nhất của bạn!", {
+        id: `toeic-restore-${exam.id}`,
+      });
+    }
+  }, [initialSession, exam.id]);
+
+  const submitMutation = useMutation({
+    mutationFn: (payload: SubmitToeicExamRequest) =>
+      toeicService.submitExam(exam.id, payload),
+    onSuccess: (review) => {
+      hasSubmittedRef.current = true;
+      queryClient.invalidateQueries({ queryKey: ["toeic", "session"] });
+      queryClient.invalidateQueries({ queryKey: ["toeic", "catalog"] });
+      toast.success(isPracticeMode ? "Hoàn thành buổi luyện tập!" : "Nộp bài thi thành công!");
+      router.push(`/toeic/lr/${exam.slug || exam.id}/result/${review.submission.id}`);
+    },
+    onError: () => {
+      hasSubmittedRef.current = false;
+      toast.error("Không thể nộp bài thi. Vui lòng thử lại!");
+    },
+  });
+
+  const abandonMutation = useMutation({
+    mutationFn: () => toeicService.clearSession(exam.id, initialMode),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["toeic", "session"] });
+      queryClient.invalidateQueries({ queryKey: ["toeic", "catalog"] });
+      toast.success("Đã hủy phiên làm bài!");
+      router.push("/toeic/lr");
+    },
+    onError: () => {
+      hasSubmittedRef.current = false;
+      toast.error("Không thể hủy phiên làm bài. Vui lòng thử lại!");
+    },
+  });
+
+  const handleAbandonSession = useCallback(() => {
+    if (hasSubmittedRef.current || abandonMutation.isPending) return;
+    hasSubmittedRef.current = true;
+    abandonMutation.mutate();
+  }, [abandonMutation]);
+
+  const handleSubmitExamDirect = useCallback(() => {
+    if (hasSubmittedRef.current || submitMutation.isPending) return;
+    hasSubmittedRef.current = true;
+
+    const totalDurationSeconds = initialDurationMinutes > 0 ? initialDurationMinutes * 60 : 0;
+    const durationSpentSeconds = isPracticeMode
+      ? elapsedTime
+      : Math.max(0, totalDurationSeconds - remainingTime);
+    const flagNumbers = Object.entries(flags)
+      .filter(([, isFlagged]) => isFlagged)
+      .map(([qNum]) => Number(qNum));
+
+    submitMutation.mutate({
+      mode: initialMode,
+      selectedParts: initialParts,
+      durationSpentSeconds,
+      answers,
+      flags: flagNumbers,
+    });
+  }, [
+    submitMutation,
+    initialDurationMinutes,
+    isPracticeMode,
+    elapsedTime,
+    remainingTime,
+    initialMode,
+    initialParts,
+    answers,
+    flags,
+  ]);
+
+  useEffect(() => {
+    if (isTimerPaused) return;
+
+    if (isPracticeMode) {
+      if (hasTimeLimit) {
+        const timer = setInterval(() => {
+          setElapsedTime((prev) => prev + 1);
+          setRemainingTime((prev) => {
+            if (prev <= 1) {
+              setIsPracticeTimeUp(true);
+              if (!hasNotifiedTimeUpRef.current) {
+                hasNotifiedTimeUpRef.current = true;
+                toast.warning(
+                  "Đã hết thời gian luyện tập theo mục tiêu! Bạn vẫn có thể tiếp tục làm bài.",
+                  {
+                    id: `practice-time-up-${exam.id}`,
+                    duration: 6000,
+                  }
+                );
+              }
+              return 0;
+            }
+            return prev - 1;
+          });
+        }, 1000);
+        return () => clearInterval(timer);
+      }
+
+      const timer = setInterval(() => {
+        setElapsedTime((prev) => prev + 1);
+      }, 1000);
+      return () => clearInterval(timer);
+    }
+
+    if (initialDurationMinutes <= 0) return;
+
+    const timer = setInterval(() => {
+      setRemainingTime((prev) => {
+        if (prev <= 1) {
+          clearInterval(timer);
+          setIsFullTestTimeUp(true);
+          setIsSubmitDialogOpen(true);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [
+    isTimerPaused,
+    isPracticeMode,
+    hasTimeLimit,
+    initialDurationMinutes,
+    exam.id,
+  ]);
+
+  const latestSessionRef = useRef<SaveToeicSessionRequest | null>(null);
+
+  useEffect(() => {
+    const flagNumbers = Object.entries(flags)
+      .filter(([, isFlagged]) => isFlagged)
+      .map(([qNum]) => Number(qNum));
+
+    latestSessionRef.current = {
+      mode: initialMode,
+      selectedParts: initialParts,
+      remainingTimeSeconds: remainingTime,
+      elapsedTimeSeconds: elapsedTime,
+      totalDurationSeconds: initialDurationMinutes > 0 ? initialDurationMinutes * 60 : 0,
+      currentQuestionNumber,
+      answers,
+      flags: flagNumbers,
+    };
+  }, [
+    initialMode,
+    initialParts,
+    initialDurationMinutes,
+    remainingTime,
+    elapsedTime,
+    currentQuestionNumber,
+    answers,
+    flags,
+  ]);
+
+  const flushSave = useCallback(() => {
+    if (!user || hasSubmittedRef.current) return;
+    const payload = latestSessionRef.current;
+    if (!payload) return;
+    toeicService.saveSession(exam.id, payload).catch(() => {
+      // Bỏ qua lỗi lưu ngầm; lần tự động lưu tiếp theo sẽ thử lại
+    });
+  }, [user, exam.id]);
+
+  const userActionsPayload = useMemo(
+    () => ({
+      answers,
+      flags,
+      currentQuestionNumber,
+    }),
+    [answers, flags, currentQuestionNumber]
+  );
+
+  const debouncedUserActions = useDebounce(userActionsPayload, 5000);
+
+  useEffect(() => {
+    flushSave();
+  }, [debouncedUserActions, flushSave]);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      flushSave();
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [flushSave]);
+
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "hidden") {
+        flushSave();
+      }
+    };
+
+    window.addEventListener("beforeunload", flushSave);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    return () => {
+      window.removeEventListener("beforeunload", flushSave);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, [flushSave]);
+
+  const handleSelectAnswer = useCallback(
+    (questionNum: number, choice: ToeicOptionChoice) => {
+      if (isFullTestTimeUp) return;
+
+      if (isPracticeMode) {
+        const item = activeQuestions.find(
+          (q) => q.question.questionNumber === questionNum
+        );
+        if (item) {
+          const isClusteredGroup = item.group.questions.length > 1;
+          const currentAnswer = answers[questionNum];
+          const hasAnswered = currentAnswer !== null && currentAnswer !== undefined;
+
+          if (!isClusteredGroup && hasAnswered) {
+            return;
+          }
+
+          if (isClusteredGroup) {
+            const isGroupAllAnswered = item.group.questions.every(
+              (q) => answers[q.questionNumber] !== null && answers[q.questionNumber] !== undefined
+            );
+            if (isGroupAllAnswered) {
+              return;
+            }
+          }
+        }
+      }
+
+      setAnswers((prev) => {
+        const next = { ...prev };
+        if (next[questionNum] === choice) {
+          next[questionNum] = null;
+        } else {
+          next[questionNum] = choice;
+        }
+        return next;
+      });
+    },
+    [isFullTestTimeUp, isPracticeMode, activeQuestions, answers]
+  );
+
+  const handleToggleFlag = useCallback(
+    (questionNum: number) => {
+      if (isFullTestTimeUp) return;
+      setFlags((prev) => ({
+        ...prev,
+        [questionNum]: !prev[questionNum],
+      }));
+    },
+    [isFullTestTimeUp]
+  );
+
+  const jumpToQuestion = useCallback((qNum: number) => {
+    setCurrentQuestionNumber(qNum);
+  }, []);
+
+  const currentIndex = useMemo(() => {
+    return activeQuestions.findIndex(
+      (item) => item.question.questionNumber === currentQuestionNumber
+    );
+  }, [activeQuestions, currentQuestionNumber]);
+
+  const currentItem = activeQuestions[currentIndex] ?? activeQuestions[0];
+
+  const nextQuestion = useCallback(() => {
+    if (currentIndex < activeQuestions.length - 1) {
+      setCurrentQuestionNumber(activeQuestions[currentIndex + 1].question.questionNumber);
+    }
+  }, [currentIndex, activeQuestions]);
+
+  const prevQuestion = useCallback(() => {
+    if (currentIndex > 0) {
+      setCurrentQuestionNumber(activeQuestions[currentIndex - 1].question.questionNumber);
+    }
+  }, [currentIndex, activeQuestions]);
+
+  const answeredCount = useMemo(() => {
+    return activeQuestions.filter((item) => {
+      const val = answers[item.question.questionNumber];
+      return val !== null && val !== undefined;
+    }).length;
+  }, [activeQuestions, answers]);
+
+  const flaggedCount = useMemo(() => {
+    return activeQuestions.filter((item) => Boolean(flags[item.question.questionNumber])).length;
+  }, [activeQuestions, flags]);
+
+  const unansweredCount = useMemo(() => {
+    return Math.max(0, activeQuestions.length - answeredCount);
+  }, [activeQuestions.length, answeredCount]);
+
+  return {
+    exam,
+    activeQuestions,
+    currentItem,
+    currentQuestionNumber,
+    currentIndex,
+    answers,
+    flags,
+    remainingTime,
+    elapsedTime,
+    hasTimeLimit,
+    isPracticeTimeUp,
+    isFullTestTimeUp,
+    isPracticeMode,
+    isSubmitting: submitMutation.isPending,
+    isAbandoning: abandonMutation.isPending,
+    isSubmitDialogOpen,
+    setIsSubmitDialogOpen,
+    handleSelectAnswer,
+    handleToggleFlag,
+    jumpToQuestion,
+    nextQuestion,
+    prevQuestion,
+    handleSubmitExamDirect,
+    handleAbandonSession,
+    answeredCount,
+    flaggedCount,
+    unansweredCount,
+    totalQuestions: activeQuestions.length,
+  };
+}

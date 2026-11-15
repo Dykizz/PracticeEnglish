@@ -42,7 +42,7 @@ export function formatRelativeTime(dateInput: string | Date | null | undefined):
 
 export function formatDate(dateInput: string | Date | null | undefined): string {
   if (!dateInput) return "";
-
+ 
   try {
     const date = typeof dateInput === "string" ? new Date(dateInput) : dateInput;
     if (isNaN(date.getTime())) return typeof dateInput === "string" ? dateInput : "";

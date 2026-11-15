@@ -1,3 +1,6 @@
+"use client";
+
+import { usePathname } from "next/navigation";
 import Header from "@/components/common/Header";
 import Sidebar from "@/components/common/Sidebar";
 import { MobileNav } from "@/components/common/MobileNav";
@@ -7,9 +10,18 @@ export default function MainLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const pathname = usePathname();
+  // Ẩn Header, Sidebar và MobileNav khi đang ở phòng thi hoặc trang xem lại bài làm
+  const isExamRoom =
+    /^\/toeic\/lr\/[^/]+$/.test(pathname) ||
+    /^\/toeic\/lr\/[^/]+\/result\/[^/]+\/review$/.test(pathname);
+
+  if (isExamRoom) {
+    return <>{children}</>;
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-background relative overflow-x-clip selection:bg-primary/20 selection:text-primary">
-      {/* Background subtle ambient glow for youthful atmosphere */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
         <div className="absolute -top-32 left-1/4 size-[420px] rounded-full bg-primary/10 blur-[100px] opacity-70" />
         <div className="absolute top-1/2 -right-32 size-[380px] rounded-full bg-teal-400/8 blur-[90px] opacity-60" />

@@ -620,13 +620,29 @@ public class ToeicAnalyticsService(
                          THEN p."TotalQuestions"
                          ELSE p."CorrectCount" + p."IncorrectCount"
                     END
-                ), 0)::bigint AS denominator_sum
+                ), 0)::bigint AS denominator_sum,
+                COALESCE(SUM(
+                    CASE WHEN COALESCE(p."TimeSpentSeconds", 0) > 0
+                         THEN p."TimeSpentSeconds"
+                         ELSE 0
+                    END
+                ), 0)::bigint AS time_spent_sum,
+                COALESCE(SUM(
+                    CASE WHEN COALESCE(p."TimeSpentSeconds", 0) > 0
+                         THEN CASE WHEN s."Mode" = @fullMode
+                                   THEN p."TotalQuestions"
+                                   ELSE p."CorrectCount" + p."IncorrectCount"
+                              END
+                         ELSE 0
+                    END
+                ), 0)::bigint AS timed_question_sum
             FROM "ToeicExamSubmissions" s
             CROSS JOIN LATERAL jsonb_to_recordset(s."PartPerformances") AS p(
                 "PartNumber" integer,
                 "TotalQuestions" integer,
                 "CorrectCount" integer,
-                "IncorrectCount" integer
+                "IncorrectCount" integer,
+                "TimeSpentSeconds" integer
             )
             WHERE s."ExamId" = @examId
               AND s."PartPerformances" IS NOT NULL
@@ -636,9 +652,9 @@ public class ToeicAnalyticsService(
             """;
 
         await using var cmd = CreateCommand(conn, sql, parameters);
-        var fullBuckets = new Dictionary<int, (int Attempts, long Correct, long Denom)>();
-        var practiceBuckets = new Dictionary<int, (int Attempts, long Correct, long Denom)>();
-        var allBuckets = new Dictionary<int, (int Attempts, long Correct, long Denom)>();
+        var fullBuckets = new Dictionary<int, (int Attempts, long Correct, long Denom, long TimeSpent, long TimedQuestions)>();
+        var practiceBuckets = new Dictionary<int, (int Attempts, long Correct, long Denom, long TimeSpent, long TimedQuestions)>();
+        var allBuckets = new Dictionary<int, (int Attempts, long Correct, long Denom, long TimeSpent, long TimedQuestions)>();
 
         await using var reader = await cmd.ExecuteReaderAsync(ct);
         while (await reader.ReadAsync(ct))
@@ -649,12 +665,19 @@ public class ToeicAnalyticsService(
             var attempts = reader.GetInt32(2);
             var correct = reader.GetInt64(3);
             var denom = reader.GetInt64(4);
+            var timeSpent = reader.GetInt64(5);
+            var timedQuestions = reader.GetInt64(6);
 
             var target = isFull ? fullBuckets : practiceBuckets;
-            target[partNumber] = (attempts, correct, denom);
+            target[partNumber] = (attempts, correct, denom, timeSpent, timedQuestions);
 
             allBuckets.TryGetValue(partNumber, out var existing);
-            allBuckets[partNumber] = (existing.Attempts + attempts, existing.Correct + correct, existing.Denom + denom);
+            allBuckets[partNumber] = (
+                existing.Attempts + attempts,
+                existing.Correct + correct,
+                existing.Denom + denom,
+                existing.TimeSpent + timeSpent,
+                existing.TimedQuestions + timedQuestions);
         }
 
         return new ToeicPartAccuracyByModeDto<ToeicPartStatDto>
@@ -666,7 +689,7 @@ public class ToeicAnalyticsService(
     }
 
     private static List<ToeicPartStatDto> FormatPartList(
-        Dictionary<int, (int Attempts, long Correct, long Denom)> buckets)
+        Dictionary<int, (int Attempts, long Correct, long Denom, long TimeSpent, long TimedQuestions)> buckets)
     {
         var result = new List<ToeicPartStatDto>(7);
         for (var part = 1; part <= 7; part++)
@@ -677,6 +700,9 @@ public class ToeicAnalyticsService(
                 PartNumber = part,
                 Attempts = stat.Attempts,
                 Accuracy = stat.Denom > 0 ? Round1((double)stat.Correct / stat.Denom * 100) : 0,
+                AvgSecondsPerQuestion = stat.TimedQuestions > 0
+                    ? Round1((double)stat.TimeSpent / stat.TimedQuestions)
+                    : null,
             });
         }
         return result;

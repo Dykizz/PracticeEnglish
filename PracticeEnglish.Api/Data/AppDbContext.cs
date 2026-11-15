@@ -411,6 +411,7 @@ public class AppDbContext : IdentityDbContext<AppUser>
             entity.Navigation(s => s.Exam).IsRequired(false);
 
             entity.OwnsMany(s => s.Answers, b => b.ToJson());
+            entity.OwnsMany(s => s.PartTimeSpent, b => b.ToJson());
         });
 
         builder.Entity<ToeicExamSubmission>(entity =>

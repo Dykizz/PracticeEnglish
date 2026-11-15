@@ -54,5 +54,6 @@ public class ToeicPartPerformanceData
     public int IncorrectCount { get; set; }
     public int UnansweredCount { get; set; }
     public double AccuracyPercentage { get; set; }
+    public int TimeSpentSeconds { get; set; }
 }
 

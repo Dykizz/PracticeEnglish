@@ -58,6 +58,7 @@ public static class ToeicMappingExtensions
         TotalDurationSeconds = session.TotalDurationSeconds,
         Answers = session.Answers.ToDictionary(a => a.QuestionNumber, a => a.SelectedChoice),
         Flags = session.Answers.Where(a => a.IsFlagged).Select(a => a.QuestionNumber).ToList(),
+        PartTimeSpentSeconds = session.PartTimeSpent.ToDictionary(p => p.PartNumber, p => p.TimeSpentSeconds),
         StartedAt = session.StartedAt,
         LastActiveAt = session.LastActiveAt,
         IsSubmitted = session.IsSubmitted

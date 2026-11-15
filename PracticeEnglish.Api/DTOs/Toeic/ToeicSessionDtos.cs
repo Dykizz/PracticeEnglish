@@ -13,6 +13,7 @@ public class SaveToeicSessionRequest
     public int TotalDurationSeconds { get; set; }
     public Dictionary<int, ToeicOptionChoice?> Answers { get; set; } = [];
     public List<int> Flags { get; set; } = [];
+    public Dictionary<int, int> PartTimeSpentSeconds { get; set; } = [];
 }
 
 public class ToeicSessionStateDto
@@ -27,6 +28,7 @@ public class ToeicSessionStateDto
     public int TotalDurationSeconds { get; set; }
     public Dictionary<int, ToeicOptionChoice?> Answers { get; set; } = [];
     public List<int> Flags { get; set; } = [];
+    public Dictionary<int, int> PartTimeSpentSeconds { get; set; } = [];
     public DateTime StartedAt { get; set; }
     public DateTime LastActiveAt { get; set; }
     public bool IsSubmitted { get; set; }
@@ -39,6 +41,7 @@ public class SubmitToeicExamRequest
     public int DurationSpentSeconds { get; set; }
     public Dictionary<int, ToeicOptionChoice?> Answers { get; set; } = [];
     public List<int> Flags { get; set; } = [];
+    public Dictionary<int, int> PartTimeSpentSeconds { get; set; } = [];
 }
 
 public class ToeicSubmissionSummaryDto
@@ -114,4 +117,5 @@ public class ToeicPartAggregateStatDto
     public int Correct { get; set; }
     public int Total { get; set; }
     public double Accuracy { get; set; }
+    public double? AvgSecondsPerQuestion { get; set; }
 }

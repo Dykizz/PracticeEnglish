@@ -280,6 +280,9 @@ public class ToeicExamService(
                 var accuracyDenominator = request.Mode == ToeicExamMode.Practice
                     ? correct + incorrect
                     : total;
+                var partTimeSpent = request.PartTimeSpentSeconds.TryGetValue(part, out var sec)
+                    ? Math.Max(0, sec)
+                    : 0;
 
                 return new ToeicPartPerformanceData
                 {
@@ -291,7 +294,8 @@ public class ToeicExamService(
                     UnansweredCount = unanswered,
                     AccuracyPercentage = accuracyDenominator > 0
                         ? (double)correct / accuracyDenominator * 100
-                        : 0
+                        : 0,
+                    TimeSpentSeconds = partTimeSpent
                 };
             })
             .ToList();
@@ -544,7 +548,7 @@ public class ToeicExamService(
     private static List<ToeicPartAggregateStatDto> AggregatePartAccuracy(
         IEnumerable<(ToeicExamMode Mode, List<ToeicPartPerformanceData> Parts)> submissions)
     {
-        var buckets = new Dictionary<int, (int Correct, int Total)>();
+        var buckets = new Dictionary<int, (int Correct, int Total, long TimeSpent, int TimedQuestions)>();
 
         foreach (var (mode, parts) in submissions)
         {
@@ -559,9 +563,13 @@ public class ToeicExamService(
                 if (denominator <= 0) continue;
 
                 buckets.TryGetValue(part.PartNumber, out var current);
+                var addTime = part.TimeSpentSeconds > 0 ? part.TimeSpentSeconds : 0;
+                var addTimedQuestions = part.TimeSpentSeconds > 0 ? denominator : 0;
                 buckets[part.PartNumber] = (
                     current.Correct + part.CorrectCount,
-                    current.Total + denominator);
+                    current.Total + denominator,
+                    current.TimeSpent + addTime,
+                    current.TimedQuestions + addTimedQuestions);
             }
         }
 
@@ -574,7 +582,10 @@ public class ToeicExamService(
                 Total = kvp.Value.Total,
                 Accuracy = kvp.Value.Total > 0
                     ? (double)kvp.Value.Correct / kvp.Value.Total * 100
-                    : 0
+                    : 0,
+                AvgSecondsPerQuestion = kvp.Value.TimedQuestions > 0
+                    ? Math.Round((double)kvp.Value.TimeSpent / kvp.Value.TimedQuestions, 1)
+                    : null
             })
             .ToList();
     }
@@ -759,6 +770,15 @@ public class ToeicExamService(
         session.ElapsedTimeSeconds = Math.Max(0, request.ElapsedTimeSeconds);
         session.TotalDurationSeconds = Math.Max(0, request.TotalDurationSeconds);
         session.Answers = normalizedAnswers;
+        session.PartTimeSpent = request.PartTimeSpentSeconds
+            .Where(kvp => kvp.Key is >= 1 and <= 7 && kvp.Value > 0)
+            .OrderBy(kvp => kvp.Key)
+            .Select(kvp => new ToeicSessionPartTimeData
+            {
+                PartNumber = kvp.Key,
+                TimeSpentSeconds = kvp.Value
+            })
+            .ToList();
         session.LastActiveAt = now;
         session.IsSubmitted = false;
     }

@@ -69,6 +69,7 @@ public class ToeicPartStatDto
     public int PartNumber { get; set; }
     public double Accuracy { get; set; }
     public int Attempts { get; set; }
+    public double? AvgSecondsPerQuestion { get; set; }
 }
 
 public class ToeicQuestionAnalyticsResponseDto

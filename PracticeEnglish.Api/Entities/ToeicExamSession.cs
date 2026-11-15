@@ -17,6 +17,7 @@ public class ToeicExamSession
     public int TotalDurationSeconds { get; set; }
 
     public List<ToeicSessionAnswerData> Answers { get; set; } = [];
+    public List<ToeicSessionPartTimeData> PartTimeSpent { get; set; } = [];
 
     public DateTime StartedAt { get; set; } = DateTime.UtcNow;
     public DateTime LastActiveAt { get; set; } = DateTime.UtcNow;
@@ -31,5 +32,11 @@ public class ToeicSessionAnswerData
     public int QuestionNumber { get; set; }
     public ToeicOptionChoice? SelectedChoice { get; set; }
     public bool IsFlagged { get; set; }
+}
+
+public class ToeicSessionPartTimeData
+{
+    public int PartNumber { get; set; }
+    public int TimeSpentSeconds { get; set; }
 }
 

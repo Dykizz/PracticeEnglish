@@ -1764,9 +1764,34 @@ namespace PracticeEnglish.Api.Migrations
                                 .HasForeignKey("ToeicExamSessionId");
                         });
 
+                    b.OwnsMany("PracticeEnglish.Api.Entities.ToeicSessionPartTimeData", "PartTimeSpent", b1 =>
+                        {
+                            b1.Property<Guid>("ToeicExamSessionId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<int>("PartNumber");
+
+                            b1.Property<int>("TimeSpentSeconds");
+
+                            b1.HasKey("ToeicExamSessionId", "__synthesizedOrdinal");
+
+                            b1.ToTable("ToeicExamSessions");
+
+                            b1
+                                .ToJson("PartTimeSpent")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ToeicExamSessionId");
+                        });
+
                     b.Navigation("Answers");
 
                     b.Navigation("Exam");
+
+                    b.Navigation("PartTimeSpent");
 
                     b.Navigation("User");
                 });
@@ -1800,6 +1825,8 @@ namespace PracticeEnglish.Api.Migrations
                             b1.Property<int>("PartNumber");
 
                             b1.Property<int>("Section");
+
+                            b1.Property<int>("TimeSpentSeconds");
 
                             b1.Property<int>("TotalQuestions");
 

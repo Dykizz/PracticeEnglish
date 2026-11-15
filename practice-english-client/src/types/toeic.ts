@@ -75,6 +75,7 @@ export interface ToeicPartConfig {
   hasAudio: boolean;
   hasPassage: boolean;
   hasImages: boolean;
+  targetSecondsPerQuestion: number;
 }
 
 export const TOEIC_PART_CONFIGS: Record<ToeicPartNumber, ToeicPartConfig> = {
@@ -91,6 +92,7 @@ export const TOEIC_PART_CONFIGS: Record<ToeicPartNumber, ToeicPartConfig> = {
     hasAudio: true,
     hasPassage: false,
     hasImages: true,
+    targetSecondsPerQuestion: 25,
   },
   [ToeicPartNumber.Part2]: {
     partNumber: ToeicPartNumber.Part2,
@@ -105,6 +107,7 @@ export const TOEIC_PART_CONFIGS: Record<ToeicPartNumber, ToeicPartConfig> = {
     hasAudio: true,
     hasPassage: false,
     hasImages: false,
+    targetSecondsPerQuestion: 18,
   },
   [ToeicPartNumber.Part3]: {
     partNumber: ToeicPartNumber.Part3,
@@ -119,6 +122,7 @@ export const TOEIC_PART_CONFIGS: Record<ToeicPartNumber, ToeicPartConfig> = {
     hasAudio: true,
     hasPassage: false,
     hasImages: true,
+    targetSecondsPerQuestion: 25,
   },
   [ToeicPartNumber.Part4]: {
     partNumber: ToeicPartNumber.Part4,
@@ -133,6 +137,7 @@ export const TOEIC_PART_CONFIGS: Record<ToeicPartNumber, ToeicPartConfig> = {
     hasAudio: true,
     hasPassage: false,
     hasImages: false,
+    targetSecondsPerQuestion: 25,
   },
   [ToeicPartNumber.Part5]: {
     partNumber: ToeicPartNumber.Part5,
@@ -147,6 +152,7 @@ export const TOEIC_PART_CONFIGS: Record<ToeicPartNumber, ToeicPartConfig> = {
     hasAudio: false,
     hasPassage: false,
     hasImages: false,
+    targetSecondsPerQuestion: 20,
   },
   [ToeicPartNumber.Part6]: {
     partNumber: ToeicPartNumber.Part6,
@@ -161,6 +167,7 @@ export const TOEIC_PART_CONFIGS: Record<ToeicPartNumber, ToeicPartConfig> = {
     hasAudio: false,
     hasPassage: true,
     hasImages: false,
+    targetSecondsPerQuestion: 30,
   },
   [ToeicPartNumber.Part7]: {
     partNumber: ToeicPartNumber.Part7,
@@ -175,8 +182,54 @@ export const TOEIC_PART_CONFIGS: Record<ToeicPartNumber, ToeicPartConfig> = {
     hasAudio: false,
     hasPassage: true,
     hasImages: false,
+    targetSecondsPerQuestion: 60,
   },
 };
+
+export type ToeicPaceStatus = "fast" | "near" | "slow";
+
+export interface ToeicPaceFeedback {
+  targetSeconds: number;
+  status: ToeicPaceStatus;
+  shortLabel: string;
+  feedbackMessage: string;
+}
+
+export function evaluatePartPace(
+  partNumber: ToeicPartNumber,
+  avgSeconds: number,
+  accuracyPercentage: number
+): ToeicPaceFeedback {
+  const targetSeconds = TOEIC_PART_CONFIGS[partNumber]?.targetSecondsPerQuestion ?? 30;
+
+  if (avgSeconds <= targetSeconds) {
+    return {
+      targetSeconds,
+      status: "fast",
+      shortLabel: "Đạt chuẩn",
+      feedbackMessage:
+        accuracyPercentage >= 75
+          ? `Tốc độ tốt (mốc ≤ ${targetSeconds}s/câu) — tiếp tục giữ vững phong độ!`
+          : `Tốc độ đạt chuẩn (mốc ≤ ${targetSeconds}s/câu), nên đọc kỹ thêm để nâng tỷ lệ đúng.`,
+    };
+  }
+
+  if (avgSeconds <= targetSeconds * 1.25) {
+    return {
+      targetSeconds,
+      status: "near",
+      shortLabel: "Hơi chậm",
+      feedbackMessage: `Gần đạt mốc chuẩn (≤ ${targetSeconds}s/câu) — tăng tốc nhẹ để dư thời gian rà soát.`,
+    };
+  }
+
+  return {
+    targetSeconds,
+    status: "slow",
+    shortLabel: "Cần tăng tốc",
+    feedbackMessage: `Chậm hơn mốc chuẩn (≤ ${targetSeconds}s/câu) — nên luyện thêm phản xạ làm nhanh ở Part này.`,
+  };
+}
 
 export interface ToeicExplanation {
   generalRationale: string;

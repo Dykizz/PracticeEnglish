@@ -160,6 +160,19 @@ export function useToeicExamSession({
     return 0;
   });
 
+  const [partTimeSpentSeconds, setPartTimeSpentSeconds] = useState<Record<number, number>>(() => {
+    if (!initialSession?.partTimeSpentSeconds) return {};
+    const restored: Record<number, number> = {};
+    Object.entries(initialSession.partTimeSpentSeconds).forEach(([part, sec]) => {
+      const partNum = Number(part);
+      if (Number.isFinite(partNum) && typeof sec === "number" && sec > 0) {
+        restored[partNum] = sec;
+      }
+    });
+    return restored;
+  });
+  const currentPartRef = useRef<number | null>(null);
+
   const hasTimeLimit = initialDurationMinutes > 0;
 
   const [isPracticeTimeUp, setIsPracticeTimeUp] = useState<boolean>(() => {
@@ -239,6 +252,7 @@ export function useToeicExamSession({
       durationSpentSeconds,
       answers,
       flags: flagNumbers,
+      partTimeSpentSeconds,
     });
   }, [
     submitMutation,
@@ -250,15 +264,26 @@ export function useToeicExamSession({
     initialParts,
     answers,
     flags,
+    partTimeSpentSeconds,
   ]);
 
   useEffect(() => {
     if (isTimerPaused) return;
 
+    const incrementActivePartTime = () => {
+      const activePart = currentPartRef.current;
+      if (!activePart) return;
+      setPartTimeSpentSeconds((prev) => ({
+        ...prev,
+        [activePart]: (prev[activePart] ?? 0) + 1,
+      }));
+    };
+
     if (isPracticeMode) {
       if (hasTimeLimit) {
         const timer = setInterval(() => {
           setElapsedTime((prev) => prev + 1);
+          incrementActivePartTime();
           setRemainingTime((prev) => {
             if (prev <= 1) {
               setIsPracticeTimeUp(true);
@@ -282,6 +307,7 @@ export function useToeicExamSession({
 
       const timer = setInterval(() => {
         setElapsedTime((prev) => prev + 1);
+        incrementActivePartTime();
       }, 1000);
       return () => clearInterval(timer);
     }
@@ -289,6 +315,7 @@ export function useToeicExamSession({
     if (initialDurationMinutes <= 0) return;
 
     const timer = setInterval(() => {
+      incrementActivePartTime();
       setRemainingTime((prev) => {
         if (prev <= 1) {
           clearInterval(timer);
@@ -325,6 +352,7 @@ export function useToeicExamSession({
       currentQuestionNumber,
       answers,
       flags: flagNumbers,
+      partTimeSpentSeconds,
     };
   }, [
     initialMode,
@@ -335,6 +363,7 @@ export function useToeicExamSession({
     currentQuestionNumber,
     answers,
     flags,
+    partTimeSpentSeconds,
   ]);
 
   const flushSave = useCallback(() => {
@@ -447,6 +476,10 @@ export function useToeicExamSession({
   }, [activeQuestions, currentQuestionNumber]);
 
   const currentItem = activeQuestions[currentIndex] ?? activeQuestions[0];
+
+  useEffect(() => {
+    currentPartRef.current = currentItem?.group.partNumber ?? null;
+  }, [currentItem]);
 
   const nextQuestion = useCallback(() => {
     if (currentIndex < activeQuestions.length - 1) {

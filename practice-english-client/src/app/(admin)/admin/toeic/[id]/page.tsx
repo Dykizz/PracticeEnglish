@@ -488,6 +488,9 @@ function PartAccuracyGroup({
                 <strong className="text-foreground">
                   {stat.attempts > 0 ? `${stat.accuracy.toFixed(1)}%` : "—"}
                 </strong>
+                {stat.avgSecondsPerQuestion != null && stat.avgSecondsPerQuestion > 0 && (
+                  <span> • ~{stat.avgSecondsPerQuestion.toFixed(1)}s/câu</span>
+                )}
               </span>
             </div>
             <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">

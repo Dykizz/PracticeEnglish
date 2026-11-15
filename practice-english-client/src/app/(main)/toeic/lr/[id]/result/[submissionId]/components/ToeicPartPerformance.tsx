@@ -1,15 +1,24 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { ALL_TOEIC_PARTS, TOEIC_PART_CONFIGS, ToeicPartNumber, ToeicSectionType } from "@/types/toeic";
+import {
+  ALL_TOEIC_PARTS,
+  evaluatePartPace,
+  TOEIC_PART_CONFIGS,
+  ToeicExamMode,
+  ToeicPartNumber,
+  ToeicSectionType,
+} from "@/types/toeic";
 import { ToeicPartPerformanceDto } from "@/types/toeic-dto";
 
 interface ToeicPartPerformanceProps {
   partPerformance: ToeicPartPerformanceDto[];
+  mode?: ToeicExamMode;
 }
 
 export default function ToeicPartPerformance({
   partPerformance,
+  mode = ToeicExamMode.Full,
 }: ToeicPartPerformanceProps) {
   const perfByPart = new Map(partPerformance.map((item) => [item.partNumber, item]));
   const selectedParts =
@@ -67,12 +76,14 @@ export default function ToeicPartPerformance({
           <PartSectionGroup
             title="Listening (Part 1-4)"
             items={listeningParts}
+            mode={mode}
           />
         )}
         {readingParts.length > 0 && (
           <PartSectionGroup
             title="Reading (Part 5-7)"
             items={readingParts}
+            mode={mode}
           />
         )}
       </div>
@@ -105,6 +116,7 @@ export default function ToeicPartPerformance({
 function PartSectionGroup({
   title,
   items,
+  mode,
 }: {
   title: string;
   items: {
@@ -112,6 +124,7 @@ function PartSectionGroup({
     config: (typeof TOEIC_PART_CONFIGS)[ToeicPartNumber];
     perf: ToeicPartPerformanceDto;
   }[];
+  mode: ToeicExamMode;
 }) {
   return (
     <div className="space-y-3">
@@ -127,12 +140,22 @@ function PartSectionGroup({
               : acc >= 60
                 ? "bg-blue-500"
                 : "bg-rose-500";
+          const questionDenom =
+            mode === ToeicExamMode.Practice
+              ? perf.correctCount + perf.incorrectCount
+              : perf.totalQuestions;
+          const avgSec =
+            perf.timeSpentSeconds && perf.timeSpentSeconds > 0 && questionDenom > 0
+              ? perf.timeSpentSeconds / questionDenom
+              : null;
+          const pace =
+            avgSec !== null ? evaluatePartPace(partNumber, avgSec, acc) : null;
 
           return (
             <div key={partNumber} className="space-y-1.5">
               <div className="flex items-center justify-between text-xs gap-2">
                 <span className="font-medium text-foreground">{config.name}</span>
-                <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                <span className="font-mono text-xs text-muted-foreground tabular-nums shrink-0">
                   {perf.correctCount}/{perf.totalQuestions} ({acc.toFixed(2)}%)
                 </span>
               </div>
@@ -143,6 +166,27 @@ function PartSectionGroup({
                   style={{ width: `${acc}%` }}
                 />
               </div>
+
+              {avgSec !== null && pace && (
+                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[11px] leading-snug">
+                  <span className="text-muted-foreground tabular-nums">
+                    Tốc độ: {avgSec.toFixed(1)}s/câu{" "}
+                    <span className="text-muted-foreground/70">(mốc ≤{pace.targetSeconds}s)</span>
+                  </span>
+                  <span
+                    className={cn(
+                      "font-medium",
+                      pace.status === "fast"
+                        ? "text-emerald-600 dark:text-emerald-400"
+                        : pace.status === "near"
+                          ? "text-amber-600 dark:text-amber-400"
+                          : "text-rose-600 dark:text-rose-400"
+                    )}
+                  >
+                    {pace.feedbackMessage}
+                  </span>
+                </div>
+              )}
             </div>
           );
         })}

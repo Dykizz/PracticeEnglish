@@ -159,6 +159,7 @@ export interface ToeicPartPerformanceDto {
   incorrectCount: number;
   unansweredCount: number;
   accuracyPercentage: number;
+  timeSpentSeconds?: number;
 }
 
 export interface ToeicSubmissionSummaryDto {
@@ -206,6 +207,7 @@ export interface ToeicPartAggregateStatDto {
   correct: number;
   total: number;
   accuracy: number;
+  avgSecondsPerQuestion?: number | null;
 }
 
 export interface ToeicPartAccuracyByModeDto<T = ToeicPartAggregateStatDto> {
@@ -239,6 +241,7 @@ export interface SaveToeicSessionRequest {
   totalDurationSeconds: number;
   answers: Record<number, ToeicOptionChoice | null>;
   flags: number[];
+  partTimeSpentSeconds?: Record<number, number>;
 }
 
 export interface SubmitToeicExamRequest {
@@ -247,6 +250,7 @@ export interface SubmitToeicExamRequest {
   durationSpentSeconds: number;
   answers: Record<number, ToeicOptionChoice | null>;
   flags: number[];
+  partTimeSpentSeconds?: Record<number, number>;
 }
 
 export interface ToeicSessionStateDto {
@@ -260,6 +264,7 @@ export interface ToeicSessionStateDto {
   totalDurationSeconds: number;
   answers: Record<number, ToeicOptionChoice | null>;
   flags: number[];
+  partTimeSpentSeconds?: Record<number, number>;
   startedAt: string;
   lastActiveAt: string;
   isSubmitted: boolean;
@@ -382,6 +387,7 @@ export interface ToeicPartStatDto {
   partNumber: ToeicPartNumber;
   accuracy: number;
   attempts: number;
+  avgSecondsPerQuestion?: number | null;
 }
 
 export interface ToeicOverviewKpisDto {

@@ -162,7 +162,10 @@ export default function ToeicResultPage({ params }: ResultPageProps) {
         </div>
       </section>
 
-      <ToeicPartPerformance partPerformance={submission.partPerformance} />
+      <ToeicPartPerformance
+        partPerformance={submission.partPerformance}
+        mode={submission.mode}
+      />
 
       <ToeicVocabDrawer
         isOpen={isVocabDrawerOpen}

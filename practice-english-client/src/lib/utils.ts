@@ -122,3 +122,13 @@ export function toOptionalString(val: unknown): string | null {
   return typeof val === "string" && val.trim() ? val.trim() : null;
 }
 
+/**
+ * Định dạng thời lượng (giây) sang dạng chữ tiếng Việt "X phút Y giây".
+ */
+export function formatDurationText(totalSeconds: number): string {
+  const safe = Number.isFinite(totalSeconds) && totalSeconds > 0 ? Math.floor(totalSeconds) : 0;
+  const minutes = Math.floor(safe / 60);
+  const seconds = safe % 60;
+  return `${minutes} phút ${seconds} giây`;
+}
+

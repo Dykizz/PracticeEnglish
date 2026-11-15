@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn, formatDate } from "@/lib/utils";
+import { formatPartsLabel } from "@/app/(main)/toeic/lr/utils/toeic-session-utils";
 
 interface RecentSubmissionsCardProps {
   data?: PagedResult<ToeicRecentSubmissionDto>;
@@ -73,10 +74,9 @@ export function RecentSubmissionsCard({
           <div className="divide-y divide-border/60 border border-border/70 rounded-xl overflow-hidden">
             {data.items.map((sub) => {
               const isFull = sub.mode === ToeicExamMode.Full;
-              const partsLabel =
-                isFull || sub.selectedParts.length === 7
-                  ? "Tất cả 7 Part"
-                  : `Part ${sub.selectedParts.join(", ")}`;
+              const partsLabel = isFull
+                ? "Tất cả 7 Part"
+                : formatPartsLabel(sub.selectedParts);
 
               return (
                 <div

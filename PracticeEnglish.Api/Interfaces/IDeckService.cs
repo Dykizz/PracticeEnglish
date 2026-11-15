@@ -13,6 +13,7 @@ public interface IDeckService
     Task DeleteDeckAsync(Guid deckId, string? userId, bool isAdmin, CancellationToken ct = default);
     Task<bool> TogglePublicAsync(Guid deckId, CancellationToken ct = default);
     Task<IReadOnlyList<DeckWordDto>> AddWordsToDeckAsync(Guid deckId, string? userId, bool isAdmin, AddWordsToDeckDto request, CancellationToken ct = default);
+    Task<IReadOnlyList<DeckWordDto>> AddWordsByIdsToDeckAsync(Guid deckId, string? userId, bool isAdmin, AddWordsByIdsDto request, CancellationToken ct = default);
     Task<DeckWordDto> AddSingleWordToDeckAsync(Guid deckId, string? userId, bool isAdmin, CreateVocabularyDto request, CancellationToken ct = default);
     Task RemoveWordFromDeckAsync(Guid deckId, Guid vocabId, string? userId, bool isAdmin, CancellationToken ct = default);
     Task ReorderWordsAsync(Guid deckId, string? userId, bool isAdmin, ReorderDeckWordsDto request, CancellationToken ct = default);

@@ -18,31 +18,20 @@ import { getPartOfSpeechLabel } from "@/lib/vocabulary-json-helpers";
 interface SaveToDeckModalProps {
   isOpen: boolean;
   onClose: () => void;
-  vocabulary: VocabularyItem | CreateVocabularyDto | null;
+  vocabulary?: VocabularyItem | CreateVocabularyDto | null;
+  vocabularies?: (VocabularyItem | CreateVocabularyDto)[];
   onSuccess?: (targetDeckId: string) => void;
 }
 
-function toShallowPayload(v: VocabularyItem | CreateVocabularyDto): CreateVocabularyDto {
-  return {
-    word: v.word.trim(),
-    phonetic: v.phonetic || null,
-    partOfSpeech: v.partOfSpeech,
-    cefrLevel: v.cefrLevel,
-    vietnameseMeaning: v.vietnameseMeaning.trim(),
-    englishDefinition: v.englishDefinition || null,
-    example: v.example || null,
-    exampleVi: v.exampleVi || null,
-    collocations: v.collocations ? [...v.collocations] : [],
-    mnemonic: v.mnemonic || null,
-    audioUrl: v.audioUrl || null,
-    exampleAudioUrl: v.exampleAudioUrl || null,
-  };
+function hasVocabularyId(item: VocabularyItem | CreateVocabularyDto): item is VocabularyItem {
+  return "id" in item && typeof item.id === "string" && item.id.length > 0;
 }
 
 export function SaveToDeckModal({
   isOpen,
   onClose,
-  vocabulary,
+  vocabulary = null,
+  vocabularies,
   onSuccess,
 }: SaveToDeckModalProps) {
   const queryClient = useQueryClient();
@@ -82,9 +71,16 @@ export function SaveToDeckModal({
     [personalDecks, activeDeckId]
   );
 
+  const itemsToSave = useMemo(() => {
+    if (vocabularies && vocabularies.length > 0) return vocabularies;
+    return vocabulary ? [vocabulary] : [];
+  }, [vocabulary, vocabularies]);
+  const isBulkMode = itemsToSave.length > 1;
+  const primaryVocabulary = itemsToSave[0] ?? null;
+
   const addWordMutation = useMutation({
     mutationFn: async () => {
-      if (!vocabulary) throw new Error("Không có từ vựng để lưu.");
+      if (itemsToSave.length === 0) throw new Error("Không có từ vựng để lưu.");
 
       let targetDeckId = activeDeckId;
       if (isCreateMode) {
@@ -100,10 +96,29 @@ export function SaveToDeckModal({
       }
 
       if (!targetDeckId) throw new Error("Vui lòng chọn hoặc tạo một bộ thẻ.");
-      const added = await deckService.addSingleWordToDeck(targetDeckId, toShallowPayload(vocabulary));
-      return { added, targetDeckId };
+
+      const vocabIds = itemsToSave.filter(hasVocabularyId).map((v) => v.id);
+      if (vocabIds.length === itemsToSave.length) {
+        const added = await deckService.addWordsByIdsToDeck(targetDeckId, {
+          vocabularyIds: vocabIds,
+        });
+        return {
+          count: added.length,
+          word: added.length === 1 ? added[0].word : null,
+          targetDeckId,
+        };
+      }
+
+      const newWords = itemsToSave as CreateVocabularyDto[];
+      if (newWords.length === 1) {
+        const added = await deckService.addSingleWordToDeck(targetDeckId, newWords[0]);
+        return { count: 1, word: added.word, targetDeckId };
+      }
+
+      const added = await deckService.addWordsToDeck(targetDeckId, { words: newWords });
+      return { count: added.length, word: null, targetDeckId };
     },
-    onSuccess: ({ added, targetDeckId }) => {
+    onSuccess: ({ count, word, targetDeckId }) => {
       if (typeof window !== "undefined" && targetDeckId) {
         localStorage.setItem("last_used_personal_deck_id", targetDeckId);
       }
@@ -111,12 +126,17 @@ export function SaveToDeckModal({
       if (targetDeckId) {
         queryClient.invalidateQueries({ queryKey: deckKeys.detail(targetDeckId) });
       }
-      toast.success(`Đã thêm từ "${added.word}" vào bộ thẻ SRS của bạn!`, {
-        action: {
-          label: "Xem bộ thẻ",
-          onClick: () => window.open(`/decks/${targetDeckId}`, "_blank"),
-        },
-      });
+      toast.success(
+        count === 1 && word
+          ? `Đã thêm từ "${word}" vào bộ thẻ SRS của bạn!`
+          : `Đã thêm ${count} từ vựng vào bộ thẻ SRS của bạn!`,
+        {
+          action: {
+            label: "Xem bộ thẻ",
+            onClick: () => window.open(`/decks/${targetDeckId}`, "_blank"),
+          },
+        }
+      );
       onSuccess?.(targetDeckId);
       onClose();
     },
@@ -126,7 +146,7 @@ export function SaveToDeckModal({
     },
   });
 
-  if (!vocabulary) return null;
+  if (itemsToSave.length === 0 || !primaryVocabulary) return null;
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
@@ -144,22 +164,36 @@ export function SaveToDeckModal({
         </DialogHeader>
 
         <div className="p-3 rounded-2xl bg-muted/40 border border-border/80 space-y-1">
-          <div className="flex items-center gap-2">
-            <span className="font-heading font-bold text-base text-foreground">
-              {vocabulary.word}
-            </span>
-            {vocabulary.phonetic && (
-              <span className="text-xs text-muted-foreground font-mono">
-                {vocabulary.phonetic}
-              </span>
-            )}
-            <span className="text-[11px] text-muted-foreground italic">
-              ({getPartOfSpeechLabel(vocabulary.partOfSpeech)})
-            </span>
-          </div>
-          <div className="text-xs text-primary font-medium">
-            {vocabulary.vietnameseMeaning}
-          </div>
+          {isBulkMode ? (
+            <>
+              <div className="font-heading font-bold text-sm text-foreground">
+                {itemsToSave.length} từ vựng đã chọn
+              </div>
+              <div className="text-xs text-muted-foreground line-clamp-2">
+                {itemsToSave.slice(0, 6).map((v) => v.word).join(", ")}
+                {itemsToSave.length > 6 ? `, +${itemsToSave.length - 6} từ khác` : ""}
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="flex items-center gap-2">
+                <span className="font-heading font-bold text-base text-foreground">
+                  {primaryVocabulary.word}
+                </span>
+                {primaryVocabulary.phonetic && (
+                  <span className="text-xs text-muted-foreground font-mono">
+                    {primaryVocabulary.phonetic}
+                  </span>
+                )}
+                <span className="text-[11px] text-muted-foreground italic">
+                  ({getPartOfSpeechLabel(primaryVocabulary.partOfSpeech)})
+                </span>
+              </div>
+              <div className="text-xs text-primary font-medium">
+                {primaryVocabulary.vietnameseMeaning}
+              </div>
+            </>
+          )}
         </div>
 
         {!isAuthenticated && !isAuthLoading ? (

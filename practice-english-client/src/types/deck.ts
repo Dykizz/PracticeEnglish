@@ -179,6 +179,10 @@ export interface AddWordsToDeckDto {
   words: CreateVocabularyDto[];
 }
 
+export interface AddWordsByIdsDto {
+  vocabularyIds: string[];
+}
+
 export interface RecordStudyRatingDto {
   vocabularyId: string;
   rating: SrsRating;

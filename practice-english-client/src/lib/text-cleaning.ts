@@ -24,7 +24,7 @@ export function escapeRegExp(str: string): string {
 /**
  * Chuẩn hóa từ hoặc cụm từ tiếng Anh phục vụ tra cứu từ điển:
  * - Thay thế dấu nháy đơn cong Unicode (`’`, `‘`) thành dấu nháy chuẩn (`'`)
- * - Thay thế dấu gạch ngang dài (`–`, `—`) thành dấu gạch nối (`-`)
+ * - Thay thế dấu gạch ngang dài (`-`, `—`) thành dấu gạch nối (`-`)
  * - Loại bỏ ký tự đặc biệt, dấu câu đầu/cuối và ngoài phạm vi a-z
  * - Gộp các khoảng trắng liên tiếp thành 1 khoảng trắng duy nhất
  */
@@ -34,7 +34,7 @@ export function cleanLookupWord(raw?: string | null): string {
   return raw
     .toLowerCase()
     .replace(/[’‘`]/g, "'")
-    .replace(/[–—]/g, "-")
+    .replace(/[-—]/g, "-")
     .replace(/[^a-z\s'-]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
@@ -48,7 +48,7 @@ export function cleanSelectionPhrase(raw?: string | null): string {
 
   return raw
     .replace(/[’‘`]/g, "'")
-    .replace(/[–—]/g, "-")
+    .replace(/[-—]/g, "-")
     .replace(/^[^\w'-]+|[^\w'-]+$/g, "")
     .replace(/\s+/g, " ")
     .trim();

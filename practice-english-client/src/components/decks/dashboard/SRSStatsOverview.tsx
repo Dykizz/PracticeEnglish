@@ -155,7 +155,7 @@ export function SRSStatsOverview({
                           (Lượt ôn - Số lần quên) / Lượt ôn
                         </div>
                         <p className="text-[11px] text-teal-600 dark:text-teal-400 font-medium">
-                          💡 Mức tối ưu của thuật toán SRS là 85% – 90%.
+                          💡 Mức tối ưu của thuật toán SRS là 85% - 90%.
                         </p>
                       </TooltipContent>
                     </Tooltip>

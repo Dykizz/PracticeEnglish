@@ -303,9 +303,59 @@ public class DeckService(
                 PartOfSpeech: w.PartOfSpeech,
                 CefrLevel: w.CefrLevel
             ))
+            .Select(w => w.ToEntity())
             .ToList();
 
-        if (cleanWords.Count == 0) return [];
+        return await FilterAndInsertVocabulariesAsync(deckId, cleanWords, throwIfSingleDuplicate: false, ct);
+    }
+
+    public async Task<IReadOnlyList<DeckWordDto>> AddWordsByIdsToDeckAsync(
+        Guid deckId, string? userId, bool isAdmin, AddWordsByIdsDto request, CancellationToken ct = default)
+    {
+        var deck = await context.Decks.FirstOrDefaultAsync(d => d.Id == deckId, ct)
+            ?? throw new NotFoundException($"Không tìm thấy bộ từ vựng với mã: {deckId}");
+
+        EnsureOwnership(deck, userId, isAdmin, "thêm từ vào");
+
+        var distinctIds = request.VocabularyIds?.Distinct().ToList() ?? [];
+        if (distinctIds.Count == 0) return [];
+
+        var sourceVocabs = await context.Vocabularies
+            .AsNoTracking()
+            .Where(v => distinctIds.Contains(v.Id))
+            .ToListAsync(ct);
+
+        if (sourceVocabs.Count == 0)
+        {
+            throw new NotFoundException("Không tìm thấy từ vựng nguồn để thêm vào bộ thẻ.");
+        }
+
+        // Giữ nguyên thứ tự ID từ client gửi lên khi clone sang bản sao độc lập cho bộ thẻ
+        var vocabMap = sourceVocabs.ToDictionary(v => v.Id);
+        var clonedVocabs = distinctIds
+            .Where(vocabMap.ContainsKey)
+            .Select(id => vocabMap[id].CloneForDeck())
+            .DistinctBy(v => (
+                Word: v.Word.Trim().ToLower(),
+                v.PartOfSpeech,
+                v.CefrLevel
+            ))
+            .ToList();
+
+        return await FilterAndInsertVocabulariesAsync(
+            deckId,
+            clonedVocabs,
+            throwIfSingleDuplicate: distinctIds.Count == 1,
+            ct);
+    }
+
+    private async Task<IReadOnlyList<DeckWordDto>> FilterAndInsertVocabulariesAsync(
+        Guid deckId,
+        IReadOnlyList<Vocabulary> candidates,
+        bool throwIfSingleDuplicate,
+        CancellationToken ct)
+    {
+        if (candidates.Count == 0) return [];
 
         // Lọc các từ đã có trong bộ thẻ này (chỉ loại khi trùng cả Word, PartOfSpeech và CefrLevel)
         var existingWordsInDeck = await context.DeckVocabularies
@@ -322,30 +372,34 @@ public class DeckService(
             .Select(dv => (dv.Word, dv.PartOfSpeech, dv.CefrLevel))
             .ToHashSet();
 
-        var wordsToAdd = cleanWords
-            .Where(w => !existingWordSet.Contains((
-                w.Word.Trim().ToLower(),
-                w.PartOfSpeech,
-                w.CefrLevel
+        var wordsToAdd = candidates
+            .Where(v => !existingWordSet.Contains((
+                v.Word.Trim().ToLower(),
+                v.PartOfSpeech,
+                v.CefrLevel
             )))
             .ToList();
 
-        if (wordsToAdd.Count == 0) return [];
+        if (wordsToAdd.Count == 0)
+        {
+            if (throwIfSingleDuplicate)
+            {
+                var first = candidates[0];
+                throw new AppException($"Từ '{first.Word.Trim()}' ({first.PartOfSpeech} - {first.CefrLevel}) đã có trong bộ thẻ này.");
+            }
+            return [];
+        }
 
         var currentMaxOrder = await context.DeckVocabularies
             .Where(dv => dv.DeckId == deckId)
             .Select(dv => (int?)dv.OrderIndex)
             .MaxAsync(ct) ?? -1;
 
-        var entries = wordsToAdd.Select((dto, idx) =>
+        var entries = wordsToAdd.Select((vocab, idx) => new DeckVocabulary
         {
-            var vocab = dto.ToEntity();
-            return new DeckVocabulary
-            {
-                DeckId = deckId,
-                Vocabulary = vocab,
-                OrderIndex = currentMaxOrder + 1 + idx
-            };
+            DeckId = deckId,
+            Vocabulary = vocab,
+            OrderIndex = currentMaxOrder + 1 + idx
         }).ToList();
 
         context.DeckVocabularies.AddRange(entries);

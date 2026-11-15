@@ -9,12 +9,16 @@ import { cn } from "@/lib/utils";
 
 interface SidebarVocabularyDetailsProps {
   item: VocabularyItem;
+  hideSaveToDeck?: boolean;
 }
 
 // Biến singleton đảm bảo không phát đè 2 audio câu ví dụ cùng lúc khi chuyển thẻ
 let activeExampleAudio: HTMLAudioElement | null = null;
 
-export function SidebarVocabularyDetails({ item }: SidebarVocabularyDetailsProps) {
+export function SidebarVocabularyDetails({
+  item,
+  hideSaveToDeck = false,
+}: SidebarVocabularyDetailsProps) {
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
   const [isSaveModalOpen, setIsSaveModalOpen] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
@@ -168,30 +172,34 @@ export function SidebarVocabularyDetails({ item }: SidebarVocabularyDetailsProps
         </div>
       )}
 
-      <button
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          setIsSaveModalOpen(true);
-        }}
-        className={cn(
-          "w-full flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg border text-xs font-medium transition-all cursor-pointer",
-          isSaved
-            ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold"
-            : "border-border/80 bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground hover:border-amber-500/40 hover:text-amber-600 dark:hover:text-amber-400"
-        )}
-      >
-        <Bookmark className={cn("size-3.5", isSaved ? "fill-emerald-500 text-emerald-600 dark:text-emerald-400" : "text-amber-500")} />
-        <span>{isSaved ? "Đã lưu vào Bộ thẻ SRS" : "Lưu vào Bộ thẻ SRS"}</span>
-      </button>
+      {!hideSaveToDeck && (
+        <>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setIsSaveModalOpen(true);
+            }}
+            className={cn(
+              "w-full flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg border text-xs font-medium transition-all cursor-pointer",
+              isSaved
+                ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold"
+                : "border-border/80 bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground hover:border-amber-500/40 hover:text-amber-600 dark:hover:text-amber-400"
+            )}
+          >
+            <Bookmark className={cn("size-3.5", isSaved ? "fill-emerald-500 text-emerald-600 dark:text-emerald-400" : "text-amber-500")} />
+            <span>{isSaved ? "Đã lưu vào Bộ thẻ SRS" : "Lưu vào Bộ thẻ SRS"}</span>
+          </button>
 
-      {isSaveModalOpen && (
-        <SaveToDeckModal
-          isOpen={isSaveModalOpen}
-          onClose={() => setIsSaveModalOpen(false)}
-          vocabulary={item}
-          onSuccess={() => setIsSaved(true)}
-        />
+          {isSaveModalOpen && (
+            <SaveToDeckModal
+              isOpen={isSaveModalOpen}
+              onClose={() => setIsSaveModalOpen(false)}
+              vocabulary={item}
+              onSuccess={() => setIsSaved(true)}
+            />
+          )}
+        </>
       )}
     </div>
   );

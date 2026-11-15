@@ -12,6 +12,7 @@ interface SidebarVocabularyCardProps {
   isSelected: boolean;
   isExpanded: boolean;
   isAudioPlaying: boolean;
+  hideSaveToDeck?: boolean;
   cardRef?: (el: HTMLDivElement | null) => void;
   onSelect: () => void;
   onToggleExpand: () => void;
@@ -23,6 +24,7 @@ export function SidebarVocabularyCard({
   isSelected,
   isExpanded,
   isAudioPlaying,
+  hideSaveToDeck = false,
   cardRef,
   onSelect,
   onToggleExpand,
@@ -103,7 +105,7 @@ export function SidebarVocabularyCard({
         </button>
       </div>
 
-      {isExpanded && <SidebarVocabularyDetails item={item} />}
+      {isExpanded && <SidebarVocabularyDetails item={item} hideSaveToDeck={hideSaveToDeck} />}
     </div>
   );
 }

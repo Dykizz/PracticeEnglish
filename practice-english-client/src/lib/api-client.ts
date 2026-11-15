@@ -3,10 +3,11 @@ import { toast } from 'sonner';
 import { ApiResponse } from '@/types/api';
 import { UserDto } from '@/types/auth';
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5176/api';
+export const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5176/api';
 
 export const apiClient = axios.create({
-  baseURL: BASE_URL,
+  baseURL: API_BASE_URL,
   headers: { 'Content-Type': 'application/json' },
   withCredentials: true,
 });
@@ -67,7 +68,7 @@ apiClient.interceptors.response.use(
 
         try {
           const response = await axios.post<ApiResponse<UserDto>>(
-            `${BASE_URL}/auth/refresh-token`,
+            `${API_BASE_URL}/auth/refresh-token`,
             {},
             { withCredentials: true }
           );

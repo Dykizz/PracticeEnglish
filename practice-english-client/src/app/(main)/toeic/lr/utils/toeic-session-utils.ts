@@ -1,5 +1,138 @@
 import { TOEIC_PART_CONFIGS } from "@/types/toeic";
-import { ToeicPartNumber, ToeicSessionStateDto } from "@/types/toeic-dto";
+import {
+  SaveToeicSessionRequest,
+  ToeicExamMode,
+  ToeicPartNumber,
+  ToeicSessionStateDto,
+} from "@/types/toeic-dto";
+
+const LOCAL_DRAFT_PREFIX = "toeic_exam_draft";
+const SESSION_EXPIRATION_MS = 6 * 60 * 60 * 1000;
+
+export interface LocalToeicSessionDraft extends SaveToeicSessionRequest {
+  userId: string;
+  examId: string;
+  updatedAt: string;
+}
+
+function getLocalDraftKey(userId: string, examId: string, mode: ToeicExamMode): string {
+  return `${LOCAL_DRAFT_PREFIX}_${userId}_${examId}_${mode}`;
+}
+
+function isTimestampExpired(isoDate: string): boolean {
+  const timestamp = Date.parse(isoDate);
+  if (!Number.isFinite(timestamp)) return true;
+  return Date.now() - timestamp > SESSION_EXPIRATION_MS;
+}
+
+/**
+ * Đọc bản nháp phiên làm bài lưu cục bộ trên trình duyệt (tự xóa nếu quá 6 giờ).
+ */
+export function readLocalToeicSessionDraft(
+  userId: string,
+  examId: string,
+  mode: ToeicExamMode
+): LocalToeicSessionDraft | null {
+  if (typeof window === "undefined" || !userId) return null;
+  try {
+    const raw = window.localStorage.getItem(getLocalDraftKey(userId, examId, mode));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as LocalToeicSessionDraft;
+    if (!parsed || parsed.userId !== userId || parsed.examId !== examId || parsed.mode !== mode) {
+      return null;
+    }
+    if (isTimestampExpired(parsed.updatedAt)) {
+      clearLocalToeicSessionDraft(userId, examId, mode);
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Lưu bản nháp phiên làm bài vào localStorage để chống mất dữ liệu tức thời.
+ */
+export function writeLocalToeicSessionDraft(
+  userId: string,
+  examId: string,
+  payload: SaveToeicSessionRequest
+): void {
+  if (typeof window === "undefined" || !userId) return;
+  try {
+    const draft: LocalToeicSessionDraft = {
+      ...payload,
+      userId,
+      examId,
+      updatedAt: new Date().toISOString(),
+    };
+    window.localStorage.setItem(
+      getLocalDraftKey(userId, examId, payload.mode),
+      JSON.stringify(draft)
+    );
+  } catch {
+    // Bỏ qua lỗi quota hoặc trình duyệt chặn localStorage
+  }
+}
+
+/**
+ * Xóa bản nháp phiên làm bài khỏi localStorage sau khi nộp hoặc hủy phiên.
+ */
+export function clearLocalToeicSessionDraft(
+  userId: string,
+  examId: string,
+  mode: ToeicExamMode
+): void {
+  if (typeof window === "undefined" || !userId) return;
+  try {
+    window.localStorage.removeItem(getLocalDraftKey(userId, examId, mode));
+  } catch {
+    // Bỏ qua lỗi truy cập localStorage
+  }
+}
+
+function toSessionStateDto(draft: LocalToeicSessionDraft): ToeicSessionStateDto {
+  return {
+    id: `local-${draft.examId}-${draft.mode}`,
+    examId: draft.examId,
+    mode: draft.mode,
+    selectedParts: draft.selectedParts,
+    currentQuestionNumber: draft.currentQuestionNumber,
+    remainingTimeSeconds: draft.remainingTimeSeconds,
+    elapsedTimeSeconds: draft.elapsedTimeSeconds,
+    totalDurationSeconds: draft.totalDurationSeconds,
+    answers: draft.answers,
+    flags: draft.flags,
+    partTimeSpentSeconds: draft.partTimeSpentSeconds,
+    startedAt: draft.updatedAt,
+    lastActiveAt: draft.updatedAt,
+    isSubmitted: false,
+  };
+}
+
+/**
+ * Chọn nguồn khôi phục mới nhất giữa session trên DB và bản nháp localStorage.
+ */
+export function resolveRestoredToeicSession(
+  userId: string,
+  examId: string,
+  mode: ToeicExamMode,
+  remoteSession: ToeicSessionStateDto | null
+): ToeicSessionStateDto | null {
+  const localDraft = readLocalToeicSessionDraft(userId, examId, mode);
+  if (!localDraft) return remoteSession;
+  if (!remoteSession) return toSessionStateDto(localDraft);
+
+  const localTime = Date.parse(localDraft.updatedAt);
+  const remoteTime = Date.parse(remoteSession.lastActiveAt);
+
+  if (Number.isFinite(localTime) && (!Number.isFinite(remoteTime) || localTime > remoteTime)) {
+    return toSessionStateDto(localDraft);
+  }
+
+  return remoteSession;
+}
 
 /**
  * Tính tổng số câu hỏi cho các Part TOEIC đã chọn.

@@ -1,4 +1,4 @@
-import { apiClient } from "@/lib/api-client";
+import { API_BASE_URL, apiClient, getAccessToken } from "@/lib/api-client";
 import { ApiResponse, PagedResult } from "@/types/api";
 import {
   SaveToeicDictationSentenceRequest,
@@ -91,6 +91,30 @@ export const toeicService = {
       throw new Error(response.data.message || "Không thể lưu tiến trình làm bài.");
     }
     return response.data.data;
+  },
+
+  saveSessionKeepalive(
+    idOrSlug: string,
+    payload: SaveToeicSessionRequest
+  ): void {
+    const token = getAccessToken();
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+    };
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
+
+    // Dùng fetch keepalive để request không bị hủy khi người dùng đóng tab đột ngột
+    fetch(`${API_BASE_URL}${TOEIC_LR_BASE}/${encodeURIComponent(idOrSlug)}/session`, {
+      method: "PUT",
+      keepalive: true,
+      credentials: "include",
+      headers,
+      body: JSON.stringify(payload),
+    }).catch(() => {
+      // Bỏ qua lỗi lưu ngầm lúc đóng trang
+    });
   },
 
   async clearSession(

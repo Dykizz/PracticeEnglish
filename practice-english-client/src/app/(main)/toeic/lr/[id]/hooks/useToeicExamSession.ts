@@ -18,6 +18,11 @@ import {
   ToeicSessionStateDto,
 } from "@/types/toeic-dto";
 import { toeicService } from "@/services/toeic-service";
+import {
+  clearLocalToeicSessionDraft,
+  resolveRestoredToeicSession,
+  writeLocalToeicSessionDraft,
+} from "@/app/(main)/toeic/lr/utils/toeic-session-utils";
 import { wrongAnswerKeys } from "@/app/(main)/toeic/wrong-answers/hooks/useToeicWrongAnswers";
 import { useAuthStore } from "@/store/use-auth-store";
 import { useDebounce } from "@/hooks/use-debounce";
@@ -52,12 +57,24 @@ export function useToeicExamData({
     queryKey: ["toeic", "session", examId, initialMode],
     queryFn: () => toeicService.getSession(examId, initialMode),
     enabled: Boolean(examId) && Boolean(user),
+    staleTime: 0,
     retry: false,
   });
 
+  const resolvedExamId = examQuery.data?.id;
+  const initialSession = useMemo(() => {
+    if (!user || !resolvedExamId) return null;
+    return resolveRestoredToeicSession(
+      user.id,
+      resolvedExamId,
+      initialMode,
+      sessionQuery.data ?? null
+    );
+  }, [user, resolvedExamId, initialMode, sessionQuery.data]);
+
   return {
     exam: examQuery.data ?? null,
-    initialSession: sessionQuery.data ?? null,
+    initialSession,
     isPending:
       examQuery.isPending ||
       (Boolean(user) && sessionQuery.isPending),
@@ -204,6 +221,9 @@ export function useToeicExamSession({
       toeicService.submitExam(exam.id, payload),
     onSuccess: (review) => {
       hasSubmittedRef.current = true;
+      if (user) {
+        clearLocalToeicSessionDraft(user.id, exam.id, initialMode);
+      }
       queryClient.invalidateQueries({ queryKey: ["toeic", "session"] });
       queryClient.invalidateQueries({ queryKey: ["toeic", "catalog"] });
       queryClient.invalidateQueries({ queryKey: wrongAnswerKeys.all });
@@ -219,6 +239,9 @@ export function useToeicExamSession({
   const abandonMutation = useMutation({
     mutationFn: () => toeicService.clearSession(exam.id, initialMode),
     onSuccess: () => {
+      if (user) {
+        clearLocalToeicSessionDraft(user.id, exam.id, initialMode);
+      }
       queryClient.invalidateQueries({ queryKey: ["toeic", "session"] });
       queryClient.invalidateQueries({ queryKey: ["toeic", "catalog"] });
       queryClient.invalidateQueries({ queryKey: wrongAnswerKeys.all });
@@ -340,13 +363,17 @@ export function useToeicExamSession({
   ]);
 
   const latestSessionRef = useRef<SaveToeicSessionRequest | null>(null);
+  const lastLocalSavedSignatureRef = useRef<string | null>(null);
+  const lastDbSavedSignatureRef = useRef<string | null>(null);
+  const hasInitializedSignaturesRef = useRef<boolean>(false);
+  const isRestoredFromLocal = Boolean(initialSession?.id?.startsWith("local-"));
 
   useEffect(() => {
     const flagNumbers = Object.entries(flags)
       .filter(([, isFlagged]) => isFlagged)
       .map(([qNum]) => Number(qNum));
 
-    latestSessionRef.current = {
+    const snapshot: SaveToeicSessionRequest = {
       mode: initialMode,
       selectedParts: initialParts,
       remainingTimeSeconds: remainingTime,
@@ -357,6 +384,16 @@ export function useToeicExamSession({
       flags: flagNumbers,
       partTimeSpentSeconds,
     };
+
+    latestSessionRef.current = snapshot;
+
+    // Khởi tạo mốc so sánh ở lần render đầu tiên để không lưu thừa khi vừa mở đề
+    if (!hasInitializedSignaturesRef.current) {
+      hasInitializedSignaturesRef.current = true;
+      const initialSignature = JSON.stringify(snapshot);
+      lastLocalSavedSignatureRef.current = initialSignature;
+      lastDbSavedSignatureRef.current = isRestoredFromLocal ? null : initialSignature;
+    }
   }, [
     initialMode,
     initialParts,
@@ -367,16 +404,45 @@ export function useToeicExamSession({
     answers,
     flags,
     partTimeSpentSeconds,
+    isRestoredFromLocal,
   ]);
 
-  const flushSave = useCallback(() => {
+  const flushLocalDraft = useCallback(() => {
     if (!user || hasSubmittedRef.current) return;
     const payload = latestSessionRef.current;
     if (!payload) return;
-    toeicService.saveSession(exam.id, payload).catch(() => {
-      // Bỏ qua lỗi lưu ngầm; lần tự động lưu tiếp theo sẽ thử lại
-    });
+    const signature = JSON.stringify(payload);
+    if (signature === lastLocalSavedSignatureRef.current) return;
+
+    writeLocalToeicSessionDraft(user.id, exam.id, payload);
+    lastLocalSavedSignatureRef.current = signature;
   }, [user, exam.id]);
+
+  const flushDbSession = useCallback(
+    (useKeepalive = false) => {
+      if (!user || hasSubmittedRef.current) return;
+      const payload = latestSessionRef.current;
+      if (!payload) return;
+      const signature = JSON.stringify(payload);
+      if (signature === lastDbSavedSignatureRef.current) return;
+
+      if (useKeepalive) {
+        lastDbSavedSignatureRef.current = signature;
+        toeicService.saveSessionKeepalive(exam.id, payload);
+        return;
+      }
+
+      toeicService
+        .saveSession(exam.id, payload)
+        .then(() => {
+          lastDbSavedSignatureRef.current = signature;
+        })
+        .catch(() => {
+          // Bỏ qua lỗi lưu ngầm; chu kỳ tiếp theo sẽ thử lại vì signature chưa được cập nhật
+        });
+    },
+    [user, exam.id]
+  );
 
   const userActionsPayload = useMemo(
     () => ({
@@ -389,32 +455,42 @@ export function useToeicExamSession({
 
   const debouncedUserActions = useDebounce(userActionsPayload, 5000);
 
+  // Debounce 5 giây sau thao tác của người dùng để lưu nháp xuống localStorage
   useEffect(() => {
-    flushSave();
-  }, [debouncedUserActions, flushSave]);
+    flushLocalDraft();
+  }, [debouncedUserActions, flushLocalDraft]);
 
+  // Định kỳ mỗi 1 phút đồng bộ lên DB nếu có thay đổi (tạm dừng khi pause hoặc ẩn tab)
   useEffect(() => {
     const timer = setInterval(() => {
-      flushSave();
-    }, 5000);
+      if (isTimerPaused || document.visibilityState === "hidden") return;
+      flushDbSession(false);
+    }, 60_000);
     return () => clearInterval(timer);
-  }, [flushSave]);
+  }, [flushDbSession, isTimerPaused]);
 
   useEffect(() => {
+    const flushBeforeLeaving = () => {
+      flushLocalDraft();
+      flushDbSession(true);
+    };
+
     const handleVisibilityChange = () => {
       if (document.visibilityState === "hidden") {
-        flushSave();
+        flushBeforeLeaving();
       }
     };
 
-    window.addEventListener("beforeunload", flushSave);
+    window.addEventListener("beforeunload", flushBeforeLeaving);
     document.addEventListener("visibilitychange", handleVisibilityChange);
 
     return () => {
-      window.removeEventListener("beforeunload", flushSave);
+      window.removeEventListener("beforeunload", flushBeforeLeaving);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
+      // Lưu nháp và đồng bộ keepalive khi người dùng điều hướng sang route khác trong SPA
+      flushBeforeLeaving();
     };
-  }, [flushSave]);
+  }, [flushLocalDraft, flushDbSession]);
 
   const handleSelectAnswer = useCallback(
     (questionNum: number, choice: ToeicOptionChoice) => {

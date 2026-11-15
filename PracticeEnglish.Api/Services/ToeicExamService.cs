@@ -69,9 +69,13 @@ public class ToeicExamService(
                 .Select(g => new { ExamId = g.Key, MaxScore = g.Max(x => x.TotalScore) })
                 .ToDictionaryAsync(x => x.ExamId, x => x.MaxScore, ct);
 
+            var sessionCutoff = DateTime.UtcNow.AddHours(-SessionExpirationHours);
             activeSessionExamIds = (await context.ToeicExamSessions
                 .AsNoTracking()
-                .Where(s => s.UserId == userId && examIds.Contains(s.ExamId) && !s.IsSubmitted)
+                .Where(s => s.UserId == userId
+                    && examIds.Contains(s.ExamId)
+                    && !s.IsSubmitted
+                    && s.LastActiveAt >= sessionCutoff)
                 .Select(s => s.ExamId)
                 .Distinct()
                 .ToListAsync(ct))
@@ -142,21 +146,34 @@ public class ToeicExamService(
         return exam.ToDetailDto(groups, shouldRevealSolutions, isStructureLocked);
     }
 
+    private const int SessionExpirationHours = 6;
+
     public async Task<ToeicSessionStateDto?> GetActiveSessionAsync(
         string idOrSlug,
         string userId,
         ToeicExamMode mode,
         CancellationToken ct = default)
     {
-        var exam = await ResolveExamAsync(idOrSlug, includeUnpublished: false, ct);
+        var examId = await ResolvePublishedExamIdAsync(idOrSlug, ct);
 
         var session = await context.ToeicExamSessions
             .AsNoTracking()
             .FirstOrDefaultAsync(
-                s => s.UserId == userId && s.ExamId == exam.Id && s.Mode == mode && !s.IsSubmitted,
+                s => s.UserId == userId && s.ExamId == examId && s.Mode == mode && !s.IsSubmitted,
                 ct);
 
-        return session?.ToDto();
+        if (session is null) return null;
+
+        // Tự động hủy phiên làm bài nếu không hoạt động quá 6 giờ
+        if (session.LastActiveAt < DateTime.UtcNow.AddHours(-SessionExpirationHours))
+        {
+            await context.ToeicExamSessions
+                .Where(s => s.Id == session.Id)
+                .ExecuteDeleteAsync(ct);
+            return null;
+        }
+
+        return session.ToDto();
     }
 
     public async Task<ToeicSessionStateDto> UpsertSessionAsync(
@@ -165,13 +182,13 @@ public class ToeicExamService(
         SaveToeicSessionRequest request,
         CancellationToken ct = default)
     {
-        var exam = await ResolveExamAsync(idOrSlug, includeUnpublished: false, ct);
+        var examId = await ResolvePublishedExamIdAsync(idOrSlug, ct);
         var normalizedAnswers = BuildSessionAnswers(request.Answers, request.Flags);
         var now = DateTime.UtcNow;
 
         var existing = await context.ToeicExamSessions
             .FirstOrDefaultAsync(
-                s => s.UserId == userId && s.ExamId == exam.Id && s.Mode == request.Mode,
+                s => s.UserId == userId && s.ExamId == examId && s.Mode == request.Mode,
                 ct);
 
         if (existing is not null)
@@ -184,7 +201,7 @@ public class ToeicExamService(
         var created = new ToeicExamSession
         {
             UserId = userId,
-            ExamId = exam.Id,
+            ExamId = examId,
             Mode = request.Mode,
             StartedAt = now
         };
@@ -204,7 +221,7 @@ public class ToeicExamService(
 
             var concurrent = await context.ToeicExamSessions
                 .FirstOrDefaultAsync(
-                    s => s.UserId == userId && s.ExamId == exam.Id && s.Mode == request.Mode,
+                    s => s.UserId == userId && s.ExamId == examId && s.Mode == request.Mode,
                     ct) ?? throw new AppException("Không thể lưu tiến trình làm bài.");
 
             ApplySessionUpdates(concurrent, request, normalizedAnswers, now);
@@ -219,10 +236,10 @@ public class ToeicExamService(
         ToeicExamMode mode,
         CancellationToken ct = default)
     {
-        var exam = await ResolveExamAsync(idOrSlug, includeUnpublished: false, ct);
+        var examId = await ResolvePublishedExamIdAsync(idOrSlug, ct);
 
         await context.ToeicExamSessions
-            .Where(s => s.UserId == userId && s.ExamId == exam.Id && s.Mode == mode)
+            .Where(s => s.UserId == userId && s.ExamId == examId && s.Mode == mode)
             .ExecuteDeleteAsync(ct);
     }
 
@@ -889,6 +906,25 @@ public class ToeicExamService(
         }
 
         return exam;
+    }
+
+    private async Task<Guid> ResolvePublishedExamIdAsync(
+        string idOrSlug,
+        CancellationToken ct)
+    {
+        var isGuid = Guid.TryParse(idOrSlug, out var examId);
+        var exam = await context.ToeicExams
+            .AsNoTracking()
+            .Where(e => isGuid ? e.Id == examId : e.Slug == idOrSlug)
+            .Select(e => new { e.Id, e.IsPublished })
+            .FirstOrDefaultAsync(ct);
+
+        if (exam is null || !exam.IsPublished)
+        {
+            throw new NotFoundException($"Không tìm thấy đề thi TOEIC '{idOrSlug}'.");
+        }
+
+        return exam.Id;
     }
 
     private static List<ToeicSessionAnswerData> BuildSessionAnswers(

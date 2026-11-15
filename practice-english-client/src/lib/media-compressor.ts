@@ -241,3 +241,12 @@ function audioBufferToWav(buffer: AudioBuffer): Blob {
 
   return new Blob([view], { type: "audio/wav" });
 }
+
+import { compressAudioToOpus as encodeAudioToOpus } from "./ogg-opus-encoder";
+
+/**
+ * Nén file âm thanh sang Ogg/Opus bằng WebCodecs, dự phòng sang MediaRecorder nếu không hỗ trợ.
+ */
+export function compressAudioToOpus(file: File, bitrate = 32000): Promise<File> {
+  return encodeAudioToOpus(file, bitrate, compressAudio);
+}

@@ -1,5 +1,5 @@
 import { apiClient } from "@/lib/api-client";
-import { compressImage } from "@/lib/media-compressor";
+import { compressAudioToOpus, compressImage } from "@/lib/media-compressor";
 import { ApiResponse } from "@/types/api";
 import {
   MediaUploadResult,
@@ -90,6 +90,8 @@ export const mediaService = {
         maxWidth: 1920,
         maxHeight: 1920,
       });
+    } else if (file.type.startsWith("audio/")) {
+      fileToUpload = await compressAudioToOpus(file);
     }
 
     const contentType = fileToUpload.type || "application/octet-stream";

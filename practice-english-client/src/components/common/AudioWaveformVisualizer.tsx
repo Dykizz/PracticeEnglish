@@ -253,21 +253,21 @@ export function AudioWaveformVisualizer({
         return (
           <div
             key={idx}
-            className="flex-1 flex items-center justify-center h-full min-w-[2.5px]"
+            className="flex-1 flex items-center justify-center h-full min-w-[2px]"
           >
             <div
               className={cn(
-                "w-full max-w-[5px] rounded-full transition-all duration-75",
+                "w-full max-w-[4.5px] rounded-full transition-all duration-75",
                 isPlayed
-                  ? "bg-primary group-hover:brightness-110"
+                  ? "bg-primary shadow-2xs group-hover:brightness-105"
                   : isHovered
-                  ? "bg-primary/45"
-                  : "bg-muted-foreground/30 dark:bg-muted-foreground/40 group-hover:bg-muted-foreground/50",
-                isActivePlayHead && "scale-y-110 shadow-xs brightness-125"
+                  ? "bg-primary/40"
+                  : "bg-muted-foreground/25 dark:bg-muted-foreground/30 group-hover:bg-muted-foreground/40",
+                isActivePlayHead && "scale-y-125 brightness-125 ring-1 ring-primary/40 shadow-xs"
               )}
               style={{
                 height: `${Math.round(heightPercent * 100)}%`,
-                minHeight: "7px",
+                minHeight: "6px",
                 maxHeight: "100%",
               }}
             />
@@ -278,7 +278,7 @@ export function AudioWaveformVisualizer({
       {/* Tooltip hiển thị thời gian khi rê chuột (Hover Time Tooltip) */}
       {showHoverTime && hover !== null && (
         <div
-          className="absolute -top-6 -translate-x-1/2 pointer-events-none px-1.5 py-0.5 rounded-md bg-foreground text-background text-[10px] font-mono font-bold shadow-xs whitespace-nowrap animate-in fade-in-50 zoom-in-95 duration-100 z-10"
+          className="absolute -top-7 -translate-x-1/2 pointer-events-none px-2 py-0.5 rounded-lg bg-foreground text-background text-[10px] font-mono font-bold shadow-md whitespace-nowrap animate-in fade-in-50 zoom-in-95 duration-100 z-10"
           style={{ left: `${hover.x}px` }}
         >
           {formatTime(hover.time)}

@@ -9,7 +9,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Search, RotateCcw, Calendar } from "lucide-react";
+import { Search, RotateCcw, Calendar, BookOpen } from "lucide-react";
+import { TOEIC_SOURCE_LABELS, ToeicExamSource } from "@/types/toeic";
 import { ToeicCatalogFilterState } from "../hooks/useToeicCatalog";
 
 interface ToeicCatalogFilterProps {
@@ -21,6 +22,13 @@ interface ToeicCatalogFilterProps {
 }
 
 const YEARS: ("ALL" | number)[] = ["ALL", 2024, 2023, 2022, 2021, 2020];
+const SOURCES: ("ALL" | ToeicExamSource)[] = [
+  "ALL",
+  ToeicExamSource.ETS,
+  ToeicExamSource.Hacker,
+  ToeicExamSource.Economy,
+  ToeicExamSource.Custom,
+];
 
 export default function ToeicCatalogFilter({
   filters,
@@ -31,6 +39,7 @@ export default function ToeicCatalogFilter({
 }: ToeicCatalogFilterProps) {
   const isFiltered =
     filters.searchQuery !== "" ||
+    filters.source !== "ALL" ||
     filters.year !== "ALL";
 
   return (
@@ -55,6 +64,34 @@ export default function ToeicCatalogFilter({
       </div>
 
       <div className="flex items-center gap-2.5 sm:gap-3 shrink-0 flex-wrap justify-between sm:justify-end text-xs">
+        <div className="flex items-center gap-1.5">
+          <BookOpen className="size-3.5 text-muted-foreground" />
+          <span className="text-muted-foreground font-medium hidden sm:inline">Nguồn:</span>
+          <Select
+            value={String(filters.source)}
+            onValueChange={(val) =>
+              onFilterChange({
+                source: !val || val === "ALL" ? "ALL" : (val as ToeicExamSource),
+              })
+            }
+          >
+            <SelectTrigger className="h-9 w-[138px] text-xs bg-background/80 rounded-xl border-border/80">
+              <SelectValue placeholder="Tất cả nguồn">
+                {filters.source === "ALL"
+                  ? "Tất cả nguồn"
+                  : TOEIC_SOURCE_LABELS[filters.source]}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {SOURCES.map((s) => (
+                <SelectItem key={s} value={s} className="text-xs">
+                  {s === "ALL" ? "Tất cả nguồn" : TOEIC_SOURCE_LABELS[s]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
         <div className="flex items-center gap-1.5">
           <Calendar className="size-3.5 text-muted-foreground" />
           <span className="text-muted-foreground font-medium hidden sm:inline">Năm:</span>

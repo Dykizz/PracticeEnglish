@@ -369,6 +369,7 @@ public class ToeicExamService(
 
         var flagSet = request.Flags.ToHashSet();
         var submittedAnswers = new List<ToeicSubmittedAnswerData>(allQuestions.Count);
+        var wrongItems = new List<(ToeicQuestion Question, ToeicOptionChoice SelectedChoice)>();
 
         var listeningRaw = 0;
         var readingRaw = 0;
@@ -388,6 +389,10 @@ public class ToeicExamService(
                 {
                     readingRaw++;
                 }
+            }
+            else if (selectedChoice.HasValue)
+            {
+                wrongItems.Add((q, selectedChoice.Value));
             }
 
             submittedAnswers.Add(new ToeicSubmittedAnswerData
@@ -480,6 +485,14 @@ public class ToeicExamService(
             request.Mode,
             submission.CompletedAt,
             submittedAnswers,
+            ct);
+
+        await ToeicWrongAnswerService.RecordWrongQuestionsAsync(
+            context,
+            userId,
+            exam.Id,
+            submission.CompletedAt,
+            wrongItems,
             ct);
 
         await context.ToeicExamSessions

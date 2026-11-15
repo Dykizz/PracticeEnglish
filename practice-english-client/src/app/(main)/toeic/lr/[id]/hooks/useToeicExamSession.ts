@@ -18,6 +18,7 @@ import {
   ToeicSessionStateDto,
 } from "@/types/toeic-dto";
 import { toeicService } from "@/services/toeic-service";
+import { wrongAnswerKeys } from "@/app/(main)/toeic/wrong-answers/hooks/useToeicWrongAnswers";
 import { useAuthStore } from "@/store/use-auth-store";
 import { useDebounce } from "@/hooks/use-debounce";
 import { toast } from "sonner";
@@ -205,6 +206,7 @@ export function useToeicExamSession({
       hasSubmittedRef.current = true;
       queryClient.invalidateQueries({ queryKey: ["toeic", "session"] });
       queryClient.invalidateQueries({ queryKey: ["toeic", "catalog"] });
+      queryClient.invalidateQueries({ queryKey: wrongAnswerKeys.all });
       toast.success(isPracticeMode ? "Hoàn thành buổi luyện tập!" : "Nộp bài thi thành công!");
       router.push(`/toeic/lr/${exam.slug || exam.id}/result/${review.submission.id}`);
     },
@@ -219,6 +221,7 @@ export function useToeicExamSession({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["toeic", "session"] });
       queryClient.invalidateQueries({ queryKey: ["toeic", "catalog"] });
+      queryClient.invalidateQueries({ queryKey: wrongAnswerKeys.all });
       toast.success("Đã hủy phiên làm bài!");
       router.push("/toeic/lr");
     },

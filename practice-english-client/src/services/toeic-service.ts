@@ -4,6 +4,7 @@ import {
   SaveToeicDictationSentenceRequest,
   SaveToeicSessionRequest,
   SubmitToeicExamRequest,
+  SubmitWrongAnswerAttemptRequest,
   ToeicAnalyticsDateFilterParams,
   ToeicCatalogDto,
   ToeicDictationProgressDto,
@@ -20,6 +21,12 @@ import {
   ToeicSubmissionsQueryParams,
   ToeicSessionStateDto,
   ToeicSubmissionSummaryDto,
+  ToeicWrongAnswerAttemptResultDto,
+  ToeicWrongAnswerDrillDto,
+  ToeicWrongAnswerDrillQueryParams,
+  ToeicWrongAnswerQueryParams,
+  ToeicWrongAnswerSummaryDto,
+  ToeicWrongQuestionItemDto,
   UpsertToeicExamRequest,
 } from "@/types/toeic-dto";
 
@@ -242,6 +249,64 @@ export const toeicService = {
       throw new Error(response.data.message || "Không thể tải danh sách lượt nộp bài.");
     }
     return response.data.data;
+  },
+
+  async getWrongAnswerSummary(): Promise<ToeicWrongAnswerSummaryDto> {
+    const response = await apiClient.get<ApiResponse<ToeicWrongAnswerSummaryDto>>(
+      `${TOEIC_LR_BASE}/wrong-answers/summary`
+    );
+    if (!response.data.data) {
+      throw new Error(response.data.message || "Không thể tải thống kê sổ tay câu sai.");
+    }
+    return response.data.data;
+  },
+
+  async getWrongAnswers(
+    params?: ToeicWrongAnswerQueryParams
+  ): Promise<PagedResult<ToeicWrongQuestionItemDto>> {
+    const response = await apiClient.get<ApiResponse<PagedResult<ToeicWrongQuestionItemDto>>>(
+      `${TOEIC_LR_BASE}/wrong-answers`,
+      { params }
+    );
+    if (!response.data.data) {
+      throw new Error(response.data.message || "Không thể tải danh sách câu sai.");
+    }
+    return response.data.data;
+  },
+
+  async getWrongAnswerDrill(
+    params?: ToeicWrongAnswerDrillQueryParams
+  ): Promise<ToeicWrongAnswerDrillDto> {
+    const response = await apiClient.get<ApiResponse<ToeicWrongAnswerDrillDto>>(
+      `${TOEIC_LR_BASE}/wrong-answers/drill`,
+      { params }
+    );
+    if (!response.data.data) {
+      throw new Error(response.data.message || "Không thể tải bài luyện tập câu sai.");
+    }
+    return response.data.data;
+  },
+
+  async submitWrongAnswerAttempt(
+    payload: SubmitWrongAnswerAttemptRequest
+  ): Promise<ToeicWrongAnswerAttemptResultDto> {
+    const response = await apiClient.post<ApiResponse<ToeicWrongAnswerAttemptResultDto>>(
+      `${TOEIC_LR_BASE}/wrong-answers/attempt`,
+      payload
+    );
+    if (!response.data.data) {
+      throw new Error(response.data.message || "Không thể chấm câu trả lời ôn tập.");
+    }
+    return response.data.data;
+  },
+
+  async deleteWrongQuestion(questionId: string): Promise<void> {
+    const response = await apiClient.delete<ApiResponse<unknown>>(
+      `${TOEIC_LR_BASE}/wrong-answers/${encodeURIComponent(questionId)}`
+    );
+    if (!response.data.success) {
+      throw new Error(response.data.message || "Không thể xóa câu hỏi khỏi sổ tay.");
+    }
   },
 };
 

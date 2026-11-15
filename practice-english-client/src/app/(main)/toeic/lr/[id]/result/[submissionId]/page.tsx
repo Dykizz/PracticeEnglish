@@ -137,12 +137,20 @@ export default function ToeicResultPage({ params }: ResultPageProps) {
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           {incorrectCount > 0 && (
-            <Link
-              href={`${reviewBaseUrl}?filter=${ReviewFilterType.Incorrect}`}
-              className="inline-flex items-center justify-center rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300 px-3.5 h-9 text-xs font-semibold hover:bg-rose-500/15 transition-colors"
-            >
-              Xem câu sai ({incorrectCount})
-            </Link>
+            <>
+              <Link
+                href={`${reviewBaseUrl}?filter=${ReviewFilterType.Incorrect}`}
+                className="inline-flex items-center justify-center rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300 px-3.5 h-9 text-xs font-semibold hover:bg-rose-500/15 transition-colors"
+              >
+                Xem câu sai ({incorrectCount})
+              </Link>
+              <Link
+                href={`/toeic/wrong-answers/drill?examId=${review.examId}`}
+                className="inline-flex items-center justify-center rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 px-3.5 h-9 text-xs font-semibold hover:bg-amber-500/15 transition-colors"
+              >
+                Ôn câu sai trong Sổ tay
+              </Link>
+            </>
           )}
           {unansweredCount > 0 && (
             <Link

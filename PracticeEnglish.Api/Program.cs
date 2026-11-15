@@ -62,6 +62,7 @@ builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<ToeicAnalyticsCacheEpochStore>();
 builder.Services.AddScoped<IToeicExamService, ToeicExamService>();
 builder.Services.AddScoped<IToeicAnalyticsService, ToeicAnalyticsService>();
+builder.Services.AddScoped<IToeicWrongAnswerService, ToeicWrongAnswerService>();
 
 // Cấu hình Cloudflare R2 Storage (Options Pattern & IAmazonS3 Singleton)
 builder.Services.Configure<R2Settings>(builder.Configuration.GetSection(R2Settings.SectionName));

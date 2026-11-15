@@ -461,3 +461,96 @@ export interface ToeicDictationProgressDto {
   lastSentenceId?: string | null;
   lastPracticedAt?: string | null;
 }
+
+export interface ToeicWrongAnswerQueryParams {
+  pageNumber?: number;
+  pageSize?: number;
+  examId?: string;
+  partNumber?: ToeicPartNumber;
+  sortBy?: "recent" | "mostWrong";
+}
+
+export interface ToeicWrongAnswerDrillQueryParams {
+  examId?: string;
+  partNumber?: ToeicPartNumber;
+  questionId?: string;
+  limit?: number;
+}
+
+export interface ToeicWrongPartCountDto {
+  partNumber: ToeicPartNumber;
+  count: number;
+}
+
+export interface ToeicWrongExamCountDto {
+  examId: string;
+  examTitle: string;
+  examSlug: string;
+  count: number;
+}
+
+export interface ToeicWrongAnswerSummaryDto {
+  totalCount: number;
+  byPart: ToeicWrongPartCountDto[];
+  byExam: ToeicWrongExamCountDto[];
+}
+
+export interface ToeicWrongQuestionItemDto {
+  id: string;
+  questionId: string;
+  examId: string;
+  examTitle: string;
+  examSlug: string;
+  partNumber: ToeicPartNumber;
+  questionNumber: number;
+  promptEn: string;
+  correctChoice: ToeicOptionChoice;
+  lastSelectedChoice?: ToeicOptionChoice | null;
+  wrongCount: number;
+  lastWrongAt: string;
+}
+
+export interface ToeicWrongAnswerDrillGroupDto {
+  examId: string;
+  examTitle: string;
+  examSlug: string;
+  examAudioUrl?: string | null;
+  group: ToeicExamGroupDto;
+}
+
+export interface ToeicWrongQuestionMetaDto {
+  wrongCount: number;
+  lastSelectedChoice?: ToeicOptionChoice | null;
+  lastWrongAt: string;
+}
+
+export interface ToeicWrongAnswerDrillDto {
+  totalMatching: number;
+  groups: ToeicWrongAnswerDrillGroupDto[];
+  wrongMeta: Record<string, ToeicWrongQuestionMetaDto>;
+}
+
+export interface WrongAnswerAttemptItem {
+  questionId: string;
+  selectedChoice: ToeicOptionChoice;
+}
+
+export interface SubmitWrongAnswerAttemptRequest {
+  attempts: WrongAnswerAttemptItem[];
+}
+
+export interface ToeicWrongAnswerAttemptItemResultDto {
+  questionId: string;
+  isCorrect: boolean;
+  correctChoice: ToeicOptionChoice;
+  selectedChoice: ToeicOptionChoice;
+  removedFromNotebook: boolean;
+  wrongCount: number;
+  remainingCorrectToRemove: number;
+}
+
+export interface ToeicWrongAnswerAttemptResultDto {
+  results: ToeicWrongAnswerAttemptItemResultDto[];
+  removedCount: number;
+  stillWrongCount: number;
+}

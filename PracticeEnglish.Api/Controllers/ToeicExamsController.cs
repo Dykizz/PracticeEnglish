@@ -12,7 +12,8 @@ namespace PracticeEnglish.Api.Controllers;
 [Route("api/toeic/lr")]
 public class ToeicExamsController(
     IToeicExamService toeicExamService,
-    IToeicAnalyticsService toeicAnalyticsService) : BaseApiController
+    IToeicAnalyticsService toeicAnalyticsService,
+    IToeicWrongAnswerService toeicWrongAnswerService) : BaseApiController
 {
     [HttpGet]
     public async Task<ActionResult<ApiResponse<PagedResult<ToeicCatalogDto>>>> GetCatalog(
@@ -246,6 +247,60 @@ public class ToeicExamsController(
     {
         await toeicExamService.DeleteExamAsync(id, ct);
         return Ok(ApiResponse.SuccessResult("Đã xóa đề thi TOEIC."));
+    }
+
+    [Authorize]
+    [HttpGet("wrong-answers/summary")]
+    public async Task<ActionResult<ApiResponse<ToeicWrongAnswerSummaryDto>>> GetWrongAnswerSummary(
+        CancellationToken ct = default)
+    {
+        var userId = CurrentUserId ?? throw new UnauthorizedException();
+        var summary = await toeicWrongAnswerService.GetSummaryAsync(userId, ct);
+        return Ok(ApiResponse<ToeicWrongAnswerSummaryDto>.SuccessResult(summary));
+    }
+
+    [Authorize]
+    [HttpGet("wrong-answers")]
+    public async Task<ActionResult<ApiResponse<PagedResult<ToeicWrongQuestionItemDto>>>> GetWrongAnswers(
+        [FromQuery] ToeicWrongAnswerParams queryParams,
+        CancellationToken ct = default)
+    {
+        var userId = CurrentUserId ?? throw new UnauthorizedException();
+        var result = await toeicWrongAnswerService.GetPagedAsync(userId, queryParams, ct);
+        return Ok(ApiResponse<PagedResult<ToeicWrongQuestionItemDto>>.SuccessResult(result));
+    }
+
+    [Authorize]
+    [HttpGet("wrong-answers/drill")]
+    public async Task<ActionResult<ApiResponse<ToeicWrongAnswerDrillDto>>> GetWrongAnswerDrill(
+        [FromQuery] ToeicWrongAnswerDrillParams queryParams,
+        CancellationToken ct = default)
+    {
+        var userId = CurrentUserId ?? throw new UnauthorizedException();
+        var result = await toeicWrongAnswerService.GetDrillAsync(userId, queryParams, ct);
+        return Ok(ApiResponse<ToeicWrongAnswerDrillDto>.SuccessResult(result));
+    }
+
+    [Authorize]
+    [HttpPost("wrong-answers/attempt")]
+    public async Task<ActionResult<ApiResponse<ToeicWrongAnswerAttemptResultDto>>> SubmitWrongAnswerAttempt(
+        [FromBody] SubmitWrongAnswerAttemptRequest request,
+        CancellationToken ct = default)
+    {
+        var userId = CurrentUserId ?? throw new UnauthorizedException();
+        var result = await toeicWrongAnswerService.SubmitDrillAttemptAsync(userId, request, ct);
+        return Ok(ApiResponse<ToeicWrongAnswerAttemptResultDto>.SuccessResult(result));
+    }
+
+    [Authorize]
+    [HttpDelete("wrong-answers/{questionId:guid}")]
+    public async Task<ActionResult<ApiResponse>> DeleteWrongQuestion(
+        Guid questionId,
+        CancellationToken ct = default)
+    {
+        var userId = CurrentUserId ?? throw new UnauthorizedException();
+        await toeicWrongAnswerService.DeleteWrongQuestionAsync(userId, questionId, ct);
+        return Ok(ApiResponse.SuccessResult("Đã xóa câu hỏi khỏi Sổ tay câu sai."));
     }
 }
 

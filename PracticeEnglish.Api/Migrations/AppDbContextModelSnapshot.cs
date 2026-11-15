@@ -1130,6 +1130,52 @@ namespace PracticeEnglish.Api.Migrations
                     b.ToTable("UserToeicDictationProgresses");
                 });
 
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.UserToeicWrongQuestion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ExamId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("LastSelectedChoice")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<DateTime>("LastWrongAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("PartNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("QuestionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("QuestionNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("WrongCount")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExamId");
+
+                    b.HasIndex("QuestionId");
+
+                    b.HasIndex("UserId", "QuestionId")
+                        .IsUnique();
+
+                    b.HasIndex("UserId", "PartNumber", "LastWrongAt");
+
+                    b.ToTable("UserToeicWrongQuestions");
+                });
+
             modelBuilder.Entity("PracticeEnglish.Api.Entities.UserVocabProgress", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2354,6 +2400,32 @@ namespace PracticeEnglish.Api.Migrations
                         .IsRequired();
 
                     b.Navigation("Exam");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.UserToeicWrongQuestion", b =>
+                {
+                    b.HasOne("PracticeEnglish.Api.Entities.ToeicExam", "Exam")
+                        .WithMany()
+                        .HasForeignKey("ExamId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("PracticeEnglish.Api.Entities.ToeicQuestion", "Question")
+                        .WithMany()
+                        .HasForeignKey("QuestionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("PracticeEnglish.Api.Entities.AppUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Exam");
+
+                    b.Navigation("Question");
 
                     b.Navigation("User");
                 });

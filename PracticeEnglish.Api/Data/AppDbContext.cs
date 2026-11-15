@@ -33,6 +33,7 @@ public class AppDbContext : IdentityDbContext<AppUser>
     public DbSet<ToeicExamSubmission> ToeicExamSubmissions => Set<ToeicExamSubmission>();
     public DbSet<ToeicQuestionDailyStat> ToeicQuestionDailyStats => Set<ToeicQuestionDailyStat>();
     public DbSet<UserToeicDictationProgress> UserToeicDictationProgresses => Set<UserToeicDictationProgress>();
+    public DbSet<UserToeicWrongQuestion> UserToeicWrongQuestions => Set<UserToeicWrongQuestion>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -485,6 +486,34 @@ public class AppDbContext : IdentityDbContext<AppUser>
                   .OnDelete(DeleteBehavior.Cascade);
 
             entity.Navigation(p => p.Exam).IsRequired(false);
+        });
+
+        builder.Entity<UserToeicWrongQuestion>(entity =>
+        {
+            entity.HasQueryFilter(w => w.Exam.DeletedAt == null);
+            entity.HasIndex(w => new { w.UserId, w.QuestionId }).IsUnique();
+            entity.HasIndex(w => new { w.UserId, w.PartNumber, w.LastWrongAt });
+
+            entity.Property(w => w.LastSelectedChoice)
+                  .HasConversion<string>()
+                  .HasMaxLength(10);
+
+            entity.HasOne(w => w.User)
+                  .WithMany()
+                  .HasForeignKey(w => w.UserId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(w => w.Exam)
+                  .WithMany()
+                  .HasForeignKey(w => w.ExamId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(w => w.Question)
+                  .WithMany()
+                  .HasForeignKey(w => w.QuestionId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.Navigation(w => w.Exam).IsRequired(false);
         });
     }
 }

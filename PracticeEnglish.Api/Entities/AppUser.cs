@@ -9,6 +9,10 @@ public class AppUser : IdentityUser
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? LastLoginAt { get; set; }
     public bool IsActive { get; set; } = true;
+    public string? LockedReason { get; set; }
+    public DateTime? LockedAt { get; set; }
+    public string? LockedById { get; set; }
+    public AppUser? LockedBy { get; set; }
     public string? RefreshToken { get; set; }
     public DateTime? RefreshTokenExpiryTime { get; set; }
     public int DailyGoal { get; set; } = 20;

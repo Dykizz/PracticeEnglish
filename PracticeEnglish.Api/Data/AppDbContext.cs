@@ -5,11 +5,14 @@ using PracticeEnglish.Api.Entities.Enums;
 
 namespace PracticeEnglish.Api.Data;
 
-public class AppDbContext : IdentityDbContext<AppUser>
+public class AppDbContext : IdentityDbContext<AppUser, AppRole, string>
 {
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
     {
     }
+
+    public DbSet<Permission> Permissions => Set<Permission>();
+    public DbSet<RolePermission> RolePermissions => Set<RolePermission>();
 
     public DbSet<Topic> Topics => Set<Topic>();
     public DbSet<Article> Articles => Set<Article>();
@@ -38,6 +41,46 @@ public class AppDbContext : IdentityDbContext<AppUser>
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
+
+        builder.Entity<AppUser>(entity =>
+        {
+            entity.Property(u => u.LockedReason).HasMaxLength(500);
+            entity.HasOne(u => u.LockedBy)
+                  .WithMany()
+                  .HasForeignKey(u => u.LockedById)
+                  .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        builder.Entity<AppRole>(entity =>
+        {
+            entity.HasIndex(r => r.HierarchyLevel);
+            entity.Property(r => r.DisplayName).HasMaxLength(100).IsRequired();
+            entity.Property(r => r.Description).HasMaxLength(500);
+        });
+
+        builder.Entity<Permission>(entity =>
+        {
+            entity.HasKey(p => p.Code);
+            entity.Property(p => p.Code).HasMaxLength(100);
+            entity.Property(p => p.Module).HasMaxLength(50).IsRequired();
+            entity.Property(p => p.Name).HasMaxLength(120).IsRequired();
+            entity.Property(p => p.Description).HasMaxLength(300);
+        });
+
+        builder.Entity<RolePermission>(entity =>
+        {
+            entity.HasKey(rp => new { rp.RoleId, rp.PermissionCode });
+
+            entity.HasOne(rp => rp.Role)
+                  .WithMany(r => r.RolePermissions)
+                  .HasForeignKey(rp => rp.RoleId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(rp => rp.Permission)
+                  .WithMany(p => p.RolePermissions)
+                  .HasForeignKey(rp => rp.PermissionCode)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
 
         builder.Entity<Topic>(entity =>
         {

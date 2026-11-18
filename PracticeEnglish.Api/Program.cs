@@ -1,6 +1,7 @@
 using System.Net.Http.Headers;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -9,6 +10,7 @@ using Microsoft.SemanticKernel;
 using System.Text.Json.Serialization;
 using Amazon.S3;
 using Microsoft.Extensions.Options;
+using PracticeEnglish.Api.Authorization;
 using PracticeEnglish.Api.Data;
 using PracticeEnglish.Api.DTOs.Common;
 using PracticeEnglish.Api.Entities;
@@ -37,12 +39,21 @@ builder.Services.AddIdentityCore<AppUser>(opt =>
 
     opt.User.RequireUniqueEmail = true;
 })
-.AddRoles<IdentityRole>()
-.AddRoleManager<RoleManager<IdentityRole>>()
+.AddRoles<AppRole>()
+.AddRoleManager<RoleManager<AppRole>>()
 .AddEntityFrameworkStores<AppDbContext>();
+
+builder.Services.AddMemoryCache();
+builder.Services.AddScoped<IUserSecurityCacheService, UserSecurityCacheService>();
+builder.Services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
+builder.Services.AddScoped<IAuthorizationHandler, PermissionAuthorizationHandler>();
+builder.Services.AddSingleton<IAuthorizationMiddlewareResultHandler, PermissionAuthorizationResultHandler>();
 
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IAccountService, AccountService>();
+builder.Services.AddScoped<IAdminUserService, AdminUserService>();
+builder.Services.AddScoped<IAdminRoleService, AdminRoleService>();
 builder.Services.AddScoped<ITopicService, TopicService>();
 builder.Services.AddScoped<IVocabularyService, VocabularyService>();
 builder.Services.AddScoped<IDeckService, DeckService>();
@@ -58,7 +69,6 @@ builder.Services.AddScoped<IPictureGenerationService, PictureGenerationService>(
 builder.Services.AddScoped<ISpeakingPracticeGenerationService, SpeakingPracticeGenerationService>();
 builder.Services.AddScoped<ISpeakingPracticeEvaluationService, SpeakingPracticeEvaluationService>();
 builder.Services.AddScoped<ISpeakingPracticeService, SpeakingPracticeService>();
-builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<ToeicAnalyticsCacheEpochStore>();
 builder.Services.AddScoped<IToeicExamService, ToeicExamService>();
 builder.Services.AddScoped<IToeicAnalyticsService, ToeicAnalyticsService>();
@@ -195,6 +205,7 @@ var app = builder.Build();
 app.UseMiddleware<ExceptionMiddleware>();
 app.UseCors("CorsPolicy");
 app.UseAuthentication();
+app.UseMiddleware<UserStatusMiddleware>();
 app.UseAuthorization();
 app.MapControllers();
 
@@ -202,7 +213,7 @@ using (var scope = app.Services.CreateScope())
 {
     var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     await context.Database.MigrateAsync();
-    var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+    var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<AppRole>>();
     await DbInitializer.SeedAsync(context, roleManager);
 }
 

@@ -23,32 +23,6 @@ namespace PracticeEnglish.Api.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
-                {
-                    b.Property<string>("Id")
-                        .HasColumnType("text");
-
-                    b.Property<string>("ConcurrencyStamp")
-                        .IsConcurrencyToken()
-                        .HasColumnType("text");
-
-                    b.Property<string>("Name")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
-
-                    b.Property<string>("NormalizedName")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("NormalizedName")
-                        .IsUnique()
-                        .HasDatabaseName("RoleNameIndex");
-
-                    b.ToTable("AspNetRoles", (string)null);
-                });
-
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.Property<int>("Id")
@@ -155,6 +129,52 @@ namespace PracticeEnglish.Api.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.AppRole", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("HierarchyLevel")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsSystem")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("NormalizedName")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("HierarchyLevel");
+
+                    b.HasIndex("NormalizedName")
+                        .IsUnique()
+                        .HasDatabaseName("RoleNameIndex");
+
+                    b.ToTable("AspNetRoles", (string)null);
+                });
+
             modelBuilder.Entity("PracticeEnglish.Api.Entities.AppUser", b =>
                 {
                     b.Property<string>("Id")
@@ -192,6 +212,16 @@ namespace PracticeEnglish.Api.Migrations
 
                     b.Property<DateTime?>("LastLoginAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("LockedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LockedById")
+                        .HasColumnType("text");
+
+                    b.Property<string>("LockedReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("boolean");
@@ -233,6 +263,8 @@ namespace PracticeEnglish.Api.Migrations
                         .HasColumnType("character varying(256)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("LockedById");
 
                     b.HasIndex("NormalizedEmail")
                         .HasDatabaseName("EmailIndex");
@@ -476,6 +508,34 @@ namespace PracticeEnglish.Api.Migrations
                     b.ToTable("DeckVocabularies");
                 });
 
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.Permission", b =>
+                {
+                    b.Property<string>("Code")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Module")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.HasKey("Code");
+
+                    b.ToTable("Permissions");
+                });
+
             modelBuilder.Entity("PracticeEnglish.Api.Entities.PicturePracticeSet", b =>
                 {
                     b.Property<Guid>("Id")
@@ -583,6 +643,21 @@ namespace PracticeEnglish.Api.Migrations
                         .IsUnique();
 
                     b.ToTable("PictureSentences");
+                });
+
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.RolePermission", b =>
+                {
+                    b.Property<string>("RoleId")
+                        .HasColumnType("text");
+
+                    b.Property<string>("PermissionCode")
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("RoleId", "PermissionCode");
+
+                    b.HasIndex("PermissionCode");
+
+                    b.ToTable("RolePermissions");
                 });
 
             modelBuilder.Entity("PracticeEnglish.Api.Entities.SpeakingPractice", b =>
@@ -1289,7 +1364,7 @@ namespace PracticeEnglish.Api.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
-                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
+                    b.HasOne("PracticeEnglish.Api.Entities.AppRole", null)
                         .WithMany()
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1316,7 +1391,7 @@ namespace PracticeEnglish.Api.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<string>", b =>
                 {
-                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
+                    b.HasOne("PracticeEnglish.Api.Entities.AppRole", null)
                         .WithMany()
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1336,6 +1411,16 @@ namespace PracticeEnglish.Api.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.AppUser", b =>
+                {
+                    b.HasOne("PracticeEnglish.Api.Entities.AppUser", "LockedBy")
+                        .WithMany()
+                        .HasForeignKey("LockedById")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("LockedBy");
                 });
 
             modelBuilder.Entity("PracticeEnglish.Api.Entities.Article", b =>
@@ -1671,6 +1756,25 @@ namespace PracticeEnglish.Api.Migrations
                     b.Navigation("PracticeSet");
 
                     b.Navigation("SampleAnswers");
+                });
+
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.RolePermission", b =>
+                {
+                    b.HasOne("PracticeEnglish.Api.Entities.Permission", "Permission")
+                        .WithMany("RolePermissions")
+                        .HasForeignKey("PermissionCode")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("PracticeEnglish.Api.Entities.AppRole", "Role")
+                        .WithMany("RolePermissions")
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Permission");
+
+                    b.Navigation("Role");
                 });
 
             modelBuilder.Entity("PracticeEnglish.Api.Entities.SpeakingPractice", b =>
@@ -2449,6 +2553,11 @@ namespace PracticeEnglish.Api.Migrations
                     b.Navigation("Vocabulary");
                 });
 
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.AppRole", b =>
+                {
+                    b.Navigation("RolePermissions");
+                });
+
             modelBuilder.Entity("PracticeEnglish.Api.Entities.AppUser", b =>
                 {
                     b.Navigation("ArticleProgresses");
@@ -2478,6 +2587,11 @@ namespace PracticeEnglish.Api.Migrations
             modelBuilder.Entity("PracticeEnglish.Api.Entities.Deck", b =>
                 {
                     b.Navigation("DeckVocabularies");
+                });
+
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.Permission", b =>
+                {
+                    b.Navigation("RolePermissions");
                 });
 
             modelBuilder.Entity("PracticeEnglish.Api.Entities.PicturePracticeSet", b =>

@@ -18,6 +18,18 @@ public class ExceptionMiddleware(RequestDelegate next, ILogger<ExceptionMiddlewa
         {
             logger.LogInformation("Client đã hủy yêu cầu {Method} {Path}.", context.Request.Method, context.Request.Path);
         }
+        catch (AppException ex)
+        {
+            logger.LogWarning("Lỗi nghiệp vụ ({StatusCode}) {Method} {Path}: {Message}",
+                (int)ex.StatusCode, context.Request.Method, context.Request.Path, ex.Message);
+            await HandleExceptionAsync(context, ex);
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or InvalidJwtException or KeyNotFoundException)
+        {
+            logger.LogWarning("Yêu cầu không hợp lệ {Method} {Path}: {Message}",
+                context.Request.Method, context.Request.Path, ex.Message);
+            await HandleExceptionAsync(context, ex);
+        }
         catch (Exception ex)
         {
             logger.LogError(ex, "Đã xảy ra lỗi unhandled: {Message}", ex.Message);

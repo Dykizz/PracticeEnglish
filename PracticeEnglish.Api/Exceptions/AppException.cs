@@ -33,8 +33,8 @@ public class UnauthorizedException : AppException
 
 public class ForbiddenException : AppException
 {
-    public ForbiddenException(string message = "Bạn không có quyền thực hiện thao tác này.")
-        : base(message, HttpStatusCode.Forbidden)
+    public ForbiddenException(string message = "Bạn không có quyền thực hiện thao tác này.", List<string>? errors = null)
+        : base(message, HttpStatusCode.Forbidden, errors)
     {
     }
 }

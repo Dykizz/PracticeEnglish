@@ -1,18 +1,20 @@
 using Google.Apis.Auth;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using PracticeEnglish.Api.Authorization;
 using PracticeEnglish.Api.Constants;
 using PracticeEnglish.Api.DTOs.Auth;
 using PracticeEnglish.Api.Entities;
-using PracticeEnglish.Api.Interfaces;
-using Microsoft.EntityFrameworkCore;
+using PracticeEnglish.Api.Exceptions;
 using PracticeEnglish.Api.Extensions;
-
+using PracticeEnglish.Api.Interfaces;
 
 namespace PracticeEnglish.Api.Services;
 
 public class AuthService(
     UserManager<AppUser> userManager,
     ITokenService tokenService,
+    IUserSecurityCacheService securityCache,
     IConfiguration config) : IAuthService
 {
     public async Task<(UserDto User, string RefreshToken, DateTime RefreshTokenExpiry)> LoginWithGoogleAsync(string idToken)
@@ -25,10 +27,8 @@ public class AuthService(
             Audience = [clientId]
         };
 
-        // Xác thực token với Google (throw InvalidJwtException nếu không hợp lệ)
         var payload = await GoogleJsonWebSignature.ValidateAsync(idToken, settings);
 
-        // Tìm hoặc tạo tài khoản
         const string provider = "Google";
         var loginInfo = new UserLoginInfo(provider, payload.Subject, provider);
         var user = await userManager.FindByLoginAsync(loginInfo.LoginProvider, loginInfo.ProviderKey);
@@ -48,14 +48,29 @@ public class AuthService(
                     CreatedAt = DateTime.UtcNow
                 };
 
-                var createResult = await userManager.CreateAsync(user);
-                if (!createResult.Succeeded)
-                    throw new ApplicationException(string.Join(", ", createResult.Errors.Select(e => e.Description)));
+                (await userManager.CreateAsync(user)).ThrowIfFailed();
+            }
+            else
+            {
+                if (!payload.EmailVerified)
+                    throw new UnauthorizedAccessException("Tài khoản Google chưa xác thực email để liên kết.");
+
+                user.EmailConfirmed = true;
+                if (string.IsNullOrWhiteSpace(user.FullName) && !string.IsNullOrWhiteSpace(payload.Name))
+                {
+                    user.FullName = payload.Name;
+                }
             }
 
-            var linkResult = await userManager.AddLoginAsync(user, loginInfo);
-            if (!linkResult.Succeeded)
-                throw new ApplicationException(string.Join(", ", linkResult.Errors.Select(e => e.Description)));
+            (await userManager.AddLoginAsync(user, loginInfo)).ThrowIfFailed();
+        }
+
+        if (!user.IsActive)
+        {
+            var reason = string.IsNullOrWhiteSpace(user.LockedReason)
+                ? "Tài khoản của bạn đã bị khóa."
+                : $"Tài khoản của bạn đã bị khóa: {user.LockedReason}";
+            throw new ForbiddenException(reason, [PermissionAuthorizationHandler.AccountLockedCode]);
         }
 
         if (!string.IsNullOrEmpty(payload.Picture) && user.AvatarUrl != payload.Picture)
@@ -73,7 +88,6 @@ public class AuthService(
 
         await userManager.UpdateAsync(user);
 
-        // Đảm bảo user có role
         var currentRoles = (await userManager.GetRolesAsync(user)).ToList();
         if (!currentRoles.Contains(AppRoles.User))
         {
@@ -85,34 +99,33 @@ public class AuthService(
         var isAdminByConfig = !string.IsNullOrEmpty(user.Email) &&
             adminEmails.Any(e => string.Equals(e, user.Email, StringComparison.OrdinalIgnoreCase));
 
-        // Tự động cấp quyền Admin nếu email nằm trong AdminSettings hoặc hệ thống chưa có Admin nào
-        var totalAdmins = (await userManager.GetUsersInRoleAsync(AppRoles.Admin)).Count;
-        if (isAdminByConfig || totalAdmins == 0)
+        var totalSuperAdmins = (await userManager.GetUsersInRoleAsync(AppRoles.SuperAdmin)).Count;
+        if (isAdminByConfig || totalSuperAdmins == 0)
         {
-            if (!currentRoles.Contains(AppRoles.Admin))
+            if (!currentRoles.Contains(AppRoles.SuperAdmin))
             {
-                await userManager.AddToRoleAsync(user, AppRoles.Admin);
-                currentRoles.Add(AppRoles.Admin);
+                await userManager.AddToRoleAsync(user, AppRoles.SuperAdmin);
+                currentRoles.Add(AppRoles.SuperAdmin);
             }
         }
 
-        var token = tokenService.CreateToken(user, currentRoles);
-        return (user.ToDto(token, currentRoles), refreshToken, expiry);
+        securityCache.InvalidateUser(user.Id);
+        var snapshot = await securityCache.GetUserSecurityAsync(user.Id);
+
+        var token = tokenService.CreateToken(user, snapshot?.Roles.ToList() ?? currentRoles);
+        return (user.ToDto(token, snapshot), refreshToken, expiry);
     }
 
     public async Task<(UserDto User, string RefreshToken, DateTime RefreshTokenExpiry)> RefreshTokenAsync(string oldRefreshToken)
     {
-        // 1. Tìm user sở hữu refresh token này
         var user = await userManager.Users
             .FirstOrDefaultAsync(u => u.RefreshToken == oldRefreshToken);
 
-        // 2. Validate token tồn tại, chưa hết hạn và user còn hoạt động
         if (user == null || user.RefreshTokenExpiryTime <= DateTime.UtcNow || !user.IsActive)
         {
-            throw new UnauthorizedAccessException("Refresh token không hợp lệ hoặc đã hết hạn.");
+            throw new UnauthorizedAccessException("Refresh token không hợp lệ, đã hết hạn hoặc tài khoản đã bị khóa.");
         }
 
-        // 3. Cấp mã refresh token mới mỗi lần làm mới phiên
         var newRefreshToken = tokenService.GenerateRefreshToken();
         var refreshDurationDays = double.Parse(config["JwtSettings:RefreshTokenDurationInDays"] ?? "7");
         var newExpiry = DateTime.UtcNow.AddDays(refreshDurationDays);
@@ -122,10 +135,13 @@ public class AuthService(
 
         await userManager.UpdateAsync(user);
 
-        var currentRoles = await userManager.GetRolesAsync(user);
-        var token = tokenService.CreateToken(user, currentRoles);
-        return (user.ToDto(token, currentRoles), newRefreshToken, newExpiry);
+        securityCache.InvalidateUser(user.Id);
+        var snapshot = await securityCache.GetUserSecurityAsync(user.Id);
+
+        var token = tokenService.CreateToken(user, snapshot?.Roles.ToList());
+        return (user.ToDto(token, snapshot), newRefreshToken, newExpiry);
     }
+
     public async Task RevokeTokenAsync(string refreshToken)
     {
         var user = await userManager.Users
@@ -137,5 +153,6 @@ public class AuthService(
         user.RefreshTokenExpiryTime = null;
 
         await userManager.UpdateAsync(user);
+        securityCache.InvalidateUser(user.Id);
     }
 }

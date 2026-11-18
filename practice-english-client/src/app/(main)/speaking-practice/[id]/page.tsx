@@ -10,6 +10,8 @@ import {
   useSpeakingPracticeDetail,
   useEvaluateSpeakingSpeech,
 } from "@/hooks/useSpeakingPractice";
+import { GuestAuthRequiredCard } from "@/components/common/GuestAuthRequiredCard";
+import { useAuthStore } from "@/store/use-auth-store";
 import { SpeakingStepsEvaluationResult } from "@/types/speaking-practice";
 import { SpeakingPracticeHeader } from "../components/SpeakingPracticeHeader";
 import { SpeakingPracticeMediaCard } from "../components/media-card";
@@ -63,6 +65,17 @@ export default function SpeakingPracticeDetailPage({
   };
 
   const evaluateSpeechMutation = useEvaluateSpeakingSpeech();
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const isAuthLoading = useAuthStore((s) => s.isLoading);
+
+  if (!isAuthLoading && !isAuthenticated) {
+    return (
+      <GuestAuthRequiredCard
+        title="Đăng nhập để luyện Speaking với AI"
+        description="Tính năng luyện nói sử dụng AI nhận diện giọng nói và chấm phát âm theo từng bước. Vui lòng đăng nhập Google để sử dụng."
+      />
+    );
+  }
 
   const handleEvaluateSpeech = async (audioBlob: Blob) => {
     if (!currentSet) return;

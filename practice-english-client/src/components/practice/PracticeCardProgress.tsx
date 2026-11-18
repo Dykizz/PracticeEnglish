@@ -1,6 +1,8 @@
+"use client";
+
 import { Clock } from "lucide-react";
-import { formatRelativeTime } from "@/lib/utils";
-import { cn } from "@/lib/utils";
+import { formatRelativeTime, cn } from "@/lib/utils";
+import { useAuthStore } from "@/store/use-auth-store";
 
 interface PracticeCardProgressProps {
   completedCount: number;
@@ -17,6 +19,9 @@ export function PracticeCardProgress({
   lastPracticedAt,
   className,
 }: PracticeCardProgressProps) {
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  if (!isAuthenticated) return null;
+
   const isCompleted =
     isCompletedProp || (completedCount >= totalCount && totalCount > 0);
   const percent = isCompletedProp

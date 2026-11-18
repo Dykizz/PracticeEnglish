@@ -23,23 +23,26 @@ import { Button } from "@/components/ui/button";
 import { LevelBadge } from "@/components/common/LevelBadge";
 import { ArticleTypeBadge } from "@/components/articles/ArticleTypeBadge";
 import { PracticeCardProgress } from "@/components/practice/PracticeCardProgress";
+import { useAuthStore } from "@/store/use-auth-store";
 
 interface ArticleCardProps {
   article: ArticleSummaryDto | ArticleDetailDto;
 }
 
 export function ArticleCard({ article }: ArticleCardProps) {
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const topicName = article.topicName || "Chung";
   const readTime = `${article.readTimeMinutes} phút đọc`;
   const slugOrId = article.slug || article.id;
   const totalSentences = article.totalSentences || 0;
   const totalVocab = article.totalVocabularies || 0;
 
-  const progress = article.userProgress;
+  const progress = isAuthenticated ? article.userProgress : undefined;
   const completedCount = progress?.lastCompletedSentenceIndex ?? 0;
   const isCompleted = progress?.isCompleted ?? false;
   const showProgress =
-    article.type !== ArticleType.Reading || completedCount > 0 || isCompleted;
+    isAuthenticated &&
+    (article.type !== ArticleType.Reading || completedCount > 0 || isCompleted);
 
   return (
     <Card className="group flex flex-col justify-between transition-all duration-300 hover:border-primary/50 hover:shadow-lg hover:-translate-y-1 rounded-3xl bg-card border-border/70 overflow-hidden">

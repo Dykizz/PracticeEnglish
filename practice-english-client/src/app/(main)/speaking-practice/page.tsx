@@ -14,10 +14,14 @@ import {
   SpeakingPracticeCard,
   SpeakingPracticeCardSkeleton,
 } from "./components/SpeakingPracticeCard";
+import { GuestAuthRequiredCard } from "@/components/common/GuestAuthRequiredCard";
+import { useAuthStore } from "@/store/use-auth-store";
 
 const ITEMS_PER_PAGE = 8;
 
 export default function SpeakingPracticeListPage() {
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const isAuthLoading = useAuthStore((s) => s.isLoading);
   const [selectedTopic, setSelectedTopic] = useState("all");
 
   const { search, setSearch, debouncedSearch, pageNumber, setPageNumber } =
@@ -40,6 +44,15 @@ export default function SpeakingPracticeListPage() {
     setSelectedTopic(slug);
     setPageNumber(1);
   };
+
+  if (!isAuthLoading && !isAuthenticated) {
+    return (
+      <GuestAuthRequiredCard
+        title="Đăng nhập để luyện Speaking với AI"
+        description="Tính năng luyện nói sử dụng AI nhận diện giọng nói và chấm phát âm theo từng bước. Vui lòng đăng nhập Google để sử dụng."
+      />
+    );
+  }
 
   return (
     <div className="max-w-6xl mx-auto space-y-7 pb-16">

@@ -10,6 +10,8 @@ import { FullWritingResultCard } from "./FullWritingResultCard";
 import { WritingHistoryModal } from "./WritingHistoryModal";
 import { useWritingSubmissions } from "@/hooks/useWritingSubmissions";
 import { countWords } from "@/lib/utils";
+import { useAuthStore } from "@/store/use-auth-store";
+import { useLoginModalStore } from "@/store/use-login-modal-store";
 
 const DRAFT_MAX_AGE_MS = 5 * 60 * 60 * 1000; // Hạn lưu bản nháp: 5 tiếng
 
@@ -63,6 +65,8 @@ export function FullWritingWorkspace({
   const [submittedContent, setSubmittedContent] = useState("");
   const [result, setResult] = useState<WritingEvaluationResult | null>(null);
   const [showHistoryModal, setShowHistoryModal] = useState(false);
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const openLoginModal = useLoginModalStore((s) => s.openLoginModal);
 
   const storageKey = articleId ? `writing_draft_${type || "article"}_${articleId}` : null;
   const isDirtyRef = useRef(false);
@@ -188,7 +192,17 @@ export function FullWritingWorkspace({
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => setShowHistoryModal(true)}
+                  onClick={() => {
+                    if (!isAuthenticated) {
+                      openLoginModal({
+                        title: "Đăng nhập để xem lịch sử bài viết",
+                        description:
+                          "Đăng nhập Google để xem lại các bài viết đã nộp và nhận xét từ AI.",
+                      });
+                      return;
+                    }
+                    setShowHistoryModal(true);
+                  }}
                   className="h-7.5 gap-1.5 text-xs rounded-lg font-medium cursor-pointer bg-background hover:bg-muted/60 shadow-2xs"
                 >
                   <History className="size-3.5 text-primary" />

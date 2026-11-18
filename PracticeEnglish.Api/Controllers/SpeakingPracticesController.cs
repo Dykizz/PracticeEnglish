@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PracticeEnglish.Api.Authorization;
 using PracticeEnglish.Api.Constants;
@@ -79,6 +80,7 @@ public class SpeakingPracticesController(
             "AI đã gợi ý thành công toàn bộ thông tin cơ bản, brainstorm và bài mẫu 5 câu."));
     }
 
+    [Authorize]
     [HttpPost("evaluate-steps")]
     public async Task<ActionResult<ApiResponse<SpeakingStepsEvaluationResultDto>>> EvaluateSteps(
         [FromBody] EvaluateSpeakingStepsRequestDto request,
@@ -90,6 +92,7 @@ public class SpeakingPracticesController(
             "AI đã hoàn thành đánh giá và chấm điểm sườn 5 bước của bạn."));
     }
 
+    [Authorize]
     [HttpPost("transcribe")]
     [Consumes("multipart/form-data")]
     public async Task<ActionResult<ApiResponse<SpeechTranscriptionResultDto>>> Transcribe(
@@ -110,6 +113,7 @@ public class SpeakingPracticesController(
             "Gỡ băng bằng Whisper Cloud thành công."));
     }
 
+    [Authorize]
     [HttpPost("evaluate-speech")]
     [Consumes("multipart/form-data")]
     public async Task<ActionResult<ApiResponse<SpeakingStepsEvaluationResultDto>>> EvaluateSpeech(

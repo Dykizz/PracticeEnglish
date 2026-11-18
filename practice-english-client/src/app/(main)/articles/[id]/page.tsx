@@ -20,6 +20,8 @@ import {
   ARTICLES_KEY,
 } from "@/hooks/useArticles";
 import { usePracticeSession } from "./hooks/usePracticeSession";
+import { useAuthStore } from "@/store/use-auth-store";
+import { useLoginModalStore } from "@/store/use-login-modal-store";
 import { ArticleReader } from "@/components/articles/reader/ArticleReader";
 import { InstantLookupPopover } from "@/components/articles/lookup/InstantLookupPopover";
 import { DetailErrorState } from "@/components/common/DetailErrorState";
@@ -79,6 +81,8 @@ function ArticleDetailContent({ id }: { id: string }) {
   const evaluateSentenceMutation = useEvaluateSentence(article?.id || id);
   const evaluateFullMutation = useEvaluateFullWriting(article?.id || id);
   const updateProgressMutation = useUpdateSentenceProgress(article?.id || id);
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const openLoginModal = useLoginModalStore((s) => s.openLoginModal);
 
   const totalSentences = article?.totalSentences || article?.sentences?.length || 0;
 
@@ -89,12 +93,24 @@ function ArticleDetailContent({ id }: { id: string }) {
     isCompleted: article?.userProgress?.isCompleted,
     initialIndex: initialSentenceIndex,
     sessionKey: article?.id ? `article_practice_${article.id}` : undefined,
-    onProgressUpdate: (orderIndex) => updateProgressMutation.mutateAsync(orderIndex),
-    onEvaluate: (sentenceId, userTranslation) =>
-      evaluateSentenceMutation.mutateAsync({
+    onProgressUpdate: async (orderIndex) => {
+      if (!isAuthenticated) return;
+      await updateProgressMutation.mutateAsync(orderIndex);
+    },
+    onEvaluate: async (sentenceId, userTranslation) => {
+      if (!isAuthenticated) {
+        openLoginModal({
+          title: "Đăng nhập để chấm điểm AI",
+          description:
+            "Đăng nhập Google để AI chấm bản dịch câu và lưu tiến độ bài học của bạn.",
+        });
+        throw new Error("AUTH_REQUIRED");
+      }
+      return evaluateSentenceMutation.mutateAsync({
         sentenceId,
         userTranslation,
-      }),
+      });
+    },
     onCompleteSession: () => {
       queryClient.invalidateQueries({ queryKey: [...ARTICLES_KEY, "detail", id] });
       if (article?.slug) {
@@ -357,9 +373,17 @@ function ArticleDetailContent({ id }: { id: string }) {
                   ? "Tự viết toàn bộ email phản hồi của bạn bằng tiếng Anh tại đây..."
                   : "Tự viết toàn bộ bài luận của bạn bằng tiếng Anh tại đây..."
               }
-              onEvaluate={(userContent) =>
-                evaluateFullMutation.mutateAsync({ userContent })
-              }
+              onEvaluate={async (userContent) => {
+                if (!isAuthenticated) {
+                  openLoginModal({
+                    title: "Đăng nhập để chấm bài viết AI",
+                    description:
+                      "Đăng nhập Google để AI chấm bài viết và lưu vào Lịch sử bài viết của bạn.",
+                  });
+                  throw new Error("AUTH_REQUIRED");
+                }
+                return evaluateFullMutation.mutateAsync({ userContent });
+              }}
               type={article.type}
               articleId={article.id}
             />

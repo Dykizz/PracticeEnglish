@@ -3,6 +3,7 @@
 import { Check } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
+import { useAuthStore } from "@/store/use-auth-store";
 
 interface SentenceProgressSelectorProps {
   totalSentences: number;
@@ -19,6 +20,7 @@ export function SentenceProgressSelector({
   onSelectSentence,
   className,
 }: SentenceProgressSelectorProps) {
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const percent =
     totalSentences > 0
       ? Math.min(100, Math.max(0, Math.round((completedCount / totalSentences) * 100)))
@@ -76,16 +78,18 @@ export function SentenceProgressSelector({
       </div>
 
       {/* Tiến độ hoàn thành bài luyện */}
-      <div className="flex items-center gap-3 shrink-0">
-        <span className="text-xs font-medium text-muted-foreground">
-          Đã xong{" "}
-          <strong className="text-foreground font-semibold">
-            {completedCount}/{totalSentences}
-          </strong>{" "}
-          câu ({percent}%)
-        </span>
-        <Progress value={percent} className="w-20 sm:w-24 h-2 rounded-full" />
-      </div>
+      {isAuthenticated && (
+        <div className="flex items-center gap-3 shrink-0">
+          <span className="text-xs font-medium text-muted-foreground">
+            Đã xong{" "}
+            <strong className="text-foreground font-semibold">
+              {completedCount}/{totalSentences}
+            </strong>{" "}
+            câu ({percent}%)
+          </span>
+          <Progress value={percent} className="w-20 sm:w-24 h-2 rounded-full" />
+        </div>
+      )}
     </div>
   );
 }

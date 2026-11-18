@@ -202,13 +202,24 @@ export default function ToeicDictationPracticePage() {
                 )}
               </div>
               <p className="text-xs text-muted-foreground">
-                Tiến độ{" "}
-                {LISTENING_PART_META_MAP[activePart]?.shortLabel ?? `Part ${activePart}`}:{" "}
-                <span className="font-semibold text-foreground tabular-nums">
-                  {partCompletedSentences}/{partTotalSentences} câu
-                </span>
-                {lastPracticedLabel && (
-                  <span className="ml-2">• Luyện gần nhất: {lastPracticedLabel}</span>
+                {isLoggedIn ? (
+                  <>
+                    Tiến độ{" "}
+                    {LISTENING_PART_META_MAP[activePart]?.shortLabel ?? `Part ${activePart}`}:{" "}
+                    <span className="font-semibold text-foreground tabular-nums">
+                      {partCompletedSentences}/{partTotalSentences} câu
+                    </span>
+                    {lastPracticedLabel && (
+                      <span className="ml-2">• Luyện gần nhất: {lastPracticedLabel}</span>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    {LISTENING_PART_META_MAP[activePart]?.shortLabel ?? `Part ${activePart}`}:{" "}
+                    <span className="font-semibold text-foreground tabular-nums">
+                      {partTotalSentences} câu
+                    </span>
+                  </>
                 )}
               </p>
             </div>

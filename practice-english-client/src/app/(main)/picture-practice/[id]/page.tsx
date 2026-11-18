@@ -20,6 +20,8 @@ import {
   PictureSentenceEvaluationResult,
   PictureSentenceSubmissionAnswerDto,
 } from "@/types/picture-practice";
+import { useAuthStore } from "@/store/use-auth-store";
+import { useLoginModalStore } from "@/store/use-login-modal-store";
 
 export default function PicturePracticeDetailPage({
   params,
@@ -32,6 +34,8 @@ export default function PicturePracticeDetailPage({
   const evaluateMutation = useEvaluatePictureSentence();
   const submitMutation = useSubmitPicturePracticeSet();
   const queryClient = useQueryClient();
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const openLoginModal = useLoginModalStore((s) => s.openLoginModal);
 
   const [userSelectedIndex, setUserSelectedIndex] = useState<number | null>(null);
   const [inputText, setInputText] = useState<string>("");
@@ -88,6 +92,14 @@ export default function PicturePracticeDetailPage({
 
   const handleSubmit = () => {
     if (!inputText.trim()) return;
+    if (!isAuthenticated) {
+      openLoginModal({
+        title: "Đăng nhập để chấm điểm AI",
+        description:
+          "Đăng nhập Google để AI đánh giá câu miêu tả tranh và lưu kết quả luyện tập của bạn.",
+      });
+      return;
+    }
 
     evaluateMutation.mutate(
       {

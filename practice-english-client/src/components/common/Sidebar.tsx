@@ -80,6 +80,7 @@ const navItems: Array<{
     href: "/speaking-practice",
     icon: Mic,
     iconColor: "text-violet-500",
+    requiresAuth: true,
   },
   {
     title: "Lịch sử bài viết",

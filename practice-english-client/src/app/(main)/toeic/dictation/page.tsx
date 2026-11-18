@@ -7,6 +7,7 @@ import { PracticeCardProgress } from "@/components/practice/PracticeCardProgress
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useAuthStore } from "@/store/use-auth-store";
 import { TOEIC_SOURCE_LABELS, ToeicPartNumber } from "@/types/toeic";
 import { ToeicCatalogDto } from "@/types/toeic-dto";
 import ToeicCatalogFilter from "../lr/components/ToeicCatalogFilter";
@@ -119,16 +120,16 @@ export default function ToeicDictationCatalogPage() {
 }
 
 function DictationExamCard({ exam }: { exam: ToeicCatalogDto }) {
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const sourceLabel = TOEIC_SOURCE_LABELS[exam.source] ?? exam.source;
   const availableListening = LISTENING_PARTS_META.filter((item) =>
     exam.availableParts.includes(item.part)
   );
   const firstPart = availableListening[0]?.part ?? ToeicPartNumber.Part1;
   const totalDictation = exam.totalDictationSentences ?? 0;
-  const completedDictation = Math.min(
-    totalDictation,
-    exam.dictationCompletedCount ?? 0
-  );
+  const completedDictation = isAuthenticated
+    ? Math.min(totalDictation, exam.dictationCompletedCount ?? 0)
+    : 0;
   const ctaHref =
     completedDictation > 0
       ? `/toeic/dictation/${exam.slug}`
@@ -175,7 +176,7 @@ function DictationExamCard({ exam }: { exam: ToeicCatalogDto }) {
           </div>
         </div>
 
-        {totalDictation > 0 && (
+        {isAuthenticated && totalDictation > 0 && (
           <PracticeCardProgress
             completedCount={completedDictation}
             totalCount={totalDictation}

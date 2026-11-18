@@ -30,23 +30,39 @@ import {
 } from "@/hooks/useWritingSubmissions";
 import { FullWritingResultCard } from "@/components/practice/full-writing/FullWritingResultCard";
 import { PaginationControl } from "@/components/common/PaginationControl";
+import { GuestAuthRequiredCard } from "@/components/common/GuestAuthRequiredCard";
+import { useAuthStore } from "@/store/use-auth-store";
 
 export default function HistoryPage() {
   const router = useRouter();
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const isAuthLoading = useAuthStore((s) => s.isLoading);
   const [selectedType, setSelectedType] = useState<ArticleType>(ArticleType.Essay);
   const [pageNumber, setPageNumber] = useState(1);
   const [selectedSubmissionId, setSelectedSubmissionId] = useState<string | null>(
     null
   );
 
-  const { data: pagedData, isLoading } = useWritingSubmissions({
-    type: selectedType,
-    pageNumber,
-    pageSize: 10,
-  });
+  const { data: pagedData, isLoading } = useWritingSubmissions(
+    {
+      type: selectedType,
+      pageNumber,
+      pageSize: 10,
+    },
+    !isAuthLoading && isAuthenticated
+  );
 
   const { data: detailData, isLoading: isLoadingDetail } =
-    useWritingSubmissionDetail(selectedSubmissionId);
+    useWritingSubmissionDetail(isAuthenticated ? selectedSubmissionId : null);
+
+  if (!isAuthLoading && !isAuthenticated) {
+    return (
+      <GuestAuthRequiredCard
+        title="Đăng nhập để xem Lịch sử bài viết"
+        description="Lịch sử chấm bài luận và email được lưu theo tài khoản cá nhân của bạn."
+      />
+    );
+  }
 
   const handleTypeChange = (type: ArticleType) => {
     setSelectedType(type);

@@ -33,13 +33,6 @@ public class VocabulariesController(IVocabularyService vocabularyService) : Base
         return Ok(ApiResponse<VocabularyDto>.SuccessResult(vocab));
     }
 
-    [HttpGet("by-word/{word}")]
-    public async Task<ActionResult<ApiResponse<VocabularyDto?>>> GetByWord(string word, CancellationToken ct)
-    {
-        var vocab = await vocabularyService.GetByWordAsync(word, ct);
-        return Ok(ApiResponse<VocabularyDto?>.SuccessResult(vocab));
-    }
-
     [HasPermission(AppPermissions.Decks.VocabulariesCreate)]
     [HttpPost]
     public async Task<ActionResult<ApiResponse<VocabularyDto>>> Create(

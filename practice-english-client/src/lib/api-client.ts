@@ -129,7 +129,6 @@ apiClient.interceptors.response.use(
         axios.isCancel(error) ||
         error.code === 'ERR_CANCELED' ||
         originalRequest?.url?.includes('/auth/refresh-token') ||
-        originalRequest?.url?.includes('/vocabularies/by-word') ||
         Boolean((originalRequest as { skipErrorToast?: boolean })?.skipErrorToast);
 
       if (!isSilentCheck) {

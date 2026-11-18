@@ -2,6 +2,7 @@
 
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { ttsService, SynthesizeSpeechRequest } from "@/services/tts-service";
+import { useAuthStore } from "@/store/use-auth-store";
 
 export const TTS_QUERY_KEY = ["tts"] as const;
 
@@ -14,6 +15,7 @@ export function useTtsAudio(
   options: UseTtsAudioOptions = {}
 ) {
   const { text, speed = 1.0 } = params;
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
 
   return useQuery({
     queryKey: [...TTS_QUERY_KEY, text, speed],
@@ -23,7 +25,7 @@ export function useTtsAudio(
       }
       return await ttsService.synthesizeToUrl({ text, speed });
     },
-    enabled: !!text && (options.enabled ?? false),
+    enabled: isAuthenticated && !!text && (options.enabled ?? false),
     staleTime: Infinity,
     gcTime: 1000 * 60 * 60 * 2,
     retry: 1,

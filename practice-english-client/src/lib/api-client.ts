@@ -117,7 +117,8 @@ apiClient.interceptors.response.use(
 
       const isInternalErrorCode =
         firstErrorCode === 'ACCOUNT_LOCKED' ||
-        firstErrorCode === 'PERMISSION_DENIED';
+        firstErrorCode === 'PERMISSION_DENIED' ||
+        firstErrorCode === 'RATE_LIMIT_EXCEEDED';
 
       const errorMessage =
         (isInternalErrorCode ? apiResponse?.message : firstErrorCode) ||
@@ -132,7 +133,11 @@ apiClient.interceptors.response.use(
         Boolean((originalRequest as { skipErrorToast?: boolean })?.skipErrorToast);
 
       if (!isSilentCheck) {
-        toast.error(errorMessage);
+        if (error.response?.status === 429) {
+          toast.warning(errorMessage);
+        } else {
+          toast.error(errorMessage);
+        }
       }
     }
 

@@ -8,6 +8,7 @@ import { DeckWordDto, SrsState } from "@/types/deck";
 import { VocabularyDto } from "@/types/vocabulary";
 import { speakWord } from "@/lib/speech";
 import { ttsService } from "@/services/tts-service";
+import { useAuthStore } from "@/store/use-auth-store";
 import { getPartOfSpeechLabel } from "@/lib/vocabulary-json-helpers";
 import { cn } from "@/lib/utils";
 
@@ -25,6 +26,7 @@ export function VocabularyItemCard({
   isSystemDeck = false,
 }: VocabularyItemCardProps) {
   const [isPlayingExample, setIsPlayingExample] = useState(false);
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
 
   const handlePlayWord = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -35,14 +37,19 @@ export function VocabularyItemCard({
 
   const handlePlayExample = async (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (!item.example?.trim() || isPlayingExample) return;
+    const exampleText = item.example?.trim();
+    if (!exampleText || isPlayingExample) return;
+
+    const existingUrl = item.exampleAudioUrl || item.audioUrl;
+    if (!existingUrl && !isAuthenticated) {
+      speakWord(exampleText);
+      return;
+    }
 
     try {
       setIsPlayingExample(true);
       const audioUrl =
-        item.exampleAudioUrl ||
-        item.audioUrl ||
-        (await ttsService.synthesizeToUrl({ text: item.example.trim() }));
+        existingUrl || (await ttsService.synthesizeToUrl({ text: exampleText }));
       const audio = new Audio(audioUrl);
       audio.onended = () => setIsPlayingExample(false);
       audio.onerror = () => setIsPlayingExample(false);

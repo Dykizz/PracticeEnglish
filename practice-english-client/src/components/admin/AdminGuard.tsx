@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ShieldAlert, Shield, Loader2, ArrowLeft } from "lucide-react";
 import { useAuthStore } from "@/store/use-auth-store";
+import { usePermissions } from "@/hooks/use-permissions";
 import { Button } from "@/components/ui/button";
-import { Role } from "@/types/auth";
 
 interface AdminGuardProps {
   children: React.ReactNode;
@@ -14,9 +14,10 @@ interface AdminGuardProps {
 
 export function AdminGuard({ children }: AdminGuardProps) {
   const { user, isLoading } = useAuthStore();
+  const { canAccessAdmin } = usePermissions();
   const router = useRouter();
 
-  const isAdmin = !!user && Array.isArray(user.roles) && user.roles.includes(Role.Admin);
+  const isAdmin = !!user && canAccessAdmin;
 
   useEffect(() => {
     if (!isLoading && !isAdmin) {

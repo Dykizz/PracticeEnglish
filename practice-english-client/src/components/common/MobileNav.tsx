@@ -10,8 +10,15 @@ import {
   Layers,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useAuthStore } from "@/store/use-auth-store";
 
-const mobileNavItems = [
+const mobileNavItems: Array<{
+  title: string;
+  href: string;
+  icon: typeof LayoutDashboard;
+  color: string;
+  requiresAuth?: boolean;
+}> = [
   {
     title: "Tổng quan",
     href: "/dashboard",
@@ -41,11 +48,17 @@ const mobileNavItems = [
     href: "/history",
     icon: History,
     color: "group-hover:text-rose-500",
+    requiresAuth: true,
   },
 ];
 
 export function MobileNav() {
   const pathname = usePathname();
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+
+  const visibleItems = mobileNavItems.filter(
+    (item) => !item.requiresAuth || isAuthenticated
+  );
 
   return (
     <nav
@@ -53,7 +66,7 @@ export function MobileNav() {
       className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-background/95 backdrop-blur-md border-t border-border/80 px-2 py-1.5 shadow-[0_-4px_16px_rgba(0,0,0,0.04)]"
     >
       <div className="flex items-center justify-around max-w-md mx-auto">
-        {mobileNavItems.map((item) => {
+        {visibleItems.map((item) => {
           const Icon = item.icon;
           const isActive =
             pathname === item.href || pathname.startsWith(`${item.href}/`);

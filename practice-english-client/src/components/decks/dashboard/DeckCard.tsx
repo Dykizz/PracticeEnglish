@@ -7,12 +7,16 @@ import { DeckSummaryDto } from "@/types/deck";
 import { getDeckColorStyle } from "@/lib/deck-color-utils";
 import { cn } from "@/lib/utils";
 import { DeckProgressBar } from "./DeckProgressBar";
+import { useAuthStore } from "@/store/use-auth-store";
+import { useLoginModalStore } from "@/store/use-login-modal-store";
 
 interface DeckCardProps {
   deck: DeckSummaryDto;
 }
 
 export function DeckCard({ deck }: DeckCardProps) {
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const openLoginModal = useLoginModalStore((s) => s.openLoginModal);
   const counts = deck.counts || {
     total: 0,
     due: 0,
@@ -143,15 +147,34 @@ export function DeckCard({ deck }: DeckCardProps) {
                 </Button>
               )}
 
-              <Button
-                render={<Link href={`/decks/study?deckId=${deck.id}`} />}
-                size="sm"
-                className="gap-1 text-xs font-semibold h-8 px-3 rounded-xl shadow-xs bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer transition-all"
-                title="Học theo lộ trình SM-2 thông minh (ưu tiên từ đến hạn ôn + nạp từ mới)"
-              >
-                <span>{hasLearned && hasNew ? "Học tiếp" : "Học ngay"}</span>
-                <ArrowRight className="size-3" />
-              </Button>
+              {isAuthenticated ? (
+                <Button
+                  render={<Link href={`/decks/study?deckId=${deck.id}`} />}
+                  size="sm"
+                  className="gap-1 text-xs font-semibold h-8 px-3 rounded-xl shadow-xs bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer transition-all"
+                  title="Học theo lộ trình SM-2 thông minh (ưu tiên từ đến hạn ôn + nạp từ mới)"
+                >
+                  <span>{hasLearned && hasNew ? "Học tiếp" : "Học ngay"}</span>
+                  <ArrowRight className="size-3" />
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() =>
+                    openLoginModal({
+                      title: "Đăng nhập để bắt đầu học",
+                      description: `Đăng nhập Google để học "${deck.title}" và lưu tiến độ ôn tập SM-2 của bạn.`,
+                      redirectTo: `/decks/study?deckId=${deck.id}`,
+                    })
+                  }
+                  className="gap-1 text-xs font-semibold h-8 px-3 rounded-xl shadow-xs bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer transition-all"
+                  title="Đăng nhập để học theo lộ trình SM-2 thông minh"
+                >
+                  <span>Học ngay</span>
+                  <ArrowRight className="size-3" />
+                </Button>
+              )}
             </>
           )}
         </div>

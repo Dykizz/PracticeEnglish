@@ -100,8 +100,27 @@ apiClient.interceptors.response.use(
 
     if (typeof window !== 'undefined') {
       const apiResponse = error.response?.data as ApiResponse | undefined;
+      const firstErrorCode = apiResponse?.errors?.[0];
+
+      if (error.response?.status === 403 && firstErrorCode === 'ACCOUNT_LOCKED') {
+        setAccessToken(null);
+        const lockMessage = apiResponse?.message || 'Tài khoản của bạn đã bị khóa.';
+        if (window.location.pathname !== '/account-locked') {
+          const query = new URLSearchParams({ reason: lockMessage }).toString();
+          // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+          window.location.href = `/account-locked?${query}`;
+        } else {
+          toast.error(lockMessage);
+        }
+        return Promise.reject(error);
+      }
+
+      const isInternalErrorCode =
+        firstErrorCode === 'ACCOUNT_LOCKED' ||
+        firstErrorCode === 'PERMISSION_DENIED';
+
       const errorMessage =
-        apiResponse?.errors?.[0] ||
+        (isInternalErrorCode ? apiResponse?.message : firstErrorCode) ||
         apiResponse?.message ||
         error.message ||
         'Đã xảy ra lỗi, vui lòng thử lại sau.';

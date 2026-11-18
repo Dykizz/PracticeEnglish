@@ -12,6 +12,8 @@ import {
   BookMarked,
   BookA,
   ClipboardCheck,
+  Users,
+  Shield,
   LogOut,
   ChevronLeft,
   ChevronRight,
@@ -25,51 +27,115 @@ import {
 } from "@/components/ui/tooltip";
 import { useAuthStore } from "@/store/use-auth-store";
 import { useAuth } from "@/hooks/use-auth";
+import { usePermissions } from "@/hooks/use-permissions";
 import { useSidebarCollapse } from "@/hooks/useSidebarCollapse";
+import { AppPermissions } from "@/types/auth";
 
-const adminNavItems = [
+const adminNavItems: Array<{
+  title: string;
+  href: string;
+  icon: typeof LayoutDashboard;
+  exact?: boolean;
+  iconColor: string;
+  requiredPermissions?: string[];
+}> = [
   {
     title: "Bảng điều khiển",
     href: "/admin",
     icon: LayoutDashboard,
     exact: true,
     iconColor: "text-indigo-500",
+    requiredPermissions: [AppPermissions.AdminPanel.DashboardView],
+  },
+  {
+    title: "Quản lý Tài khoản",
+    href: "/admin/users",
+    icon: Users,
+    iconColor: "text-sky-500",
+    requiredPermissions: [AppPermissions.Users.View],
+  },
+  {
+    title: "Phân quyền & Vai trò",
+    href: "/admin/roles",
+    icon: Shield,
+    iconColor: "text-purple-500",
+    requiredPermissions: [AppPermissions.Roles.View],
   },
   {
     title: "Quản lý Chủ đề",
     href: "/admin/topics",
     icon: Layers,
     iconColor: "text-violet-500",
+    requiredPermissions: [
+      AppPermissions.Topics.Create,
+      AppPermissions.Topics.Update,
+      AppPermissions.Topics.Delete,
+    ],
   },
   {
     title: "Bài học & Bài đọc",
     href: "/admin/articles",
     icon: BookMarked,
     iconColor: "text-teal-500",
+    requiredPermissions: [
+      AppPermissions.Articles.ViewUnpublished,
+      AppPermissions.Articles.Create,
+      AppPermissions.Articles.Update,
+      AppPermissions.Articles.Delete,
+      AppPermissions.Articles.Publish,
+    ],
   },
   {
     title: "Quản lý Bộ từ vựng",
     href: "/admin/decks",
     icon: BookA,
     iconColor: "text-amber-500",
+    requiredPermissions: [
+      AppPermissions.Decks.ViewAll,
+      AppPermissions.Decks.CreateSystem,
+      AppPermissions.Decks.UpdateSystem,
+      AppPermissions.Decks.DeleteSystem,
+      AppPermissions.Decks.Publish,
+      AppPermissions.Decks.VocabulariesCreate,
+      AppPermissions.Decks.VocabulariesUpdate,
+      AppPermissions.Decks.VocabulariesDelete,
+    ],
   },
   {
     title: "Quản lý Đề tranh",
     href: "/admin/picture-practice",
     icon: ImageIcon,
     iconColor: "text-amber-500",
+    requiredPermissions: [
+      AppPermissions.PicturePractice.Create,
+      AppPermissions.PicturePractice.Update,
+      AppPermissions.PicturePractice.Delete,
+    ],
   },
   {
     title: "Quản lý Luyện nói",
     href: "/admin/speaking-practice",
     icon: Mic,
     iconColor: "text-rose-500",
+    requiredPermissions: [
+      AppPermissions.SpeakingPractice.Create,
+      AppPermissions.SpeakingPractice.Update,
+      AppPermissions.SpeakingPractice.Delete,
+    ],
   },
   {
     title: "Bài thi TOEIC",
     href: "/admin/toeic",
     icon: ClipboardCheck,
     iconColor: "text-emerald-500",
+    requiredPermissions: [
+      AppPermissions.ToeicExams.ViewUnpublished,
+      AppPermissions.ToeicExams.ViewAllSessions,
+      AppPermissions.ToeicExams.Create,
+      AppPermissions.ToeicExams.Update,
+      AppPermissions.ToeicExams.Delete,
+      AppPermissions.ToeicExams.Publish,
+    ],
   },
 ];
 
@@ -77,8 +143,13 @@ export function AdminSidebar() {
   const pathname = usePathname();
   const user = useAuthStore((state) => state.user);
   const { handleLogout, loading } = useAuth();
+  const { hasAnyPermission } = usePermissions();
   const [isCollapsed, toggleSidebar] = useSidebarCollapse(
     "admin_sidebar_collapsed"
+  );
+
+  const visibleNavItems = adminNavItems.filter(
+    (item) => !item.requiredPermissions || hasAnyPermission(item.requiredPermissions)
   );
 
   return (
@@ -154,7 +225,7 @@ export function AdminSidebar() {
                 </span>
               )}
               <nav className="space-y-1.5 pt-1.5">
-                {adminNavItems.map((item) => {
+                {visibleNavItems.map((item) => {
                   const Icon = item.icon;
                   const isActive = item.exact
                     ? pathname === item.href

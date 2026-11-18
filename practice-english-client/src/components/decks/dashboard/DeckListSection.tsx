@@ -14,6 +14,7 @@ import { TablePaginationBar } from "@/components/ui/TablePaginationBar";
 interface DeckListSectionProps {
   decks: DeckSummaryDto[];
   isLoading?: boolean;
+  canCreate?: boolean;
   onOpenCreateVocab: () => void;
   onOpenCreateDeck: () => void;
   onOpenImportJson?: () => void;
@@ -22,6 +23,7 @@ interface DeckListSectionProps {
 export function DeckListSection({
   decks,
   isLoading = false,
+  canCreate = true,
   onOpenCreateVocab,
   onOpenCreateDeck,
   onOpenImportJson,
@@ -106,22 +108,24 @@ export function DeckListSection({
           </p>
         </div>
 
-        <div className="flex items-center gap-2 self-start sm:self-auto">
-          {onOpenImportJson && (
-            <Button size="sm" variant="outline" onClick={onOpenImportJson} className="gap-1.5 text-xs h-9 rounded-xl border-border/80">
-              <FileJson className="size-3.5 text-primary" />
-              <span>Nhập JSON</span>
+        {canCreate && (
+          <div className="flex items-center gap-2 self-start sm:self-auto">
+            {onOpenImportJson && (
+              <Button size="sm" variant="outline" onClick={onOpenImportJson} className="gap-1.5 text-xs h-9 rounded-xl border-border/80">
+                <FileJson className="size-3.5 text-primary" />
+                <span>Nhập JSON</span>
+              </Button>
+            )}
+            <Button size="sm" variant="outline" onClick={onOpenCreateDeck} className="gap-1.5 text-xs h-9 rounded-xl border-border/80">
+              <FolderPlus className="size-3.5" />
+              <span>Tạo Deck mới</span>
             </Button>
-          )}
-          <Button size="sm" variant="outline" onClick={onOpenCreateDeck} className="gap-1.5 text-xs h-9 rounded-xl border-border/80">
-            <FolderPlus className="size-3.5" />
-            <span>Tạo Deck mới</span>
-          </Button>
-          <Button size="sm" onClick={onOpenCreateVocab} className="gap-1.5 text-xs h-9 font-semibold rounded-xl shadow-xs">
-            <Plus className="size-3.5" />
-            <span>Thêm từ mới</span>
-          </Button>
-        </div>
+            <Button size="sm" onClick={onOpenCreateVocab} className="gap-1.5 text-xs h-9 font-semibold rounded-xl shadow-xs">
+              <Plus className="size-3.5" />
+              <span>Thêm từ mới</span>
+            </Button>
+          </div>
+        )}
       </div>
 
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-b border-border/70 pb-3">

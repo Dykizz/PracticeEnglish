@@ -11,13 +11,14 @@ import {
 } from "lucide-react";
 import { useAuthStore } from "@/store/use-auth-store";
 import { useAuth } from "@/hooks/use-auth";
+import { usePermissions } from "@/hooks/use-permissions";
 import { GoogleLogin } from "@react-oauth/google";
-import { Role } from "@/types/auth";
 import { ThemeToggle } from "@/components/common/ThemeToggle";
 
 export default function Header() {
   const user = useAuthStore((state) => state.user);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const { canAccessAdmin } = usePermissions();
   const { handleGoogleSuccess, handleGoogleError, handleLogout, loading } =
     useAuth();
 
@@ -40,7 +41,7 @@ export default function Header() {
 
       {/* Right Controls */}
       <div className="flex items-center gap-2.5 sm:gap-3">
-        {isAuthenticated && user?.roles?.includes(Role.Admin) && (
+        {isAuthenticated && canAccessAdmin && (
           <Button
             render={<Link href="/admin" />}
             variant="outline"
@@ -72,7 +73,11 @@ export default function Header() {
         {/* Authentication State */}
         {isAuthenticated && user ? (
           <div className="flex items-center gap-2 sm:gap-3">
-            <div className="flex items-center gap-2 pl-2 pr-3 py-1 rounded-full bg-muted/40 hover:bg-muted/70 border border-border/60 transition-all cursor-default text-xs sm:text-sm font-semibold text-foreground">
+            <Link
+              href="/profile"
+              title="Hồ sơ cá nhân"
+              className="flex items-center gap-2 pl-2 pr-3 py-1 rounded-full bg-muted/40 hover:bg-muted/70 border border-border/60 transition-all cursor-pointer text-xs sm:text-sm font-semibold text-foreground"
+            >
               {user.avatarUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -89,7 +94,7 @@ export default function Header() {
               <span className="hidden sm:inline-block max-w-[120px] truncate">
                 {user.fullName}
               </span>
-            </div>
+            </Link>
 
             <Button
               variant="outline"

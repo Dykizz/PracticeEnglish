@@ -13,9 +13,12 @@ import { WordModal } from "@/components/decks/dialogs/WordModal";
 import { DeckModal } from "@/components/decks/dialogs/DeckModal";
 import { ImportJsonVocabModal } from "@/components/decks/dialogs/ImportJsonVocabModal";
 import { DailyGoalModal } from "@/components/decks/dialogs/DailyGoalModal";
+import { useLoginModalStore } from "@/store/use-login-modal-store";
 
 export default function DecksDashboardPage() {
+  const openLoginModal = useLoginModalStore((s) => s.openLoginModal);
   const {
+    isAuthenticated,
     isLoading,
     isError,
     stats,
@@ -59,22 +62,53 @@ export default function DecksDashboardPage() {
         </div>
       )}
 
-      <DailyReviewBanner stats={stats} isLoading={isLoading} />
+      {isAuthenticated ? (
+        <>
+          <DailyReviewBanner stats={stats} isLoading={isLoading} />
 
-      <SRSStatsOverview
-        stats={stats}
-        isLoading={isLoading}
-        onOpenDailyGoal={() => setIsDailyGoalOpen(true)}
-      />
+          <SRSStatsOverview
+            stats={stats}
+            isLoading={isLoading}
+            onOpenDailyGoal={() => setIsDailyGoalOpen(true)}
+          />
 
-      <StudyStreakHeatmap
-        streakData={streakData}
-        wordsLearnedCount={stats.learningCount + stats.masteredCount}
-      />
+          <StudyStreakHeatmap
+            streakData={streakData}
+            wordsLearnedCount={stats.learningCount + stats.masteredCount}
+          />
+        </>
+      ) : (
+        !isLoading && (
+          <div className="rounded-3xl border border-border/70 bg-card/80 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <h2 className="text-base font-bold text-foreground">
+                Đăng nhập để lưu tiến độ học từ vựng (SRS)
+              </h2>
+              <p className="text-xs sm:text-sm text-muted-foreground">
+                Bạn vẫn có thể xem các bộ từ vựng công khai bên dưới. Hãy đăng nhập Google để theo dõi chuỗi ngày học, ôn tập SM-2 và tạo bộ thẻ cá nhân.
+              </p>
+            </div>
+            <Button
+              type="button"
+              onClick={() =>
+                openLoginModal({
+                  title: "Đăng nhập để lưu tiến độ SRS",
+                  description:
+                    "Đăng nhập Google để mở khóa lộ trình ôn tập SM-2, chuỗi ngày học và tạo bộ thẻ cá nhân.",
+                })
+              }
+              className="rounded-xl shrink-0 cursor-pointer"
+            >
+              Đăng nhập ngay
+            </Button>
+          </div>
+        )
+      )}
 
       <DeckListSection
         decks={decks}
         isLoading={isLoading}
+        canCreate={isAuthenticated}
         onOpenCreateVocab={() => setIsCreateVocabOpen(true)}
         onOpenCreateDeck={() => setIsCreateDeckOpen(true)}
         onOpenImportJson={() => setIsImportJsonOpen(true)}

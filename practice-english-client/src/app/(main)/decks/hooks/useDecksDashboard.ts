@@ -40,6 +40,7 @@ export function useDecksDashboard() {
   const isClient = useIsClient();
   const queryClient = useQueryClient();
   const isAuthLoading = useAuthStore((state) => state.isLoading);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
   const {
     data: decksRes,
@@ -61,12 +62,12 @@ export function useDecksDashboard() {
   } = useQuery({
     queryKey: deckKeys.streak(),
     queryFn: () => deckService.getStudyStreakStats(),
-    enabled: Boolean(isClient && !isAuthLoading),
+    enabled: Boolean(isClient && !isAuthLoading && isAuthenticated),
     staleTime: 60 * 1000,
   });
 
-  const isLoading = isAuthLoading || isDecksLoading || isStreakLoading;
-  const isError = isDecksError || isStreakError;
+  const isLoading = isAuthLoading || isDecksLoading || (isAuthenticated && isStreakLoading);
+  const isError = isDecksError || (isAuthenticated && isStreakError);
 
   const decks: DeckSummaryDto[] = useMemo(() => decksRes?.items ?? [], [decksRes?.items]);
 
@@ -223,11 +224,14 @@ export function useDecksDashboard() {
 
   const refresh = useCallback(() => {
     refetchDecks();
-    refetchStreak();
-  }, [refetchDecks, refetchStreak]);
+    if (isAuthenticated) {
+      refetchStreak();
+    }
+  }, [refetchDecks, refetchStreak, isAuthenticated]);
 
   return {
     isClient,
+    isAuthenticated,
     isLoading,
     isError,
     stats,

@@ -26,6 +26,8 @@ interface StudySessionContentProps {
 function StudySessionContent({ deckId, filter }: StudySessionContentProps) {
   const {
     isClient,
+    isAuthenticated,
+    isAuthLoading,
     isDailyDueMode,
     isLoading,
     isError,
@@ -60,12 +62,39 @@ function StudySessionContent({ deckId, filter }: StudySessionContentProps) {
     isReviewMode: queueFilter === StudyQueueFilter.Learned,
   });
 
-  if (!isClient || isLoading) {
+  if (!isClient || isAuthLoading || (isAuthenticated && isLoading)) {
     return (
       <div className="max-w-2xl mx-auto space-y-3 py-6">
         <Skeleton className="h-6 w-full rounded-md" />
         <Skeleton className="h-[400px] w-full rounded-3xl" />
         <Skeleton className="h-10 w-full rounded-xl" />
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <div className="max-w-xl mx-auto py-16 text-center space-y-4">
+        <div className="size-14 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mx-auto">
+          <BookOpenCheck className="size-7" />
+        </div>
+        <div className="space-y-1.5">
+          <h2 className="text-xl font-bold text-foreground">
+            Đăng nhập để bắt đầu phiên học
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            Phiên học từ vựng sử dụng thuật toán SM-2 để ghi nhận tiến độ ôn tập theo tài khoản của bạn. Vui lòng đăng nhập Google ở thanh tiêu đề để tiếp tục.
+          </p>
+        </div>
+        <div className="flex items-center justify-center gap-2 pt-2">
+          <Button
+            render={<Link href={backHref} />}
+            variant="outline"
+            className="rounded-xl cursor-pointer"
+          >
+            Xem danh sách từ vựng
+          </Button>
+        </div>
       </div>
     );
   }

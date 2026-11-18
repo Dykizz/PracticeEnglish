@@ -23,8 +23,15 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useSidebarCollapse } from "@/hooks/useSidebarCollapse";
+import { useAuthStore } from "@/store/use-auth-store";
 
-const navItems = [
+const navItems: Array<{
+  title: string;
+  href: string;
+  icon: typeof LayoutDashboard;
+  iconColor: string;
+  requiresAuth?: boolean;
+}> = [
   {
     title: "Tổng quan",
     href: "/dashboard",
@@ -48,6 +55,7 @@ const navItems = [
     href: "/toeic/wrong-answers",
     icon: BookmarkX,
     iconColor: "text-orange-500",
+    requiresAuth: true,
   },
   {
     title: "Bài đọc & Luyện viết",
@@ -78,13 +86,19 @@ const navItems = [
     href: "/history",
     icon: History,
     iconColor: "text-rose-500",
+    requiresAuth: true,
   },
 ];
 
 export default function Sidebar() {
   const pathname = usePathname();
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const [isCollapsed, toggleSidebar] = useSidebarCollapse(
     "client_sidebar_collapsed"
+  );
+
+  const visibleNavItems = navItems.filter(
+    (item) => !item.requiresAuth || isAuthenticated
   );
 
   return (
@@ -113,7 +127,7 @@ export default function Sidebar() {
         {/* Danh mục điều hướng */}
         <div className="flex-1 overflow-y-auto p-3.5 space-y-6">
           <nav className="space-y-1.5">
-            {navItems.map((item) => {
+            {visibleNavItems.map((item) => {
               const Icon = item.icon;
               const isActive =
                 pathname === item.href || pathname.startsWith(`${item.href}/`);

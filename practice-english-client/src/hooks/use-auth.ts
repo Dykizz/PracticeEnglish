@@ -14,10 +14,10 @@ export function useAuth() {
 
   const handleGoogleSuccess = async (
     credentialResponse: CredentialResponse,
-  ) => {
+  ): Promise<boolean> => {
     if (!credentialResponse.credential) {
       toast.error("Không nhận được Google ID Token hợp lệ.");
-      return;
+      return false;
     }
 
     setLoading(true);
@@ -30,6 +30,7 @@ export function useAuth() {
       setUser(user);
       toast.success(`Đăng nhập thành công! Chào mừng ${user.fullName}`);
       router.push("/dashboard");
+      return true;
     } catch (err: unknown) {
       console.error("Google Login Error:", err);
       if (!axios.isAxiosError(err)) {
@@ -39,6 +40,7 @@ export function useAuth() {
             : "Đăng nhập thất bại! Vui lòng thử lại sau.";
         toast.error(message);
       }
+      return false;
     } finally {
       setLoading(false);
     }

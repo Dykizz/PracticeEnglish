@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import Header from "@/components/common/Header";
 import Sidebar from "@/components/common/Sidebar";
 import { MobileNav } from "@/components/common/MobileNav";
+import { LoginPromptModal } from "@/components/common/LoginPromptModal";
 
 export default function MainLayout({
   children,
@@ -38,6 +39,7 @@ export default function MainLayout({
         </main>
       </div>
       <MobileNav />
+      <LoginPromptModal />
     </div>
   );
 }

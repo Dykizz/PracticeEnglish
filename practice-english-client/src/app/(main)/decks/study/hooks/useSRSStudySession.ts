@@ -37,6 +37,7 @@ export function useSRSStudySession(deckId?: string, studyFilter?: string) {
   const isClient = useIsClient();
   const queryClient = useQueryClient();
   const isAuthLoading = useAuthStore((state) => state.isLoading);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const startTimeRef = useRef<number | null>(null);
   const hasSpokenFirstRef = useRef<boolean>(false);
   const isRatingRef = useRef<boolean>(false);
@@ -61,7 +62,7 @@ export function useSRSStudySession(deckId?: string, studyFilter?: string) {
       }
       return deckService.getDailyDueQueue(50);
     },
-    enabled: Boolean(isClient && !isAuthLoading),
+    enabled: Boolean(isClient && !isAuthLoading && isAuthenticated),
     staleTime: Infinity,
     gcTime: 1000 * 60 * 10,
     refetchOnWindowFocus: false,
@@ -79,7 +80,7 @@ export function useSRSStudySession(deckId?: string, studyFilter?: string) {
   const { data: distractorPool = [] } = useQuery({
     queryKey: ["study-distractor-pool"],
     queryFn: () => deckService.getDistractorPool(40),
-    enabled: Boolean(isClient && !isAuthLoading),
+    enabled: Boolean(isClient && !isAuthLoading && isAuthenticated),
     staleTime: 10 * 60 * 1000,
     gcTime: 20 * 60 * 1000,
     refetchOnWindowFocus: false,
@@ -268,6 +269,8 @@ export function useSRSStudySession(deckId?: string, studyFilter?: string) {
 
   return {
     isClient,
+    isAuthenticated,
+    isAuthLoading,
     isDailyDueMode,
     isLoading: isQueueLoading || isAuthLoading,
     isError,

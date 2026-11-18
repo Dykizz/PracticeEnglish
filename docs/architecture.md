@@ -56,17 +56,19 @@ flowchart TD
 1. **Controllers** ([PracticeEnglish.Api/Controllers/](file:///d:/PracticeEnglish/PracticeEnglish.Api/Controllers/)): Tiếp nhận request HTTP, kiểm tra `ModelState`, trích xuất `userId` từ `ClaimsPrincipal` và chuyển giao cho Service.
 2. **Services & Interfaces** ([PracticeEnglish.Api/Services/](file:///d:/PracticeEnglish/PracticeEnglish.Api/Services/)): Nơi tập trung 100% nghiệp vụ (Business Rules), tính toán thuật toán (SM-2, SRS, chấm điểm TOEIC, tạo prompt AI).
 3. **Data Access Layer** ([PracticeEnglish.Api/Data/AppDbContext.cs](file:///d:/PracticeEnglish/PracticeEnglish.Api/Data/AppDbContext.cs)): Quản lý 23 DbSet, quan hệ thực thể, query filters và cấu hình JSONB.
-4. **Middlewares & Exceptions**:
+4. **Middlewares, Rate Limiting & Exceptions**:
    - `ExceptionMiddleware`: Bắt toàn bộ lỗi chưa xử lý và trả về `ApiResponse<T>` thống nhất.
+   - `UserStatusMiddleware`: Nạp `UserSecuritySnapshot` (từ Redis cache) để kiểm tra khóa tài khoản (`403 ACCOUNT_LOCKED`) và gắn vào `HttpContext.Items` cho tầng Rate Limiting tái sử dụng.
+   - **Role-Based Rate Limiting** ([RateLimitingServiceExtensions.cs](file:///d:/PracticeEnglish/PracticeEnglish.Api/Extensions/RateLimitingServiceExtensions.cs)): Sử dụng `Microsoft.AspNetCore.RateLimiting` phân tầng theo `RateLimitRoleTier` (`Guest`, `Member`, `Staff`, `Admin`) và 5 nhóm policy (`Global`, `AuthStrict`, `AiHeavy`, `TtsSynthesis`, `WriteMutation`), trả về `429 Too Many Requests` kèm `Retry-After` và mã `RATE_LIMIT_EXCEEDED`.
    - Các Exception chuẩn: `NotFoundException` (404), `AppException` (400), `UnauthorizedException` (401), `ForbiddenException` (403).
 
 ### 2.2 Vòng đời Dịch vụ (Dependency Injection Lifetimes)
 - **Scoped**: Toàn bộ nghiệp vụ chính (`AppDbContext`, `IToeicExamService`, `ISrsStudyService`, `IArticleService`, `IStorageService`...).
 - **Singleton**:
+  - `IConnectionMultiplexer` & `IRedisCacheService`: Kết nối Redis (`StackExchange.Redis`) và cơ chế Tag Invalidation / 64 striped locks.
   - `IKokoroTtsService`: Giữ ONNX runtime session và model weights trong RAM để sinh audio tức thì.
   - `AudioGenerationQueue`: Hàng đợi Channel in-memory trung chuyển job tạo giọng đọc nền.
   - `AudioJobStateStore`: Bộ nhớ theo dõi tiến độ từng job audio cho Client poll trạng thái.
-  - `ToeicAnalyticsCacheEpochStore`: Quản lý epoch cache in-memory để invalidate thống kê TOEIC mà không xóa nhầm cache.
 
 ---
 

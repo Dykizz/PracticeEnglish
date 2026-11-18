@@ -26,7 +26,9 @@ docs/
     ├── 003-kokoro-tts-and-audio-queue.md  # Kokoro ONNX in-process + Audio Background Worker + Concentus OGG
     ├── 004-jwt-ram-and-refresh-cookie.md  # Access Token lưu RAM kết hợp HttpOnly Refresh Cookie
     ├── 005-multi-provider-semantic-kernel-ai.md # Trừu tượng hóa AI đa nhà cung cấp qua Microsoft Semantic Kernel
-    └── 006-hierarchical-rbac-and-security-cache.md # Phân cấp quyền (Hierarchical RBAC) kết hợp IMemoryCache
+    ├── 006-hierarchical-rbac-and-security-cache.md # Phân cấp quyền (Hierarchical RBAC) kết hợp Security Cache
+    ├── 007-redis-cache-architecture.md        # Kiến trúc thuần Redis Cache & Tag Invalidation
+    └── 008-role-based-rate-limiting.md        # Rate Limiting phân tầng theo Role (.NET 10)
 ```
 
 ---

@@ -2,6 +2,7 @@ using System.Net;
 using System.Security.Claims;
 using System.Text.Json;
 using PracticeEnglish.Api.Authorization;
+using PracticeEnglish.Api.Constants;
 using PracticeEnglish.Api.DTOs.Common;
 using PracticeEnglish.Api.Interfaces;
 
@@ -32,6 +33,8 @@ public class UserStatusMiddleware(RequestDelegate next)
                     await context.Response.WriteAsync(JsonSerializer.Serialize(response, JsonOptions));
                     return;
                 }
+
+                context.Items[RateLimitPolicies.SecuritySnapshotItemKey] = snapshot;
             }
         }
 

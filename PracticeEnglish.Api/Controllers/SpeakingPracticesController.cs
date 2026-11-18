@@ -1,5 +1,5 @@
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using PracticeEnglish.Api.Authorization;
 using PracticeEnglish.Api.Constants;
 using PracticeEnglish.Api.DTOs.Common;
 using PracticeEnglish.Api.DTOs.Speaking;
@@ -32,7 +32,7 @@ public class SpeakingPracticesController(
         return Ok(ApiResponse<SpeakingPracticeDetailDto>.SuccessResult(set));
     }
 
-    [Authorize(Roles = AppRoles.Admin)]
+    [HasPermission(AppPermissions.SpeakingPractice.Create)]
     [HttpPost]
     public async Task<ActionResult<ApiResponse<SpeakingPracticeDetailDto>>> CreateSpeakingSet(
         [FromBody] CreateSpeakingPracticeRequestDto request,
@@ -45,7 +45,7 @@ public class SpeakingPracticesController(
             ApiResponse<SpeakingPracticeDetailDto>.SuccessResult(set, "Tạo bài luyện nói mới thành công."));
     }
 
-    [Authorize(Roles = AppRoles.Admin)]
+    [HasPermission(AppPermissions.SpeakingPractice.Update)]
     [HttpPut("{id:guid}")]
     public async Task<ActionResult<ApiResponse<SpeakingPracticeDetailDto>>> UpdateSpeakingSet(
         Guid id,
@@ -56,7 +56,7 @@ public class SpeakingPracticesController(
         return Ok(ApiResponse<SpeakingPracticeDetailDto>.SuccessResult(set, "Cập nhật bài luyện nói thành công."));
     }
 
-    [Authorize(Roles = AppRoles.Admin)]
+    [HasPermission(AppPermissions.SpeakingPractice.Delete)]
     [HttpDelete("{id:guid}")]
     public async Task<ActionResult<ApiResponse>> DeleteSpeakingSet(
         Guid id,
@@ -66,7 +66,7 @@ public class SpeakingPracticesController(
         return Ok(ApiResponse.SuccessResult("Xóa bài luyện nói thành công."));
     }
 
-    [Authorize(Roles = AppRoles.Admin)]
+    [HasPermission(AppPermissions.SpeakingPractice.Create)]
     [HttpPost("generate-suggestion")]
     [Consumes("multipart/form-data")]
     public async Task<ActionResult<ApiResponse<GeneratedSpeakingPracticeResultDto>>> GenerateSuggestion(

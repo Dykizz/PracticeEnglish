@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using PracticeEnglish.Api.Authorization;
 using PracticeEnglish.Api.Constants;
 using PracticeEnglish.Api.DTOs.Articles;
 using PracticeEnglish.Api.DTOs.AudioJobs;
@@ -13,14 +14,15 @@ namespace PracticeEnglish.Api.Controllers;
 public class ArticlesController(
     IArticleService articleService,
     IArticleEvaluationService evaluationService,
-    IArticleGenerationService generationService) : BaseApiController
+    IArticleGenerationService generationService,
+    IUserSecurityCacheService securityCache) : BaseApiController
 {
     [HttpGet]
     public async Task<ActionResult<ApiResponse<PagedResult<ArticleSummaryDto>>>> GetArticles(
         [FromQuery] ArticleParams queryParams,
         CancellationToken ct)
     {
-        if (!User.IsInRole(AppRoles.Admin))
+        if (!await securityCache.HasPermissionAsync(CurrentUserId, AppPermissions.Articles.ViewUnpublished, ct))
         {
             queryParams.IsPublished = true;
         }
@@ -41,10 +43,12 @@ public class ArticlesController(
         Guid id,
         CancellationToken ct)
     {
+        var includeUnpublished = await securityCache.HasPermissionAsync(
+            CurrentUserId, AppPermissions.Articles.ViewUnpublished, ct);
         var article = await articleService.GetDetailByIdOrSlugAsync(
             id.ToString(),
             CurrentUserId,
-            includeUnpublished: User.IsInRole(AppRoles.Admin),
+            includeUnpublished: includeUnpublished,
             ct);
         return Ok(ApiResponse<ArticleDetailDto>.SuccessResult(article));
     }
@@ -54,15 +58,17 @@ public class ArticlesController(
         string slug,
         CancellationToken ct)
     {
+        var includeUnpublished = await securityCache.HasPermissionAsync(
+            CurrentUserId, AppPermissions.Articles.ViewUnpublished, ct);
         var article = await articleService.GetDetailByIdOrSlugAsync(
             slug,
             CurrentUserId,
-            includeUnpublished: User.IsInRole(AppRoles.Admin),
+            includeUnpublished: includeUnpublished,
             ct);
         return Ok(ApiResponse<ArticleDetailDto>.SuccessResult(article));
     }
 
-    [Authorize(Roles = AppRoles.Admin)]
+    [HasPermission(AppPermissions.Articles.Create)]
     [HttpPost]
     public async Task<ActionResult<ApiResponse<ArticleDetailDto>>> Create(
         [FromBody] CreateArticleDto request,
@@ -73,7 +79,7 @@ public class ArticlesController(
             ApiResponse<ArticleDetailDto>.SuccessResult(article, "Tạo bài học thành công."));
     }
 
-    [Authorize(Roles = AppRoles.Admin)]
+    [HasPermission(AppPermissions.Articles.Update)]
     [HttpPut("{id:guid}")]
     public async Task<ActionResult<ApiResponse<ArticleDetailDto>>> Update(
         Guid id,
@@ -84,7 +90,7 @@ public class ArticlesController(
         return Ok(ApiResponse<ArticleDetailDto>.SuccessResult(article, "Cập nhật bài học thành công."));
     }
 
-    [Authorize(Roles = AppRoles.Admin)]
+    [HasPermission(AppPermissions.Articles.Delete)]
     [HttpDelete("{id:guid}")]
     public async Task<ActionResult<ApiResponse<string>>> Delete(
         Guid id,
@@ -94,7 +100,7 @@ public class ArticlesController(
         return Ok(ApiResponse<string>.SuccessResult("OK", "Xóa bài học thành công."));
     }
 
-    [Authorize(Roles = AppRoles.Admin)]
+    [HasPermission(AppPermissions.Articles.Publish)]
     [HttpPatch("{id:guid}/toggle-publish")]
     public async Task<ActionResult<ApiResponse<bool>>> TogglePublish(
         Guid id,
@@ -104,7 +110,7 @@ public class ArticlesController(
         return Ok(ApiResponse<bool>.SuccessResult(isPublished, "Cập nhật trạng thái xuất bản thành công."));
     }
 
-    [Authorize(Roles = AppRoles.Admin)]
+    [HasPermission(AppPermissions.Articles.Update)]
     [HttpPost("{id:guid}/generate-audio-job")]
     public async Task<ActionResult<ApiResponse<AudioJobStatusDto>>> GenerateAudioJob(
         Guid id,
@@ -140,7 +146,7 @@ public class ArticlesController(
         ));
     }
 
-    [Authorize(Roles = AppRoles.Admin)]
+    [HasPermission(AppPermissions.Articles.Create)]
     [HttpPost("generate-ai")]
     public async Task<ActionResult<ApiResponse<GeneratedArticleResultDto>>> GenerateArticleAi(
         [FromBody] GenerateArticleAiRequestDto request,

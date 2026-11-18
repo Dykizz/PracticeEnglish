@@ -1,5 +1,5 @@
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using PracticeEnglish.Api.Authorization;
 using PracticeEnglish.Api.Constants;
 using PracticeEnglish.Api.DTOs.Common;
 using PracticeEnglish.Api.DTOs.Vocabularies;
@@ -40,7 +40,7 @@ public class VocabulariesController(IVocabularyService vocabularyService) : Base
         return Ok(ApiResponse<VocabularyDto?>.SuccessResult(vocab));
     }
 
-    [Authorize(Roles = AppRoles.Admin)]
+    [HasPermission(AppPermissions.Decks.VocabulariesCreate)]
     [HttpPost]
     public async Task<ActionResult<ApiResponse<VocabularyDto>>> Create(
         [FromBody] CreateVocabularyDto request, CancellationToken ct)
@@ -50,7 +50,7 @@ public class VocabulariesController(IVocabularyService vocabularyService) : Base
             ApiResponse<VocabularyDto>.SuccessResult(vocab, "Tạo từ vựng thành công."));
     }
 
-    [Authorize(Roles = AppRoles.Admin)]
+    [HasPermission(AppPermissions.Decks.VocabulariesUpdate)]
     [HttpPut("{id:guid}")]
     public async Task<ActionResult<ApiResponse<VocabularyDto>>> Update(
         Guid id, [FromBody] UpdateVocabularyDto request, CancellationToken ct)
@@ -59,7 +59,7 @@ public class VocabulariesController(IVocabularyService vocabularyService) : Base
         return Ok(ApiResponse<VocabularyDto>.SuccessResult(vocab, "Cập nhật từ vựng thành công."));
     }
 
-    [Authorize(Roles = AppRoles.Admin)]
+    [HasPermission(AppPermissions.Decks.VocabulariesDelete)]
     [HttpDelete("{id:guid}")]
     public async Task<ActionResult<ApiResponse>> Delete(Guid id, CancellationToken ct)
     {
@@ -67,7 +67,7 @@ public class VocabulariesController(IVocabularyService vocabularyService) : Base
         return Ok(ApiResponse.SuccessResult("Xóa từ vựng thành công."));
     }
 
-    [Authorize(Roles = AppRoles.Admin)]
+    [HasPermission(AppPermissions.Decks.VocabulariesCreate)]
     [HttpPost("batch")]
     public async Task<ActionResult<ApiResponse<IReadOnlyList<VocabularyDto>>>> BatchUpsert(
         [FromBody] IEnumerable<CreateVocabularyDto> requests, CancellationToken ct)

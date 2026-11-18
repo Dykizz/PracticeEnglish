@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using PracticeEnglish.Api.Authorization;
 using PracticeEnglish.Api.Constants;
 using PracticeEnglish.Api.DTOs.Common;
 using PracticeEnglish.Api.DTOs.Pictures;
@@ -53,7 +54,7 @@ public class PicturePracticeSetsController(
         return Ok(ApiResponse<PicturePracticeSubmissionDto>.SuccessResult(submission, "Nộp bài luyện tập miêu tả tranh thành công."));
     }
 
-    [Authorize(Roles = AppRoles.Admin)]
+    [HasPermission(AppPermissions.PicturePractice.Create)]
     [HttpPost]
     public async Task<ActionResult<ApiResponse<PicturePracticeSetDetailDto>>> CreatePracticeSet(
         [FromBody] CreatePicturePracticeSetDto request,
@@ -66,7 +67,7 @@ public class PicturePracticeSetsController(
             ApiResponse<PicturePracticeSetDetailDto>.SuccessResult(set, "Tạo bộ đề luyện tập tranh thành công."));
     }
 
-    [Authorize(Roles = AppRoles.Admin)]
+    [HasPermission(AppPermissions.PicturePractice.Update)]
     [HttpPut("{id:guid}")]
     public async Task<ActionResult<ApiResponse<PicturePracticeSetDetailDto>>> UpdatePracticeSet(
         Guid id,
@@ -77,7 +78,7 @@ public class PicturePracticeSetsController(
         return Ok(ApiResponse<PicturePracticeSetDetailDto>.SuccessResult(set, "Cập nhật bộ đề luyện tập tranh thành công."));
     }
 
-    [Authorize(Roles = AppRoles.Admin)]
+    [HasPermission(AppPermissions.PicturePractice.Create)]
     [HttpPost("generate-sentence")]
     public async Task<ActionResult<ApiResponse<GeneratedPictureSentenceResultDto>>> GenerateSentence(
         [FromBody] GeneratePictureSentenceRequestDto request,
@@ -87,7 +88,7 @@ public class PicturePracticeSetsController(
         return Ok(ApiResponse<GeneratedPictureSentenceResultDto>.SuccessResult(result, "AI sinh dữ liệu câu hỏi tranh thành công."));
     }
 
-    [Authorize(Roles = AppRoles.Admin)]
+    [HasPermission(AppPermissions.PicturePractice.Delete)]
     [HttpDelete("{id:guid}")]
     public async Task<ActionResult<ApiResponse>> DeletePracticeSet(
         Guid id,

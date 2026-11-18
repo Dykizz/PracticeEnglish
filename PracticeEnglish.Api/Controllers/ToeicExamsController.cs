@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using PracticeEnglish.Api.Authorization;
 using PracticeEnglish.Api.Constants;
 using PracticeEnglish.Api.DTOs.Common;
 using PracticeEnglish.Api.DTOs.Toeic;
@@ -13,14 +14,15 @@ namespace PracticeEnglish.Api.Controllers;
 public class ToeicExamsController(
     IToeicExamService toeicExamService,
     IToeicAnalyticsService toeicAnalyticsService,
-    IToeicWrongAnswerService toeicWrongAnswerService) : BaseApiController
+    IToeicWrongAnswerService toeicWrongAnswerService,
+    IUserSecurityCacheService securityCache) : BaseApiController
 {
     [HttpGet]
     public async Task<ActionResult<ApiResponse<PagedResult<ToeicCatalogDto>>>> GetCatalog(
         [FromQuery] ToeicExamParams queryParams,
         CancellationToken ct)
     {
-        if (!User.IsInRole(AppRoles.Admin))
+        if (!await securityCache.HasPermissionAsync(CurrentUserId, AppPermissions.ToeicExams.ViewUnpublished, ct))
         {
             queryParams.IsPublished = true;
         }
@@ -53,13 +55,14 @@ public class ToeicExamsController(
             }
         }
 
-        var isAdmin = User.IsInRole(AppRoles.Admin);
+        var canViewUnpublished = await securityCache.HasPermissionAsync(
+            CurrentUserId, AppPermissions.ToeicExams.ViewUnpublished, ct);
         var exam = await toeicExamService.GetExamForTakingAsync(
             idOrSlug,
             mode,
             parsedParts,
-            includeSolutions: includeSolutions && isAdmin,
-            includeUnpublished: isAdmin,
+            includeSolutions: includeSolutions && canViewUnpublished,
+            includeUnpublished: canViewUnpublished,
             ct);
 
         return Ok(ApiResponse<ToeicExamDetailDto>.SuccessResult(exam));
@@ -154,12 +157,13 @@ public class ToeicExamsController(
         CancellationToken ct = default)
     {
         var userId = CurrentUserId ?? throw new UnauthorizedException();
-        var isAdmin = User.IsInRole(AppRoles.Admin);
-        var analytics = await toeicExamService.GetExamAnalyticsAsync(idOrSlug, userId, isAdmin, ct);
+        var canViewAll = await securityCache.HasPermissionAsync(
+            userId, AppPermissions.ToeicExams.ViewAllSessions, ct);
+        var analytics = await toeicExamService.GetExamAnalyticsAsync(idOrSlug, userId, canViewAll, ct);
         return Ok(ApiResponse<ToeicExamAnalyticsDto>.SuccessResult(analytics));
     }
 
-    [Authorize(Roles = AppRoles.Admin)]
+    [HasPermission(AppPermissions.ToeicExams.ViewAllSessions)]
     [HttpGet("{idOrSlug}/analytics/overview")]
     public async Task<ActionResult<ApiResponse<ToeicOverviewAnalyticsDto>>> GetExamOverviewAnalytics(
         string idOrSlug,
@@ -170,7 +174,7 @@ public class ToeicExamsController(
         return Ok(ApiResponse<ToeicOverviewAnalyticsDto>.SuccessResult(result));
     }
 
-    [Authorize(Roles = AppRoles.Admin)]
+    [HasPermission(AppPermissions.ToeicExams.ViewAllSessions)]
     [HttpGet("{idOrSlug}/analytics/questions")]
     public async Task<ActionResult<ApiResponse<ToeicQuestionAnalyticsResponseDto>>> GetExamQuestionAnalytics(
         string idOrSlug,
@@ -181,7 +185,7 @@ public class ToeicExamsController(
         return Ok(ApiResponse<ToeicQuestionAnalyticsResponseDto>.SuccessResult(result));
     }
 
-    [Authorize(Roles = AppRoles.Admin)]
+    [HasPermission(AppPermissions.ToeicExams.ViewAllSessions)]
     [HttpGet("{idOrSlug}/analytics/submissions")]
     public async Task<ActionResult<ApiResponse<PagedResult<ToeicRecentSubmissionDto>>>> GetExamRecentSubmissions(
         string idOrSlug,
@@ -210,12 +214,13 @@ public class ToeicExamsController(
         CancellationToken ct = default)
     {
         var userId = CurrentUserId ?? throw new UnauthorizedException();
-        var isAdmin = User.IsInRole(AppRoles.Admin);
-        var review = await toeicExamService.GetSubmissionReviewAsync(submissionId, userId, isAdmin, ct);
+        var canViewAll = await securityCache.HasPermissionAsync(
+            userId, AppPermissions.ToeicExams.ViewAllSessions, ct);
+        var review = await toeicExamService.GetSubmissionReviewAsync(submissionId, userId, canViewAll, ct);
         return Ok(ApiResponse<ToeicReviewDto>.SuccessResult(review));
     }
 
-    [Authorize(Roles = AppRoles.Admin)]
+    [HasPermission(AppPermissions.ToeicExams.Create)]
     [HttpPost]
     public async Task<ActionResult<ApiResponse<ToeicExamDetailDto>>> CreateExam(
         [FromBody] UpsertToeicExamRequest request,
@@ -228,7 +233,7 @@ public class ToeicExamsController(
             ApiResponse<ToeicExamDetailDto>.SuccessResult(created, "Tạo đề thi TOEIC thành công."));
     }
 
-    [Authorize(Roles = AppRoles.Admin)]
+    [HasPermission(AppPermissions.ToeicExams.Update)]
     [HttpPut("{id:guid}")]
     public async Task<ActionResult<ApiResponse<ToeicExamDetailDto>>> UpdateExam(
         Guid id,
@@ -239,7 +244,7 @@ public class ToeicExamsController(
         return Ok(ApiResponse<ToeicExamDetailDto>.SuccessResult(updated, "Cập nhật đề thi TOEIC thành công."));
     }
 
-    [Authorize(Roles = AppRoles.Admin)]
+    [HasPermission(AppPermissions.ToeicExams.Delete)]
     [HttpDelete("{id:guid}")]
     public async Task<ActionResult<ApiResponse>> DeleteExam(
         Guid id,

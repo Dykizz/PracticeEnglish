@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using PracticeEnglish.Api.Authorization;
 using PracticeEnglish.Api.Constants;
 using PracticeEnglish.Api.Data;
 using PracticeEnglish.Api.DTOs.AudioJobs;
@@ -15,15 +16,22 @@ namespace PracticeEnglish.Api.Controllers;
 [Route("api/decks")]
 public class DecksController(
     IDeckService deckService,
-    ISrsStudyService srsService
+    ISrsStudyService srsService,
+    IUserSecurityCacheService securityCache
 ) : BaseApiController
 {
+    private async Task<bool> CanManageDecksAsync(CancellationToken ct)
+    {
+        return await securityCache.HasPermissionAsync(CurrentUserId, AppPermissions.Decks.ViewAll, ct)
+            || await securityCache.HasPermissionAsync(CurrentUserId, AppPermissions.Decks.CreateSystem, ct)
+            || await securityCache.HasPermissionAsync(CurrentUserId, AppPermissions.Decks.UpdateSystem, ct);
+    }
 
     [HttpGet]
     public async Task<ActionResult<ApiResponse<PagedResult<DeckSummaryDto>>>> GetDecks(
         [FromQuery] DeckParams queryParams, CancellationToken ct)
     {
-        var isAdmin = User.IsInRole(AppRoles.Admin);
+        var isAdmin = await CanManageDecksAsync(ct);
         var result = await deckService.GetDecksAsync(CurrentUserId, queryParams, isAdmin, ct);
         return Ok(ApiResponse<PagedResult<DeckSummaryDto>>.SuccessResult(result));
     }
@@ -32,7 +40,7 @@ public class DecksController(
     public async Task<ActionResult<ApiResponse<DeckDetailDto>>> GetById(
         Guid id, CancellationToken ct)
     {
-        var isAdmin = User.IsInRole(AppRoles.Admin);
+        var isAdmin = await CanManageDecksAsync(ct);
         var detail = await deckService.GetDeckDetailAsync(id, CurrentUserId, isAdmin, ct);
         return Ok(ApiResponse<DeckDetailDto>.SuccessResult(detail));
     }
@@ -42,7 +50,7 @@ public class DecksController(
     public async Task<ActionResult<ApiResponse<DeckSummaryDto>>> Create(
         [FromBody] CreateDeckDto request, CancellationToken ct)
     {
-        var isAdmin = User.IsInRole(AppRoles.Admin);
+        var isAdmin = await securityCache.HasPermissionAsync(CurrentUserId, AppPermissions.Decks.CreateSystem, ct);
         var deck = await deckService.CreateDeckAsync(CurrentUserId, isAdmin, request, ct);
         return CreatedAtAction(nameof(GetById), new { id = deck.Id },
             ApiResponse<DeckSummaryDto>.SuccessResult(deck, "Tạo bộ từ vựng mới thành công."));
@@ -53,7 +61,7 @@ public class DecksController(
     public async Task<ActionResult<ApiResponse<DeckSummaryDto>>> Update(
         Guid id, [FromBody] UpdateDeckDto request, CancellationToken ct)
     {
-        var isAdmin = User.IsInRole(AppRoles.Admin);
+        var isAdmin = await securityCache.HasPermissionAsync(CurrentUserId, AppPermissions.Decks.UpdateSystem, ct);
         var deck = await deckService.UpdateDeckAsync(id, CurrentUserId, isAdmin, request, ct);
         return Ok(ApiResponse<DeckSummaryDto>.SuccessResult(deck, "Cập nhật bộ từ vựng thành công."));
     }
@@ -63,12 +71,12 @@ public class DecksController(
     public async Task<ActionResult<ApiResponse>> Delete(
         Guid id, CancellationToken ct)
     {
-        var isAdmin = User.IsInRole(AppRoles.Admin);
+        var isAdmin = await securityCache.HasPermissionAsync(CurrentUserId, AppPermissions.Decks.DeleteSystem, ct);
         await deckService.DeleteDeckAsync(id, CurrentUserId, isAdmin, ct);
         return Ok(ApiResponse.SuccessResult("Xóa bộ từ vựng thành công."));
     }
 
-    [Authorize(Roles = AppRoles.Admin)]
+    [HasPermission(AppPermissions.Decks.Publish)]
     [HttpPatch("{id:guid}/toggle-public")]
     public async Task<ActionResult<ApiResponse<bool>>> TogglePublic(
         Guid id, CancellationToken ct)
@@ -83,7 +91,7 @@ public class DecksController(
     public async Task<ActionResult<ApiResponse<IReadOnlyList<DeckWordDto>>>> AddWords(
         Guid id, [FromBody] AddWordsToDeckDto request, CancellationToken ct)
     {
-        var isAdmin = User.IsInRole(AppRoles.Admin);
+        var isAdmin = await securityCache.HasPermissionAsync(CurrentUserId, AppPermissions.Decks.UpdateSystem, ct);
         var added = await deckService.AddWordsToDeckAsync(id, CurrentUserId, isAdmin, request, ct);
         return Ok(ApiResponse<IReadOnlyList<DeckWordDto>>.SuccessResult(added, $"Đã thêm {added.Count} từ vựng vào bộ thẻ thành công."));
     }
@@ -93,7 +101,7 @@ public class DecksController(
     public async Task<ActionResult<ApiResponse<IReadOnlyList<DeckWordDto>>>> AddWordsFromVocabularies(
         Guid id, [FromBody] AddWordsByIdsDto request, CancellationToken ct)
     {
-        var isAdmin = User.IsInRole(AppRoles.Admin);
+        var isAdmin = await securityCache.HasPermissionAsync(CurrentUserId, AppPermissions.Decks.UpdateSystem, ct);
         var added = await deckService.AddWordsByIdsToDeckAsync(id, CurrentUserId, isAdmin, request, ct);
         return Ok(ApiResponse<IReadOnlyList<DeckWordDto>>.SuccessResult(added, $"Đã thêm {added.Count} từ vựng vào bộ thẻ thành công."));
     }
@@ -103,7 +111,7 @@ public class DecksController(
     public async Task<ActionResult<ApiResponse<DeckWordDto>>> AddSingleWord(
         Guid id, [FromBody] DTOs.Vocabularies.CreateVocabularyDto request, CancellationToken ct)
     {
-        var isAdmin = User.IsInRole(AppRoles.Admin);
+        var isAdmin = await securityCache.HasPermissionAsync(CurrentUserId, AppPermissions.Decks.UpdateSystem, ct);
         var added = await deckService.AddSingleWordToDeckAsync(id, CurrentUserId, isAdmin, request, ct);
         return Ok(ApiResponse<DeckWordDto>.SuccessResult(added, "Đã thêm từ vựng vào bộ thẻ thành công."));
     }
@@ -113,7 +121,7 @@ public class DecksController(
     public async Task<ActionResult<ApiResponse>> RemoveWord(
         Guid id, Guid vocabId, CancellationToken ct)
     {
-        var isAdmin = User.IsInRole(AppRoles.Admin);
+        var isAdmin = await securityCache.HasPermissionAsync(CurrentUserId, AppPermissions.Decks.UpdateSystem, ct);
         await deckService.RemoveWordFromDeckAsync(id, vocabId, CurrentUserId, isAdmin, ct);
         return Ok(ApiResponse.SuccessResult("Đã xóa từ vựng khỏi bộ thẻ thành công."));
     }
@@ -123,7 +131,7 @@ public class DecksController(
     public async Task<ActionResult<ApiResponse>> ReorderWords(
         Guid id, [FromBody] ReorderDeckWordsDto request, CancellationToken ct)
     {
-        var isAdmin = User.IsInRole(AppRoles.Admin);
+        var isAdmin = await securityCache.HasPermissionAsync(CurrentUserId, AppPermissions.Decks.UpdateSystem, ct);
         await deckService.ReorderWordsAsync(id, CurrentUserId, isAdmin, request, ct);
         return Ok(ApiResponse.SuccessResult("Đã cập nhật thứ tự từ vựng thành công."));
     }

@@ -1,5 +1,5 @@
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using PracticeEnglish.Api.Authorization;
 using PracticeEnglish.Api.Constants;
 using PracticeEnglish.Api.DTOs.Common;
 using PracticeEnglish.Api.DTOs.Topics;
@@ -30,7 +30,7 @@ public class TopicsController(ITopicService topicService) : BaseApiController
         return Ok(ApiResponse<TopicDto>.SuccessResult(topic));
     }
 
-    [Authorize(Roles = AppRoles.Admin)]
+    [HasPermission(AppPermissions.Topics.Create)]
     [HttpPost]
     public async Task<ActionResult<ApiResponse<TopicDto>>> CreateTopic([FromBody] CreateTopicDto request)
     {
@@ -38,7 +38,7 @@ public class TopicsController(ITopicService topicService) : BaseApiController
         return CreatedAtAction(nameof(GetTopicById), new { id = topic.Id }, ApiResponse<TopicDto>.SuccessResult(topic, "Tạo chủ đề thành công."));
     }
 
-    [Authorize(Roles = AppRoles.Admin)]
+    [HasPermission(AppPermissions.Topics.Update)]
     [HttpPut("{id:guid}")]
     public async Task<ActionResult<ApiResponse<TopicDto>>> UpdateTopic(Guid id, [FromBody] UpdateTopicDto request)
     {
@@ -46,7 +46,7 @@ public class TopicsController(ITopicService topicService) : BaseApiController
         return Ok(ApiResponse<TopicDto>.SuccessResult(topic, "Cập nhật chủ đề thành công."));
     }
 
-    [Authorize(Roles = AppRoles.Admin)]
+    [HasPermission(AppPermissions.Topics.Delete)]
     [HttpDelete("{id:guid}")]
     public async Task<ActionResult<ApiResponse>> DeleteTopic(Guid id)
     {

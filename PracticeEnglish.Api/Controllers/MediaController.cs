@@ -1,5 +1,5 @@
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using PracticeEnglish.Api.Authorization;
 using PracticeEnglish.Api.Constants;
 using PracticeEnglish.Api.DTOs.Common;
 using PracticeEnglish.Api.DTOs.Media;
@@ -8,9 +8,9 @@ using PracticeEnglish.Api.Interfaces;
 
 namespace PracticeEnglish.Api.Controllers;
 
-[Authorize(Roles = AppRoles.Admin)]
 public class MediaController(IStorageService storageService) : BaseApiController
 {
+    [HasPermission(AppPermissions.Media.Upload)]
     [HttpPost("presign")]
     public ActionResult<ApiResponse<PresignedUploadResponseDto>> GetPresignedUrl(
         [FromBody] PresignedUploadRequestDto request)
@@ -32,6 +32,7 @@ public class MediaController(IStorageService storageService) : BaseApiController
         return Ok(ApiResponse<PresignedUploadResponseDto>.SuccessResult(response, "Khởi tạo URL tải lên thành công."));
     }
 
+    [HasPermission(AppPermissions.Media.Upload)]
     [HttpPost("upload")]
     [Consumes("multipart/form-data")]
     public async Task<ActionResult<ApiResponse<UploadMediaResponseDto>>> UploadMedia(
@@ -49,6 +50,7 @@ public class MediaController(IStorageService storageService) : BaseApiController
         return Ok(ApiResponse<UploadMediaResponseDto>.SuccessResult(result, "Tải tệp lên thành công."));
     }
 
+    [HasPermission(AppPermissions.Media.Delete)]
     [HttpDelete]
     public async Task<ActionResult<ApiResponse<object?>>> DeleteMedia([FromBody] DeleteMediaRequestDto request, CancellationToken cancellationToken)
     {

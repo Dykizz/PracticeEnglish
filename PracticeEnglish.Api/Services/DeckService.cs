@@ -528,12 +528,12 @@ public class DeckService(
     {
         if (deck.IsSystem && !isAdmin)
         {
-            throw new ForbiddenException($"Chỉ Admin mới có quyền {action} bộ từ hệ thống.");
+            throw new ForbiddenException($"Bạn không có quyền {action} bộ từ hệ thống.");
         }
 
-        if (!deck.IsSystem && deck.CreatedByUserId != userId && !isAdmin)
+        if (!deck.IsSystem && deck.CreatedByUserId != userId)
         {
-            throw new ForbiddenException($"Bạn không có quyền {action} bộ từ vựng này.");
+            throw new ForbiddenException($"Bạn không có quyền {action} bộ từ vựng cá nhân của người khác.");
         }
     }
 

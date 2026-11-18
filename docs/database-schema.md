@@ -1,6 +1,6 @@
 # Sơ đồ Cơ sở Dữ liệu & Quy ước Mô hình Hóa
 
-> Last verified: 2026-11-15 (commit `4e006c1`)
+> Last verified: 2026-11-18 (commit `27598f2`)
 
 Hệ thống sử dụng **PostgreSQL 16** kết hợp **Entity Framework Core 10 (Npgsql)**. Tài liệu này tổng hợp cấu trúc bảng, quan hệ thực thể và các pattern dữ liệu đặc thù.
 
@@ -138,8 +138,47 @@ erDiagram
         uuid Id PK
         string UserId FK
         date StudyDate
-        int CardsReviewed
-        int MinutesStudied
+        int ReviewCount
+    }
+```
+
+### 1.3 Cụm Tài khoản & Phân cấp Quyền (Hierarchical RBAC)
+```mermaid
+erDiagram
+    AppUser ||--o{ AspNetUserRoles : "mang nhiều vai trò"
+    AppRole ||--o{ AspNetUserRoles : "được gán cho"
+    AppRole ||--o{ RolePermission : "cấp quyền"
+    Permission ||--o{ RolePermission : "thuộc vai trò"
+    AppUser ||--o| AppUser : "khóa bởi (LockedById)"
+
+    AppUser {
+        string Id PK
+        string Email UK
+        string FullName
+        string AvatarUrl
+        int DailyGoal
+        bool IsActive
+        string LockedReason
+        datetime LockedAt
+        string LockedById FK
+        datetime LastLoginAt
+    }
+    AppRole {
+        string Id PK
+        string Name UK
+        string DisplayName
+        int HierarchyLevel
+        bool IsSystem
+    }
+    Permission {
+        string Code PK
+        string Module
+        string Name
+        int DisplayOrder
+    }
+    RolePermission {
+        string RoleId PK,FK
+        string PermissionCode PK,FK
     }
 ```
 

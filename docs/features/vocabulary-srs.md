@@ -1,6 +1,6 @@
 # Phân hệ Quản lý Bộ thẻ Từ vựng & Thuật toán SM-2 (Vocabulary & SRS)
 
-> Last verified: 2026-11-15 (commit `4e006c1`)
+> Last verified: 2026-11-18 (commit `27598f2`)
 
 Phân hệ quản lý kho từ vựng tiếng Anh theo bộ thẻ (Decks) và chủ đề (Topics), tích hợp thuật toán lặp lại ngắt quãng **SuperMemo SM-2** để tối ưu hóa khả năng ghi nhớ dài hạn của người học.
 
@@ -32,6 +32,9 @@ Phân hệ quản lý kho từ vựng tiếng Anh theo bộ thẻ (Decks) và ch
    - Mặc định mỗi phiên học chuẩn (`Standard`) chỉ nạp tối đa 15 thẻ mới (`MaxNewCardsPerStandardSession`) kết hợp với các thẻ đến hạn để tránh quá tải nhận thức.
 4. **Distractor Pool (Sinh câu hỏi Trắc nghiệm)**:
    - Endpoint `GET /api/decks/study/distractor-pool` tự động trích xuất các từ vựng ngẫu nhiên khác có cùng từ loại (`PartOfSpeech`) hoặc cùng cấp độ để làm 3 phương án nhiễu tự nhiên.
+5. **Ranh giới Sở hữu Bộ thẻ (`DeckService.EnsureOwnership`)**:
+   - Bộ thẻ hệ thống (`IsSystem = true`) chỉ nhân sự có quyền `Decks.CreateSystem` / `UpdateSystem` / `DeleteSystem` / `Publish` được phép thao tác.
+   - Bộ thẻ cá nhân (`IsSystem = false`) chỉ chính chủ sở hữu (`CreatedByUserId`) mới được sửa/xóa hoặc thêm/bớt từ; ngay cả Admin cũng không được sửa/xóa bộ thẻ cá nhân của người dùng khác.
 
 ---
 

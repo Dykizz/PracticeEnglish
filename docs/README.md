@@ -25,7 +25,8 @@ docs/
     ├── 002-toeic-wrong-answer-debt.md     # Cơ chế xóa câu sai TOEIC theo hệ số nợ x2 (trần 6)
     ├── 003-kokoro-tts-and-audio-queue.md  # Kokoro ONNX in-process + Audio Background Worker + Concentus OGG
     ├── 004-jwt-ram-and-refresh-cookie.md  # Access Token lưu RAM kết hợp HttpOnly Refresh Cookie
-    └── 005-multi-provider-semantic-kernel-ai.md # Trừu tượng hóa AI đa nhà cung cấp qua Microsoft Semantic Kernel
+    ├── 005-multi-provider-semantic-kernel-ai.md # Trừu tượng hóa AI đa nhà cung cấp qua Microsoft Semantic Kernel
+    └── 006-hierarchical-rbac-and-security-cache.md # Phân cấp quyền (Hierarchical RBAC) kết hợp IMemoryCache
 ```
 
 ---

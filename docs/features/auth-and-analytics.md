@@ -1,34 +1,37 @@
-# Phân hệ Xác thực & Thống kê Hoạt động (Auth & Analytics)
+# Phân hệ Xác thực, Tài khoản & Phân cấp Quyền (Auth, Account & RBAC)
 
-> Last verified: 2026-11-15 (commit `4e006c1`)
+> Last verified: 2026-11-18 (commit `27598f2`)
 
-Phân hệ quản lý định danh người dùng qua **Google OAuth 2.0**, cơ chế bảo mật kết hợp **JWT trên RAM** và **HttpOnly Cookie**, cùng bảng thống kê học tập hàng ngày (`UserDailyStudyStat`).
+Phân hệ quản lý định danh người dùng qua **Google OAuth 2.0**, cơ chế bảo mật kết hợp **JWT trên RAM**, **HttpOnly Refresh Cookie**, **Hierarchical RBAC (`IMemoryCache`)**, quản lý tài khoản (Admin & Cá nhân) và thống kê học tập hàng ngày (`UserDailyStudyStat`).
 
 ---
 
 ## 1. Tổng quan & Phạm vi
 
-- **Đăng nhập một chạm (Google Sign-In)**: Xác thực ID Token qua thư viện `Google.Apis.Auth`, tự động liên kết hoặc tạo mới `AppUser` qua ASP.NET Core Identity.
-- **Bảo mật Token kép**: Access Token (thời hạn 60 phút) được lưu trữ hoàn toàn trên RAM của trình duyệt; Refresh Token (thời hạn 7 ngày) được lưu trong cookie `HttpOnly`, `SameSite=None` (hoặc `Strict`), `Secure`.
-- **Thống kê Học tập & Streak**: Theo dõi số thẻ đã ôn tập (`CardsReviewed`), số phút đã học (`MinutesStudied`) theo từng ngày `StudyDate`.
+- **Đăng nhập một chạm (Google Sign-In)**: Xác thực ID Token qua `Google.Apis.Auth`, tự động tạo hoặc liên kết tài khoản `AppUser` (kể cả tài khoản được Admin tạo trước theo Email nếu `EmailVerified == true`).
+- **Bảo mật Token kép**: Access Token (60 phút) lưu hoàn toàn trên RAM của trình duyệt; Refresh Token (7 ngày) lưu trong cookie `HttpOnly`, `SameSite=None`, `Secure` (xem [ADR-004](../decisions/004-jwt-ram-and-refresh-cookie.md)).
+- **Phân cấp Quyền (Hierarchical RBAC)**: 5 System Roles (`SuperAdmin = 100`, `Admin = 80`, `ContentEditor = 50`, `Moderator = 40`, `User = 10`) cùng khả năng tạo Custom Roles và gán quyền chi tiết `Module.Action`, kiểm tra qua `IMemoryCache` (xem [ADR-006](../decisions/006-hierarchical-rbac-and-security-cache.md)).
+- **Quản lý Tài khoản**:
+  - **Cá nhân (`/profile`)**: Sửa `FullName`, `DailyGoal`, xem vai trò & lịch sử đăng nhập; `AvatarUrl` đồng bộ tự động từ Google.
+  - **Quản trị (`/admin/users`, `/admin/roles`)**: Tạo trước tài khoản, lọc/tìm kiếm, phân vai trò, khóa/mở khóa kèm lý do & thu hồi phiên tức thì, quản lý ma trận quyền hạn.
+- **Thống kê Học tập & Streak**: Theo dõi lượt ôn tập (`ReviewCount`) theo từng ngày `StudyDate` trên bảng `UserDailyStudyStat`.
 
 ---
 
 ## 2. Quy tắc Nghiệp vụ Cốt lõi
 
-1. **Không lưu Access Token vào LocalStorage**:
-   - Để ngăn ngừa triệt để các cuộc tấn công XSS trộm token, Access Token chỉ tồn tại trong biến closure `accessToken` của [api-client.ts](file:///d:/PracticeEnglish/practice-english-client/src/lib/api-client.ts) và Zustand store.
-2. **Cơ chế Hàng đợi 401 (Refresh Token Queue)**:
-   - Khi token hết hạn, request đầu tiên kích hoạt quy trình làm mới `POST /api/auth/refresh-token`.
-   - Các request gửi đồng thời khác được đưa vào `failedQueue`, chờ nhận access token mới rồi tự động retry bằng `apiClient(originalRequest)` mà không phát sinh lỗi 401 lan truyền.
-3. **Nhất quán Múi giờ Học tập (Timezone Safe)**:
-   - Thống kê ngày học `UserDailyStudyStat` dùng cột `DateOnly StudyDate` kết hợp `(UserId, StudyDate)` Unique Index. Khi người dùng học tập tại múi giờ Việt Nam (UTC+7), client truyền hoặc offset ngày để tránh ghi nhầm vào ngày hôm trước.
-4. **An toàn Ghi Nhật ký Đồng thời**:
-   - Sử dụng bắt ngoại lệ `DbUpdateException` hoặc logic UPSERT khi người dùng ôn tập đồng thời nhiều thẻ trong cùng một ngày.
+1. **Không lưu Access Token vào LocalStorage & Hàng đợi 401**: Access Token chỉ giữ trong closure của [api-client.ts](../../practice-english-client/src/lib/api-client.ts); request 401 đồng thời được xếp vào `failedQueue` chờ refresh token.
+2. **Kiểm tra Trạng thái & Quyền tức thì (`IMemoryCache`)**:
+   - [UserStatusMiddleware.cs](../../PracticeEnglish.Api/Middlewares/UserStatusMiddleware.cs) và `[HasPermission]` đọc `UserSecuritySnapshot` từ cache.
+   - Khi tài khoản bị khóa hoặc đổi Role/Permission, cache bị xóa ngay lập tức; các request kế tiếp nhận `403 Forbidden` (`ACCOUNT_LOCKED` hoặc `PERMISSION_DENIED`).
+3. **Chống Leo thang Đặc quyền (Anti-Escalation)**:
+   - Actor chỉ được quản lý User/Role có `HierarchyLevel < ActorEffectiveLevel` và chỉ được cấp/gỡ quyền mình sở hữu.
+   - Chặn tự khóa/tự hạ quyền chính mình và chặn khóa/gỡ `SuperAdmin` cuối cùng; chỉ cho phép xóa vĩnh viễn tài khoản tạo trước chưa từng đăng nhập.
+4. **Nhất quán Múi giờ & Ghi Nhật ký Đồng thời**: `UserDailyStudyStat` dùng `(UserId, StudyDate)` Unique Index kết hợp UPSERT / retry khi ghi đồng thời.
 
 ---
 
-## 3. Luồng Xử lý Chính (Mermaid Sequence)
+## 3. Luồng Xác thực & Kiểm tra Quyền (Mermaid Sequence)
 
 ```mermaid
 sequenceDiagram
@@ -36,42 +39,35 @@ sequenceDiagram
     actor User as Người dùng
     participant Web as Next.js Client
     participant Auth as AuthController / AuthService
-    participant Google as Google Identity Server
+    participant API as Protected API / Middleware
+    participant Cache as IMemoryCache
     participant DB as PostgreSQL
 
-    User->>Web: Nhấn Đăng nhập với Google
-    Web->>Google: Nhận Google ID Token
-    Google-->>Web: id_token
+    User->>Web: Đăng nhập Google
     Web->>Auth: POST /api/auth/google { idToken }
-    Auth->>Google: Validate token với GoogleJsonWebSignature
-    Google-->>Auth: Payload (Email, Name, Avatar)
-    Auth->>DB: Tìm hoặc tạo AppUser & UserLoginInfo
-    Auth->>Auth: Sinh Access Token (JWT) & Refresh Token
-    Auth->>DB: Cập nhật RefreshToken & Hạn dùng vào AppUser
-    Auth-->>Web: Set-Cookie: refreshToken (HttpOnly, Secure) + Body: { user, token }
-    Web->>Web: Lưu token vào RAM (apiClient) & Zustand
-    Web-->>User: Điều hướng vào Dashboard
+    Auth->>DB: Tìm/Tạo hoặc Liên kết AppUser (check IsActive)
+    Auth->>Cache: Nạp UserSecuritySnapshot (Roles, Level, Permissions)
+    Auth-->>Web: Set-Cookie refreshToken (HttpOnly) + Body UserDto
+    Web->>API: Gọi API kèm Bearer JWT
+    API->>Cache: Đọc UserSecuritySnapshot(UserId)
+    alt Tài khoản bị khóa hoặc thiếu Permission
+        API-->>Web: 403 Forbidden (ACCOUNT_LOCKED / PERMISSION_DENIED)
+    else Hợp lệ
+        API-->>Web: 200 OK
+    end
 ```
 
 ---
 
 ## 4. Bản đồ Dữ liệu & Entry Points
 
-- **Entities**:
-  - [AppUser.cs](file:///d:/PracticeEnglish/PracticeEnglish.Api/Entities/AppUser.cs): Mở rộng từ `IdentityUser`, chứa `FullName`, `AvatarUrl`, `RefreshToken`, `RefreshTokenExpiryTime`.
-  - [UserDailyStudyStat.cs](file:///d:/PracticeEnglish/PracticeEnglish.Api/Entities/UserDailyStudyStat.cs): Thống kê ngày học, thẻ đã ôn, thời gian học.
-- **Backend**:
-  - [AuthController.cs](file:///d:/PracticeEnglish/PracticeEnglish.Api/Controllers/AuthController.cs): Các endpoints `/api/auth/google`, `/api/auth/refresh-token`, `/api/auth/logout`.
-  - [AuthService.cs](file:///d:/PracticeEnglish/PracticeEnglish.Api/Services/AuthService.cs): Xác thực token Google và điều phối Identity.
-  - [TokenService.cs](file:///d:/PracticeEnglish/PracticeEnglish.Api/Services/TokenService.cs): Sinh chuỗi JWT và refresh token ngẫu nhiên.
+- **Entities & Constants**:
+  - [AppUser.cs](../../PracticeEnglish.Api/Entities/AppUser.cs), [AppRole.cs](../../PracticeEnglish.Api/Entities/AppRole.cs), [Permission.cs](../../PracticeEnglish.Api/Entities/Permission.cs), [RolePermission.cs](../../PracticeEnglish.Api/Entities/RolePermission.cs), [UserDailyStudyStat.cs](../../PracticeEnglish.Api/Entities/UserDailyStudyStat.cs)
+  - [AppRoles.cs](../../PracticeEnglish.Api/Constants/AppRoles.cs), [AppPermissions.cs](../../PracticeEnglish.Api/Constants/AppPermissions.cs), [DbInitializer.cs](../../PracticeEnglish.Api/Data/DbInitializer.cs)
+- **Backend Authorization & Services**:
+  - [HasPermissionAttribute.cs](../../PracticeEnglish.Api/Authorization/HasPermissionAttribute.cs), [PermissionAuthorizationHandler.cs](../../PracticeEnglish.Api/Authorization/PermissionAuthorizationHandler.cs), [UserStatusMiddleware.cs](../../PracticeEnglish.Api/Middlewares/UserStatusMiddleware.cs)
+  - [AuthController.cs](../../PracticeEnglish.Api/Controllers/AuthController.cs), [AccountController.cs](../../PracticeEnglish.Api/Controllers/AccountController.cs), [AdminUsersController.cs](../../PracticeEnglish.Api/Controllers/AdminUsersController.cs), [AdminRolesController.cs](../../PracticeEnglish.Api/Controllers/AdminRolesController.cs)
+  - [AuthService.cs](../../PracticeEnglish.Api/Services/AuthService.cs), [UserSecurityCacheService.cs](../../PracticeEnglish.Api/Services/UserSecurityCacheService.cs), [AccountService.cs](../../PracticeEnglish.Api/Services/AccountService.cs), [AdminUserService.cs](../../PracticeEnglish.Api/Services/AdminUserService.cs), [AdminRoleService.cs](../../PracticeEnglish.Api/Services/AdminRoleService.cs)
 - **Frontend**:
-  - Interceptor & Token RAM: [api-client.ts](file:///d:/PracticeEnglish/practice-english-client/src/lib/api-client.ts)
-  - Auth Store: [use-auth-store.ts](file:///d:/PracticeEnglish/practice-english-client/src/store/use-auth-store.ts)
-  - Auth Service: [auth-service.ts](file:///d:/PracticeEnglish/practice-english-client/src/services/auth-service.ts)
-
----
-
-## 5. Edge Cases & Lưu ý Vận hành
-
-1. **Khôi phục Phiên khi F5**: Khi người dùng tải lại trang, RAM bị xóa. Ứng dụng tự động gửi `POST /api/auth/refresh-token` dựa trên cookie `HttpOnly` sẵn có để nhận lại Access Token mới và khôi phục trạng thái đăng nhập.
-2. **Thu hồi Token khi Đăng xuất**: Gọi `POST /api/auth/logout` xóa RefreshToken trong CSDL và gửi chỉ thị `Delete("refreshToken")` về trình duyệt.
+  - Guard, Auth & Permissions: [api-client.ts](../../practice-english-client/src/lib/api-client.ts), [use-auth-store.ts](../../practice-english-client/src/store/use-auth-store.ts), [use-permissions.ts](../../practice-english-client/src/hooks/use-permissions.ts), [AdminGuard.tsx](../../practice-english-client/src/components/admin/AdminGuard.tsx), [AdminSidebar.tsx](../../practice-english-client/src/components/admin/AdminSidebar.tsx)
+  - Pages & Services: [profile/page.tsx](../../practice-english-client/src/app/(main)/profile/page.tsx), [admin/users/page.tsx](../../practice-english-client/src/app/(admin)/admin/users/page.tsx), [admin/roles/page.tsx](../../practice-english-client/src/app/(admin)/admin/roles/page.tsx)

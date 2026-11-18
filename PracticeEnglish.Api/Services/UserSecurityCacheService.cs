@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Caching.Memory;
 using PracticeEnglish.Api.Constants;
 using PracticeEnglish.Api.Data;
 using PracticeEnglish.Api.DTOs.Auth;
@@ -10,11 +9,9 @@ namespace PracticeEnglish.Api.Services;
 
 public class UserSecurityCacheService(
     AppDbContext context,
-    IMemoryCache cache) : IUserSecurityCacheService
+    IRedisCacheService cache) : IUserSecurityCacheService
 {
-    private static readonly TimeSpan CacheDuration = TimeSpan.FromMinutes(15);
-
-    private static string GetCacheKey(string userId) => $"user_security:{userId}";
+    private readonly Dictionary<string, UserSecuritySnapshot?> _requestCache = new(StringComparer.Ordinal);
 
     public async Task<UserSecuritySnapshot?> GetUserSecurityAsync(
         string userId,
@@ -23,11 +20,24 @@ public class UserSecurityCacheService(
         if (string.IsNullOrWhiteSpace(userId))
             return null;
 
-        var cacheKey = GetCacheKey(userId);
-        if (cache.TryGetValue(cacheKey, out UserSecuritySnapshot? cached) && cached is not null)
-        {
-            return cached;
-        }
+        if (_requestCache.TryGetValue(userId, out var requestCached))
+            return requestCached;
+
+        var cacheKey = CacheKeys.Security.User(userId);
+        var snapshot = await cache.GetOrSetAsync(
+            cacheKey,
+            async ct => await LoadUserSecurityFromDbAsync(userId, ct),
+            CacheKeys.Security.Ttl,
+            ct: cancellationToken);
+
+        _requestCache[userId] = snapshot;
+        return snapshot;
+    }
+
+    private async Task<UserSecuritySnapshot?> LoadUserSecurityFromDbAsync(
+        string userId,
+        CancellationToken cancellationToken)
+    {
 
         var userInfo = await context.Users
             .AsNoTracking()
@@ -77,7 +87,7 @@ public class UserSecurityCacheService(
             permissions = new HashSet<string>(StringComparer.Ordinal);
         }
 
-        var snapshot = new UserSecuritySnapshot(
+        return new UserSecuritySnapshot(
             userInfo.Id,
             userInfo.IsActive,
             userInfo.LockedReason,
@@ -85,13 +95,6 @@ public class UserSecurityCacheService(
             roleNames,
             permissions
         );
-
-        cache.Set(cacheKey, snapshot, new MemoryCacheEntryOptions
-        {
-            AbsoluteExpirationRelativeToNow = CacheDuration
-        });
-
-        return snapshot;
     }
 
     public async Task<UserSecuritySnapshot> GetRequiredUserSecurityAsync(
@@ -114,11 +117,12 @@ public class UserSecurityCacheService(
         return snapshot is { IsActive: true } && snapshot.HasPermission(permissionCode);
     }
 
-    public void InvalidateUser(string userId)
+    public async Task InvalidateUserAsync(string userId, CancellationToken cancellationToken = default)
     {
         if (!string.IsNullOrWhiteSpace(userId))
         {
-            cache.Remove(GetCacheKey(userId));
+            _requestCache.Remove(userId);
+            await cache.RemoveAsync(CacheKeys.Security.User(userId), cancellationToken);
         }
     }
 
@@ -135,7 +139,10 @@ public class UserSecurityCacheService(
 
         foreach (var userId in userIds)
         {
-            cache.Remove(GetCacheKey(userId));
+            _requestCache.Remove(userId);
         }
+
+        await Task.WhenAll(
+            userIds.Select(userId => cache.RemoveAsync(CacheKeys.Security.User(userId), cancellationToken)));
     }
 }

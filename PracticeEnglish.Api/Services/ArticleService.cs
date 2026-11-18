@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using PracticeEnglish.Api.Constants;
 using PracticeEnglish.Api.Data;
 using PracticeEnglish.Api.DTOs.Articles;
 using PracticeEnglish.Api.DTOs.Common;
@@ -11,7 +12,8 @@ using PracticeEnglish.Api.Interfaces;
 namespace PracticeEnglish.Api.Services;
 
 public class ArticleService(
-    AppDbContext context) : IArticleService
+    AppDbContext context,
+    IRedisCacheService cache) : IArticleService
 {
     public async Task<PagedResult<ArticleSummaryDto>> GetPagedAsync(
         ArticleParams queryParams,
@@ -62,6 +64,26 @@ public class ArticleService(
         bool includeUnpublished = false,
         CancellationToken ct = default)
     {
+        if (!includeUnpublished)
+        {
+            var detail = await cache.GetOrSetAsync(
+                CacheKeys.Articles.Detail(idOrSlug),
+                token => LoadPublishedArticleDetailAsync(idOrSlug, token),
+                CacheKeys.Articles.Ttl,
+                [CacheKeys.Articles.AllArticlesTag],
+                ct);
+
+            if (!string.IsNullOrEmpty(userId))
+            {
+                var progress = await context.UserArticleProgresses
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(p => p.ArticleId == detail.Id && p.UserId == userId, ct);
+                detail.UserProgress = progress?.ToDto();
+            }
+
+            return detail;
+        }
+
         var isGuid = Guid.TryParse(idOrSlug, out var articleId);
 
         var article = await context.Articles
@@ -71,7 +93,7 @@ public class ArticleService(
             .Include(a => a.UserProgresses.Where(p => userId != null && p.UserId == userId))
             .FirstOrDefaultAsync(a => isGuid ? a.Id == articleId : a.Slug == idOrSlug, ct);
 
-        if (article == null || (!includeUnpublished && !article.IsPublished))
+        if (article == null)
         {
             throw new NotFoundException($"Không tìm thấy bài viết với mã hoặc đường dẫn '{idOrSlug}'.");
         }
@@ -81,6 +103,26 @@ public class ArticleService(
             : null;
 
         return article.ToDetailDto(userProgress);
+    }
+
+    private async Task<ArticleDetailDto> LoadPublishedArticleDetailAsync(
+        string idOrSlug,
+        CancellationToken ct)
+    {
+        var isGuid = Guid.TryParse(idOrSlug, out var articleId);
+
+        var article = await context.Articles
+            .AsNoTracking()
+            .Include(a => a.Topic)
+            .Include(a => a.Sentences.OrderBy(s => s.OrderIndex))
+            .FirstOrDefaultAsync(a => isGuid ? a.Id == articleId : a.Slug == idOrSlug, ct);
+
+        if (article == null || !article.IsPublished)
+        {
+            throw new NotFoundException($"Không tìm thấy bài viết với mã hoặc đường dẫn '{idOrSlug}'.");
+        }
+
+        return article.ToDetailDto(null);
     }
 
     public async Task<Article?> GetByIdAsync(Guid articleId, CancellationToken ct = default)
@@ -261,6 +303,8 @@ public class ArticleService(
 
         context.Articles.Add(article);
         await context.SaveChangesAsync(ct);
+        await cache.RemoveByTagAsync(CacheKeys.Topics.AllTopicsTag, ct);
+        await cache.RemoveByTagAsync(CacheKeys.Articles.AllArticlesTag, ct);
 
         return await GetDetailByIdOrSlugAsync(article.Id.ToString(), null, includeUnpublished: true, ct);
     }
@@ -316,6 +360,8 @@ public class ArticleService(
         }
 
         await context.SaveChangesAsync(ct);
+        await cache.RemoveByTagAsync(CacheKeys.Topics.AllTopicsTag, ct);
+        await cache.RemoveByTagAsync(CacheKeys.Articles.AllArticlesTag, ct);
 
         return await GetDetailByIdOrSlugAsync(article.Id.ToString(), null, includeUnpublished: true, ct);
     }
@@ -336,6 +382,8 @@ public class ArticleService(
         }
 
         await context.SaveChangesAsync(ct);
+        await cache.RemoveByTagAsync(CacheKeys.Topics.AllTopicsTag, ct);
+        await cache.RemoveByTagAsync(CacheKeys.Articles.AllArticlesTag, ct);
     }
 
     public async Task<bool> TogglePublishAsync(Guid id, CancellationToken ct = default)
@@ -345,32 +393,42 @@ public class ArticleService(
 
         article.IsPublished = !article.IsPublished;
         await context.SaveChangesAsync(ct);
+        await cache.RemoveByTagAsync(CacheKeys.Topics.AllTopicsTag, ct);
+        await cache.RemoveByTagAsync(CacheKeys.Articles.AllArticlesTag, ct);
         return article.IsPublished;
     }
 
     public async Task<ArticleStatsDto> GetStatsAsync(CancellationToken ct = default)
     {
-        var articleStats = await context.Articles
-            .GroupBy(_ => 1)
-            .Select(g => new
+        return await cache.GetOrSetAsync(
+            CacheKeys.Articles.Stats,
+            async token =>
             {
-                Total = g.Count(),
-                TotalPublished = g.Count(a => a.IsPublished),
-                TotalVocab = g.Sum(a => a.TotalVocabularies),
-                AvgReadTime = g.Average(a => (double)a.ReadTimeMinutes)
-            })
-            .FirstOrDefaultAsync(ct);
+                var articleStats = await context.Articles
+                    .GroupBy(_ => 1)
+                    .Select(g => new
+                    {
+                        Total = g.Count(),
+                        TotalPublished = g.Count(a => a.IsPublished),
+                        TotalVocab = g.Sum(a => a.TotalVocabularies),
+                        AvgReadTime = g.Average(a => (double)a.ReadTimeMinutes)
+                    })
+                    .FirstOrDefaultAsync(token);
 
-        var totalSentences = await context.ArticleSentences.CountAsync(ct);
+                var totalSentences = await context.ArticleSentences.CountAsync(token);
 
-        return new ArticleStatsDto
-        {
-            TotalArticles = articleStats?.Total ?? 0,
-            TotalPublishedArticles = articleStats?.TotalPublished ?? 0,
-            TotalVocabularies = articleStats?.TotalVocab ?? 0,
-            TotalSentences = totalSentences,
-            AverageReadTimeMinutes = Math.Round(articleStats?.AvgReadTime ?? 3.0, 1)
-        };
+                return new ArticleStatsDto
+                {
+                    TotalArticles = articleStats?.Total ?? 0,
+                    TotalPublishedArticles = articleStats?.TotalPublished ?? 0,
+                    TotalVocabularies = articleStats?.TotalVocab ?? 0,
+                    TotalSentences = totalSentences,
+                    AverageReadTimeMinutes = Math.Round(articleStats?.AvgReadTime ?? 3.0, 1)
+                };
+            },
+            CacheKeys.Articles.Ttl,
+            [CacheKeys.Articles.AllArticlesTag],
+            ct);
     }
 
     public async Task<(int TotalMissing, string TitleEn)?> GetAudioJobPreconditionAsync(

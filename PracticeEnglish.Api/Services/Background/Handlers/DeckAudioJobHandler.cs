@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
+using PracticeEnglish.Api.Constants;
 using PracticeEnglish.Api.Data;
 using PracticeEnglish.Api.DTOs.AudioJobs;
 using PracticeEnglish.Api.Interfaces;
@@ -13,6 +14,7 @@ public class DeckAudioJobHandler(
     IKokoroTtsService ttsService,
     IStorageService storageService,
     IConfiguration configuration,
+    IRedisCacheService cache,
     ILogger<DeckAudioJobHandler> logger) : IAudioJobHandler
 {
     public AudioJobTargetType TargetType => AudioJobTargetType.Deck;
@@ -161,6 +163,7 @@ public class DeckAudioJobHandler(
             tracker.Status = AudioJobStatus.Completed;
             tracker.CompletedAt = DateTime.UtcNow;
             tracker.CurrentItemName = null;
+            await cache.RemoveByTagAsync(CacheKeys.Decks.DeckTag(request.TargetId), CancellationToken.None);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {

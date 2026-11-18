@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using PracticeEnglish.Api.Constants;
 using PracticeEnglish.Api.Data;
 using PracticeEnglish.Api.DTOs.Decks;
 using PracticeEnglish.Api.DTOs.Vocabularies;
@@ -11,7 +12,9 @@ using PracticeEnglish.Api.Services.Algorithms;
 
 namespace PracticeEnglish.Api.Services;
 
-public class SrsStudyService(AppDbContext context) : ISrsStudyService
+public class SrsStudyService(
+    AppDbContext context,
+    IRedisCacheService cache) : ISrsStudyService
 {
     // --- Cấu hình giới hạn hàng đợi học tập ---
     public const int DefaultDailyDueLimit = 50;
@@ -474,21 +477,35 @@ public class SrsStudyService(AppDbContext context) : ISrsStudyService
 
     public async Task<IReadOnlyList<QuizDistractorItemDto>> GetDistractorPoolAsync(int limit = 40, CancellationToken ct = default)
     {
+        const int poolCapacity = 200;
         var clampedLimit = Math.Clamp(limit, 10, 100);
 
-        return await context.Vocabularies
-            .AsNoTracking()
-            .Where(v => !string.IsNullOrEmpty(v.VietnameseMeaning) && !string.IsNullOrEmpty(v.Word))
-            .OrderBy(_ => EF.Functions.Random())
-            .Take(clampedLimit)
-            .Select(v => new QuizDistractorItemDto(
-                v.Id,
-                v.Word,
-                v.PartOfSpeech,
-                v.CefrLevel,
-                v.VietnameseMeaning
-            ))
-            .ToListAsync(ct);
+        var pool = await cache.GetOrSetAsync(
+            CacheKeys.Decks.DistractorPool,
+            async token => await context.Vocabularies
+                .AsNoTracking()
+                .Where(v => !string.IsNullOrEmpty(v.VietnameseMeaning) && !string.IsNullOrEmpty(v.Word))
+                .OrderBy(_ => EF.Functions.Random())
+                .Take(poolCapacity)
+                .Select(v => new QuizDistractorItemDto(
+                    v.Id,
+                    v.Word,
+                    v.PartOfSpeech,
+                    v.CefrLevel,
+                    v.VietnameseMeaning
+                ))
+                .ToListAsync(token),
+            CacheKeys.Decks.DistractorTtl,
+            ct: ct);
+
+        if (pool.Count <= clampedLimit)
+        {
+            return pool;
+        }
+
+        var copy = pool.ToArray();
+        Random.Shared.Shuffle(copy);
+        return copy[..clampedLimit];
     }
 }
 

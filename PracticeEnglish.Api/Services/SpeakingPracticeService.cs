@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using PracticeEnglish.Api.Constants;
 using PracticeEnglish.Api.Data;
 using PracticeEnglish.Api.DTOs.Common;
 using PracticeEnglish.Api.DTOs.Speaking;
@@ -12,6 +13,7 @@ namespace PracticeEnglish.Api.Services;
 public class SpeakingPracticeService(
     AppDbContext context,
     IStorageService storageService,
+    IRedisCacheService cache,
     ILogger<SpeakingPracticeService> logger) : ISpeakingPracticeService
 {
     private const int DefaultPrepTimeSeconds = 45;
@@ -53,13 +55,21 @@ public class SpeakingPracticeService(
 
     public async Task<SpeakingPracticeDetailDto> GetByIdAsync(Guid id, CancellationToken cancellationToken)
     {
-        var set = await context.SpeakingPractices
-            .AsNoTracking()
-            .Include(s => s.Topic)
-            .FirstOrDefaultAsync(s => s.Id == id, cancellationToken)
-            ?? throw new NotFoundException($"Không tìm thấy đề thi luyện nói với ID '{id}'.");
+        return await cache.GetOrSetAsync(
+            CacheKeys.SpeakingPractice.Detail(id),
+            async ct =>
+            {
+                var set = await context.SpeakingPractices
+                    .AsNoTracking()
+                    .Include(s => s.Topic)
+                    .FirstOrDefaultAsync(s => s.Id == id, ct)
+                    ?? throw new NotFoundException($"Không tìm thấy đề thi luyện nói với ID '{id}'.");
 
-        return set.ToDetailDto();
+                return set.ToDetailDto();
+            },
+            CacheKeys.SpeakingPractice.Ttl,
+            [CacheKeys.SpeakingPractice.ItemTag(id)],
+            cancellationToken);
     }
 
     public async Task<SpeakingPracticeDetailDto> CreateAsync(
@@ -86,6 +96,7 @@ public class SpeakingPracticeService(
 
         context.SpeakingPractices.Add(entity);
         await context.SaveChangesAsync(cancellationToken);
+        await cache.RemoveByTagAsync(CacheKeys.Topics.AllTopicsTag, cancellationToken);
 
         return await GetByIdAsync(entity.Id, cancellationToken);
     }
@@ -142,6 +153,8 @@ public class SpeakingPracticeService(
         entity.UpdatedAt = DateTime.UtcNow;
 
         await context.SaveChangesAsync(cancellationToken);
+        await cache.RemoveByTagAsync(CacheKeys.Topics.AllTopicsTag, cancellationToken);
+        await cache.RemoveByTagAsync(CacheKeys.SpeakingPractice.ItemTag(id), cancellationToken);
 
         if (orphanedAudios.Count > 0)
         {
@@ -166,6 +179,8 @@ public class SpeakingPracticeService(
 
         entity.DeletedAt = DateTime.UtcNow;
         await context.SaveChangesAsync(cancellationToken);
+        await cache.RemoveByTagAsync(CacheKeys.Topics.AllTopicsTag, cancellationToken);
+        await cache.RemoveByTagAsync(CacheKeys.SpeakingPractice.ItemTag(id), cancellationToken);
     }
 
     private async Task EnsureTopicExistsAsync(Guid topicId, CancellationToken cancellationToken)

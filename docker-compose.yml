@@ -29,7 +29,18 @@ services:
     depends_on:
       - postgres-db
 
+  redis:
+    image: redis:7-alpine
+    container_name: practice_english_redis
+    restart: always
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+
 volumes:
   pgdata:
   pgadmin_data:
+  redis_data:
 

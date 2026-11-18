@@ -1,10 +1,9 @@
-using System.Collections.Concurrent;
 using System.Data;
 using System.Data.Common;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Caching.Memory;
 using Npgsql;
 using NpgsqlTypes;
+using PracticeEnglish.Api.Constants;
 using PracticeEnglish.Api.Data;
 using PracticeEnglish.Api.DTOs.Common;
 using PracticeEnglish.Api.DTOs.Toeic;
@@ -16,30 +15,17 @@ using PracticeEnglish.Api.Interfaces;
 
 namespace PracticeEnglish.Api.Services;
 
-/// <summary>
-/// Lưu epoch cache theo từng đề thi để invalidate O(1) mà không cần quét key trong IMemoryCache.
-/// </summary>
-public sealed class ToeicAnalyticsCacheEpochStore
-{
-    private readonly ConcurrentDictionary<Guid, long> _epochs = new();
-
-    public long GetEpoch(Guid examId) => _epochs.GetOrAdd(examId, 0);
-
-    public void Bump(Guid examId) => _epochs.AddOrUpdate(examId, 1, (_, current) => current + 1);
-}
-
 public class ToeicAnalyticsService(
     AppDbContext context,
-    IMemoryCache memoryCache,
-    ToeicAnalyticsCacheEpochStore epochStore) : IToeicAnalyticsService
+    IRedisCacheService cache) : IToeicAnalyticsService
 {
-    private static readonly TimeSpan CacheTtl = TimeSpan.FromMinutes(2);
     private const string FullModeName = nameof(ToeicExamMode.Full);
     private const int VietnamUtcOffsetHours = 7;
 
     private static readonly ToeicScoreBand[] ScoreBands = Enum.GetValues<ToeicScoreBand>();
 
-    public void InvalidateExamCache(Guid examId) => epochStore.Bump(examId);
+    public Task InvalidateExamCacheAsync(Guid examId, CancellationToken ct = default)
+        => cache.RemoveByTagAsync(CacheKeys.ToeicAnalytics.ExamAnalyticsTag(examId), ct);
 
     public async Task<ToeicOverviewAnalyticsDto> GetOverviewAnalyticsAsync(
         string idOrSlug,
@@ -48,11 +34,17 @@ public class ToeicAnalyticsService(
     {
         var examId = await ResolveExamIdAsync(idOrSlug, ct);
         var window = BuildDateWindow(queryParams.FromDate, queryParams.ToDate, queryParams.TzOffsetMinutes);
-        var epoch = epochStore.GetEpoch(examId);
-        var cacheKey =
-            $"toeic:analytics:overview:{examId}:{epoch}:{window.FromUtc?.Ticks ?? 0}:{window.ToUtcExclusive?.Ticks ?? 0}:{window.TzOffsetMinutes}";
+        var cacheKey = CacheKeys.ToeicAnalytics.Overview(
+            examId,
+            window.FromUtc?.Ticks ?? 0,
+            window.ToUtcExclusive?.Ticks ?? 0,
+            window.TzOffsetMinutes);
 
-        return await GetOrComputeCachedAsync(cacheKey, ct, conn => BuildOverviewAsync(conn, examId, window, ct));
+        return await GetOrComputeCachedAsync(
+            cacheKey,
+            examId,
+            ct,
+            conn => BuildOverviewAsync(conn, examId, window, ct));
     }
 
     public async Task<ToeicQuestionAnalyticsResponseDto> GetQuestionAnalyticsAsync(
@@ -63,12 +55,15 @@ public class ToeicAnalyticsService(
         var examId = await ResolveExamIdAsync(idOrSlug, ct);
         var window = BuildDateWindow(queryParams.FromDate, queryParams.ToDate, queryParams.TzOffsetMinutes);
         var modeKey = queryParams.Mode?.ToString() ?? "All";
-        var epoch = epochStore.GetEpoch(examId);
-        var cacheKey =
-            $"toeic:analytics:questions:{examId}:{epoch}:{window.FromLocalDate?.DayNumber ?? 0}:{window.ToLocalDate?.DayNumber ?? 0}:{modeKey}";
+        var cacheKey = CacheKeys.ToeicAnalytics.Questions(
+            examId,
+            window.FromLocalDate?.DayNumber ?? 0,
+            window.ToLocalDate?.DayNumber ?? 0,
+            modeKey);
 
         return await GetOrComputeCachedAsync(
             cacheKey,
+            examId,
             ct,
             async conn =>
             {
@@ -218,17 +213,16 @@ public class ToeicAnalyticsService(
 
     private async Task<T> GetOrComputeCachedAsync<T>(
         string cacheKey,
+        Guid examId,
         CancellationToken ct,
         Func<DbConnection, Task<T>> compute)
     {
-        if (memoryCache.TryGetValue(cacheKey, out T? cached) && cached is not null)
-        {
-            return cached;
-        }
-
-        var result = await ExecuteWithOpenConnectionAsync(compute, ct);
-        memoryCache.Set(cacheKey, result, CacheTtl);
-        return result;
+        return await cache.GetOrSetAsync(
+            cacheKey,
+            token => ExecuteWithOpenConnectionAsync(compute, token),
+            CacheKeys.ToeicAnalytics.Ttl,
+            [CacheKeys.ToeicAnalytics.ExamAnalyticsTag(examId)],
+            ct);
     }
 
     private async Task<T> ExecuteWithOpenConnectionAsync<T>(

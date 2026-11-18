@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using PracticeEnglish.Api.Constants;
 using PracticeEnglish.Api.Data;
 using PracticeEnglish.Api.DTOs.Common;
 using PracticeEnglish.Api.DTOs.Pictures;
@@ -9,7 +10,9 @@ using PracticeEnglish.Api.Interfaces;
 
 namespace PracticeEnglish.Api.Services;
 
-public class PicturePracticeService(AppDbContext context) : IPicturePracticeService
+public class PicturePracticeService(
+    AppDbContext context,
+    IRedisCacheService cache) : IPicturePracticeService
 {
     public async Task<PagedResult<PicturePracticeSetSummaryDto>> GetPracticeSetsAsync(
         PictureSetParams setParams,
@@ -72,28 +75,33 @@ public class PicturePracticeService(AppDbContext context) : IPicturePracticeServ
         string? userId = null,
         CancellationToken cancellationToken = default)
     {
-        var set = await context.PicturePracticeSets
-            .AsNoTracking()
-            .Include(s => s.Topic)
-            .Include(s => s.Sentences)
-            .FirstOrDefaultAsync(s => s.Id == setId, cancellationToken);
+        var detail = await cache.GetOrSetAsync(
+            CacheKeys.PicturePractice.Detail(setId),
+            async ct =>
+            {
+                var set = await context.PicturePracticeSets
+                    .AsNoTracking()
+                    .Include(s => s.Topic)
+                    .Include(s => s.Sentences)
+                    .FirstOrDefaultAsync(s => s.Id == setId, ct)
+                    ?? throw new NotFoundException("Không tìm thấy bộ đề luyện tập.");
 
-        if (set == null)
-        {
-            throw new NotFoundException("Không tìm thấy bộ đề luyện tập.");
-        }
+                return set.ToDetailDto(null);
+            },
+            CacheKeys.PicturePractice.Ttl,
+            [CacheKeys.PicturePractice.SetTag(setId)],
+            cancellationToken);
 
-        UserPictureSetProgressDto? progressDto = null;
         if (!string.IsNullOrEmpty(userId))
         {
             var progress = await context.UserPictureSetProgresses
                 .AsNoTracking()
                 .FirstOrDefaultAsync(p => p.UserId == userId && p.PracticeSetId == setId, cancellationToken);
 
-            progressDto = progress?.ToDto();
+            detail.UserProgress = progress?.ToDto();
         }
 
-        return set.ToDetailDto(progressDto);
+        return detail;
     }
 
     public async Task<PicturePracticeSet?> GetByIdAsync(
@@ -217,6 +225,7 @@ public class PicturePracticeService(AppDbContext context) : IPicturePracticeServ
 
         context.PicturePracticeSets.Add(set);
         await context.SaveChangesAsync(cancellationToken);
+        await cache.RemoveByTagAsync(CacheKeys.Topics.AllTopicsTag, cancellationToken);
 
         return await GetPracticeSetDetailByIdAsync(set.Id, cancellationToken: cancellationToken);
     }
@@ -274,6 +283,8 @@ public class PicturePracticeService(AppDbContext context) : IPicturePracticeServ
         }
 
         await context.SaveChangesAsync(cancellationToken);
+        await cache.RemoveByTagAsync(CacheKeys.Topics.AllTopicsTag, cancellationToken);
+        await cache.RemoveByTagAsync(CacheKeys.PicturePractice.SetTag(id), cancellationToken);
 
         return await GetPracticeSetDetailByIdAsync(set.Id, cancellationToken: cancellationToken);
     }
@@ -295,6 +306,8 @@ public class PicturePracticeService(AppDbContext context) : IPicturePracticeServ
         }
 
         await context.SaveChangesAsync(cancellationToken);
+        await cache.RemoveByTagAsync(CacheKeys.Topics.AllTopicsTag, cancellationToken);
+        await cache.RemoveByTagAsync(CacheKeys.PicturePractice.SetTag(id), cancellationToken);
     }
 
     public async Task<PicturePracticeSubmissionDto> SubmitPracticeSetAsync(

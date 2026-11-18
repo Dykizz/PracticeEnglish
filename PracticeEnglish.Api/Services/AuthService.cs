@@ -109,7 +109,7 @@ public class AuthService(
             }
         }
 
-        securityCache.InvalidateUser(user.Id);
+        await securityCache.InvalidateUserAsync(user.Id);
         var snapshot = await securityCache.GetUserSecurityAsync(user.Id);
 
         var token = tokenService.CreateToken(user, snapshot?.Roles.ToList() ?? currentRoles);
@@ -135,7 +135,7 @@ public class AuthService(
 
         await userManager.UpdateAsync(user);
 
-        securityCache.InvalidateUser(user.Id);
+        await securityCache.InvalidateUserAsync(user.Id);
         var snapshot = await securityCache.GetUserSecurityAsync(user.Id);
 
         var token = tokenService.CreateToken(user, snapshot?.Roles.ToList());
@@ -153,6 +153,6 @@ public class AuthService(
         user.RefreshTokenExpiryTime = null;
 
         await userManager.UpdateAsync(user);
-        securityCache.InvalidateUser(user.Id);
+        await securityCache.InvalidateUserAsync(user.Id);
     }
 }

@@ -330,7 +330,7 @@ public class AdminUserService(
                 rolesToAdd.Select(r => r.Name!).ToList())).ThrowIfFailed();
         }
 
-        securityCache.InvalidateUser(targetUserId);
+        await securityCache.InvalidateUserAsync(targetUserId, cancellationToken);
         return await GetUserDetailAsync(actorId, targetUserId, cancellationToken);
     }
 
@@ -379,7 +379,7 @@ public class AdminUserService(
         }
 
         await userManager.UpdateAsync(targetUser);
-        securityCache.InvalidateUser(targetUserId);
+        await securityCache.InvalidateUserAsync(targetUserId, cancellationToken);
 
         return await GetUserDetailAsync(actorId, targetUserId, cancellationToken);
     }
@@ -399,7 +399,7 @@ public class AdminUserService(
         targetUser.RefreshTokenExpiryTime = null;
         await userManager.UpdateAsync(targetUser);
 
-        securityCache.InvalidateUser(targetUserId);
+        await securityCache.InvalidateUserAsync(targetUserId, cancellationToken);
     }
 
     public async Task DeletePendingUserAsync(
@@ -428,7 +428,7 @@ public class AdminUserService(
 
         (await userManager.DeleteAsync(targetUser)).ThrowIfFailed();
 
-        securityCache.InvalidateUser(targetUserId);
+        await securityCache.InvalidateUserAsync(targetUserId, cancellationToken);
     }
 
     private async Task EnsureCanManageTargetUserAsync(

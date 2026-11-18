@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using PracticeEnglish.Api.Constants;
 using PracticeEnglish.Api.Data;
 using PracticeEnglish.Api.DTOs.AudioJobs;
 using PracticeEnglish.Api.DTOs.Common;
@@ -16,6 +17,7 @@ public class DeckService(
     AppDbContext context,
     IStorageService storageService,
     AudioJobStateStore audioJobStateStore,
+    IRedisCacheService cache,
     ILogger<DeckService> logger) : IDeckService
 {
     public async Task<PagedResult<DeckSummaryDto>> GetDecksAsync(string? userId, DeckParams queryParams, bool isAdmin = false, CancellationToken ct = default)
@@ -115,6 +117,16 @@ public class DeckService(
 
     public async Task<DeckDetailDto> GetDeckDetailAsync(Guid deckId, string? userId, bool isAdmin = false, CancellationToken ct = default)
     {
+        if (!isAdmin)
+        {
+            var cachedDetail = await cache.GetAsync<DeckDetailDto>(CacheKeys.Decks.PublicDetail(deckId), ct);
+            if (cachedDetail is not null)
+            {
+                await OverlayUserProgressAsync(cachedDetail, userId, ct);
+                return cachedDetail;
+            }
+        }
+
         var deck = await context.Decks
             .AsNoTracking()
             .FirstOrDefaultAsync(d => d.Id == deckId, ct)
@@ -145,25 +157,8 @@ public class DeckService(
             .Include(dv => dv.Vocabulary)
             .ToListAsync(ct);
 
-        var vocabIds = deckVocabs.Select(dv => dv.VocabularyId).ToList();
-        var progressMap = new Dictionary<Guid, UserVocabProgress>();
-
-        if (!string.IsNullOrEmpty(userId) && vocabIds.Count > 0)
-        {
-            var progresses = await context.UserVocabProgresses
-                .AsNoTracking()
-                .Where(p => p.UserId == userId && vocabIds.Contains(p.VocabularyId))
-                .ToListAsync(ct);
-
-            progressMap = progresses.ToDictionary(p => p.VocabularyId);
-        }
-
         var now = DateTime.UtcNow;
-        var words = deckVocabs.Select(dv =>
-        {
-            progressMap.TryGetValue(dv.VocabularyId, out var p);
-            return dv.ToWordDto(p, now);
-        }).ToList();
+        var baseWords = deckVocabs.Select(dv => dv.ToWordDto(null, now)).ToList();
 
         var effectiveLearners = 0;
         if (deck.IsSystem)
@@ -179,7 +174,52 @@ public class DeckService(
             effectiveLearners = Math.Max(deck.LearnerCount, liveLearners);
         }
 
-        return deck.ToDetailDto(words, effectiveLearners);
+        var detail = deck.ToDetailDto(baseWords, effectiveLearners);
+
+        if (!isAdmin && deck.IsSystem && deck.IsPublic)
+        {
+            await cache.SetAsync(
+                CacheKeys.Decks.PublicDetail(deckId),
+                detail,
+                CacheKeys.Decks.DetailTtl,
+                [CacheKeys.Decks.DeckTag(deckId)],
+                ct);
+        }
+
+        await OverlayUserProgressAsync(detail, userId, ct);
+        return detail;
+    }
+
+    private async Task OverlayUserProgressAsync(DeckDetailDto detail, string? userId, CancellationToken ct)
+    {
+        if (string.IsNullOrEmpty(userId) || detail.Words.Count == 0)
+            return;
+
+        var vocabIds = detail.Words.Select(w => w.Id).ToList();
+        var progresses = await context.UserVocabProgresses
+            .AsNoTracking()
+            .Where(p => p.UserId == userId && vocabIds.Contains(p.VocabularyId))
+            .ToListAsync(ct);
+
+        if (progresses.Count == 0)
+            return;
+
+        var progressMap = progresses.ToDictionary(p => p.VocabularyId);
+        var now = DateTime.UtcNow;
+
+        foreach (var word in detail.Words)
+        {
+            if (progressMap.TryGetValue(word.Id, out var p))
+            {
+                word.State = p.State;
+                word.Repetition = p.Repetition;
+                word.IntervalDays = p.IntervalDays;
+                word.EaseFactor = p.EaseFactor;
+                word.NextReviewAt = p.NextReviewAt;
+                word.LastReviewedAt = p.LastReviewedAt;
+                word.IsDue = p.State != SrsState.New && p.NextReviewAt.HasValue && p.NextReviewAt.Value <= now;
+            }
+        }
     }
 
     public async Task<DeckSummaryDto> CreateDeckAsync(string? userId, bool isAdmin, CreateDeckDto request, CancellationToken ct = default)
@@ -209,6 +249,7 @@ public class DeckService(
 
         deck.ApplyUpdate(request, isAdmin);
         await context.SaveChangesAsync(ct);
+        await cache.RemoveByTagAsync(CacheKeys.Decks.DeckTag(deckId), ct);
 
         var countsMap = await CalculateDeckCountsBatchAsync([deck.Id], userId, ct);
         return deck.ToSummaryDto(countsMap.GetValueOrDefault(deck.Id));
@@ -226,6 +267,7 @@ public class DeckService(
 
         deck.IsPublic = !deck.IsPublic;
         await context.SaveChangesAsync(ct);
+        await cache.RemoveByTagAsync(CacheKeys.Decks.DeckTag(deckId), ct);
         return deck.IsPublic;
     }
 
@@ -284,6 +326,8 @@ public class DeckService(
         {
             await context.SaveChangesAsync(ct);
         }
+
+        await cache.RemoveByTagAsync(CacheKeys.Decks.DeckTag(deckId), ct);
     }
 
     public async Task<IReadOnlyList<DeckWordDto>> AddWordsToDeckAsync(
@@ -404,6 +448,7 @@ public class DeckService(
 
         context.DeckVocabularies.AddRange(entries);
         await context.SaveChangesAsync(ct);
+        await cache.RemoveByTagAsync(CacheKeys.Decks.DeckTag(deckId), ct);
 
         return entries.Select(e => e.ToWordDto()).ToList();
     }
@@ -455,6 +500,7 @@ public class DeckService(
         context.Vocabularies.Remove(dv.Vocabulary);
 
         await context.SaveChangesAsync(ct);
+        await cache.RemoveByTagAsync(CacheKeys.Decks.DeckTag(deckId), ct);
 
         if (!string.IsNullOrEmpty(audioUrl) && !audioUrl.Contains("/articles/", StringComparison.OrdinalIgnoreCase))
         {
@@ -491,6 +537,7 @@ public class DeckService(
         }
 
         await context.SaveChangesAsync(ct);
+        await cache.RemoveByTagAsync(CacheKeys.Decks.DeckTag(deckId), ct);
     }
 
     // --- Các hàm phụ trợ ---

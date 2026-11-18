@@ -14,6 +14,7 @@ using PracticeEnglish.Api.Authorization;
 using PracticeEnglish.Api.Data;
 using PracticeEnglish.Api.DTOs.Common;
 using PracticeEnglish.Api.Entities;
+using PracticeEnglish.Api.Extensions;
 using PracticeEnglish.Api.Helpers;
 using PracticeEnglish.Api.Interfaces;
 using PracticeEnglish.Api.Middlewares;
@@ -43,7 +44,7 @@ builder.Services.AddIdentityCore<AppUser>(opt =>
 .AddRoleManager<RoleManager<AppRole>>()
 .AddEntityFrameworkStores<AppDbContext>();
 
-builder.Services.AddMemoryCache();
+builder.Services.AddRedisCaching(builder.Configuration);
 builder.Services.AddScoped<IUserSecurityCacheService, UserSecurityCacheService>();
 builder.Services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
 builder.Services.AddScoped<IAuthorizationHandler, PermissionAuthorizationHandler>();
@@ -69,7 +70,6 @@ builder.Services.AddScoped<IPictureGenerationService, PictureGenerationService>(
 builder.Services.AddScoped<ISpeakingPracticeGenerationService, SpeakingPracticeGenerationService>();
 builder.Services.AddScoped<ISpeakingPracticeEvaluationService, SpeakingPracticeEvaluationService>();
 builder.Services.AddScoped<ISpeakingPracticeService, SpeakingPracticeService>();
-builder.Services.AddSingleton<ToeicAnalyticsCacheEpochStore>();
 builder.Services.AddScoped<IToeicExamService, ToeicExamService>();
 builder.Services.AddScoped<IToeicAnalyticsService, ToeicAnalyticsService>();
 builder.Services.AddScoped<IToeicWrongAnswerService, ToeicWrongAnswerService>();

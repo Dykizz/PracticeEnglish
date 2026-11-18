@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using PracticeEnglish.Api.Constants;
 using PracticeEnglish.Api.Data;
 using PracticeEnglish.Api.DTOs.Common;
 using PracticeEnglish.Api.DTOs.Toeic;
@@ -14,7 +15,7 @@ namespace PracticeEnglish.Api.Services;
 public class ToeicExamService(
     AppDbContext context,
     IStorageService storageService,
-    ToeicAnalyticsCacheEpochStore cacheEpochStore,
+    IRedisCacheService cache,
     ILogger<ToeicExamService> logger) : IToeicExamService
 {
     public async Task<PagedResult<ToeicCatalogDto>> GetCatalogPagedAsync(
@@ -117,6 +118,35 @@ public class ToeicExamService(
         bool includeUnpublished = false,
         CancellationToken ct = default)
     {
+        // Thi thử toàn bộ (Full) ẩn đáp án/lời giải trừ khi được yêu cầu tường minh
+        var shouldRevealSolutions = includeSolutions || mode != ToeicExamMode.Full;
+
+        if (!includeUnpublished)
+        {
+            var partsKey = parts is { Count: > 0 }
+                ? string.Join(",", parts.OrderBy(p => p))
+                : "all";
+            var cacheKey = CacheKeys.ToeicExam.Detail(idOrSlug, mode.ToString(), partsKey, shouldRevealSolutions);
+
+            return await cache.GetOrSetAsync(
+                cacheKey,
+                token => LoadExamForTakingAsync(idOrSlug, mode, parts, shouldRevealSolutions, includeUnpublished: false, token),
+                CacheKeys.ToeicExam.Ttl,
+                [CacheKeys.ToeicExam.AllExamsTag, CacheKeys.ToeicExam.SlugTag(idOrSlug)],
+                ct);
+        }
+
+        return await LoadExamForTakingAsync(idOrSlug, mode, parts, shouldRevealSolutions, includeUnpublished: true, ct);
+    }
+
+    private async Task<ToeicExamDetailDto> LoadExamForTakingAsync(
+        string idOrSlug,
+        ToeicExamMode mode,
+        List<int>? parts,
+        bool shouldRevealSolutions,
+        bool includeUnpublished,
+        CancellationToken ct)
+    {
         var exam = await ResolveExamAsync(idOrSlug, includeUnpublished, ct);
 
         var groupsQuery = context.ToeicQuestionGroups
@@ -134,8 +164,6 @@ public class ToeicExamService(
 
         var groups = await groupsQuery.ToListAsync(ct);
 
-        // Thi thử toàn bộ (Full) ẩn đáp án/lời giải trừ khi được yêu cầu tường minh
-        var shouldRevealSolutions = includeSolutions || mode != ToeicExamMode.Full;
         var isStructureLocked = false;
         if (includeUnpublished)
         {
@@ -536,7 +564,7 @@ public class ToeicExamService(
         }
 
         await transaction.CommitAsync(ct);
-        cacheEpochStore.Bump(exam.Id);
+        await cache.RemoveByTagAsync(CacheKeys.ToeicAnalytics.ExamAnalyticsTag(exam.Id), ct);
 
         return submission.ToReviewDto(exam, groups, answerLookup);
     }
@@ -867,6 +895,9 @@ public class ToeicExamService(
             }
         }
 
+        await cache.RemoveByTagAsync(CacheKeys.ToeicExam.AllExamsTag, ct);
+        await cache.RemoveByTagAsync(CacheKeys.ToeicAnalytics.ExamAnalyticsTag(exam.Id), ct);
+
         return await GetExamForTakingAsync(
             exam.Id.ToString(),
             ToeicExamMode.Practice,
@@ -885,6 +916,8 @@ public class ToeicExamService(
         exam.DeletedAt = DateTime.UtcNow;
         exam.IsPublished = false;
         await context.SaveChangesAsync(ct);
+        await cache.RemoveByTagAsync(CacheKeys.ToeicExam.AllExamsTag, ct);
+        await cache.RemoveByTagAsync(CacheKeys.ToeicAnalytics.ExamAnalyticsTag(examId), ct);
     }
 
     private static string BuildDeletedSlug(string slug, Guid examId)

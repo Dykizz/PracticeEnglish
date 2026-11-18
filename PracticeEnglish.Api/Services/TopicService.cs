@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using PracticeEnglish.Api.Constants;
 using PracticeEnglish.Api.Data;
 using PracticeEnglish.Api.DTOs.Topics;
 using PracticeEnglish.Api.Entities;
@@ -9,49 +10,57 @@ using PracticeEnglish.Api.Interfaces;
 
 namespace PracticeEnglish.Api.Services;
 
-public class TopicService(AppDbContext context) : ITopicService
+public class TopicService(
+    AppDbContext context,
+    IRedisCacheService cache) : ITopicService
 {
     public async Task<IReadOnlyList<TopicDto>> GetAllWithStatsAsync()
     {
-        return await context.Topics
-            .AsNoTracking()
-            .OrderBy(t => t.Name)
-            .Select(t => new TopicDto
-            {
-                Id = t.Id,
-                Name = t.Name,
-                Slug = t.Slug,
-                Description = t.Description,
-                TotalArticles = t.Articles.Count(a => a.DeletedAt == null && a.IsPublished),
-                TotalPicturePracticeSets = t.PicturePracticeSets.Count,
-                TotalSpeakingPractices = t.SpeakingPractices.Count(s => s.DeletedAt == null)
-            })
-            .ToListAsync();
+        return await cache.GetOrSetAsync(
+            CacheKeys.Topics.AllWithStats,
+            async ct => await context.Topics
+                .AsNoTracking()
+                .OrderBy(t => t.Name)
+                .Select(t => new TopicDto
+                {
+                    Id = t.Id,
+                    Name = t.Name,
+                    Slug = t.Slug,
+                    Description = t.Description,
+                    TotalArticles = t.Articles.Count(a => a.DeletedAt == null && a.IsPublished),
+                    TotalPicturePracticeSets = t.PicturePracticeSets.Count,
+                    TotalSpeakingPractices = t.SpeakingPractices.Count(s => s.DeletedAt == null)
+                })
+                .ToListAsync(ct),
+            CacheKeys.Topics.Ttl,
+            [CacheKeys.Topics.AllTopicsTag]);
     }
 
     public async Task<TopicDto> GetBySlugAsync(string slug)
     {
-        var topic = await context.Topics
-            .AsNoTracking()
-            .Where(t => t.Slug == slug)
-            .Select(t => new TopicDto
+        return await cache.GetOrSetAsync(
+            CacheKeys.Topics.BySlug(slug),
+            async ct =>
             {
-                Id = t.Id,
-                Name = t.Name,
-                Slug = t.Slug,
-                Description = t.Description,
-                TotalArticles = t.Articles.Count(a => a.DeletedAt == null && a.IsPublished),
-                TotalPicturePracticeSets = t.PicturePracticeSets.Count,
-                TotalSpeakingPractices = t.SpeakingPractices.Count(s => s.DeletedAt == null)
-            })
-            .FirstOrDefaultAsync();
+                var topic = await context.Topics
+                    .AsNoTracking()
+                    .Where(t => t.Slug == slug)
+                    .Select(t => new TopicDto
+                    {
+                        Id = t.Id,
+                        Name = t.Name,
+                        Slug = t.Slug,
+                        Description = t.Description,
+                        TotalArticles = t.Articles.Count(a => a.DeletedAt == null && a.IsPublished),
+                        TotalPicturePracticeSets = t.PicturePracticeSets.Count,
+                        TotalSpeakingPractices = t.SpeakingPractices.Count(s => s.DeletedAt == null)
+                    })
+                    .FirstOrDefaultAsync(ct);
 
-        if (topic == null)
-        {
-            throw new NotFoundException($"Không tìm thấy chủ đề với slug '{slug}'.");
-        }
-
-        return topic;
+                return topic ?? throw new NotFoundException($"Không tìm thấy chủ đề với slug '{slug}'.");
+            },
+            CacheKeys.Topics.Ttl,
+            [CacheKeys.Topics.AllTopicsTag]);
     }
 
     public async Task<TopicDto> GetByIdAsync(Guid id)
@@ -91,6 +100,7 @@ public class TopicService(AppDbContext context) : ITopicService
 
         context.Topics.Add(topic);
         await context.SaveChangesAsync();
+        await cache.RemoveByTagAsync(CacheKeys.Topics.AllTopicsTag);
 
         return topic.ToDto();
     }
@@ -120,6 +130,7 @@ public class TopicService(AppDbContext context) : ITopicService
         topic.Description = string.IsNullOrWhiteSpace(request.Description) ? null : request.Description.Trim();
 
         await context.SaveChangesAsync();
+        await cache.RemoveByTagAsync(CacheKeys.Topics.AllTopicsTag);
 
         return topic.ToDto();
     }
@@ -139,5 +150,6 @@ public class TopicService(AppDbContext context) : ITopicService
 
         context.Topics.Remove(topic);
         await context.SaveChangesAsync();
+        await cache.RemoveByTagAsync(CacheKeys.Topics.AllTopicsTag);
     }
 }

@@ -1,6 +1,6 @@
 # Kiến trúc Hệ thống PracticeEnglish
 
-> Last verified: 2026-11-15 (commit `4e006c1`)
+> Last verified: 2026-11-18
 
 Tài liệu này mô tả kiến trúc tổng thể, mô hình phân tầng, cơ chế xác thực, luồng xử lý nền và các tích hợp ngoại vi của dự án PracticeEnglish.
 
@@ -31,6 +31,7 @@ flowchart TD
 
     subgraph Infrastructure["Hạ tầng & Dịch vụ Ngoài"]
         Postgres[("PostgreSQL 16 Database")]
+        Redis[("Redis 7 Cache (Docker)")]
         R2[("Cloudflare R2 Storage (S3 API)")]
         Gemini["Google Gemini / OpenAI (Semantic Kernel)"]
         Whisper["Cloudflare Workers AI (Whisper STT)"]
@@ -39,6 +40,7 @@ flowchart TD
 
     Query -->|"REST API + Bearer JWT + HttpOnly Cookie"| AuthMiddleware
     EF -->|"SQL & JSONB queries"| Postgres
+    Services -->|"StackExchange.Redis"| Redis
     Services -->|"Prompt Completion"| Gemini
     Services -->|"WAV Audio Stream"| Whisper
     Worker -->|"TTS Synthesis"| Kokoro

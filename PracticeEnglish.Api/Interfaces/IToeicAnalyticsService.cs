@@ -20,5 +20,5 @@ public interface IToeicAnalyticsService
         ToeicSubmissionsQueryParams queryParams,
         CancellationToken ct = default);
 
-    void InvalidateExamCache(Guid examId);
+    Task InvalidateExamCacheAsync(Guid examId, CancellationToken ct = default);
 }

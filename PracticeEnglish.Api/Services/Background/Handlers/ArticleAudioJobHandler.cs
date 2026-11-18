@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
+using PracticeEnglish.Api.Constants;
 using PracticeEnglish.Api.Data;
 using PracticeEnglish.Api.DTOs.AudioJobs;
 using PracticeEnglish.Api.Interfaces;
@@ -23,6 +24,7 @@ public partial class ArticleAudioJobHandler(
     IServiceScopeFactory scopeFactory,
     IKokoroTtsService ttsService,
     IStorageService storageService,
+    IRedisCacheService cache,
     IConfiguration configuration,
     ILogger<ArticleAudioJobHandler> logger) : IAudioJobHandler
 {
@@ -236,6 +238,7 @@ public partial class ArticleAudioJobHandler(
             tracker.Status = AudioJobStatus.Completed;
             tracker.CompletedAt = DateTime.UtcNow;
             tracker.CurrentItemName = null;
+            await cache.RemoveByTagAsync(CacheKeys.Articles.AllArticlesTag, CancellationToken.None);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {

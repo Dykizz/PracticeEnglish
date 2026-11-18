@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.Extensions.Options;
 using PracticeEnglish.Api.Helpers;
 using PracticeEnglish.Api.Interfaces;
@@ -9,7 +10,14 @@ namespace PracticeEnglish.Api.Services;
 public sealed class RedisCacheService : IRedisCacheService, IDisposable
 {
     private const int LockStripeCount = 64;
-    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+    private static readonly JsonSerializerOptions JsonOptions = CreateJsonOptions();
+
+    private static JsonSerializerOptions CreateJsonOptions()
+    {
+        var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+        options.Converters.Add(new ReadOnlySetJsonConverterFactory());
+        return options;
+    }
 
     private readonly IConnectionMultiplexer _mux;
     private readonly RedisSettings _settings;
@@ -48,6 +56,16 @@ public sealed class RedisCacheService : IRedisCacheService, IDisposable
         catch (Exception ex) when (ex is RedisException or TimeoutException)
         {
             _logger.LogWarning(ex, "Redis GET failed for key {CacheKey}. Falling back.", key);
+            return default;
+        }
+        catch (Exception ex) when (ex is JsonException or NotSupportedException)
+        {
+            _logger.LogError(
+                ex,
+                "Redis deserialize failed for key {CacheKey} (type {Type}). Evicting stale entry.",
+                key,
+                typeof(T).Name);
+            await RemoveAsync(key, ct);
             return default;
         }
     }
@@ -222,4 +240,48 @@ public sealed class NoopRedisCacheService : IRedisCacheService
 
     public Task RemoveByTagAsync(string tag, CancellationToken ct = default)
         => Task.CompletedTask;
+}
+
+file sealed class ReadOnlySetJsonConverterFactory : JsonConverterFactory
+{
+    public override bool CanConvert(Type typeToConvert)
+        => typeToConvert.IsGenericType
+        && typeToConvert.GetGenericTypeDefinition() == typeof(IReadOnlySet<>);
+
+    public override JsonConverter CreateConverter(Type typeToConvert, JsonSerializerOptions options)
+    {
+        var elementType = typeToConvert.GetGenericArguments()[0];
+        var converterType = typeof(ReadOnlySetJsonConverter<>).MakeGenericType(elementType);
+        return (JsonConverter)Activator.CreateInstance(converterType)!;
+    }
+
+    private sealed class ReadOnlySetJsonConverter<TElement> : JsonConverter<IReadOnlySet<TElement>>
+    {
+        public override IReadOnlySet<TElement>? Read(
+            ref Utf8JsonReader reader,
+            Type typeToConvert,
+            JsonSerializerOptions options)
+        {
+            if (reader.TokenType == JsonTokenType.Null)
+                return null;
+
+            var items = JsonSerializer.Deserialize<List<TElement>>(ref reader, options);
+            if (items is null)
+                return null;
+
+            var comparer = typeof(TElement) == typeof(string)
+                ? (IEqualityComparer<TElement>)(object)StringComparer.Ordinal
+                : EqualityComparer<TElement>.Default;
+
+            return new HashSet<TElement>(items, comparer).AsReadOnly();
+        }
+
+        public override void Write(
+            Utf8JsonWriter writer,
+            IReadOnlySet<TElement> value,
+            JsonSerializerOptions options)
+        {
+            JsonSerializer.Serialize(writer, value, typeof(IEnumerable<TElement>), options);
+        }
+    }
 }

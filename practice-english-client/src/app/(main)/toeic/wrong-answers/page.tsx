@@ -36,12 +36,16 @@ import {
   useToeicWrongAnswerList,
   useToeicWrongAnswerSummary,
 } from "./hooks/useToeicWrongAnswers";
+import { GuestAuthRequiredCard } from "@/components/common/GuestAuthRequiredCard";
+import { useAuthStore } from "@/store/use-auth-store";
 
 type SortOption = "recent" | "mostWrong";
 
 const PAGE_SIZE = 10;
 
 export default function ToeicWrongAnswersPage() {
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const isAuthLoading = useAuthStore((s) => s.isLoading);
   const [selectedPart, setSelectedPart] = useState<ToeicPartNumber | undefined>(
     undefined
   );
@@ -73,6 +77,17 @@ export default function ToeicWrongAnswersPage() {
     () => new Map((summary?.byPart ?? []).map((p) => [p.partNumber, p.count])),
     [summary?.byPart]
   );
+
+  if (!isAuthLoading && !isAuthenticated) {
+    return (
+      <GuestAuthRequiredCard
+        title="Đăng nhập để mở Sổ tay câu sai"
+        description="Hệ thống tự động lưu các câu bạn làm sai khi thi TOEIC để ôn tập theo cơ chế lặp lại thông minh."
+        backHref="/toeic/lr"
+        backLabel="Về danh sách đề TOEIC"
+      />
+    );
+  }
 
   const drillHref = (() => {
     const search = new URLSearchParams();

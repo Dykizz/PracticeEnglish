@@ -55,7 +55,7 @@ public interface IToeicExamService
 
     Task<ToeicReviewDto> SubmitExamAsync(
         string idOrSlug,
-        string userId,
+        string? userId,
         SubmitToeicExamRequest request,
         CancellationToken ct = default);
 

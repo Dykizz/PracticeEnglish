@@ -13,11 +13,13 @@ import {
 
 interface ToeicCatalogCardProps {
   exam: ToeicCatalogDto;
+  guestLatestScore?: number;
   onOpenPreExam: (exam: ToeicCatalogDto) => void;
 }
 
 export default function ToeicCatalogCard({
   exam,
+  guestLatestScore,
   onOpenPreExam,
 }: ToeicCatalogCardProps) {
   return (
@@ -41,14 +43,21 @@ export default function ToeicCatalogCard({
             )}
           </div>
 
-          {exam.userHighestScore !== null && exam.userHighestScore !== undefined && (
+          {exam.userHighestScore !== null && exam.userHighestScore !== undefined ? (
             <span className="text-xs font-medium text-muted-foreground tabular-nums shrink-0">
               Cao nhất:{" "}
               <strong className="font-bold text-foreground">
                 {exam.userHighestScore}
               </strong>
             </span>
-          )}
+          ) : guestLatestScore !== undefined ? (
+            <span className="text-xs font-medium text-muted-foreground tabular-nums shrink-0">
+              Gần nhất:{" "}
+              <strong className="font-bold text-foreground">
+                {guestLatestScore}
+              </strong>
+            </span>
+          ) : null}
         </div>
 
         <h3 className="text-base sm:text-lg font-bold text-foreground group-hover:text-primary transition-colors line-clamp-2 mb-2">

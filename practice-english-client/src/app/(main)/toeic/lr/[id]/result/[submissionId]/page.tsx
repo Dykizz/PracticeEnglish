@@ -9,6 +9,8 @@ import ToeicScoreHeader from "./components/ToeicScoreHeader";
 import ToeicPartPerformance from "./components/ToeicPartPerformance";
 import ToeicVocabDrawer from "./components/ToeicVocabDrawer";
 import { ToeicVocabularyItemDto } from "@/types/toeic-dto";
+import { useAuthStore } from "@/store/use-auth-store";
+import { useLoginModalStore } from "@/store/use-login-modal-store";
 import { Button } from "@/components/ui/button";
 import {
   AlertCircle,
@@ -26,6 +28,8 @@ export default function ToeicResultPage({ params }: ResultPageProps) {
   const resolvedParams = use(params);
   const { id: examId, submissionId } = resolvedParams;
   const router = useRouter();
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const openLoginModal = useLoginModalStore((s) => s.openLoginModal);
 
   const {
     review,
@@ -144,12 +148,14 @@ export default function ToeicResultPage({ params }: ResultPageProps) {
               >
                 Xem câu sai ({incorrectCount})
               </Link>
-              <Link
-                href={`/toeic/wrong-answers/drill?examId=${review.examId}`}
-                className="inline-flex items-center justify-center rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 px-3.5 h-9 text-xs font-semibold hover:bg-amber-500/15 transition-colors"
-              >
-                Ôn câu sai trong Sổ tay
-              </Link>
+              {isAuthenticated && (
+                <Link
+                  href={`/toeic/wrong-answers/drill?examId=${review.examId}`}
+                  className="inline-flex items-center justify-center rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 px-3.5 h-9 text-xs font-semibold hover:bg-amber-500/15 transition-colors"
+                >
+                  Ôn câu sai trong Sổ tay
+                </Link>
+              )}
             </>
           )}
           {unansweredCount > 0 && (
@@ -169,6 +175,28 @@ export default function ToeicResultPage({ params }: ResultPageProps) {
           </Link>
         </div>
       </section>
+
+      {!isAuthenticated && (
+        <div className="rounded-2xl border border-border/70 bg-card/80 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p className="text-xs sm:text-sm text-muted-foreground">
+            Kết quả này đang được lưu tạm trên trình duyệt. Đăng nhập Google để lưu lịch sử thi và tự động đưa câu sai vào Sổ tay ôn tập.
+          </p>
+          <Button
+            type="button"
+            size="sm"
+            onClick={() =>
+              openLoginModal({
+                title: "Đăng nhập để lưu kết quả TOEIC",
+                description:
+                  "Đăng nhập Google để lưu lịch sử bài thi, biểu đồ tiến bộ và Sổ tay câu sai.",
+              })
+            }
+            className="rounded-xl shrink-0 cursor-pointer"
+          >
+            Đăng nhập ngay
+          </Button>
+        </div>
+      )}
 
       <ToeicPartPerformance
         partPerformance={submission.partPerformance}

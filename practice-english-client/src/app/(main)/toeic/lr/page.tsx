@@ -22,6 +22,7 @@ export default function ToeicCatalogPage() {
     filters,
     handleFilterChange,
     exams,
+    guestLatestScores,
     pageNumber,
     setPageNumber,
     totalPages,
@@ -108,6 +109,7 @@ export default function ToeicCatalogPage() {
               <ToeicCatalogCard
                 key={exam.id}
                 exam={exam}
+                guestLatestScore={guestLatestScores[exam.id]?.totalScore}
                 onOpenPreExam={handleOpenPreExam}
               />
             ))}

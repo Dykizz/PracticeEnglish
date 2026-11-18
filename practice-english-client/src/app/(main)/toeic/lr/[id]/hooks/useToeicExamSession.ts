@@ -21,6 +21,7 @@ import { toeicService } from "@/services/toeic-service";
 import {
   clearLocalToeicSessionDraft,
   resolveRestoredToeicSession,
+  saveGuestToeicLatestResult,
   writeLocalToeicSessionDraft,
 } from "@/app/(main)/toeic/lr/utils/toeic-session-utils";
 import { wrongAnswerKeys } from "@/app/(main)/toeic/wrong-answers/hooks/useToeicWrongAnswers";
@@ -223,10 +224,13 @@ export function useToeicExamSession({
       hasSubmittedRef.current = true;
       if (user) {
         clearLocalToeicSessionDraft(user.id, exam.id, initialMode);
+        queryClient.invalidateQueries({ queryKey: ["toeic", "session"] });
+        queryClient.invalidateQueries({ queryKey: ["toeic", "catalog"] });
+        queryClient.invalidateQueries({ queryKey: wrongAnswerKeys.all });
+      } else {
+        queryClient.setQueryData(["toeic", "review", review.submission.id], review);
+        saveGuestToeicLatestResult(exam.id, review);
       }
-      queryClient.invalidateQueries({ queryKey: ["toeic", "session"] });
-      queryClient.invalidateQueries({ queryKey: ["toeic", "catalog"] });
-      queryClient.invalidateQueries({ queryKey: wrongAnswerKeys.all });
       toast.success(isPracticeMode ? "Hoàn thành buổi luyện tập!" : "Nộp bài thi thành công!");
       router.push(`/toeic/lr/${exam.slug || exam.id}/result/${review.submission.id}`);
     },
@@ -237,7 +241,10 @@ export function useToeicExamSession({
   });
 
   const abandonMutation = useMutation({
-    mutationFn: () => toeicService.clearSession(exam.id, initialMode),
+    mutationFn: async () => {
+      if (!user) return;
+      await toeicService.clearSession(exam.id, initialMode);
+    },
     onSuccess: () => {
       if (user) {
         clearLocalToeicSessionDraft(user.id, exam.id, initialMode);

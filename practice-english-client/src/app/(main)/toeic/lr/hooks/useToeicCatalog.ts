@@ -1,11 +1,13 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useMemo } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { toeicService } from "@/services/toeic-service";
 import { useAuthStore } from "@/store/use-auth-store";
 import { ToeicCatalogDto, ToeicExamSource } from "@/types/toeic-dto";
 import { useDebounce } from "@/hooks/use-debounce";
+import { useIsClient } from "@/hooks/useIsClient";
+import { readGuestToeicLatestScores } from "../utils/toeic-session-utils";
 
 export interface ToeicCatalogFilterState {
   searchQuery: string;
@@ -16,6 +18,7 @@ export interface ToeicCatalogFilterState {
 const DEFAULT_PAGE_SIZE = 9;
 
 export function useToeicCatalog() {
+  const isClient = useIsClient();
   const userId = useAuthStore((state) => state.user?.id ?? null);
   const isAuthLoading = useAuthStore((state) => state.isLoading);
   const [filters, setFilters] = useState<ToeicCatalogFilterState>({
@@ -84,10 +87,16 @@ export function useToeicCatalog() {
     setPageNumber(1);
   };
 
+  const guestLatestScores = useMemo(() => {
+    if (!isClient || userId) return {};
+    return readGuestToeicLatestScores();
+  }, [isClient, userId]);
+
   return {
     filters,
     handleFilterChange,
     exams,
+    guestLatestScores,
     pageNumber,
     setPageNumber,
     totalPages,

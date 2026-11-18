@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toeicService } from "@/services/toeic-service";
+import { useAuthStore } from "@/store/use-auth-store";
 import {
   SubmitWrongAnswerAttemptRequest,
   ToeicWrongAnswerDrillQueryParams,
@@ -16,23 +17,35 @@ export const wrongAnswerKeys = {
 };
 
 export function useToeicWrongAnswerSummary() {
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const isAuthLoading = useAuthStore((s) => s.isLoading);
+
   return useQuery({
     queryKey: wrongAnswerKeys.summary(),
     queryFn: () => toeicService.getWrongAnswerSummary(),
+    enabled: !isAuthLoading && isAuthenticated,
   });
 }
 
 export function useToeicWrongAnswerList(params: ToeicWrongAnswerQueryParams) {
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const isAuthLoading = useAuthStore((s) => s.isLoading);
+
   return useQuery({
     queryKey: wrongAnswerKeys.list(params),
     queryFn: () => toeicService.getWrongAnswers(params),
+    enabled: !isAuthLoading && isAuthenticated,
   });
 }
 
 export function useToeicWrongAnswerDrill(params: ToeicWrongAnswerDrillQueryParams) {
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const isAuthLoading = useAuthStore((s) => s.isLoading);
+
   return useQuery({
     queryKey: wrongAnswerKeys.drill(params),
     queryFn: () => toeicService.getWrongAnswerDrill(params),
+    enabled: !isAuthLoading && isAuthenticated,
     staleTime: Infinity,
     gcTime: 0,
     refetchOnWindowFocus: false,

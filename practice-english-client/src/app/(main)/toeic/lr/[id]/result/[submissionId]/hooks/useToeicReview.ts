@@ -8,6 +8,8 @@ import {
   ToeicExamQuestionDto,
 } from "@/types/toeic-dto";
 import { toeicService } from "@/services/toeic-service";
+import { useAuthStore } from "@/store/use-auth-store";
+import { ToeicReviewDto } from "@/types/toeic-dto";
 
 export enum ReviewFilterType {
   All = "ALL",
@@ -21,14 +23,36 @@ interface UseToeicReviewProps {
   initialFilter?: ReviewFilterType;
 }
 
+function readGuestReviewFromSession(submissionId: string): ToeicReviewDto | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = sessionStorage.getItem(`guest_toeic_review:${submissionId}`);
+    return raw ? (JSON.parse(raw) as ToeicReviewDto) : null;
+  } catch {
+    return null;
+  }
+}
+
 export function useToeicReview({
   submissionId,
   initialFilter = ReviewFilterType.All,
 }: UseToeicReviewProps) {
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const isAuthLoading = useAuthStore((s) => s.isLoading);
+
   const { data: review = null, isPending, isError, refetch } = useQuery({
     queryKey: ["toeic", "review", submissionId],
-    queryFn: () => toeicService.getSubmissionReview(submissionId),
-    enabled: Boolean(submissionId),
+    queryFn: async () => {
+      if (isAuthenticated) {
+        return toeicService.getSubmissionReview(submissionId);
+      }
+      const guestReview = readGuestReviewFromSession(submissionId);
+      if (!guestReview) {
+        throw new Error("Không tìm thấy kết quả làm bài tạm thời.");
+      }
+      return guestReview;
+    },
+    enabled: Boolean(submissionId) && !isAuthLoading,
   });
 
   const submission = review?.submission ?? null;

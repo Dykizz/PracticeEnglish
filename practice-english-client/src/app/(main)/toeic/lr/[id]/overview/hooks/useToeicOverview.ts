@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { DateRange } from "react-day-picker";
 import { toeicService } from "@/services/toeic-service";
+import { useAuthStore } from "@/store/use-auth-store";
 import {
   ToeicExamMode,
   ToeicPartAccuracyByModeDto,
@@ -72,6 +73,9 @@ export function useToeicOverview(
 ) {
   const { historyDateRange, historyPage = 1, historyPageSize = 10 } = options;
   const queryClient = useQueryClient();
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const isAuthLoading = useAuthStore((s) => s.isLoading);
+  const canFetchPrivate = !isAuthLoading && isAuthenticated;
 
   const { fromDate, toDate } = useMemo(
     () => buildUtcDateBounds(historyDateRange),
@@ -89,7 +93,7 @@ export function useToeicOverview(
   const analyticsQuery = useQuery({
     queryKey: ["toeic", "analytics", idOrSlug],
     queryFn: () => toeicService.getExamAnalytics(idOrSlug),
-    enabled: Boolean(idOrSlug),
+    enabled: Boolean(idOrSlug) && canFetchPrivate,
     retry: false,
   });
 
@@ -111,21 +115,21 @@ export function useToeicOverview(
         fromDate,
         toDate,
       }),
-    enabled: Boolean(exam?.id),
+    enabled: Boolean(exam?.id) && canFetchPrivate,
     retry: false,
   });
 
   const fullSessionQuery = useQuery({
     queryKey: ["toeic", "session", idOrSlug, ToeicExamMode.Full],
     queryFn: () => toeicService.getSession(idOrSlug, ToeicExamMode.Full),
-    enabled: Boolean(idOrSlug),
+    enabled: Boolean(idOrSlug) && canFetchPrivate,
     retry: false,
   });
 
   const practiceSessionQuery = useQuery({
     queryKey: ["toeic", "session", idOrSlug, ToeicExamMode.Practice],
     queryFn: () => toeicService.getSession(idOrSlug, ToeicExamMode.Practice),
-    enabled: Boolean(idOrSlug),
+    enabled: Boolean(idOrSlug) && canFetchPrivate,
     retry: false,
   });
 
@@ -190,8 +194,8 @@ export function useToeicOverview(
     isExamPending: examQuery.isPending,
     isExamError: examQuery.isError,
     refetchExam: examQuery.refetch,
-    isAnalyticsPending: analyticsQuery.isPending,
-    isHistoryPending: historyQuery.isPending,
+    isAnalyticsPending: canFetchPrivate && analyticsQuery.isPending,
+    isHistoryPending: canFetchPrivate && historyQuery.isPending,
     isHistoryError: historyQuery.isError,
     progressSummary,
     scoreTrendPoints,

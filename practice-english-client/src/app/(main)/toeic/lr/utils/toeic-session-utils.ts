@@ -3,11 +3,21 @@ import {
   SaveToeicSessionRequest,
   ToeicExamMode,
   ToeicPartNumber,
+  ToeicReviewDto,
   ToeicSessionStateDto,
 } from "@/types/toeic-dto";
 
 const LOCAL_DRAFT_PREFIX = "toeic_exam_draft";
+const GUEST_LATEST_SCORES_KEY = "guest_toeic_latest_scores";
 const SESSION_EXPIRATION_MS = 6 * 60 * 60 * 1000;
+
+export interface GuestToeicLatestResult {
+  submissionId: string;
+  totalScore: number;
+  listeningScore: number;
+  readingScore: number;
+  completedAt: string;
+}
 
 export interface LocalToeicSessionDraft extends SaveToeicSessionRequest {
   userId: string;
@@ -174,4 +184,41 @@ export function formatDurationShort(seconds: number): string {
 export function formatPartsLabel(parts: ToeicPartNumber[]): string {
   if (!parts || parts.length === 0 || parts.length === 7) return "Tất cả 7 Part";
   return `Part ${[...parts].sort((a, b) => a - b).join(", ")}`;
+}
+
+/**
+ * Đọc danh sách điểm thi thử gần nhất của khách từ localStorage.
+ */
+export function readGuestToeicLatestScores(): Record<string, GuestToeicLatestResult> {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = window.localStorage.getItem(GUEST_LATEST_SCORES_KEY);
+    return raw ? (JSON.parse(raw) as Record<string, GuestToeicLatestResult>) : {};
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * Lưu điểm thi thử gần nhất của khách vào localStorage và chi tiết review vào sessionStorage.
+ */
+export function saveGuestToeicLatestResult(examId: string, review: ToeicReviewDto): void {
+  if (typeof window === "undefined") return;
+  try {
+    const current = readGuestToeicLatestScores();
+    current[examId] = {
+      submissionId: review.submission.id,
+      totalScore: review.submission.totalScore,
+      listeningScore: review.submission.listeningScore,
+      readingScore: review.submission.readingScore,
+      completedAt: review.submission.completedAt,
+    };
+    window.localStorage.setItem(GUEST_LATEST_SCORES_KEY, JSON.stringify(current));
+    window.sessionStorage.setItem(
+      `guest_toeic_review:${review.submission.id}`,
+      JSON.stringify(review)
+    );
+  } catch {
+    // Bỏ qua nếu bộ nhớ trình duyệt bị đầy hoặc bị chặn
+  }
 }

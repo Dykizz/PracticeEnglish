@@ -138,15 +138,13 @@ public class ToeicExamsController(
         return Ok(ApiResponse.SuccessResult("Đã đặt lại tiến trình nghe chép."));
     }
 
-    [Authorize]
     [HttpPost("{idOrSlug}/submit")]
     public async Task<ActionResult<ApiResponse<ToeicReviewDto>>> SubmitExam(
         string idOrSlug,
         [FromBody] SubmitToeicExamRequest request,
         CancellationToken ct = default)
     {
-        var userId = CurrentUserId ?? throw new UnauthorizedException();
-        var review = await toeicExamService.SubmitExamAsync(idOrSlug, userId, request, ct);
+        var review = await toeicExamService.SubmitExamAsync(idOrSlug, CurrentUserId, request, ct);
         return Ok(ApiResponse<ToeicReviewDto>.SuccessResult(review, "Nộp bài thành công."));
     }
 

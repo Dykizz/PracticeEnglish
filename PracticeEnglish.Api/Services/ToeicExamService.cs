@@ -360,7 +360,7 @@ public class ToeicExamService(
 
     public async Task<ToeicReviewDto> SubmitExamAsync(
         string idOrSlug,
-        string userId,
+        string? userId,
         SubmitToeicExamRequest request,
         CancellationToken ct = default)
     {
@@ -471,7 +471,7 @@ public class ToeicExamService(
 
         var submission = new ToeicExamSubmission
         {
-            UserId = userId,
+            UserId = userId ?? string.Empty,
             ExamId = exam.Id,
             Mode = request.Mode,
             SelectedParts = targetParts,
@@ -490,6 +490,13 @@ public class ToeicExamService(
             PartPerformances = partPerformances,
             CompletedAt = DateTime.UtcNow
         };
+
+        var answerLookup = submittedAnswers.ToDictionary(a => a.QuestionNumber);
+
+        if (string.IsNullOrEmpty(userId))
+        {
+            return submission.ToReviewDto(exam, groups, answerLookup);
+        }
 
         await using var transaction = await context.Database.BeginTransactionAsync(ct);
 
@@ -530,8 +537,6 @@ public class ToeicExamService(
 
         await transaction.CommitAsync(ct);
         cacheEpochStore.Bump(exam.Id);
-
-        var answerLookup = submittedAnswers.ToDictionary(a => a.QuestionNumber);
 
         return submission.ToReviewDto(exam, groups, answerLookup);
     }

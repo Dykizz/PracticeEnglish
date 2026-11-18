@@ -26,7 +26,11 @@ import {
   calculateSelectedQuestionsCount,
   formatDurationShort,
   formatPartsLabel,
+  readGuestToeicLatestScores,
 } from "../../utils/toeic-session-utils";
+import { useAuthStore } from "@/store/use-auth-store";
+import { useLoginModalStore } from "@/store/use-login-modal-store";
+import { useIsClient } from "@/hooks/useIsClient";
 import { cn, formatDate } from "@/lib/utils";
 import type { DateRange } from "react-day-picker";
 import {
@@ -55,6 +59,9 @@ export default function ToeicExamOverviewPage({
 }) {
   const { id } = use(params);
   const router = useRouter();
+  const isClient = useIsClient();
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const openLoginModal = useLoginModalStore((s) => s.openLoginModal);
 
   const [timeRange, setTimeRange] = useState<TimeRangeFilter>("all");
   const [chartDateRange, setChartDateRange] = useState<DateRange | undefined>(undefined);
@@ -146,6 +153,11 @@ export default function ToeicExamOverviewPage({
 
   const practiceAttemptsCount =
     progressSummary.attemptsCount - progressSummary.fullAttemptsCount;
+
+  const guestLatestScore =
+    isClient && !isAuthenticated && exam
+      ? readGuestToeicLatestScores()[exam.id]
+      : undefined;
 
   return (
     <div className="max-w-6xl mx-auto space-y-6 pb-16 animate-fade-in">
@@ -279,7 +291,9 @@ export default function ToeicExamOverviewPage({
         </section>
       )}
 
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      {isAuthenticated ? (
+        <>
+          <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/[0.04] p-4 sm:p-5 shadow-2xs">
           <p className="text-xs font-medium text-emerald-700/80 dark:text-emerald-300/80 mb-1.5">
             Điểm Full Test cao nhất
@@ -545,6 +559,41 @@ export default function ToeicExamOverviewPage({
           )}
         </section>
       </div>
+        </>
+      ) : (
+        <section className="rounded-2xl border border-border/70 bg-card p-6 sm:p-8 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-5">
+          <div className="space-y-2 max-w-xl">
+            {guestLatestScore && (
+              <div className="inline-flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300 mb-1">
+                <span>Điểm thi thử gần nhất: {guestLatestScore.totalScore}/990</span>
+                <span className="opacity-70">
+                  ({guestLatestScore.listeningScore} L • {guestLatestScore.readingScore} R)
+                </span>
+              </div>
+            )}
+            <h2 className="text-base sm:text-lg font-bold text-foreground">
+              Đăng nhập để lưu lịch sử &amp; xem biểu đồ phân tích
+            </h2>
+            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+              Bạn có thể bấm <strong>Vào thi</strong> ở trên để làm thử đề ngay. Đăng nhập Google để lưu lại toàn bộ lịch sử làm bài, biểu đồ tiến bộ theo thời gian và thống kê độ chính xác từng Part.
+            </p>
+          </div>
+
+          <Button
+            type="button"
+            onClick={() =>
+              openLoginModal({
+                title: "Đăng nhập để lưu tiến độ TOEIC",
+                description:
+                  "Đăng nhập Google để theo dõi biểu đồ điểm, độ chính xác từng Part và lưu lịch sử làm bài.",
+              })
+            }
+            className="rounded-xl h-10 px-5 shrink-0 cursor-pointer"
+          >
+            Đăng nhập ngay
+          </Button>
+        </section>
+      )}
 
       <ToeicPreExamModal
         exam={exam}

@@ -14,8 +14,8 @@ public sealed class RateLimitSettings
         SegmentsPerWindow = 6,
         Guest = 30,
         Member = 60,
-        Staff = 120,
-        Admin = 240
+        Staff = 180,
+        Admin = 360
     };
 
     public FixedIpSlidingWindowOptions AuthStrict { get; set; } = new()
@@ -29,16 +29,16 @@ public sealed class RateLimitSettings
     {
         ReplenishmentPeriodSeconds = 60,
         Member = new TokenBucketQuota { TokenLimit = 4, TokensPerPeriod = 3 },
-        Staff = new TokenBucketQuota { TokenLimit = 10, TokensPerPeriod = 8 },
-        Admin = new TokenBucketQuota { TokenLimit = 15, TokensPerPeriod = 12 }
+        Staff = new TokenBucketQuota { TokenLimit = 20, TokensPerPeriod = 15 },
+        Admin = new TokenBucketQuota { TokenLimit = 30, TokensPerPeriod = 20 }
     };
 
     public TokenBucketTierOptions TtsSynthesis { get; set; } = new()
     {
         ReplenishmentPeriodSeconds = 60,
         Member = new TokenBucketQuota { TokenLimit = 10, TokensPerPeriod = 6 },
-        Staff = new TokenBucketQuota { TokenLimit = 20, TokensPerPeriod = 15 },
-        Admin = new TokenBucketQuota { TokenLimit = 30, TokensPerPeriod = 20 }
+        Staff = new TokenBucketQuota { TokenLimit = 40, TokensPerPeriod = 30 },
+        Admin = new TokenBucketQuota { TokenLimit = 60, TokensPerPeriod = 45 }
     };
 
     public SlidingWindowTierOptions WriteMutation { get; set; } = new()
@@ -47,8 +47,8 @@ public sealed class RateLimitSettings
         SegmentsPerWindow = 4,
         Guest = 3,
         Member = 10,
-        Staff = 30,
-        Admin = 60
+        Staff = 50,
+        Admin = 100
     };
 }
 

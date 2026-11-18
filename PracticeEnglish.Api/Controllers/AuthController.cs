@@ -9,10 +9,10 @@ using PracticeEnglish.Api.Interfaces;
 
 namespace PracticeEnglish.Api.Controllers;
 
-[EnableRateLimiting(RateLimitPolicies.AuthStrict)]
 public class AuthController(
     IAuthService authService) : BaseApiController
 {
+    [EnableRateLimiting(RateLimitPolicies.AuthStrict)]
     [HttpPost("google")]
     public async Task<ActionResult<ApiResponse<UserDto>>> LoginWithGoogle([FromBody] GoogleLoginDto request)
     {

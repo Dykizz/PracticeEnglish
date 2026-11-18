@@ -85,6 +85,14 @@ apiClient.interceptors.response.use(
           return apiClient(originalRequest);
         } catch (refreshError) {
           processQueue(refreshError, null);
+
+          if (axios.isAxiosError(refreshError) && refreshError.response?.status === 429) {
+            if (typeof window !== 'undefined') {
+              toast.warning('Bạn thao tác quá nhanh, vui lòng thử lại sau giây lát.');
+            }
+            return Promise.reject(refreshError);
+          }
+
           setAccessToken(null);
 
           if (typeof window !== 'undefined' && window.location.pathname !== '/dashboard') {

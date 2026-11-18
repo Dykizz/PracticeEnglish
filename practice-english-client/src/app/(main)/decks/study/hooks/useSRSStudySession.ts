@@ -8,6 +8,7 @@ import { deckService } from "@/services/deck-service";
 import { SessionSummaryResult } from "@/types/srs";
 import {
   SrsRating,
+  SrsState,
   StudyQueueFilter,
   StudyMode,
   StudyCardDto,
@@ -50,9 +51,9 @@ export function useSRSStudySession(deckId?: string, studyFilter?: string) {
   const isDailyDueMode = !deckId;
 
   const {
-    data: initialCards = [],
+    data: authInitialCards = [],
     isLoading: isQueueLoading,
-    isError,
+    isError: isQueueError,
     refetch,
   } = useQuery({
     queryKey: STUDY_QUEUE_QUERY_KEY(deckId, queueFilter),
@@ -69,12 +70,44 @@ export function useSRSStudySession(deckId?: string, studyFilter?: string) {
     refetchOnReconnect: false,
   });
 
-  const { data: deck } = useQuery<DeckDetailDto>({
+  const {
+    data: deck,
+    isLoading: isDeckLoading,
+    isError: isDeckError,
+  } = useQuery<DeckDetailDto>({
     queryKey: deckKeys.detail(deckId ?? ""),
     queryFn: () => deckService.getDeckDetail(deckId!),
     enabled: Boolean(isClient && deckId && !isAuthLoading),
     staleTime: 60 * 1000,
   });
+
+  // Khách ẩn danh học bộ thẻ công khai: lấy toàn bộ từ trong bộ thẻ, không lưu tiến độ
+  const deckWords = deck?.words;
+  const guestCards = useMemo<StudyCardDto[]>(() => {
+    if (isAuthenticated || !deckWords?.length) return [];
+    return deckWords.map((w) => ({
+      vocabulary: w,
+      progress: {
+        vocabularyId: w.id,
+        state: SrsState.New,
+        repetition: 0,
+        intervalDays: 0,
+        easeFactor: 2.5,
+        againCount: 0,
+        nextReviewAt: null,
+        lastReviewedAt: null,
+      },
+      isDue: false,
+    }));
+  }, [isAuthenticated, deckWords]);
+
+  const initialCards = isAuthenticated ? authInitialCards : guestCards;
+  const isActiveQueueLoading = isAuthenticated
+    ? isQueueLoading
+    : Boolean(deckId && isDeckLoading);
+  const isError = isAuthenticated
+    ? isQueueError
+    : Boolean(deckId && isDeckError);
 
   // Tải ngầm kho từ gây nhiễu cho Quiz & Luyện nghe ngay khi vào phiên học
   const { data: distractorPool = [] } = useQuery({
@@ -135,7 +168,7 @@ export function useSRSStudySession(deckId?: string, studyFilter?: string) {
     return cards[currentIndex];
   }, [cards, currentIndex]);
 
-  const isFinished = !isQueueLoading && (cards.length === 0 || currentIndex >= cards.length);
+  const isFinished = !isActiveQueueLoading && (cards.length === 0 || currentIndex >= cards.length);
 
   // Phát âm từ đầu tiên khi tải xong hàng đợi ban đầu
   useEffect(() => {
@@ -164,21 +197,25 @@ export function useSRSStudySession(deckId?: string, studyFilter?: string) {
 
   // Khi kết thúc toàn bộ phiên học, làm mới cache study-queue để các lượt học sau nhận dữ liệu mới nhất
   useEffect(() => {
-    if (isFinished && !isQueueLoading && cards.length > 0) {
+    if (isAuthenticated && isFinished && !isActiveQueueLoading && cards.length > 0) {
       queryClient.invalidateQueries({ queryKey: ["study-queue"] });
     }
-  }, [isFinished, isQueueLoading, cards.length, queryClient]);
+  }, [isAuthenticated, isFinished, isActiveQueueLoading, cards.length, queryClient]);
 
   const restartSession = useCallback(() => {
-    queryClient.invalidateQueries({ queryKey: ["study-queue"] });
+    if (isAuthenticated) {
+      queryClient.invalidateQueries({ queryKey: ["study-queue"] });
+    }
     setCurrentIndex(0);
     setIsFlipped(false);
     setExtraCards([]);
     setSummary(INITIAL_SUMMARY);
     startTimeRef.current = Date.now();
     hasSpokenFirstRef.current = false;
-    refetch();
-  }, [refetch, queryClient]);
+    if (isAuthenticated) {
+      refetch();
+    }
+  }, [isAuthenticated, refetch, queryClient]);
 
   const effectiveMode = useMemo<StudyMode>(() => {
     if (studyMode !== StudyMode.Random) return studyMode;
@@ -227,11 +264,13 @@ export function useSRSStudySession(deckId?: string, studyFilter?: string) {
         startTimeRef.current = now;
       }
 
-      rateMutation.mutate({
-        vocabularyId: currentCard.vocabulary.id,
-        rating: numRating,
-        deckId,
-      });
+      if (isAuthenticated) {
+        rateMutation.mutate({
+          vocabularyId: currentCard.vocabulary.id,
+          rating: numRating,
+          deckId,
+        });
+      }
 
       const earnedXP = numRating === SrsRating.Easy ? 15 : numRating === SrsRating.Good ? 10 : numRating === SrsRating.Hard ? 5 : 2;
 
@@ -264,7 +303,7 @@ export function useSRSStudySession(deckId?: string, studyFilter?: string) {
         speakWord(allSessionCards[nextIndex].vocabulary.word);
       }
     },
-    [currentCard, currentIndex, cards, deckId, rateMutation]
+    [isAuthenticated, currentCard, currentIndex, cards, deckId, rateMutation]
   );
 
   return {
@@ -272,7 +311,7 @@ export function useSRSStudySession(deckId?: string, studyFilter?: string) {
     isAuthenticated,
     isAuthLoading,
     isDailyDueMode,
-    isLoading: isQueueLoading || isAuthLoading,
+    isLoading: isActiveQueueLoading || isAuthLoading,
     isError,
     cards,
     allVocabularies,

@@ -13,11 +13,13 @@ import { VocabularyListSection, WordListFilter } from "@/components/decks/list/V
 import { DeckModal } from "@/components/decks/dialogs/DeckModal";
 import { ExportDeckModal } from "@/components/decks/dialogs/ExportDeckModal";
 import { DeleteConfirmDialog } from "@/components/admin/DeleteConfirmDialog";
+import { useAuthStore } from "@/store/use-auth-store";
 
 export default function DeckDetailPage() {
   const router = useRouter();
   const params = useParams();
   const deckId = typeof params.id === "string" ? params.id : "";
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
 
   const {
     isClient,
@@ -96,11 +98,13 @@ export default function DeckDetailPage() {
         onOpenDeleteDeck={isSystem ? undefined : () => setIsDeleteDeckOpen(true)}
       />
 
-      <DeckStatsOverview
-        counts={deck.counts}
-        activeFilter={activeFilter}
-        onSelectFilter={setActiveFilter}
-      />
+      {isAuthenticated && (
+        <DeckStatsOverview
+          counts={deck.counts}
+          activeFilter={activeFilter}
+          onSelectFilter={setActiveFilter}
+        />
+      )}
 
       <VocabularyListSection
         deck={deck}
@@ -110,17 +114,16 @@ export default function DeckDetailPage() {
         onAddBulkWords={isSystem ? undefined : addBulkWords}
         onEditWord={isSystem ? undefined : editWord}
         onDeleteWord={isSystem ? undefined : removeWord}
-        onExportJson={() => setIsExportDeckOpen(true)}
-      />
-
-      <ExportDeckModal
-        isOpen={isExportDeckOpen}
-        onClose={() => setIsExportDeckOpen(false)}
-        deck={deck}
+        onExportJson={isSystem ? undefined : () => setIsExportDeckOpen(true)}
       />
 
       {!isSystem && (
         <>
+          <ExportDeckModal
+            isOpen={isExportDeckOpen}
+            onClose={() => setIsExportDeckOpen(false)}
+            deck={deck}
+          />
           <DeckModal
             key={`edit-deck-${deck.id}-${isEditDeckOpen}`}
             isOpen={isEditDeckOpen}

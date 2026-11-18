@@ -24,7 +24,7 @@ export function FlashcardContainer({
   };
 
   return (
-    <div className="perspective-1000 w-full h-[400px] sm:h-[430px] max-w-2xl mx-auto select-none group">
+    <div className="perspective-1000 w-full h-[clamp(300px,calc(100dvh-330px),480px)] max-w-2xl mx-auto select-none group">
       <div
         className={cn(
           "relative w-full h-full transform-style-3d transition-transform duration-500 ease-out",

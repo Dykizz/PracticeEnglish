@@ -23,11 +23,11 @@ export function RatingToolbar({
 }: RatingToolbarProps) {
   if (!isFlipped) {
     return (
-      <div className="max-w-2xl mx-auto w-full pt-1">
+      <div className="max-w-2xl mx-auto w-full pt-0.5">
         <Button
           size="lg"
           onClick={onFlip}
-          className="w-full h-11 sm:h-12 text-sm sm:text-base font-bold shadow-md hover:shadow-lg transition-all gap-3 rounded-xl cursor-pointer"
+          className="w-full h-10 text-sm sm:text-base font-bold shadow-md hover:shadow-lg transition-all gap-3 rounded-xl cursor-pointer"
         >
           <span>Lật thẻ xem đáp án</span>
           <kbd className="hidden sm:inline-block px-2 py-0.5 text-xs font-mono bg-primary-foreground/20 text-primary-foreground rounded-md border border-primary-foreground/30">
@@ -45,7 +45,7 @@ export function RatingToolbar({
           <button
             type="button"
             onClick={() => onRate(SrsRating.Again)}
-            className="flex items-center justify-center gap-2 p-3 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 font-bold text-sm shadow-xs transition-all cursor-pointer hover:-translate-y-0.5"
+            className="flex items-center justify-center gap-2 p-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 font-bold text-sm shadow-xs transition-all cursor-pointer hover:-translate-y-0.5"
           >
             <X className="size-4" />
             <span>Chưa nhớ (Xem lại)</span>
@@ -57,7 +57,7 @@ export function RatingToolbar({
           <button
             type="button"
             onClick={() => onRate(SrsRating.Good)}
-            className="flex items-center justify-center gap-2 p-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-bold text-sm shadow-xs transition-all cursor-pointer hover:-translate-y-0.5"
+            className="flex items-center justify-center gap-2 p-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-bold text-sm shadow-xs transition-all cursor-pointer hover:-translate-y-0.5"
           >
             <Check className="size-4" />
             <span>Đã nhớ</span>
@@ -85,7 +85,7 @@ export function RatingToolbar({
             type="button"
             onClick={() => onRate(p.rating)}
             className={cn(
-              "group flex flex-col items-center justify-center p-2.5 sm:p-3 rounded-xl border border-border/80 bg-card hover:shadow-md hover:-translate-y-0.5 transition-all duration-150 cursor-pointer",
+              "group flex flex-col items-center justify-center p-2 sm:p-2.5 rounded-xl border border-border/80 bg-card hover:shadow-md hover:-translate-y-0.5 transition-all duration-150 cursor-pointer",
               p.colorClass
             )}
           >

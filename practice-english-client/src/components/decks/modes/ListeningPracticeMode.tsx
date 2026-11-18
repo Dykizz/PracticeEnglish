@@ -71,8 +71,8 @@ export function ListeningPracticeMode({
   }, [hasAnswered, options, handleSelectOption, handleContinue, onPlayAudio]);
 
   return (
-    <div className="max-w-2xl mx-auto space-y-4">
-      <div className="relative p-5 sm:p-7 rounded-3xl border-2 border-border/80 bg-card shadow-lg backdrop-blur-md space-y-4">
+    <div className="max-w-2xl mx-auto space-y-3">
+      <div className="relative p-4 sm:p-5 rounded-3xl border-2 border-border/80 bg-card shadow-lg backdrop-blur-md space-y-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Badge variant="secondary" className="text-xs font-semibold px-2 py-0.5 rounded-md">
@@ -86,14 +86,14 @@ export function ListeningPracticeMode({
           </span>
         </div>
 
-        <div className="text-center space-y-2 py-2">
+        <div className="text-center space-y-1.5 py-0.5">
           <button
             type="button"
             onClick={onPlayAudio}
-            className="size-16 rounded-full bg-primary/10 hover:bg-primary/20 text-primary border-2 border-primary/30 flex items-center justify-center transition-all cursor-pointer hover:scale-105 active:scale-95 shadow-md mx-auto"
+            className="size-13 rounded-full bg-primary/10 hover:bg-primary/20 text-primary border-2 border-primary/30 flex items-center justify-center transition-all cursor-pointer hover:scale-105 active:scale-95 shadow-md mx-auto"
             title="Bấm để nghe lại (R)"
           >
-            <Volume2 className="size-7" />
+            <Volume2 className="size-6" />
           </button>
 
           {hasAnswered ? (
@@ -112,7 +112,7 @@ export function ListeningPracticeMode({
           )}
         </div>
 
-        <div className="grid grid-cols-1 gap-2 pt-1">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5">
           {options.map((opt, idx) => {
             const letter = OPTION_LETTERS[idx];
             const isSelected = selectedOptionId === opt.id;
@@ -135,7 +135,7 @@ export function ListeningPracticeMode({
                 disabled={hasAnswered}
                 onClick={() => handleSelectOption(opt.id)}
                 className={cn(
-                  "flex items-center justify-between p-3 sm:p-3.5 rounded-2xl border-2 text-left text-sm font-medium transition-all duration-200 cursor-pointer",
+                  "flex items-center justify-between p-2.5 sm:p-3 rounded-xl border-2 text-left text-sm font-medium transition-all duration-200 cursor-pointer",
                   stateClass
                 )}
               >
@@ -170,7 +170,7 @@ export function ListeningPracticeMode({
             <Button
               size="lg"
               onClick={handleContinue}
-              className="w-full h-11 text-sm font-bold gap-2 rounded-2xl shadow-md cursor-pointer"
+              className="w-full h-10 text-sm font-bold gap-2 rounded-xl shadow-md cursor-pointer"
             >
               <span>Tiếp tục từ tiếp theo</span>
               <ArrowRight className="size-4" />

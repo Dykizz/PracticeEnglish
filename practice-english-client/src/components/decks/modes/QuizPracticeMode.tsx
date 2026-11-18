@@ -69,8 +69,8 @@ export function QuizPracticeMode({
   }, [hasAnswered, options, handleSelectOption, handleContinue]);
 
   return (
-    <div className="max-w-2xl mx-auto space-y-4">
-      <div className="relative p-6 sm:p-8 rounded-3xl border-2 border-border/80 bg-card shadow-lg backdrop-blur-md space-y-6">
+    <div className="max-w-2xl mx-auto space-y-3">
+      <div className="relative p-4 sm:p-5 rounded-3xl border-2 border-border/80 bg-card shadow-lg backdrop-blur-md space-y-3.5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Badge variant="secondary" className="text-xs font-semibold px-2 py-0.5 rounded-md">
@@ -84,9 +84,9 @@ export function QuizPracticeMode({
           </span>
         </div>
 
-        <div className="text-center space-y-2 py-2">
+        <div className="text-center space-y-1 py-0.5">
           <div className="inline-flex items-center gap-3 justify-center max-w-full">
-            <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-foreground font-heading break-words">
+            <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-foreground font-heading break-words">
               {card.vocabulary.word}
             </h2>
             <button
@@ -105,7 +105,7 @@ export function QuizPracticeMode({
           )}
         </div>
 
-        <div className="grid grid-cols-1 gap-2.5 pt-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
           {options.map((opt, idx) => {
             const letter = OPTION_LETTERS[idx];
             const isSelected = selectedOptionId === opt.id;
@@ -128,7 +128,7 @@ export function QuizPracticeMode({
                 disabled={hasAnswered}
                 onClick={() => handleSelectOption(opt.id)}
                 className={cn(
-                  "flex items-center justify-between p-3.5 sm:p-4 rounded-2xl border-2 text-left text-sm sm:text-base font-medium transition-all duration-200 cursor-pointer",
+                  "flex items-center justify-between p-2.5 sm:p-3 rounded-xl border-2 text-left text-sm font-medium transition-all duration-200 cursor-pointer",
                   stateClass
                 )}
               >
@@ -151,7 +151,7 @@ export function QuizPracticeMode({
         </div>
 
         {hasAnswered && (
-          <div className="space-y-3 pt-3 border-t border-border/60 animate-in fade-in-0 duration-200">
+          <div className="space-y-2 pt-2.5 border-t border-border/60 animate-in fade-in-0 duration-200">
             {isCorrect ? (
               <div className="flex items-center gap-2 text-sm font-bold text-emerald-500">
                 <CheckCircle2 className="size-5" />
@@ -175,7 +175,7 @@ export function QuizPracticeMode({
             <Button
               size="lg"
               onClick={handleContinue}
-              className="w-full h-12 text-sm sm:text-base font-bold gap-2 rounded-2xl shadow-md cursor-pointer"
+              className="w-full h-10 text-sm font-bold gap-2 rounded-xl shadow-md cursor-pointer"
             >
               <span>Tiếp tục từ tiếp theo</span>
               <ArrowRight className="size-4" />

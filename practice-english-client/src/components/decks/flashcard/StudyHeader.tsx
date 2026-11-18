@@ -33,7 +33,7 @@ export function StudyHeader({
   const displayIndex = Math.min(currentIndex + 1, totalCards);
 
   return (
-    <div className="space-y-2.5 pb-2">
+    <div className="space-y-1.5 pb-1">
       <div className="flex items-center justify-between gap-3">
         {/* Vùng trái: Thoát & Tên bộ thẻ/danh mục */}
         <div className="flex items-center gap-2 min-w-0">

@@ -20,7 +20,7 @@ const SHORT_MODE_LABELS: Record<StudyMode, string> = {
 
 export function StudyModeTabs({ mode, onModeChange, effectiveMode }: StudyModeTabsProps) {
   return (
-    <div className="flex justify-center pb-2 overflow-x-auto [scrollbar-width:none]">
+    <div className="flex justify-center pb-1 overflow-x-auto [scrollbar-width:none]">
       <Tabs
         value={mode}
         onValueChange={(val) => onModeChange(val as StudyMode)}

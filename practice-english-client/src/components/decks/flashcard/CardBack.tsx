@@ -14,8 +14,8 @@ interface CardBackProps {
 
 export function CardBack({ vocabulary, onPlayAudio, onFlipBack }: CardBackProps) {
   return (
-    <div className="flex flex-col justify-between h-full p-4 sm:p-6 overflow-y-auto [scrollbar-width:thin]">
-      <div className="space-y-3">
+    <div className="flex flex-col justify-between h-full p-4 sm:p-5 overflow-y-auto [scrollbar-width:thin]">
+      <div className="space-y-2.5">
         <div className="border-b border-border/60 pb-2 flex items-start justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">

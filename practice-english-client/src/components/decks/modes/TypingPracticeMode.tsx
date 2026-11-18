@@ -88,8 +88,8 @@ export function TypingPracticeMode({
   }, [hasSubmitted, typedInput, handleContinue, handleSubmit]);
 
   return (
-    <div className="max-w-2xl mx-auto space-y-4">
-      <div className="relative p-5 sm:p-8 rounded-3xl border-2 border-border/80 bg-card shadow-lg backdrop-blur-md space-y-5 overflow-hidden">
+    <div className="max-w-2xl mx-auto space-y-3">
+      <div className="relative p-4 sm:p-5 rounded-3xl border-2 border-border/80 bg-card shadow-lg backdrop-blur-md space-y-3.5 overflow-hidden">
         <TypingHeader
           partOfSpeech={card.vocabulary.partOfSpeech}
           cefrLevel={card.vocabulary.cefrLevel}
@@ -103,7 +103,7 @@ export function TypingPracticeMode({
           <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
             Hãy gõ từ tiếng Anh theo từng ô:
           </span>
-          <h2 className="text-2xl sm:text-3xl font-black text-primary leading-snug">
+          <h2 className="text-xl sm:text-2xl font-black text-primary leading-snug">
             {card.vocabulary.vietnameseMeaning}
           </h2>
           {card.vocabulary.phonetic && (

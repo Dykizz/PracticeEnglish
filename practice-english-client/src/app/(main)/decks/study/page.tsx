@@ -27,7 +27,6 @@ function StudySessionContent({ deckId, filter }: StudySessionContentProps) {
   const {
     isClient,
     isAuthenticated,
-    isAuthLoading,
     isDailyDueMode,
     isLoading,
     isError,
@@ -62,7 +61,7 @@ function StudySessionContent({ deckId, filter }: StudySessionContentProps) {
     isReviewMode: queueFilter === StudyQueueFilter.Learned,
   });
 
-  if (!isClient || isAuthLoading || (isAuthenticated && isLoading)) {
+  if (!isClient || isLoading) {
     return (
       <div className="max-w-2xl mx-auto space-y-3 py-6">
         <Skeleton className="h-6 w-full rounded-md" />
@@ -72,7 +71,7 @@ function StudySessionContent({ deckId, filter }: StudySessionContentProps) {
     );
   }
 
-  if (!isAuthenticated) {
+  if (!isAuthenticated && isDailyDueMode) {
     return (
       <div className="max-w-xl mx-auto py-16 text-center space-y-4">
         <div className="size-14 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mx-auto">
@@ -157,7 +156,7 @@ function StudySessionContent({ deckId, filter }: StudySessionContentProps) {
   }
 
   return (
-    <div className="max-w-2xl mx-auto space-y-3 py-1">
+    <div className="max-w-2xl mx-auto space-y-2 py-0">
       <StudyHeader
         currentIndex={currentIndex}
         totalCards={totalCardsInSession}
@@ -175,7 +174,7 @@ function StudySessionContent({ deckId, filter }: StudySessionContentProps) {
       />
 
       {effectiveMode === StudyMode.Flashcard && (
-        <div className="space-y-3 animate-in fade-in-0 duration-200">
+        <div className="space-y-2 animate-in fade-in-0 duration-200">
           <FlashcardContainer
             card={currentCard}
             isFlipped={isFlipped}

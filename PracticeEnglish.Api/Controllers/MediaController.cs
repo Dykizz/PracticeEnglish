@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using PracticeEnglish.Api.Authorization;
 using PracticeEnglish.Api.Constants;
 using PracticeEnglish.Api.DTOs.Common;
@@ -11,6 +12,7 @@ namespace PracticeEnglish.Api.Controllers;
 public class MediaController(IStorageService storageService) : BaseApiController
 {
     [HasPermission(AppPermissions.Media.Upload)]
+    [EnableRateLimiting(RateLimitPolicies.WriteMutation)]
     [HttpPost("presign")]
     public ActionResult<ApiResponse<PresignedUploadResponseDto>> GetPresignedUrl(
         [FromBody] PresignedUploadRequestDto request)
@@ -33,6 +35,7 @@ public class MediaController(IStorageService storageService) : BaseApiController
     }
 
     [HasPermission(AppPermissions.Media.Upload)]
+    [EnableRateLimiting(RateLimitPolicies.WriteMutation)]
     [HttpPost("upload")]
     [Consumes("multipart/form-data")]
     public async Task<ActionResult<ApiResponse<UploadMediaResponseDto>>> UploadMedia(
@@ -51,6 +54,7 @@ public class MediaController(IStorageService storageService) : BaseApiController
     }
 
     [HasPermission(AppPermissions.Media.Delete)]
+    [EnableRateLimiting(RateLimitPolicies.WriteMutation)]
     [HttpDelete]
     public async Task<ActionResult<ApiResponse<object?>>> DeleteMedia([FromBody] DeleteMediaRequestDto request, CancellationToken cancellationToken)
     {

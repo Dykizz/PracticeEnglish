@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using PracticeEnglish.Api.DTOs.AudioJobs;
 using PracticeEnglish.Api.DTOs.Common;
 using PracticeEnglish.Api.Services.Background;
@@ -12,6 +13,7 @@ public class AudioJobsController(
     AudioJobStateStore stateStore,
     ILogger<AudioJobsController> logger) : BaseApiController
 {
+    [DisableRateLimiting]
     [HttpGet("{jobId:guid}")]
     public ActionResult<ApiResponse<AudioJobStatusDto>> GetJobStatus(Guid jobId)
     {
@@ -24,6 +26,7 @@ public class AudioJobsController(
         return Ok(ApiResponse<AudioJobStatusDto>.SuccessResult(job));
     }
 
+    [DisableRateLimiting]
     [HttpGet("active")]
     public ActionResult<ApiResponse<IReadOnlyList<AudioJobStatusDto>>> GetActiveJobs([FromQuery] AudioJobTargetType? targetType = null)
     {
@@ -31,6 +34,7 @@ public class AudioJobsController(
         return Ok(ApiResponse<IReadOnlyList<AudioJobStatusDto>>.SuccessResult(activeJobs));
     }
 
+    [DisableRateLimiting]
     [HttpGet("target/{targetType}/{targetId:guid}")]
     public ActionResult<ApiResponse<AudioJobStatusDto?>> GetActiveJobByTarget(AudioJobTargetType targetType, Guid targetId)
     {

@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using PracticeEnglish.Api.Authorization;
 using PracticeEnglish.Api.Constants;
 using PracticeEnglish.Api.DTOs.Articles;
@@ -111,6 +112,7 @@ public class ArticlesController(
     }
 
     [HasPermission(AppPermissions.Articles.Update)]
+    [EnableRateLimiting(RateLimitPolicies.WriteMutation)]
     [HttpPost("{id:guid}/generate-audio-job")]
     public async Task<ActionResult<ApiResponse<AudioJobStatusDto>>> GenerateAudioJob(
         Guid id,
@@ -147,6 +149,7 @@ public class ArticlesController(
     }
 
     [HasPermission(AppPermissions.Articles.Create)]
+    [EnableRateLimiting(RateLimitPolicies.AiHeavy)]
     [HttpPost("generate-ai")]
     public async Task<ActionResult<ApiResponse<GeneratedArticleResultDto>>> GenerateArticleAi(
         [FromBody] GenerateArticleAiRequestDto request,
@@ -157,6 +160,7 @@ public class ArticlesController(
     }
 
     [Authorize]
+    [EnableRateLimiting(RateLimitPolicies.AiHeavy)]
     [HttpPost("{id:guid}/evaluate")]
     public async Task<ActionResult<ApiResponse<SentenceEvaluationResultDto>>> EvaluateSentence(
         Guid id,
@@ -168,6 +172,7 @@ public class ArticlesController(
     }
 
     [Authorize]
+    [EnableRateLimiting(RateLimitPolicies.AiHeavy)]
     [HttpPost("{id:guid}/evaluate-full")]
     public async Task<ActionResult<ApiResponse<WritingEvaluationResultDto>>> EvaluateFullWriting(
         Guid id,

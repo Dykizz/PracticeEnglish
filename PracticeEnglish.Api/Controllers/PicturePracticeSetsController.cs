@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using PracticeEnglish.Api.Authorization;
 using PracticeEnglish.Api.Constants;
 using PracticeEnglish.Api.DTOs.Common;
@@ -33,6 +34,7 @@ public class PicturePracticeSetsController(
     }
 
     [Authorize]
+    [EnableRateLimiting(RateLimitPolicies.AiHeavy)]
     [HttpPost("{id:guid}/evaluate")]
     public async Task<ActionResult<ApiResponse<PictureSentenceEvaluationResultDto>>> EvaluateSentence(
         Guid id,
@@ -44,6 +46,7 @@ public class PicturePracticeSetsController(
     }
 
     [Authorize]
+    [EnableRateLimiting(RateLimitPolicies.WriteMutation)]
     [HttpPost("{id:guid}/submit")]
     public async Task<ActionResult<ApiResponse<PicturePracticeSubmissionDto>>> SubmitPracticeSet(
         Guid id,
@@ -79,6 +82,7 @@ public class PicturePracticeSetsController(
     }
 
     [HasPermission(AppPermissions.PicturePractice.Create)]
+    [EnableRateLimiting(RateLimitPolicies.AiHeavy)]
     [HttpPost("generate-sentence")]
     public async Task<ActionResult<ApiResponse<GeneratedPictureSentenceResultDto>>> GenerateSentence(
         [FromBody] GeneratePictureSentenceRequestDto request,

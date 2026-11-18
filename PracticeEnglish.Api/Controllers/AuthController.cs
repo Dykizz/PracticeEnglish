@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using PracticeEnglish.Api.Constants;
 using PracticeEnglish.Api.DTOs;
 using PracticeEnglish.Api.DTOs.Auth;
 using PracticeEnglish.Api.DTOs.Common;
@@ -7,6 +9,7 @@ using PracticeEnglish.Api.Interfaces;
 
 namespace PracticeEnglish.Api.Controllers;
 
+[EnableRateLimiting(RateLimitPolicies.AuthStrict)]
 public class AuthController(
     IAuthService authService) : BaseApiController
 {

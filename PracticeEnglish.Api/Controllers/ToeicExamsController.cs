@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using PracticeEnglish.Api.Authorization;
 using PracticeEnglish.Api.Constants;
 using PracticeEnglish.Api.DTOs.Common;
@@ -138,6 +139,7 @@ public class ToeicExamsController(
         return Ok(ApiResponse.SuccessResult("Đã đặt lại tiến trình nghe chép."));
     }
 
+    [EnableRateLimiting(RateLimitPolicies.WriteMutation)]
     [HttpPost("{idOrSlug}/submit")]
     public async Task<ActionResult<ApiResponse<ToeicReviewDto>>> SubmitExam(
         string idOrSlug,

@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using PracticeEnglish.Api.Authorization;
 using PracticeEnglish.Api.Constants;
 using PracticeEnglish.Api.DTOs.Common;
@@ -68,6 +69,7 @@ public class SpeakingPracticesController(
     }
 
     [HasPermission(AppPermissions.SpeakingPractice.Create)]
+    [EnableRateLimiting(RateLimitPolicies.AiHeavy)]
     [HttpPost("generate-suggestion")]
     [Consumes("multipart/form-data")]
     public async Task<ActionResult<ApiResponse<GeneratedSpeakingPracticeResultDto>>> GenerateSuggestion(
@@ -81,6 +83,7 @@ public class SpeakingPracticesController(
     }
 
     [Authorize]
+    [EnableRateLimiting(RateLimitPolicies.AiHeavy)]
     [HttpPost("evaluate-steps")]
     public async Task<ActionResult<ApiResponse<SpeakingStepsEvaluationResultDto>>> EvaluateSteps(
         [FromBody] EvaluateSpeakingStepsRequestDto request,
@@ -93,6 +96,7 @@ public class SpeakingPracticesController(
     }
 
     [Authorize]
+    [EnableRateLimiting(RateLimitPolicies.AiHeavy)]
     [HttpPost("transcribe")]
     [Consumes("multipart/form-data")]
     public async Task<ActionResult<ApiResponse<SpeechTranscriptionResultDto>>> Transcribe(
@@ -114,6 +118,7 @@ public class SpeakingPracticesController(
     }
 
     [Authorize]
+    [EnableRateLimiting(RateLimitPolicies.AiHeavy)]
     [HttpPost("evaluate-speech")]
     [Consumes("multipart/form-data")]
     public async Task<ActionResult<ApiResponse<SpeakingStepsEvaluationResultDto>>> EvaluateSpeech(

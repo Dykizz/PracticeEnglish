@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using PracticeEnglish.Api.Authorization;
 using PracticeEnglish.Api.Constants;
@@ -46,6 +47,7 @@ public class DecksController(
     }
 
     [Authorize]
+    [EnableRateLimiting(RateLimitPolicies.WriteMutation)]
     [HttpPost]
     public async Task<ActionResult<ApiResponse<DeckSummaryDto>>> Create(
         [FromBody] CreateDeckDto request, CancellationToken ct)
@@ -57,6 +59,7 @@ public class DecksController(
     }
 
     [Authorize]
+    [EnableRateLimiting(RateLimitPolicies.WriteMutation)]
     [HttpPut("{id:guid}")]
     public async Task<ActionResult<ApiResponse<DeckSummaryDto>>> Update(
         Guid id, [FromBody] UpdateDeckDto request, CancellationToken ct)
@@ -67,6 +70,7 @@ public class DecksController(
     }
 
     [Authorize]
+    [EnableRateLimiting(RateLimitPolicies.WriteMutation)]
     [HttpDelete("{id:guid}")]
     public async Task<ActionResult<ApiResponse>> Delete(
         Guid id, CancellationToken ct)
@@ -87,6 +91,7 @@ public class DecksController(
     }
 
     [Authorize]
+    [EnableRateLimiting(RateLimitPolicies.WriteMutation)]
     [HttpPost("{id:guid}/words")]
     public async Task<ActionResult<ApiResponse<IReadOnlyList<DeckWordDto>>>> AddWords(
         Guid id, [FromBody] AddWordsToDeckDto request, CancellationToken ct)
@@ -97,6 +102,7 @@ public class DecksController(
     }
 
     [Authorize]
+    [EnableRateLimiting(RateLimitPolicies.WriteMutation)]
     [HttpPost("{id:guid}/words/from-vocabularies")]
     public async Task<ActionResult<ApiResponse<IReadOnlyList<DeckWordDto>>>> AddWordsFromVocabularies(
         Guid id, [FromBody] AddWordsByIdsDto request, CancellationToken ct)
@@ -107,6 +113,7 @@ public class DecksController(
     }
 
     [Authorize]
+    [EnableRateLimiting(RateLimitPolicies.WriteMutation)]
     [HttpPost("{id:guid}/words/single")]
     public async Task<ActionResult<ApiResponse<DeckWordDto>>> AddSingleWord(
         Guid id, [FromBody] DTOs.Vocabularies.CreateVocabularyDto request, CancellationToken ct)
@@ -117,6 +124,7 @@ public class DecksController(
     }
 
     [Authorize]
+    [EnableRateLimiting(RateLimitPolicies.WriteMutation)]
     [HttpDelete("{id:guid}/words/{vocabId:guid}")]
     public async Task<ActionResult<ApiResponse>> RemoveWord(
         Guid id, Guid vocabId, CancellationToken ct)
@@ -127,6 +135,7 @@ public class DecksController(
     }
 
     [Authorize]
+    [EnableRateLimiting(RateLimitPolicies.WriteMutation)]
     [HttpPatch("{id:guid}/words/reorder")]
     public async Task<ActionResult<ApiResponse>> ReorderWords(
         Guid id, [FromBody] ReorderDeckWordsDto request, CancellationToken ct)
@@ -199,6 +208,7 @@ public class DecksController(
     }
 
     [Authorize]
+    [EnableRateLimiting(RateLimitPolicies.WriteMutation)]
     [HttpPost("{id:guid}/generate-audio-job")]
     public async Task<ActionResult<ApiResponse<AudioJobStatusDto>>> GenerateAudioJob(
         Guid id,

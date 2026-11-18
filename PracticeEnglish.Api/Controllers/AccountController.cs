@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using PracticeEnglish.Api.Constants;
 using PracticeEnglish.Api.DTOs.Account;
 using PracticeEnglish.Api.DTOs.Common;
 using PracticeEnglish.Api.Exceptions;
@@ -19,6 +21,7 @@ public class AccountController(IAccountService accountService) : BaseApiControll
         return Ok(ApiResponse<AccountProfileDto>.SuccessResult(profile));
     }
 
+    [EnableRateLimiting(RateLimitPolicies.WriteMutation)]
     [HttpPatch("me")]
     public async Task<ActionResult<ApiResponse<AccountProfileDto>>> UpdateMe(
         [FromBody] UpdateAccountProfileDto dto,

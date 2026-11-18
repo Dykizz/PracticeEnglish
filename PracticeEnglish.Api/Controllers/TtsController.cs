@@ -1,10 +1,15 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using PracticeEnglish.Api.Constants;
 using PracticeEnglish.Api.DTOs.Common;
 using PracticeEnglish.Api.DTOs.Tts;
 using PracticeEnglish.Api.Interfaces;
 
 namespace PracticeEnglish.Api.Controllers;
 
+[Authorize]
+[EnableRateLimiting(RateLimitPolicies.TtsSynthesis)]
 public class TtsController(
     IKokoroTtsService ttsService,
     ILogger<TtsController> logger) : BaseApiController

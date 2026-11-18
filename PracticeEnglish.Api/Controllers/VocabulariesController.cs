@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using PracticeEnglish.Api.Authorization;
 using PracticeEnglish.Api.Constants;
 using PracticeEnglish.Api.DTOs.Common;
@@ -61,6 +62,7 @@ public class VocabulariesController(IVocabularyService vocabularyService) : Base
     }
 
     [HasPermission(AppPermissions.Decks.VocabulariesCreate)]
+    [EnableRateLimiting(RateLimitPolicies.WriteMutation)]
     [HttpPost("batch")]
     public async Task<ActionResult<ApiResponse<IReadOnlyList<VocabularyDto>>>> BatchUpsert(
         [FromBody] IEnumerable<CreateVocabularyDto> requests, CancellationToken ct)

@@ -3,8 +3,6 @@
 import React, { useState, useMemo } from "react";
 import {
   RotateCcw,
-  ChevronDown,
-  ChevronUp,
   FileText,
   Copy,
   Check,
@@ -14,6 +12,7 @@ import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { SpeakingStepsEvaluationResult } from "@/types/speaking-practice";
 import { SpeakingCombinedSpeechPlayer } from "@/components/speaking-practice/SpeakingCombinedSpeechPlayer";
+import { CriteriaScorecardList } from "@/components/practice/CriteriaScorecardList";
 import {
   Dialog,
   DialogContent,
@@ -26,28 +25,6 @@ interface SpeakingEvaluationSummaryCardProps {
   result: SpeakingStepsEvaluationResult;
   onEditSentences?: () => void;
   onResetPractice?: () => void;
-}
-
-interface CriteriaCardItemProps {
-  label: string;
-  desc: string;
-  score: number;
-  feedback?: string;
-  isExpanded: boolean;
-  onToggle: () => void;
-}
-
-function getScoreColor(score: number): string {
-  if (score >= 80) {
-    return "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20";
-  }
-  if (score >= 65) {
-    return "text-blue-600 dark:text-blue-400 bg-blue-500/10 border-blue-500/20";
-  }
-  if (score >= 50) {
-    return "text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/20";
-  }
-  return "text-rose-600 dark:text-rose-400 bg-rose-500/10 border-rose-500/20";
 }
 
 function ResetPracticeConfirmDialog({
@@ -103,70 +80,12 @@ function ResetPracticeConfirmDialog({
   );
 }
 
-function CriteriaCardItem({
-  label,
-  desc,
-  score,
-  feedback,
-  isExpanded,
-  onToggle,
-}: CriteriaCardItemProps) {
-  const scoreColor = getScoreColor(score);
-
-  return (
-    <div className="rounded-xl border border-border/50 bg-muted/20 overflow-hidden transition-all">
-      <button
-        type="button"
-        onClick={onToggle}
-        className="w-full p-3 sm:p-3.5 flex items-center justify-between text-left hover:bg-muted/40 transition-colors cursor-pointer"
-      >
-        <div className="space-y-0.5 pr-2">
-          <span className="text-sm sm:text-base font-semibold text-foreground flex items-center gap-1.5">
-            {label}
-          </span>
-          <p className="text-xs text-muted-foreground line-clamp-1">{desc}</p>
-        </div>
-
-        <div className="flex items-center gap-2.5 shrink-0">
-          <span
-            className={cn(
-              "text-sm sm:text-base font-bold font-mono px-2.5 py-0.5 rounded-lg border",
-              scoreColor
-            )}
-          >
-            {score}/100
-          </span>
-          <span className="text-muted-foreground">
-            {isExpanded ? (
-              <ChevronUp className="size-4" />
-            ) : (
-              <ChevronDown className="size-4" />
-            )}
-          </span>
-        </div>
-      </button>
-
-      {isExpanded && (
-        <div className="px-3.5 sm:px-4 pb-3.5 pt-1.5 border-t border-border/40 text-sm leading-relaxed animate-in fade-in duration-150 space-y-1">
-          <span className="font-semibold text-xs uppercase tracking-wider text-muted-foreground block">
-            Lý do chấm điểm
-          </span>
-          <p className="text-foreground/90 text-sm sm:text-base leading-relaxed">
-            {feedback || "Chưa có nhận xét chi tiết cho tiêu chí này."}
-          </p>
-        </div>
-      )}
-    </div>
-  );
-}
-
 export function SpeakingEvaluationSummaryCard({
   result,
   onEditSentences,
   onResetPractice,
 }: SpeakingEvaluationSummaryCardProps) {
   const [showResetConfirm, setShowResetConfirm] = useState(false);
-  const [expandedCriteria, setExpandedCriteria] = useState<string | null>(null);
   const [isCopiedTranscript, setIsCopiedTranscript] = useState(false);
 
   const criteria = [
@@ -299,32 +218,7 @@ export function SpeakingEvaluationSummaryCard({
       </div>
 
       {/* 4 tiêu chí đánh giá cốt lõi theo chuẩn ETS */}
-      <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <span className="text-base sm:text-lg font-bold text-foreground">
-            4 Tiêu chí đánh giá (Thang 100)
-          </span>
-          <span className="text-xs sm:text-sm text-muted-foreground">
-            Bấm để xem lý do chấm
-          </span>
-        </div>
-
-        <div className="space-y-2">
-          {criteria.map((item) => (
-            <CriteriaCardItem
-              key={item.id}
-              label={item.label}
-              desc={item.desc}
-              score={item.score}
-              feedback={item.feedback}
-              isExpanded={expandedCriteria === item.id}
-              onToggle={() =>
-                setExpandedCriteria((prev) => (prev === item.id ? null : item.id))
-              }
-            />
-          ))}
-        </div>
-      </div>
+      <CriteriaScorecardList items={criteria} />
 
       {/* Bài nói của bạn */}
       {result.transcribedText && (

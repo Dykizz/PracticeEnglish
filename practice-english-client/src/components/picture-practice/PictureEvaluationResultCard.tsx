@@ -82,6 +82,11 @@ export function PictureEvaluationResultCard({
                     ? "Rất tốt! Đạt chuẩn ETS"
                     : "Cần cải thiện thêm"}
               </h3>
+              {(feedback.overview || feedback.scoreExplanation) && (
+                <p className="text-xs sm:text-sm opacity-90 line-clamp-2">
+                  {feedback.overview || feedback.scoreExplanation}
+                </p>
+              )}
             </div>
           </div>
 
@@ -119,40 +124,11 @@ export function PictureEvaluationResultCard({
             text={userAnswer}
             issues={feedback.issues}
             hideEmptyMessage={true}
+            showOnlySelectedIssue={true}
           />
         </div>
 
-        {/* 2. Nhận xét & Lý do chấm điểm */}
-        {(feedback.overview || feedback.scoreExplanation) && (
-          <div className="space-y-1.5">
-            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              Nhận xét:
-            </span>
-            <div className="rounded-xl bg-muted/30 border border-border/50 p-3.5 sm:p-4 space-y-2.5">
-              {feedback.overview && (
-                <p className="text-xs sm:text-sm font-medium text-foreground leading-relaxed">
-                  {feedback.overview}
-                </p>
-              )}
-
-              {feedback.scoreExplanation && (
-                <div
-                  className={cn(
-                    "text-xs sm:text-sm text-muted-foreground leading-relaxed",
-                    feedback.overview && "pt-2.5 border-t border-border/40",
-                  )}
-                >
-                  <span className="font-semibold text-foreground mr-1.5">
-                    Lý do chấm điểm (Chuẩn ETS):
-                  </span>
-                  <span>{feedback.scoreExplanation}</span>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* 3. Gợi ý viết lại tự nhiên */}
+        {/* 2. Gợi ý viết lại tự nhiên */}
         {feedback.naturalRephrase && (
           <div className="space-y-1.5">
             <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">

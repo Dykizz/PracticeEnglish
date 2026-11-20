@@ -5,19 +5,18 @@ import {
   CheckCircle2,
   Sparkles,
   RotateCcw,
-  Languages,
   Award,
   Target,
-  BookOpen,
-  Copy,
-  Check,
 } from "lucide-react";
 import { WritingEvaluationResult } from "@/types/practice";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { AnnotatedSentenceViewer } from "@/components/practice/AnnotatedSentenceViewer";
-import { BilingualParagraphViewer } from "./BilingualParagraphViewer";
+import {
+  CriteriaScorecardList,
+  CriteriaScoreItem,
+} from "@/components/practice/CriteriaScorecardList";
 
 interface FullWritingResultCardProps {
   result: WritingEvaluationResult;
@@ -34,42 +33,41 @@ export function FullWritingResultCard({
   retryLabel = "Viết lại bài khác",
   retryIcon,
 }: FullWritingResultCardProps) {
-  const [showVietnamesePolish, setShowVietnamesePolish] = useState(false);
-  const [activeTab, setActiveTab] = useState<"feedback" | "issues" | "sample">("feedback");
-  const [copiedPolish, setCopiedPolish] = useState(false);
-
-  const handleCopyPolish = () => {
-    if (!result.finalText) return;
-    navigator.clipboard.writeText(result.finalText);
-    setCopiedPolish(true);
-    setTimeout(() => setCopiedPolish(false), 2000);
-  };
+  const [activeTab, setActiveTab] = useState<"feedback" | "issues">("feedback");
 
   const isHigh = result.score >= 80;
   const isAcceptable = result.isAcceptable;
 
   const criteriaScores = result.feedback?.criteriaScores;
-  const criteriaList = criteriaScores
+  const criteriaList: CriteriaScoreItem[] = criteriaScores
     ? [
         {
-          key: "taskAchievement",
+          id: "taskAchievement",
           label: "Yêu cầu đề bài",
+          desc: "Mức độ trả lời đúng, đủ yêu cầu và trọng tâm đề bài",
           score: criteriaScores.taskAchievement,
+          feedback: criteriaScores.taskAchievementFeedback,
         },
         {
-          key: "coherenceCohesion",
+          id: "coherenceCohesion",
           label: "Mạch lạc & Bố cục",
+          desc: "Tính logic giữa các câu, đoạn và cách dùng từ nối",
           score: criteriaScores.coherenceCohesion,
+          feedback: criteriaScores.coherenceCohesionFeedback,
         },
         {
-          key: "lexicalResource",
+          id: "lexicalResource",
           label: "Vốn từ vựng",
+          desc: "Độ chính xác, tự nhiên và đa dạng của từ vựng",
           score: criteriaScores.lexicalResource,
+          feedback: criteriaScores.lexicalResourceFeedback,
         },
         {
-          key: "grammaticalAccuracy",
+          id: "grammaticalAccuracy",
           label: "Độ chuẩn ngữ pháp",
+          desc: "Cấu trúc câu, chia thì, hòa hợp chủ - vị & chính tả",
           score: criteriaScores.grammaticalAccuracy,
+          feedback: criteriaScores.grammaticalAccuracyFeedback,
         },
       ]
     : [];
@@ -142,7 +140,7 @@ export function FullWritingResultCard({
         )}
       </div>
 
-      {/* 3 Tabs điều hướng (Nhận xét giám khảo lên đầu) */}
+      {/* 2 Tabs điều hướng tối giản */}
       <div className="flex items-center gap-2 border-b border-border/70 overflow-x-auto [scrollbar-width:none]">
         <button
           onClick={() => setActiveTab("feedback")}
@@ -174,19 +172,6 @@ export function FullWritingResultCard({
             </span>
           )}
         </button>
-
-        <button
-          onClick={() => setActiveTab("sample")}
-          className={cn(
-            "flex items-center gap-2 pb-2.5 px-2 text-xs sm:text-sm font-semibold border-b-2 transition-all cursor-pointer shrink-0",
-            activeTab === "sample"
-              ? "border-primary text-primary"
-              : "border-transparent text-muted-foreground hover:text-foreground"
-          )}
-        >
-          <BookOpen className="size-4" />
-          <span>Bài viết mẫu</span>
-        </button>
       </div>
 
       <div className="space-y-6 pt-1">
@@ -194,57 +179,7 @@ export function FullWritingResultCard({
           <div className="space-y-4">
             {/* 4 Tiêu chí chấm điểm chuẩn quốc tế (Rubric Scorecard) */}
             {criteriaList.length > 0 && (
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
-                {criteriaList.map((item) => {
-                  const isGood = item.score >= 75;
-                  const isPass = item.score >= 60;
-                  return (
-                    <div
-                      key={item.key}
-                      className={cn(
-                        "rounded-2xl p-3 border transition-all flex flex-col justify-between gap-2 shadow-2xs",
-                        isGood
-                          ? "bg-emerald-500/5 border-emerald-500/20"
-                          : isPass
-                            ? "bg-primary/5 border-primary/20"
-                            : "bg-amber-500/5 border-amber-500/20"
-                      )}
-                    >
-                      <div className="flex items-center justify-between gap-1.5">
-                        <span className="text-xs font-semibold text-foreground truncate" title={item.label}>
-                          {item.label}
-                        </span>
-                        <span
-                          className={cn(
-                            "text-xs font-bold shrink-0",
-                            isGood
-                              ? "text-emerald-600 dark:text-emerald-400"
-                              : isPass
-                                ? "text-primary"
-                                : "text-amber-600 dark:text-amber-400"
-                          )}
-                        >
-                          {item.score}/100
-                        </span>
-                      </div>
-
-                      <div className="w-full bg-muted/60 h-1.5 rounded-full overflow-hidden">
-                        <div
-                          className={cn(
-                            "h-full rounded-full transition-all duration-500",
-                            isGood
-                              ? "bg-emerald-500"
-                              : isPass
-                                ? "bg-primary"
-                                : "bg-amber-500"
-                          )}
-                          style={{ width: `${Math.min(100, Math.max(0, item.score))}%` }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+              <CriteriaScorecardList items={criteriaList} columns={2} />
             )}
 
             <div className="rounded-2xl bg-primary/5 border border-primary/20 p-5 sm:p-6 space-y-4">
@@ -283,71 +218,14 @@ export function FullWritingResultCard({
 
         {activeTab === "issues" && (
           <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                Bài viết của bạn
-              </span>
-              <span className="text-xs text-muted-foreground/80 italic">
-                * Nhấp vào từ gạch chân để xem lỗi và gợi ý sửa
-              </span>
-            </div>
+            <span className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              Bài viết của bạn
+            </span>
             <AnnotatedSentenceViewer
               text={userContent}
               issues={result.feedback.issues || []}
               showOnlySelectedIssue={true}
             />
-          </div>
-        )}
-
-        {activeTab === "sample" && (
-          <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                Bài viết mẫu bản xứ
-              </span>
-
-              <div className="flex items-center gap-2">
-                <Button
-                  onClick={handleCopyPolish}
-                  variant="outline"
-                  size="sm"
-                  className="h-8 gap-1.5 text-xs rounded-xl cursor-pointer"
-                  title="Sao chép bài viết mẫu tiếng Anh"
-                >
-                  {copiedPolish ? (
-                    <>
-                      <Check className="size-3.5 text-emerald-600 dark:text-emerald-400" />
-                      <span className="text-emerald-600 dark:text-emerald-400 font-medium">Đã chép</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="size-3.5 text-muted-foreground" />
-                      <span>Sao chép</span>
-                    </>
-                  )}
-                </Button>
-
-                {result.finalTextVietnamese && (
-                  <Button
-                    onClick={() => setShowVietnamesePolish(!showVietnamesePolish)}
-                    variant="outline"
-                    size="sm"
-                    className="h-8 gap-1.5 text-xs rounded-xl cursor-pointer"
-                  >
-                    <Languages className="size-3.5 text-primary" />
-                    <span>{showVietnamesePolish ? "Ẩn dịch nghĩa" : "Xem dịch nghĩa"}</span>
-                  </Button>
-                )}
-              </div>
-            </div>
-
-            <div className="bg-muted/30 p-4 sm:p-5 rounded-2xl border border-border/60">
-              <BilingualParagraphViewer
-                englishText={result.finalText}
-                vietnameseText={result.finalTextVietnamese}
-                showTranslation={showVietnamesePolish}
-              />
-            </div>
           </div>
         )}
       </div>

@@ -110,10 +110,10 @@ function StepFeedbackCard({
       </div>
 
       {isExpanded && (
-        <div className="p-5 pt-0! sm:p-6 space-y-4.5 animate-in fade-in-50 duration-150">
+        <div className="p-4 pt-3! sm:p-5 space-y-3.5 animate-in fade-in-50 duration-150">
           {/* Câu gốc của người học */}
           <div className="space-y-1.5">
-            <span className="text-sm font-semibold text-muted-foreground block">
+            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground block">
               {isTranscriptionBased
                 ? "Câu bạn đã nói (bóc tách từ bài thu âm):"
                 : "Câu bạn đã viết:"}
@@ -129,79 +129,56 @@ function StepFeedbackCard({
                 text={step.userSentence}
                 issues={step.issues}
                 hideEmptyMessage={!step.isSatisfied || step.score < 80}
+                showOnlySelectedIssue={true}
               />
             )}
           </div>
 
-          {/* Câu sửa lỗi chuẩn ngữ pháp & Câu diễn đạt tự nhiên hơn */}
-          <div className="space-y-3">
-            <SpeakingModelSentenceItem
-              variant="success"
-              section={{
-                type: step.stepKey,
-                label: isNotDone
-                  ? "Gợi ý câu mẫu tham khảo (nếu muốn nói thêm)"
-                  : "Câu sửa lỗi chuẩn ngữ pháp",
-                english: step.correctedSentence,
-                vietnamese: step.correctedSentenceVi,
-                ipa: step.correctedSentenceIpa,
-              }}
-              isActiveAudio={activeSentenceAudio === `corr-${step.stepKey}`}
-              onToggleAudio={() =>
-                onToggleSentenceAudio(`corr-${step.stepKey}`)
-              }
-              headerRight={
-                <button
-                  type="button"
-                  onClick={() =>
-                    onCopySentence(
-                      step.correctedSentence,
-                      `corr-${step.stepKey}`
-                    )
-                  }
-                  className="text-xs text-muted-foreground hover:text-foreground font-medium cursor-pointer"
-                >
-                  {copiedKey === `corr-${step.stepKey}`
-                    ? "Đã chép"
-                    : "Chép câu"}
-                </button>
-              }
-            />
+          {/* Gợi ý diễn đạt tự nhiên (kèm Audio & IPA để luyện nói) */}
+          {(() => {
+            const suggestedText = isNotDone
+              ? step.correctedSentence
+              : step.betterAlternative || step.correctedSentence;
+            const suggestedIpa = isNotDone
+              ? step.correctedSentenceIpa
+              : step.betterAlternative
+                ? step.betterAlternativeIpa
+                : step.correctedSentenceIpa;
+            const suggestedVi = isNotDone
+              ? step.correctedSentenceVi
+              : step.betterAlternative
+                ? step.betterAlternativeVi
+                : step.correctedSentenceVi;
+            const audioKey = `sugg-${step.stepKey}`;
 
-            {step.betterAlternative &&
-              step.betterAlternative.trim() !==
-                step.correctedSentence?.trim() && (
-                <SpeakingModelSentenceItem
-                  variant="muted"
-                  section={{
-                    label: "Cách diễn đạt tự nhiên hơn",
-                    english: step.betterAlternative,
-                    vietnamese: step.betterAlternativeVi,
-                    ipa: step.betterAlternativeIpa,
-                  }}
-                  isActiveAudio={activeSentenceAudio === `alt-${step.stepKey}`}
-                  onToggleAudio={() =>
-                    onToggleSentenceAudio(`alt-${step.stepKey}`)
-                  }
-                  headerRight={
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onCopySentence(
-                          step.betterAlternative,
-                          `alt-${step.stepKey}`
-                        )
-                      }
-                      className="text-xs text-muted-foreground hover:text-foreground font-medium cursor-pointer"
-                    >
-                      {copiedKey === `alt-${step.stepKey}`
-                        ? "Đã chép"
-                        : "Chép câu"}
-                    </button>
-                  }
-                />
-              )}
-          </div>
+            if (!suggestedText) return null;
+
+            return (
+              <SpeakingModelSentenceItem
+                variant="success"
+                section={{
+                  type: step.stepKey,
+                  label: isNotDone
+                    ? "Gợi ý câu mẫu tham khảo (nếu muốn nói thêm)"
+                    : "Cách diễn đạt tự nhiên hơn",
+                  english: suggestedText,
+                  vietnamese: suggestedVi,
+                  ipa: suggestedIpa,
+                }}
+                isActiveAudio={activeSentenceAudio === audioKey}
+                onToggleAudio={() => onToggleSentenceAudio(audioKey)}
+                headerRight={
+                  <button
+                    type="button"
+                    onClick={() => onCopySentence(suggestedText, audioKey)}
+                    className="text-xs text-muted-foreground hover:text-foreground font-medium cursor-pointer"
+                  >
+                    {copiedKey === audioKey ? "Đã chép" : "Chép câu"}
+                  </button>
+                }
+              />
+            );
+          })()}
         </div>
       )}
     </Card>

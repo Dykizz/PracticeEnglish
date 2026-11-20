@@ -35,7 +35,6 @@ public class ArticleEvaluationService(
                 Feedback = new SentenceEvaluationFeedbackDto
                 {
                     Overview = "Chính xác tuyệt đối! Bản dịch của bạn hoàn toàn trùng khớp với đáp án mẫu.",
-                    CorrectedSentence = sentence.EnglishText,
                     Issues = []
                 },
                 UserTranslation = cleanTranslation,
@@ -91,11 +90,10 @@ public class ArticleEvaluationService(
             • 40 - 59 ĐIỂM (Chưa đạt): Lỗi ngữ pháp nghiêm trọng gây tối nghĩa hoặc dịch sai lệch ý.
             • Dưới 40 ĐIỂM (Không đạt): Lạc đề, không phải tiếng Anh, để trống hoặc viết vô nghĩa.
 
-            Yêu cầu đánh giá & sửa lỗi:
-            - Chấm điểm khách quan theo thang điểm 0 - 100 dựa trên các tiêu chí trên.
-            - LƯU Ý VỀ TỪ VỰNG: Từ vựng gợi ý CHỈ MANG TÍNH THAM KHẢO. Nếu học viên dùng từ đồng nghĩa, cách diễn đạt khác hoặc cấu trúc câu khác mà vẫn đúng nghĩa và ngữ pháp, TUYỆT ĐỐI KHÔNG trừ điểm và KHÔNG coi đó là lỗi.
-            - Khi chỉnh sửa câu: Sửa trực tiếp các lỗi ngữ pháp, chính tả trong câu của học viên thành câu đúng, NHƯNG BẮT BUỘC giữ nguyên cấu trúc ngữ pháp và từ vựng học viên đã dùng (tuyệt đối không tự ý thay thế bằng từ vựng gợi ý hoặc câu đáp án mẫu nếu cách diễn đạt của học viên đã chuẩn).
-            - Toàn bộ nhận xét, phân loại lỗi và giải thích đều viết bằng tiếng Việt dễ hiểu, mang tính xây dựng.
+            Yêu cầu đánh giá:
+            - Từ vựng gợi ý CHỈ MANG TÍNH THAM KHẢO: nếu học viên dùng từ đồng nghĩa hoặc cấu trúc khác mà vẫn đúng nghĩa và ngữ pháp, TUYỆT ĐỐI KHÔNG trừ điểm và KHÔNG coi đó là lỗi.
+            - Chỉ liệt kê những lỗi thực sự sai trong câu của học viên (giữ nguyên văn phong của học viên, không bắt lỗi chỉ vì khác đáp án mẫu).
+            - Mọi nhận xét và giải thích viết bằng tiếng Việt dễ hiểu, mang tính xây dựng.
             """;
 
         var aiResult = await aiEngine.EvaluateAsync<SentenceAiEvaluationDto>(
@@ -162,13 +160,10 @@ public class ArticleEvaluationService(
             3. Vốn từ vựng (Lexical Resource): Sử dụng từ ngữ chính xác, tự nhiên, đúng từ loại và văn phong.
             4. Ngữ pháp & Độ chính xác (Grammatical Range & Accuracy): Cấu trúc câu đa dạng, chia thì đúng, hòa hợp chủ ngữ - vị ngữ, ít lỗi ngữ pháp/chính tả.
 
-            Yêu cầu đánh giá & cho điểm:
-            - Chấm điểm khách quan từ 0 đến 100 cho từng tiêu chí riêng biệt trong criteriaScores: taskAchievement, coherenceCohesion, lexicalResource, grammaticalAccuracy.
-            - Nếu bài viết mắc nhiều lỗi ngữ pháp/chia thì/chủ-vị, BẮT BUỘC trừ điểm sâu ở tiêu chí grammaticalAccuracy tương xứng với số lỗi (ví dụ nhiều lỗi cơ bản thì grammaticalAccuracy dưới 60 điểm).
-            - Phân tích chi tiết các điểm mạnh và điểm cần cải thiện.
-            - Liệt kê các lỗi sai cụ thể (từ vựng, ngữ pháp, chính tả, dấu câu) kèm vị trí lỗi, cách sửa và giải thích.
-            - Viết lại toàn bộ bài của học viên thành một phiên bản chuẩn xác, tự nhiên theo văn phong bản ngữ và kèm bản dịch tiếng Việt chuẩn xác (bắt buộc phân chia các đoạn văn tương ứng và ngăn cách bằng 2 dấu xuống dòng \n\n).
-            - Mọi giải thích, nhận xét đều viết bằng tiếng Việt dễ hiểu.
+            Yêu cầu đánh giá:
+            - Chấm điểm khách quan theo 4 tiêu chí trong schema; nếu bài viết mắc nhiều lỗi ngữ pháp/chia thì/chủ-vị, BẮT BUỘC trừ điểm sâu ở tiêu chí ngữ pháp tương xứng với số lỗi (ví dụ nhiều lỗi cơ bản thì dưới 60 điểm).
+            - Chỉ bắt lỗi thực sự sai trong bài của học viên (không bắt lỗi vì khác bài mẫu).
+            - Mọi nhận xét, lý do chấm điểm và giải thích lỗi viết bằng tiếng Việt dễ hiểu.
             """;
 
         var aiResult = await aiEngine.EvaluateAsync<WritingAiEvaluationDto>(

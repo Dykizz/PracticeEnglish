@@ -39,9 +39,6 @@ public class SentenceEvaluationFeedbackDto
     [Description("Nhận xét tổng quan ngắn gọn 1 câu bằng tiếng Việt về chất lượng câu viết.")]
     public string Overview { get; set; } = string.Empty;
 
-    [Description("Bản chỉnh sửa hoàn thiện cho câu của học viên: sửa trực tiếp các lỗi ngữ pháp, từ vựng, chính tả nhưng giữ nguyên cấu trúc và cách diễn đạt ban đầu của học viên (tuyệt đối không tự ý thay bằng câu đáp án chuẩn nếu học viên chọn cách diễn đạt khác).")]
-    public string CorrectedSentence { get; set; } = string.Empty;
-
     [Description("Danh sách các lỗi cụ thể xuất hiện trực tiếp trong câu của học viên cần đánh dấu và sửa lỗi.")]
     public List<SentenceIssueDto> Issues { get; set; } = [];
 }
@@ -80,14 +77,26 @@ public class WritingCriteriaScoresDto
     [Description("Điểm Hoàn thành yêu cầu đề bài (Task Achievement / Task Response) từ 0 đến 100.")]
     public int TaskAchievement { get; set; }
 
+    [Description("Lý do chấm điểm tiêu chí Hoàn thành yêu cầu đề bài bằng tiếng Việt (ngắn gọn 1-2 câu).")]
+    public string? TaskAchievementFeedback { get; set; }
+
     [Description("Điểm Mạch lạc & Bố cục liên kết (Coherence & Cohesion) từ 0 đến 100.")]
     public int CoherenceCohesion { get; set; }
+
+    [Description("Lý do chấm điểm tiêu chí Mạch lạc & Bố cục bằng tiếng Việt (ngắn gọn 1-2 câu).")]
+    public string? CoherenceCohesionFeedback { get; set; }
 
     [Description("Điểm Vốn từ vựng & Độ tự nhiên (Lexical Resource) từ 0 đến 100.")]
     public int LexicalResource { get; set; }
 
+    [Description("Lý do chấm điểm tiêu chí Vốn từ vựng bằng tiếng Việt (ngắn gọn 1-2 câu).")]
+    public string? LexicalResourceFeedback { get; set; }
+
     [Description("Điểm Ngữ pháp & Độ chính xác (Grammatical Range & Accuracy) từ 0 đến 100.")]
     public int GrammaticalAccuracy { get; set; }
+
+    [Description("Lý do chấm điểm tiêu chí Ngữ pháp & Độ chính xác bằng tiếng Việt (ngắn gọn 1-2 câu).")]
+    public string? GrammaticalAccuracyFeedback { get; set; }
 }
 
 [Description("Nhận xét chi tiết cho toàn bộ bài viết.")]

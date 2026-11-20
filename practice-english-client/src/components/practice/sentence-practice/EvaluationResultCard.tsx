@@ -30,22 +30,16 @@ export function EvaluationResultCard({
   onNext,
   isLastSentence = false,
 }: EvaluationResultCardProps) {
-  const [copiedKey, setCopiedKey] = useState<"suggested" | "correction" | null>(
-    null,
-  );
+  const [copiedSuggested, setCopiedSuggested] = useState(false);
 
-  const handleCopy = (text: string, key: "suggested" | "correction") => {
-    navigator.clipboard.writeText(text);
-    setCopiedKey(key);
-    setTimeout(() => setCopiedKey(null), 2000);
+  const handleCopySuggested = () => {
+    navigator.clipboard.writeText(result.suggestedAnswer);
+    setCopiedSuggested(true);
+    setTimeout(() => setCopiedSuggested(false), 2000);
   };
 
   const isPerfect = result.score === 100;
   const isGood = result.isAcceptable || result.score >= 80;
-
-  const hasIssues = result.feedback.issues && result.feedback.issues.length > 0;
-  const correctedSentence = result.feedback.correctedSentence;
-  const showCorrection = hasIssues && !!correctedSentence;
 
   return (
     <Card className="rounded-2xl border-border/80 pt-0 shadow-md overflow-hidden animate-in fade-in-50 duration-300">
@@ -93,7 +87,7 @@ export function EvaluationResultCard({
         </div>
       </CardHeader>
 
-      <CardContent className="p-5 sm:p-6 space-y-5">
+      <CardContent className="p-4 sm:p-5 space-y-4">
         <div className="space-y-2">
           <span className="text-xs sm:text-sm font-bold uppercase tracking-wider text-muted-foreground">
             Bản dịch của bạn:
@@ -101,68 +95,34 @@ export function EvaluationResultCard({
           <AnnotatedSentenceViewer
             text={result.userTranslation}
             issues={result.feedback.issues}
+            showOnlySelectedIssue={true}
           />
         </div>
 
-        <div className="rounded-xl border border-primary/20 bg-primary/5 p-3.5 sm:p-4 space-y-3">
-          {/* Dòng 1: Đáp án chuẩn */}
-          <div className="space-y-1">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
-                <Sparkles className="size-3.5" />
-                Đáp án chuẩn:
-              </span>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => handleCopy(result.suggestedAnswer, "suggested")}
-                className="size-7 p-0 rounded-lg text-muted-foreground hover:text-foreground hover:bg-primary/10 cursor-pointer"
-                title="Sao chép đáp án chuẩn"
-              >
-                {copiedKey === "suggested" ? (
-                  <Check className="size-3.5 text-emerald-600 dark:text-emerald-400" />
-                ) : (
-                  <Copy className="size-3.5" />
-                )}
-              </Button>
-            </div>
-
-            <p className="text-sm sm:text-base font-semibold text-foreground leading-relaxed">
-              {result.suggestedAnswer}
-            </p>
+        <div className="rounded-xl border border-primary/20 bg-primary/5 p-3.5 sm:p-4 space-y-1">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
+              <Sparkles className="size-3.5" />
+              Đáp án chuẩn:
+            </span>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleCopySuggested}
+              className="size-7 p-0 rounded-lg text-muted-foreground hover:text-foreground hover:bg-primary/10 cursor-pointer"
+              title="Sao chép đáp án chuẩn"
+            >
+              {copiedSuggested ? (
+                <Check className="size-3.5 text-emerald-600 dark:text-emerald-400" />
+              ) : (
+                <Copy className="size-3.5" />
+              )}
+            </Button>
           </div>
 
-          {/* Dòng 2: Bản chỉnh sửa nếu có lỗi */}
-          {showCorrection && (
-            <div className="pt-2.5 border-t border-primary/15 space-y-1">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
-                  <CheckCircle2 className="size-3.5" />
-                  Bản chỉnh sửa:
-                </span>
-
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() =>
-                    handleCopy(correctedSentence!, "correction")
-                  }
-                  className="size-7 p-0 rounded-lg text-muted-foreground hover:text-foreground hover:bg-emerald-500/10 cursor-pointer"
-                  title="Sao chép bản chỉnh sửa"
-                >
-                  {copiedKey === "correction" ? (
-                    <Check className="size-3.5 text-emerald-600 dark:text-emerald-400" />
-                  ) : (
-                    <Copy className="size-3.5" />
-                  )}
-                </Button>
-              </div>
-
-              <p className="text-sm sm:text-base font-medium text-foreground leading-relaxed">
-                {correctedSentence}
-              </p>
-            </div>
-          )}
+          <p className="text-sm sm:text-base font-semibold text-foreground leading-relaxed">
+            {result.suggestedAnswer}
+          </p>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border/60">

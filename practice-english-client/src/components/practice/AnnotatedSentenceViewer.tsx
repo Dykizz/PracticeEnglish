@@ -3,7 +3,8 @@
 import { useState, useMemo } from "react";
 import { SentenceIssue } from "@/types/practice";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle2, ArrowRight } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import { CheckCircle2, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface AnnotatedSentenceViewerProps {
@@ -36,6 +37,7 @@ export function AnnotatedSentenceViewer({
   const [selectedIssueIndex, setSelectedIssueIndex] = useState<number | null>(
     null,
   );
+  const [showInlineCorrection, setShowInlineCorrection] = useState(false);
 
   const segments = useMemo<TextSegment[]>(() => {
     if (!issues || issues.length === 0 || !text) {
@@ -159,6 +161,35 @@ export function AnnotatedSentenceViewer({
 
   return (
     <div className="space-y-3">
+      {issues.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+          <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="size-2 rounded-full bg-destructive" />
+              Ngữ pháp / Chính tả
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="size-2 rounded-full bg-amber-500" />
+              Từ vựng
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="size-2 rounded-full bg-blue-500" />
+              Dấu câu
+            </span>
+          </div>
+
+          <label className="inline-flex items-center gap-2 text-xs font-medium text-foreground/90 cursor-pointer select-none">
+            <Switch
+              size="sm"
+              checked={showInlineCorrection}
+              onCheckedChange={setShowInlineCorrection}
+              aria-label="Hiện sửa trực tiếp trong bài viết"
+            />
+            <span>Hiện sửa trực tiếp</span>
+          </label>
+        </div>
+      )}
+
       <div className="text-base sm:text-lg font-medium text-foreground bg-muted/30 p-4 sm:p-5 rounded-xl border border-border/60 leading-relaxed whitespace-pre-wrap">
         {segments.map((seg, idx) => {
           if (!seg.issue) {
@@ -168,22 +199,59 @@ export function AnnotatedSentenceViewer({
           const issue = seg.issue;
           const isSelected = selectedIssueIndex === seg.issueIndex;
 
+          if (showInlineCorrection) {
+            return (
+              <button
+                key={idx}
+                type="button"
+                aria-pressed={isSelected}
+                onClick={() =>
+                  setSelectedIssueIndex(
+                    isSelected ? null : (seg.issueIndex ?? null),
+                  )
+                }
+                className={cn(
+                  "inline text-left align-baseline rounded px-1 py-0.5 mx-0.5 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                  isSelected
+                    ? "bg-primary/10 ring-2 ring-primary/50"
+                    : "hover:bg-muted/70",
+                )}
+                title="Nhấp để xem giải thích chi tiết"
+              >
+                <del className="line-through decoration-destructive/80 text-destructive/80 font-normal">
+                  {seg.text}
+                </del>
+                {issue.correction && (
+                  <>
+                    {" "}
+                    <ins className="no-underline font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-500/12 px-1 py-0.5 rounded">
+                      {issue.correction}
+                    </ins>
+                  </>
+                )}
+              </button>
+            );
+          }
+
           return (
-            <span
+            <button
               key={idx}
+              type="button"
+              aria-pressed={isSelected}
               onClick={() =>
                 setSelectedIssueIndex(
                   isSelected ? null : (seg.issueIndex ?? null),
                 )
               }
               className={cn(
+                "inline text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                 getIssueStyle(issue.type),
                 isSelected && "ring-2 ring-primary/60 shadow-xs",
               )}
               title="Nhấp để xem chi tiết lỗi"
             >
               {seg.text}
-            </span>
+            </button>
           );
         })}
       </div>
@@ -193,16 +261,48 @@ export function AnnotatedSentenceViewer({
         showOnlySelectedIssue ? (
           selectedIssueIndex !== null && issues[selectedIssueIndex] ? (
             <div className="space-y-2 animate-in fade-in-50 duration-200">
-              <div className="flex items-center justify-between px-0.5">
+              <div className="flex items-center justify-between gap-2 px-0.5">
                 <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                  Chi tiết lỗi đã chọn ({selectedIssueIndex + 1}/{issues.length}):
+                  Chi tiết lỗi ({selectedIssueIndex + 1}/{issues.length})
                 </span>
-                <button
-                  onClick={() => setSelectedIssueIndex(null)}
-                  className="text-xs font-medium text-muted-foreground hover:text-foreground cursor-pointer underline underline-offset-2"
-                >
-                  Đóng chi tiết
-                </button>
+                <div className="flex items-center gap-2">
+                  {issues.length > 1 && (
+                    <div className="inline-flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSelectedIssueIndex(
+                            (selectedIssueIndex - 1 + issues.length) %
+                              issues.length,
+                          )
+                        }
+                        className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
+                        aria-label="Lỗi trước"
+                      >
+                        <ChevronLeft className="size-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSelectedIssueIndex(
+                            (selectedIssueIndex + 1) % issues.length,
+                          )
+                        }
+                        className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
+                        aria-label="Lỗi tiếp theo"
+                      >
+                        <ChevronRight className="size-3.5" />
+                      </button>
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setSelectedIssueIndex(null)}
+                    className="text-xs font-medium text-muted-foreground hover:text-foreground cursor-pointer underline underline-offset-2"
+                  >
+                    Đóng
+                  </button>
+                </div>
               </div>
 
               {(() => {

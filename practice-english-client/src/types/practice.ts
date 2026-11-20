@@ -17,7 +17,6 @@ export interface SentenceEvaluationResult {
   suggestedAnswer: string;
   feedback: {
     overview: string;
-    correctedSentence?: string;
     issues?: SentenceIssue[];
   };
 }
@@ -29,9 +28,13 @@ export interface EvaluateSentenceRequestDto {
 
 export interface WritingCriteriaScores {
   taskAchievement: number;
+  taskAchievementFeedback?: string;
   coherenceCohesion: number;
+  coherenceCohesionFeedback?: string;
   lexicalResource: number;
+  lexicalResourceFeedback?: string;
   grammaticalAccuracy: number;
+  grammaticalAccuracyFeedback?: string;
 }
 
 export interface WritingEvaluationFeedback {

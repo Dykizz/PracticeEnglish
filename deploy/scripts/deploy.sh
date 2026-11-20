@@ -16,7 +16,18 @@ if [[ -f "${TAG_FILE}" ]]; then
   PREV_TAG="$(cat "${TAG_FILE}")"
 fi
 
-source "${DEPLOY_DIR}/.env"
+source_env_safe() {
+  while IFS='=' read -r key value; do
+    [[ -z "$key" || "$key" =~ ^[[:space:]]*# ]] && continue
+    key="${key//[[:space:]]/}"
+    value="${value%$'\r'}"
+    value="${value#\"}"
+    value="${value%\"}"
+    export "$key=$value"
+  done < "${DEPLOY_DIR}/.env"
+}
+
+source_env_safe
 
 notify_telegram() {
   local msg="$1"

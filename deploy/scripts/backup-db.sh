@@ -2,7 +2,14 @@
 set -euo pipefail
 
 DEPLOY_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-source "${DEPLOY_DIR}/.env"
+while IFS='=' read -r key value; do
+  [[ -z "$key" || "$key" =~ ^[[:space:]]*# ]] && continue
+  key="${key//[[:space:]]/}"
+  value="${value%$'\r'}"
+  value="${value#\"}"
+  value="${value%\"}"
+  export "$key=$value"
+done < "${DEPLOY_DIR}/.env"
 
 if [[ -z "${NEON_DATABASE_URL:-}" ]]; then
   echo "[backup] NEON_DATABASE_URL is not set, skipping DB backup."

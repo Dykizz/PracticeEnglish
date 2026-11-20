@@ -337,7 +337,7 @@ export default function DashboardPage() {
                       {article.titleEn}
                     </div>
                     <div className="text-xs text-muted-foreground line-clamp-1 italic">
-                      {article.titleVi || article.summary || article.promptHtml}
+                      {article.titleVi || article.summary || article.topicName}
                     </div>
                   </div>
 

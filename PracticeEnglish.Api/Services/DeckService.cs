@@ -607,7 +607,11 @@ public class DeckService(
             .Select(dv => new
             {
                 dv.DeckId,
-                Prog = dv.Vocabulary.UserProgresses.FirstOrDefault(p => p.UserId == userId)
+                Prog = dv.Vocabulary.UserProgresses
+                    .Where(p => p.UserId == userId)
+                    .OrderBy(p => p.Id)
+                    .Select(p => new { p.State, p.NextReviewAt })
+                    .FirstOrDefault()
             })
             .Select(x => new
             {

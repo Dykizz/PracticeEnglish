@@ -36,25 +36,6 @@ public static class PicturePracticeMappingExtensions
         };
     }
 
-    public static PicturePracticeSetSummaryDto ToSummaryDto(this PicturePracticeSet set, string? userId = null)
-    {
-        var progress = userId != null
-            ? set.UserProgresses.FirstOrDefault(p => p.UserId == userId)?.ToDto()
-            : null;
-
-        return new PicturePracticeSetSummaryDto
-        {
-            Id = set.Id,
-            TopicId = set.TopicId,
-            TopicName = set.Topic?.Name,
-            Title = set.Title,
-            TotalQuestions = set.TotalQuestions,
-            TotalSubmissions = set.Submissions.Count,
-            CreatedAt = set.CreatedAt,
-            UserProgress = progress
-        };
-    }
-
     public static PicturePracticeSubmissionDto ToDto(this PicturePracticeSubmission submission)
     {
         return new PicturePracticeSubmissionDto

@@ -1,13 +1,17 @@
 import { apiClient } from "@/lib/api-client";
 import { ApiResponse, PagedResult } from "@/types/api";
-import { ArticleSubmissionDto, ArticleSubmissionParams } from "@/types/article";
+import {
+  ArticleSubmissionDto,
+  ArticleSubmissionParams,
+  ArticleSubmissionSummaryDto,
+} from "@/types/article";
 
 export const writingSubmissionService = {
   async getSubmissions(
     params?: ArticleSubmissionParams
-  ): Promise<PagedResult<ArticleSubmissionDto>> {
+  ): Promise<PagedResult<ArticleSubmissionSummaryDto>> {
     const response = await apiClient.get<
-      ApiResponse<PagedResult<ArticleSubmissionDto>>
+      ApiResponse<PagedResult<ArticleSubmissionSummaryDto>>
     >("/articles/submissions", {
       params,
     });

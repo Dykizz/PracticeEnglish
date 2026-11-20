@@ -4,6 +4,7 @@ using PracticeEnglish.Api.Data;
 using PracticeEnglish.Api.DTOs.Articles;
 using PracticeEnglish.Api.DTOs.Common;
 using PracticeEnglish.Api.Entities;
+using PracticeEnglish.Api.Entities.Enums;
 using PracticeEnglish.Api.Exceptions;
 using PracticeEnglish.Api.Extensions;
 using PracticeEnglish.Api.Helpers;
@@ -22,8 +23,6 @@ public class ArticleService(
     {
         var query = context.Articles
             .AsNoTracking()
-            .Include(a => a.Topic)
-            .Include(a => a.UserProgresses.Where(p => userId != null && p.UserId == userId))
             .AsQueryable();
 
         if (queryParams.TopicId.HasValue && queryParams.TopicId.Value != Guid.Empty)
@@ -55,7 +54,39 @@ public class ArticleService(
 
         query = query.OrderByDescending(a => a.CreatedAt);
 
-        return await query.ToPagedResultAsync(queryParams, a => a.ToSummaryDto(userId));
+        var projectedQuery = query.Select(a => new ArticleSummaryDto
+        {
+            Id = a.Id,
+            TopicId = a.TopicId,
+            TopicName = a.Topic != null ? a.Topic.Name : string.Empty,
+            Type = a.Type,
+            Level = a.Level,
+            Slug = a.Slug,
+            TitleEn = a.TitleEn,
+            TitleVi = a.TitleVi,
+            Summary = a.Summary,
+            WordCount = a.WordCount,
+            ReadTimeMinutes = a.ReadTimeMinutes,
+            TotalSentences = a.TotalSentences,
+            TotalVocabularies = a.TotalVocabularies,
+            AudioUrl = a.AudioUrl,
+            IsPublished = a.IsPublished,
+            UserProgress = userId != null
+                ? a.UserProgresses
+                    .Where(p => p.UserId == userId)
+                    .OrderByDescending(p => p.LastPracticedAt)
+                    .Select(p => new UserArticleProgressDto
+                    {
+                        LastCompletedSentenceIndex = p.LastCompletedSentenceIndex,
+                        IsCompleted = p.IsCompleted,
+                        LastPracticedAt = p.LastPracticedAt
+                    })
+                    .FirstOrDefault()
+                : null,
+            CreatedAt = a.CreatedAt
+        });
+
+        return await projectedQuery.ToPagedResultAsync(queryParams);
     }
 
     public async Task<ArticleDetailDto> GetDetailByIdOrSlugAsync(
@@ -91,6 +122,7 @@ public class ArticleService(
             .Include(a => a.Topic)
             .Include(a => a.Sentences.OrderBy(s => s.OrderIndex))
             .Include(a => a.UserProgresses.Where(p => userId != null && p.UserId == userId))
+            .AsSplitQuery()
             .FirstOrDefaultAsync(a => isGuid ? a.Id == articleId : a.Slug == idOrSlug, ct);
 
         if (article == null)
@@ -413,6 +445,7 @@ public class ArticleService(
                         TotalVocab = g.Sum(a => a.TotalVocabularies),
                         AvgReadTime = g.Average(a => (double)a.ReadTimeMinutes)
                     })
+                    .OrderBy(s => s.Total)
                     .FirstOrDefaultAsync(token);
 
                 var totalSentences = await context.ArticleSentences.CountAsync(token);
@@ -454,7 +487,7 @@ public class ArticleService(
         return (sentenceAudioCount + vocabAudioCount, article.TitleEn);
     }
 
-    public async Task<PagedResult<ArticleSubmissionDto>> GetSubmissionsAsync(
+    public async Task<PagedResult<ArticleSubmissionSummaryDto>> GetSubmissionsAsync(
         string userId,
         ArticleSubmissionParams queryParams,
         CancellationToken ct = default)
@@ -462,8 +495,6 @@ public class ArticleService(
         var query = context.ArticleSubmissions
             .AsNoTracking()
             .IgnoreQueryFilters()
-            .Include(s => s.Article)
-                .ThenInclude(a => a!.Topic)
             .Where(s => s.UserId == userId);
 
         if (queryParams.ArticleId.HasValue && queryParams.ArticleId.Value != Guid.Empty)
@@ -478,7 +509,29 @@ public class ArticleService(
 
         query = query.OrderByDescending(s => s.CreatedAt);
 
-        return await query.ToPagedResultAsync(queryParams, s => s.ToDto());
+        var projected = query.Select(s => new
+        {
+            s.Id,
+            s.ArticleId,
+            ArticleTitle = s.Article != null ? s.Article.TitleEn : "Bài luyện viết",
+            ArticleType = s.Article != null ? s.Article.Type : ArticleType.Essay,
+            TopicName = s.Article != null && s.Article.Topic != null ? s.Article.Topic.Name : null,
+            s.UserContent,
+            s.Score,
+            s.CreatedAt
+        });
+
+        return await projected.ToPagedResultAsync(queryParams, x => new ArticleSubmissionSummaryDto
+        {
+            Id = x.Id,
+            ArticleId = x.ArticleId,
+            ArticleTitle = x.ArticleTitle,
+            ArticleType = x.ArticleType,
+            TopicName = x.TopicName,
+            Score = x.Score,
+            WordCount = ArticleMappingExtensions.CountWords(x.UserContent),
+            CreatedAt = x.CreatedAt
+        });
     }
 
     public async Task<ArticleSubmissionDto?> GetSubmissionByIdAsync(Guid id, string userId, CancellationToken ct = default)

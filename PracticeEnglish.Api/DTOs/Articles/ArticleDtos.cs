@@ -15,7 +15,6 @@ public class ArticleSummaryDto
     public string Slug { get; set; } = string.Empty;
     public string TitleEn { get; set; } = string.Empty;
     public string? TitleVi { get; set; }
-    public string? PromptHtml { get; set; }
     public string? Summary { get; set; }
 
     public int WordCount { get; set; }
@@ -31,6 +30,7 @@ public class ArticleSummaryDto
 
 public class ArticleDetailDto : ArticleSummaryDto
 {
+    public string? PromptHtml { get; set; }
     public string FullEnglishText { get; set; } = string.Empty;
     public string FullVietnameseText { get; set; } = string.Empty;
 

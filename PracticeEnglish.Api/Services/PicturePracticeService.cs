@@ -21,9 +21,6 @@ public class PicturePracticeService(
     {
         var query = context.PicturePracticeSets
             .AsNoTracking()
-            .Include(s => s.Topic)
-            .Include(s => s.Submissions)
-            .Include(s => s.UserProgresses.Where(p => userId != null && p.UserId == userId))
             .AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(setParams.TopicSlug))
@@ -67,7 +64,30 @@ public class PicturePracticeService(
                 : query.OrderBy(s => s.CreatedAt);
         }
 
-        return await query.ToPagedResultAsync(setParams, s => s.ToSummaryDto(userId));
+        var projectedQuery = query.Select(s => new PicturePracticeSetSummaryDto
+        {
+            Id = s.Id,
+            TopicId = s.TopicId,
+            TopicName = s.Topic != null ? s.Topic.Name : null,
+            Title = s.Title,
+            TotalQuestions = s.TotalQuestions,
+            TotalSubmissions = s.Submissions.Count(),
+            CreatedAt = s.CreatedAt,
+            UserProgress = userId != null
+                ? s.UserProgresses
+                    .Where(p => p.UserId == userId)
+                    .OrderByDescending(p => p.LastPracticedAt)
+                    .Select(p => new UserPictureSetProgressDto
+                    {
+                        LastCompletedIndex = p.LastCompletedIndex,
+                        IsCompleted = p.IsCompleted,
+                        LastPracticedAt = p.LastPracticedAt
+                    })
+                    .FirstOrDefault()
+                : null
+        });
+
+        return await projectedQuery.ToPagedResultAsync(setParams);
     }
 
     public async Task<PicturePracticeSetDetailDto> GetPracticeSetDetailByIdAsync(
@@ -149,15 +169,45 @@ public class PicturePracticeService(
             .FirstOrDefaultAsync(cancellationToken);
 
         int totalQuestions = set?.TotalQuestions ?? sentenceOrderIndex;
-        int currentLastIndex = progress?.LastCompletedIndex ?? 0;
+        ApplySentenceProgress(progress, userId, practiceSetId, sentenceOrderIndex, totalQuestions, out var createdProgress);
+        if (createdProgress != null)
+        {
+            await context.UserPictureSetProgresses.AddAsync(createdProgress, cancellationToken);
+        }
 
+        try
+        {
+            await context.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            context.ChangeTracker.Clear();
+            var existing = await context.UserPictureSetProgresses
+                .FirstOrDefaultAsync(p => p.UserId == userId && p.PracticeSetId == practiceSetId, cancellationToken);
+
+            if (existing == null) throw;
+
+            ApplySentenceProgress(existing, userId, practiceSetId, sentenceOrderIndex, totalQuestions, out _);
+            await context.SaveChangesAsync(cancellationToken);
+        }
+    }
+
+    private static void ApplySentenceProgress(
+        UserPictureSetProgress? existing,
+        string userId,
+        Guid practiceSetId,
+        int sentenceOrderIndex,
+        int totalQuestions,
+        out UserPictureSetProgress? created)
+    {
+        int currentLastIndex = existing?.LastCompletedIndex ?? 0;
         int nextDoneIndex = (sentenceOrderIndex == currentLastIndex + 1)
             ? sentenceOrderIndex
             : currentLastIndex;
 
-        if (progress == null)
+        if (existing == null)
         {
-            progress = new UserPictureSetProgress
+            created = new UserPictureSetProgress
             {
                 UserId = userId,
                 PracticeSetId = practiceSetId,
@@ -165,16 +215,13 @@ public class PicturePracticeService(
                 IsCompleted = nextDoneIndex >= totalQuestions,
                 LastPracticedAt = DateTime.UtcNow
             };
-            await context.UserPictureSetProgresses.AddAsync(progress, cancellationToken);
-        }
-        else
-        {
-            progress.LastCompletedIndex = nextDoneIndex;
-            progress.IsCompleted = progress.IsCompleted || nextDoneIndex >= totalQuestions;
-            progress.LastPracticedAt = DateTime.UtcNow;
+            return;
         }
 
-        await context.SaveChangesAsync(cancellationToken);
+        created = null;
+        existing.LastCompletedIndex = nextDoneIndex;
+        existing.IsCompleted = existing.IsCompleted || nextDoneIndex >= totalQuestions;
+        existing.LastPracticedAt = DateTime.UtcNow;
     }
 
     public async Task<PicturePracticeSetDetailDto> CreateAsync(
@@ -352,27 +399,48 @@ public class PicturePracticeService(
         var progress = await context.UserPictureSetProgresses
             .FirstOrDefaultAsync(p => p.UserId == userId && p.PracticeSetId == setId, cancellationToken);
 
+        ApplyCompletedProgress(progress, userId, setId, totalQuestions);
+
+        try
+        {
+            await context.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            context.ChangeTracker.Clear();
+            context.PicturePracticeSubmissions.Add(submission);
+
+            var existing = await context.UserPictureSetProgresses
+                .FirstOrDefaultAsync(p => p.UserId == userId && p.PracticeSetId == setId, cancellationToken);
+
+            ApplyCompletedProgress(existing, userId, setId, totalQuestions);
+            await context.SaveChangesAsync(cancellationToken);
+        }
+
+        return submission.ToDto();
+    }
+
+    private void ApplyCompletedProgress(
+        UserPictureSetProgress? progress,
+        string userId,
+        Guid setId,
+        int totalQuestions)
+    {
         if (progress == null)
         {
-            progress = new UserPictureSetProgress
+            context.UserPictureSetProgresses.Add(new UserPictureSetProgress
             {
                 UserId = userId,
                 PracticeSetId = setId,
                 LastCompletedIndex = totalQuestions,
                 IsCompleted = true,
                 LastPracticedAt = DateTime.UtcNow
-            };
-            context.UserPictureSetProgresses.Add(progress);
-        }
-        else
-        {
-            progress.LastCompletedIndex = totalQuestions;
-            progress.IsCompleted = true;
-            progress.LastPracticedAt = DateTime.UtcNow;
+            });
+            return;
         }
 
-        await context.SaveChangesAsync(cancellationToken);
-
-        return submission.ToDto();
+        progress.LastCompletedIndex = totalQuestions;
+        progress.IsCompleted = true;
+        progress.LastPracticedAt = DateTime.UtcNow;
     }
 }

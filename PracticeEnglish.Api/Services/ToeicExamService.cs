@@ -679,7 +679,6 @@ public class ToeicExamService(
     {
         var query = context.ToeicExamSubmissions
             .AsNoTracking()
-            .Include(s => s.Exam)
             .Where(s => s.UserId == userId);
 
         if (queryParams.ExamId.HasValue && queryParams.ExamId.Value != Guid.Empty)

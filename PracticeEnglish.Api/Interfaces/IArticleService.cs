@@ -20,7 +20,7 @@ public interface IArticleService
     Task UpdateSentenceProgressAsync(string userId, Guid articleId, int sentenceOrderIndex, CancellationToken ct = default);
     Task MarkArticleCompletedAsync(string userId, Guid articleId, CancellationToken ct = default);
 
-    Task<PagedResult<ArticleSubmissionDto>> GetSubmissionsAsync(string userId, ArticleSubmissionParams queryParams, CancellationToken ct = default);
+    Task<PagedResult<ArticleSubmissionSummaryDto>> GetSubmissionsAsync(string userId, ArticleSubmissionParams queryParams, CancellationToken ct = default);
     Task<ArticleSubmissionDto?> GetSubmissionByIdAsync(Guid id, string userId, CancellationToken ct = default);
     Task AddSubmissionAsync(ArticleSubmission submission, CancellationToken ct = default);
 }

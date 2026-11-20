@@ -196,12 +196,12 @@ public class ArticlesController(
 
     [Authorize]
     [HttpGet("submissions")]
-    public async Task<ActionResult<ApiResponse<PagedResult<ArticleSubmissionDto>>>> GetSubmissions(
+    public async Task<ActionResult<ApiResponse<PagedResult<ArticleSubmissionSummaryDto>>>> GetSubmissions(
         [FromQuery] ArticleSubmissionParams queryParams,
         CancellationToken ct)
     {
         var result = await articleService.GetSubmissionsAsync(CurrentUserId!, queryParams, ct);
-        return Ok(ApiResponse<PagedResult<ArticleSubmissionDto>>.SuccessResult(result));
+        return Ok(ApiResponse<PagedResult<ArticleSubmissionSummaryDto>>.SuccessResult(result));
     }
 
     [Authorize]

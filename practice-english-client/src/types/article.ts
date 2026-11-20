@@ -68,7 +68,6 @@ export interface ArticleSummaryDto {
   slug: string;
   titleEn: string;
   titleVi?: string | null;
-  promptHtml?: string | null;
   summary?: string | null;
   wordCount: number;
   readTimeMinutes: number;
@@ -81,6 +80,7 @@ export interface ArticleSummaryDto {
 }
 
 export interface ArticleDetailDto extends ArticleSummaryDto {
+  promptHtml?: string | null;
   fullEnglishText: string;
   fullVietnameseText: string;
   sentences: ArticleSentenceDto[];
@@ -144,20 +144,23 @@ export interface ArticleSubmissionParams extends PaginationParams {
   type?: ArticleType;
 }
 
-export interface ArticleSubmissionDto {
+export interface ArticleSubmissionSummaryDto {
   id: string;
   articleId: string;
   articleTitle: string;
   articleType: ArticleType;
   topicName?: string | null;
-  userContent: string;
   score: number;
   isAcceptable: boolean;
   wordCount: number;
+  createdAt: string;
+}
+
+export interface ArticleSubmissionDto extends ArticleSubmissionSummaryDto {
+  userContent: string;
   feedback: WritingEvaluationFeedback;
   finalText: string;
   finalTextVietnamese?: string | null;
-  createdAt: string;
 }
 
 export interface GenerateArticleAiPayload {

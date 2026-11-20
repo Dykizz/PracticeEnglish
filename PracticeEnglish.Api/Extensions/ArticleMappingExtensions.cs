@@ -51,21 +51,32 @@ public static class ArticleMappingExtensions
         };
     }
 
-    public static ArticleSummaryDto ToSummaryDto(this Article article, string? userId = null)
-    {
-        var dto = new ArticleSummaryDto();
-        PopulateSummaryFields(dto, article, userId);
-        return dto;
-    }
-
     public static ArticleDetailDto ToDetailDto(this Article article, UserArticleProgressDto? userProgress = null)
     {
         var orderedSentences = article.Sentences
             .OrderBy(s => s.OrderIndex)
             .ToList();
 
-        var dto = new ArticleDetailDto
+        return new ArticleDetailDto
         {
+            Id = article.Id,
+            TopicId = article.TopicId,
+            TopicName = article.Topic?.Name ?? string.Empty,
+            Type = article.Type,
+            Level = article.Level,
+            Slug = article.Slug,
+            TitleEn = article.TitleEn,
+            TitleVi = article.TitleVi,
+            PromptHtml = article.PromptHtml,
+            Summary = article.Summary,
+            WordCount = article.WordCount,
+            ReadTimeMinutes = article.ReadTimeMinutes,
+            TotalSentences = article.TotalSentences,
+            TotalVocabularies = article.TotalVocabularies,
+            AudioUrl = article.AudioUrl,
+            IsPublished = article.IsPublished,
+            UserProgress = userProgress,
+            CreatedAt = article.CreatedAt,
             FullEnglishText = article.FullEnglishText,
             FullVietnameseText = article.FullVietnameseText,
             Sentences = orderedSentences
@@ -77,34 +88,6 @@ public static class ArticleMappingExtensions
                 .Select(v => v.ToDto())
                 .ToList()
         };
-
-        PopulateSummaryFields(dto, article, userId: null);
-        dto.UserProgress = userProgress;
-        return dto;
-    }
-
-    private static void PopulateSummaryFields(ArticleSummaryDto target, Article article, string? userId)
-    {
-        target.Id = article.Id;
-        target.TopicId = article.TopicId;
-        target.TopicName = article.Topic?.Name ?? string.Empty;
-        target.Type = article.Type;
-        target.Level = article.Level;
-        target.Slug = article.Slug;
-        target.TitleEn = article.TitleEn;
-        target.TitleVi = article.TitleVi;
-        target.PromptHtml = article.PromptHtml;
-        target.Summary = article.Summary;
-        target.WordCount = article.WordCount;
-        target.ReadTimeMinutes = article.ReadTimeMinutes;
-        target.TotalSentences = article.TotalSentences;
-        target.TotalVocabularies = article.TotalVocabularies;
-        target.AudioUrl = article.AudioUrl;
-        target.IsPublished = article.IsPublished;
-        target.UserProgress = userId != null
-            ? article.UserProgresses.FirstOrDefault(p => p.UserId == userId)?.ToDto()
-            : null;
-        target.CreatedAt = article.CreatedAt;
     }
 
     public static ArticleSubmissionDto ToDto(this ArticleSubmission s)

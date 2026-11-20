@@ -83,77 +83,43 @@ public class SrsStudyService(
             }
         }
 
-        var deckVocabs = await context.DeckVocabularies
-            .AsNoTracking()
-            .Where(dv => dv.DeckId == deckId)
-            .OrderBy(dv => dv.OrderIndex)
-            .Include(dv => dv.Vocabulary)
-            .ToListAsync(ct);
+        if (limit <= 0) return [];
 
-        if (deckVocabs.Count == 0) return [];
-
-        var vocabIds = deckVocabs.Select(dv => dv.VocabularyId).ToList();
-
-        var progresses = await context.UserVocabProgresses
-            .AsNoTracking()
-            .Where(p => p.UserId == userId && vocabIds.Contains(p.VocabularyId))
-            .ToListAsync(ct);
-
-        var progressMap = progresses.ToDictionary(p => p.VocabularyId);
         var now = DateTime.UtcNow;
+        var baseQuery =
+            from dv in context.DeckVocabularies.AsNoTracking()
+            where dv.DeckId == deckId
+            join prog in context.UserVocabProgresses.AsNoTracking().Where(p => p.UserId == userId)
+                on dv.VocabularyId equals prog.VocabularyId into progGroup
+            from p in progGroup.DefaultIfEmpty()
+            select new DeckStudyRow(dv.OrderIndex, dv.Vocabulary, p);
 
-        var allCards = deckVocabs.Select(dv =>
-        {
-            var v = dv.Vocabulary;
-            var hasProg = progressMap.TryGetValue(v.Id, out var p);
-
-            var progEntity = p ?? new UserVocabProgress
-            {
-                Id = Guid.Empty,
-                UserId = userId,
-                VocabularyId = v.Id,
-                State = SrsState.New,
-                Repetition = 0,
-                IntervalDays = 0,
-                EaseFactor = DefaultEaseFactor,
-                NextReviewAt = null,
-                LastReviewedAt = null,
-                AgainCount = 0
-            };
-
-            var isDue = progEntity.NextReviewAt != null && progEntity.NextReviewAt <= now && progEntity.State != SrsState.New;
-
-            return new StudyCardDto
-            {
-                Vocabulary = v.ToDto(),
-                Progress = progEntity.ToDto(),
-                IsDue = isDue
-            };
-        }).ToList();
-
-        // Lọc theo chế độ học (StudyQueueFilter)
         return filter switch
         {
-            StudyQueueFilter.Learned => allCards
-                .Where(c => c.Progress.State != SrsState.New)
-                .OrderBy(c => c.Progress.NextReviewAt ?? DateTime.MaxValue)
-                .Take(limit)
-                .ToList(),
+            StudyQueueFilter.Learned => await FetchStudyCardsAsync(
+                baseQuery
+                    .Where(x => x.Progress != null && x.Progress.State != SrsState.New)
+                    .OrderBy(x => x.Progress!.NextReviewAt ?? DateTime.MaxValue)
+                    .ThenBy(x => x.OrderIndex)
+                    .Take(limit),
+                userId, now, ct),
 
-            StudyQueueFilter.Due => allCards
-                .Where(c => c.IsDue)
-                .Take(limit)
-                .ToList(),
+            StudyQueueFilter.Due => await FetchStudyCardsAsync(
+                QueryDueCards(baseQuery, now).Take(limit),
+                userId, now, ct),
 
-            StudyQueueFilter.New => allCards
-                .Where(c => c.Progress.State == SrsState.New)
-                .Take(limit)
-                .ToList(),
+            StudyQueueFilter.New => await FetchStudyCardsAsync(
+                QueryNewCards(baseQuery).Take(limit),
+                userId, now, ct),
 
-            StudyQueueFilter.All => allCards.Take(limit).ToList(),
+            StudyQueueFilter.All => await FetchStudyCardsAsync(
+                baseQuery
+                    .OrderBy(x => x.OrderIndex)
+                    .Take(limit),
+                userId, now, ct),
 
             // Mặc định Standard: Ưu tiên từ đến hạn + tối đa từ mới theo cấu hình
-            _ => CombineStandardStudyQueue(allCards, limit)
+            _ => await LoadStandardStudyQueueAsync(baseQuery, userId, now, limit, ct)
         };
     }
 
@@ -305,13 +271,40 @@ public class SrsStudyService(
         }
 
         var now = DateTime.UtcNow;
-        if (request.State == SrsState.Mastered)
+        ApplyWordStateUpdate(progress, request.State, now);
+
+        try
+        {
+            await context.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException)
+        {
+            context.ChangeTracker.Clear();
+
+            var existing = await context.UserVocabProgresses
+                .FirstOrDefaultAsync(p => p.UserId == userId && p.VocabularyId == vocabId, ct);
+
+            if (existing == null) throw;
+
+            ApplyWordStateUpdate(existing, request.State, DateTime.UtcNow);
+            await context.SaveChangesAsync(ct);
+            progress = existing;
+        }
+
+        return progress.ToDto();
+    }
+
+    private static void ApplyWordStateUpdate(UserVocabProgress progress, SrsState state, DateTime now)
+    {
+        progress.State = state;
+
+        if (state == SrsState.Mastered)
         {
             progress.Repetition = Math.Max(progress.Repetition, MasteredMinRepetition);
             progress.IntervalDays = Math.Max(progress.IntervalDays, MasteredIntervalDays);
             progress.NextReviewAt = now.AddDays(MasteredIntervalDays);
         }
-        else if (request.State == SrsState.New)
+        else if (state == SrsState.New)
         {
             progress.Repetition = 0;
             progress.IntervalDays = 0;
@@ -319,9 +312,6 @@ public class SrsStudyService(
         }
 
         progress.LastReviewedAt = now;
-        await context.SaveChangesAsync(ct);
-
-        return progress.ToDto();
     }
 
     public async Task<StudyStreakDto> GetStreakStatsAsync(string userId, CancellationToken ct = default)
@@ -332,6 +322,7 @@ public class SrsStudyService(
             .AsNoTracking()
             .Where(s => s.UserId == userId && s.StudyDate >= oneYearAgo)
             .OrderBy(s => s.StudyDate)
+            .Select(s => new { s.StudyDate, s.ReviewCount })
             .ToListAsync(ct);
 
         var activityMap = stats.ToDictionary(
@@ -345,11 +336,21 @@ public class SrsStudyService(
             .Where(s => s.UserId == userId)
             .SumAsync(s => (long)s.ReviewCount, ct);
 
-        // Tổng số lần bấm Quên / Học lại (Rating 1 - Again)
-        var totalAgain = await context.UserVocabProgresses
+        // Gộp thống kê tổng số lần quên (AgainCount) và số từ đã học trong 1 lần quét UserVocabProgresses
+        var vocabSummary = await context.UserVocabProgresses
             .AsNoTracking()
             .Where(p => p.UserId == userId)
-            .SumAsync(p => (long)p.AgainCount, ct);
+            .GroupBy(_ => 1)
+            .Select(g => new
+            {
+                TotalAgain = g.Sum(p => (long)p.AgainCount),
+                WordsLearned = g.Count(p => p.State != SrsState.New)
+            })
+            .OrderBy(x => x.WordsLearned)
+            .FirstOrDefaultAsync(ct);
+
+        var totalAgain = vocabSummary?.TotalAgain ?? 0L;
+        var wordsLearned = vocabSummary?.WordsLearned ?? 0;
 
         // Tỷ lệ nhớ thực tế chuẩn SRS (Recall Retention Rate):
         // Retention = (Tổng lượt ôn - Số lần quên) / Tổng lượt ôn
@@ -359,16 +360,13 @@ public class SrsStudyService(
 
         var activeDaysCount = stats.Count(s => s.ReviewCount > 0);
 
-        var wordsLearned = await context.UserVocabProgresses
-            .AsNoTracking()
-            .CountAsync(p => p.UserId == userId && p.State != SrsState.New, ct);
-
         var (currentStreak, longestStreak) = CalculateStreaks(stats.Select(s => s.StudyDate).ToList());
 
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
         var todayReviews = stats.FirstOrDefault(s => s.StudyDate == today)?.ReviewCount ?? 0;
 
         var rawGoal = await context.Users
+            .AsNoTracking()
             .Where(u => u.Id == userId)
             .Select(u => (int?)u.DailyGoal)
             .FirstOrDefaultAsync(ct);
@@ -401,28 +399,92 @@ public class SrsStudyService(
 
     // --- Các hàm phụ trợ ---
 
-    private static List<StudyCardDto> CombineStandardStudyQueue(List<StudyCardDto> allCards, int limit)
+    private sealed record DeckStudyRow(int OrderIndex, Vocabulary Vocabulary, UserVocabProgress? Progress);
+
+    private static async Task<List<StudyCardDto>> FetchStudyCardsAsync(
+        IQueryable<DeckStudyRow> query,
+        string userId,
+        DateTime now,
+        CancellationToken ct)
     {
-        var dueCards = allCards.Where(c => c.IsDue).ToList();
-        var newCards = allCards.Where(c => c.Progress.State == SrsState.New).Take(MaxNewCardsPerStandardSession).ToList();
+        var rows = await query.ToListAsync(ct);
 
-        var result = new List<StudyCardDto>();
-        result.AddRange(dueCards);
+        return rows.Select(row =>
+        {
+            var progEntity = row.Progress ?? new UserVocabProgress
+            {
+                Id = Guid.Empty,
+                UserId = userId,
+                VocabularyId = row.Vocabulary.Id,
+                State = SrsState.New,
+                Repetition = 0,
+                IntervalDays = 0,
+                EaseFactor = DefaultEaseFactor,
+                NextReviewAt = null,
+                LastReviewedAt = null,
+                AgainCount = 0
+            };
 
-        var remainingSlots = Math.Max(0, limit - result.Count);
-        result.AddRange(newCards.Take(remainingSlots));
+            var isDue = progEntity.NextReviewAt != null
+                     && progEntity.NextReviewAt <= now
+                     && progEntity.State != SrsState.New;
+
+            return new StudyCardDto
+            {
+                Vocabulary = row.Vocabulary.ToDto(),
+                Progress = progEntity.ToDto(),
+                IsDue = isDue
+            };
+        }).ToList();
+    }
+
+    private static IQueryable<DeckStudyRow> QueryDueCards(IQueryable<DeckStudyRow> query, DateTime now) =>
+        query
+            .Where(x => x.Progress != null
+                     && x.Progress.NextReviewAt != null
+                     && x.Progress.NextReviewAt <= now
+                     && x.Progress.State != SrsState.New)
+            .OrderBy(x => x.Progress!.NextReviewAt)
+            .ThenBy(x => x.OrderIndex);
+
+    private static IQueryable<DeckStudyRow> QueryNewCards(IQueryable<DeckStudyRow> query) =>
+        query
+            .Where(x => x.Progress == null || x.Progress.State == SrsState.New)
+            .OrderBy(x => x.OrderIndex);
+
+    private static async Task<List<StudyCardDto>> LoadStandardStudyQueueAsync(
+        IQueryable<DeckStudyRow> baseQuery,
+        string userId,
+        DateTime now,
+        int limit,
+        CancellationToken ct)
+    {
+        var result = await FetchStudyCardsAsync(QueryDueCards(baseQuery, now).Take(limit), userId, now, ct);
+
+        if (result.Count < limit)
+        {
+            var newTake = Math.Min(MaxNewCardsPerStandardSession, limit - result.Count);
+            var newCards = await FetchStudyCardsAsync(QueryNewCards(baseQuery).Take(newTake), userId, now, ct);
+            result.AddRange(newCards);
+        }
 
         // Nếu chưa đủ limit và không còn từ đến hạn/từ mới, lấy các từ đang học để ôn
         if (result.Count < limit)
         {
             var alreadyIds = result.Select(r => r.Vocabulary.Id).ToHashSet();
-            var learningCards = allCards
-                .Where(c => !alreadyIds.Contains(c.Vocabulary.Id) && c.Progress.State is SrsState.Learning or SrsState.Review)
-                .Take(limit - result.Count);
+            var learningCards = await FetchStudyCardsAsync(
+                baseQuery
+                    .Where(x => !alreadyIds.Contains(x.Vocabulary.Id)
+                             && x.Progress != null
+                             && (x.Progress.State == SrsState.Learning || x.Progress.State == SrsState.Review))
+                    .OrderBy(x => x.Progress!.NextReviewAt ?? DateTime.MaxValue)
+                    .ThenBy(x => x.OrderIndex)
+                    .Take(limit - result.Count),
+                userId, now, ct);
             result.AddRange(learningCards);
         }
 
-        return result.Take(limit).ToList();
+        return result;
     }
 
     private static (int currentStreak, int longestStreak) CalculateStreaks(List<DateOnly> sortedDates)

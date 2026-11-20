@@ -32,11 +32,11 @@ export default function ToeicImageStimulus({
 }: ToeicImageStimulusProps) {
   return (
     <div className={cn("relative max-w-lg mx-auto", className)}>
-      <img
+      {imageUrl && <img
         src={imageUrl}
         alt={imageAlt || "Reference graphic"}
         className="w-full object-contain block"
-      />
+      />}
 
       {showEvidence &&
         evidenceRegions.map((region) => {

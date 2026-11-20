@@ -88,14 +88,11 @@ public class ToeicPassageData
 {
     public string Id { get; set; } = string.Empty;
     public int? PassageIndex { get; set; }
-    public string? Title { get; set; }
-    public string Content { get; set; } = string.Empty;
     public string? HtmlContent { get; set; }
     public string? HtmlContentVi { get; set; }
     public string? ImageUrl { get; set; }
     public string? ImageAlt { get; set; }
     public List<ToeicEvidenceRegionData> EvidenceRegions { get; set; } = [];
-    public List<ToeicSentenceData> BilingualSentences { get; set; } = [];
 }
 
 public class ToeicSentenceData

@@ -397,7 +397,6 @@ public class AppDbContext : IdentityDbContext<AppUser, AppRole, string>
             {
                 b.ToJson();
                 b.OwnsMany(p => p.EvidenceRegions);
-                b.OwnsMany(p => p.BilingualSentences);
             });
             entity.OwnsMany(g => g.TranscriptSentences, b => b.ToJson());
             entity.OwnsMany(g => g.EvidenceRegions, b => b.ToJson());

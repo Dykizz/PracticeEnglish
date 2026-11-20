@@ -360,7 +360,6 @@ function ToeicExamSessionContent({
             <ToeicContextPane
               group={currentItem.group}
               isContinuousSimulation={isContinuous}
-              examAudioUrl={exam.audioUrl ?? undefined}
               audioVolume={audioVolume}
               isPracticeMode={isPracticeMode}
               isAnswersRevealed={isAnswersRevealed}

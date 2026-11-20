@@ -52,7 +52,7 @@ public class ToeicExamService(
                 EF.Functions.ILike(e.Description, pattern, @"\"));
         }
 
-        query = query.OrderByDescending(e => e.Year).ThenByDescending(e => e.CreatedAt);
+        query = query.OrderBy(e => e.Title).ThenBy(e => e.Slug);
 
         var pagedExams = await query.ToPagedResultAsync(queryParams);
         var examIds = pagedExams.Items.Select(e => e.Id).ToList();

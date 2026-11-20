@@ -60,7 +60,6 @@ public class ToeicExamGroupDto
     public string? AudioUrl { get; set; }
     public string? ImageUrl { get; set; }
     public string? ImageAlt { get; set; }
-    public string? PassageText { get; set; }
     public List<ToeicExamDocumentDto> Documents { get; set; } = [];
     public List<ToeicTranscriptSentenceDto> TranscriptSentences { get; set; } = [];
     public List<ToeicEvidenceRegionData> EvidenceRegions { get; set; } = [];
@@ -72,14 +71,11 @@ public class ToeicExamDocumentDto
 {
     public string Id { get; set; } = string.Empty;
     public int? PassageIndex { get; set; }
-    public string? Title { get; set; }
-    public string Content { get; set; } = string.Empty;
     public string? ContentHtmlEn { get; set; }
     public string? ContentHtmlVi { get; set; }
     public string? ImageUrl { get; set; }
     public string? ImageAlt { get; set; }
     public List<ToeicEvidenceRegionData> EvidenceRegions { get; set; } = [];
-    public List<ToeicTranscriptSentenceDto> Sentences { get; set; } = [];
 }
 
 public class ToeicExamOptionDto

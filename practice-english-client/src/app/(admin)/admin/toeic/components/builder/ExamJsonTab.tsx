@@ -44,7 +44,16 @@ export function ExamJsonTab({ slug, groups, onApplyImport }: ExamJsonTabProps) {
   };
 
   const handleExportJson = () => {
-    const blob = new Blob([JSON.stringify({ groups }, null, 2)], {
+    const sanitizedGroups = groups.map((g) => ({
+      ...g,
+      passages: g.passages?.map((p) => ({
+        ...p,
+        htmlContent: p.htmlContent?.replace(/\s+/g, " ").trim(),
+        htmlContentVi: p.htmlContentVi?.replace(/\s+/g, " ").trim(),
+      })),
+    }));
+
+    const blob = new Blob([JSON.stringify({ groups: sanitizedGroups }, null, 2)], {
       type: "application/json",
     });
     const url = URL.createObjectURL(blob);

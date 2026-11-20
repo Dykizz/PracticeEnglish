@@ -281,7 +281,6 @@ export default function ToeicSubmissionReviewPage({
             <ToeicContextPane
               group={activeItem.group}
               isContinuousSimulation={false}
-              examAudioUrl={review.audioUrl ?? undefined}
               isPracticeMode={true}
               isAnswersRevealed={true}
               focusedEvidenceQNum={focusedEvidenceQNum}

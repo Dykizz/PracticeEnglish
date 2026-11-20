@@ -5,7 +5,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Eye,
-  Headphones,
   Highlighter,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -24,7 +23,6 @@ const NOOP_TOGGLE_FLAG = () => {};
 interface ToeicExamPreviewPaneProps {
   title: string;
   durationMinutes: number;
-  examAudioUrl?: string;
   groups: UpsertToeicGroupDto[];
   compactSingleGroup?: boolean;
 }
@@ -39,26 +37,14 @@ function toPreviewToeicGroupDto(group: UpsertToeicGroupDto): ToeicExamGroupDto {
     imageUrl: group.imageUrl,
     imageAlt: group.imageAlt,
     evidenceRegions: group.evidenceRegions,
-    passageText: group.passageText,
     documents: (group.passages ?? []).map((p, idx) => ({
       id: p.id,
       passageIndex: p.passageIndex ?? idx + 1,
-      title: p.title,
-      content: p.content,
       contentHtmlEn: p.htmlContent,
       contentHtmlVi: p.htmlContentVi,
       imageUrl: p.imageUrl,
       imageAlt: p.imageAlt,
       evidenceRegions: p.evidenceRegions,
-      sentences: (p.bilingualSentences ?? []).map((s, sIdx) => ({
-        id: s.id,
-        orderIndex: s.index ?? sIdx + 1,
-        speaker: s.speaker ?? undefined,
-        englishText: s.englishText,
-        vietnameseText: s.vietnameseText ?? "",
-        startSeconds: s.audioStartSeconds ?? undefined,
-        endSeconds: s.audioEndSeconds ?? undefined,
-      })),
     })),
     transcriptSentences: group.transcriptSentences,
     vocabularies: group.targetVocabularies,
@@ -84,7 +70,6 @@ function toPreviewToeicGroupDto(group: UpsertToeicGroupDto): ToeicExamGroupDto {
 export function ToeicExamPreviewPane({
   title,
   durationMinutes,
-  examAudioUrl,
   groups,
   compactSingleGroup = false,
 }: ToeicExamPreviewPaneProps) {
@@ -192,10 +177,9 @@ export function ToeicExamPreviewPane({
 
   const hasLeftStimulus =
     clientGroup.partNumber !== 5 &&
-    (Boolean(clientGroup.audioUrl || (clientGroup.partNumber <= 4 && examAudioUrl)) ||
+    (Boolean(clientGroup.audioUrl) ||
       Boolean(clientGroup.imageUrl) ||
       (clientGroup.documents?.length ?? 0) > 0 ||
-      Boolean(clientGroup.passageText) ||
       (clientGroup.transcriptSentences?.length ?? 0) > 0);
 
   return (
@@ -231,16 +215,6 @@ export function ToeicExamPreviewPane({
               <Switch checked={reviewMode} onCheckedChange={setReviewMode} />
             </label>
           </div>
-
-          {examAudioUrl && (
-            <div className="flex items-center gap-3 rounded-xl bg-muted/40 px-3 py-2">
-              <Headphones className="size-4 text-indigo-500 shrink-0" />
-              <span className="text-xs font-medium text-muted-foreground shrink-0">
-                Audio toàn bài:
-              </span>
-              <audio controls src={examAudioUrl} className="h-8 w-full max-w-md" />
-            </div>
-          )}
 
           <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-border/50">
             <button
@@ -333,7 +307,6 @@ export function ToeicExamPreviewPane({
           <div className="lg:col-span-6 rounded-2xl border border-border/70 bg-card overflow-hidden">
             <ToeicContextPane
               group={clientGroup}
-              examAudioUrl={examAudioUrl}
               isPracticeMode={reviewMode}
               isAnswersRevealed={reviewMode}
               focusedEvidenceQNum={focusedEvidenceQNum}

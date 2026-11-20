@@ -168,7 +168,6 @@ export function createDefaultQuestion(
       choice,
       textEn: "",
       textVi: "",
-      distractorExplanation: "",
     })),
     explanation: {
       generalRationale: "",
@@ -204,8 +203,6 @@ export function createDefaultGroup(
     groupCode,
     partNumber,
     orderIndex,
-    title: "",
-    instructions: "",
     audioUrl: "",
     imageUrl: "",
     imageAlt: "",
@@ -214,14 +211,11 @@ export function createDefaultGroup(
           {
             id: `p-${groupCode}-1`,
             passageIndex: 1,
-            title: "Document 1",
-            content: "",
             htmlContent: "",
             htmlContentVi: "",
             imageUrl: null,
             imageAlt: null,
             evidenceRegions: [],
-            bilingualSentences: [],
           },
         ]
       : [],
@@ -292,12 +286,10 @@ export function getGroupMissingMaterials(group: UpsertToeicGroupDto): string[] {
   ) {
     const hasPassage =
       hasImage ||
-      Boolean(group.passageText?.trim()) ||
       Boolean(
         group.passages?.some(
           (p) =>
             Boolean(p.htmlContent?.trim()) ||
-            Boolean(p.content?.trim()) ||
             Boolean(p.imageUrl?.trim())
         )
       );
@@ -360,12 +352,21 @@ export function validateToeicImportJson(
     }
   }
 
+  const sanitizedGroups = (rawGroups as UpsertToeicGroupDto[]).map((g) => ({
+    ...g,
+    passages: g.passages?.map((p) => ({
+      ...p,
+      htmlContent: p.htmlContent?.replace(/\\n|\r?\n/g, " ").replace(/\s{2,}/g, " ").trim() ?? p.htmlContent,
+      htmlContentVi: p.htmlContentVi?.replace(/\\n|\r?\n/g, " ").replace(/\s{2,}/g, " ").trim() ?? p.htmlContentVi,
+    })),
+  }));
+
   const metadata =
     parsed && typeof parsed === "object" && !Array.isArray(parsed)
       ? (parsed as Record<string, unknown>)
       : null;
 
-  return { ok: true, groups: rawGroups as UpsertToeicGroupDto[], metadata };
+  return { ok: true, groups: sanitizedGroups, metadata };
 }
 
 function extractImportedGroups(parsed: unknown): unknown[] | null {
@@ -698,26 +699,14 @@ export function mapExamDetailToUpsertRequest(
     audioUrl: g.audioUrl ?? null,
     imageUrl: g.imageUrl ?? null,
     imageAlt: g.imageAlt ?? null,
-    passageText: g.passageText ?? null,
     passages: g.documents.map((d) => ({
       id: d.id,
       passageIndex: d.passageIndex ?? null,
-      title: d.title ?? null,
-      content: d.content ?? "",
       htmlContent: d.contentHtmlEn ?? null,
       htmlContentVi: d.contentHtmlVi ?? null,
       imageUrl: d.imageUrl ?? null,
       imageAlt: d.imageAlt ?? null,
       evidenceRegions: d.evidenceRegions ?? [],
-      bilingualSentences: (d.sentences ?? []).map((s, sIdx) => ({
-        id: s.id,
-        index: s.orderIndex ?? sIdx + 1,
-        speaker: s.speaker ?? null,
-        englishText: s.englishText,
-        vietnameseText: s.vietnameseText,
-        audioStartSeconds: s.startSeconds ?? null,
-        audioEndSeconds: s.endSeconds ?? null,
-      })),
     })),
     transcriptSentences: g.transcriptSentences ?? [],
     evidenceRegions: g.evidenceRegions ?? [],

@@ -137,10 +137,8 @@ public partial class UpsertToeicExamRequest : IValidatableObject
             case 6:
             case 7:
                 var hasPassage = hasImage ||
-                    !string.IsNullOrWhiteSpace(group.PassageText) ||
                     group.Passages.Any(p =>
                         !string.IsNullOrWhiteSpace(p.HtmlContent) ||
-                        !string.IsNullOrWhiteSpace(p.Content) ||
                         !string.IsNullOrWhiteSpace(p.ImageUrl));
                 if (!hasPassage)
                 {
@@ -165,12 +163,10 @@ public class UpsertToeicGroupDto
     public int PartNumber { get; set; }
 
     public int OrderIndex { get; set; }
-    public string? Title { get; set; }
     public string? Instructions { get; set; }
     public string? AudioUrl { get; set; }
     public string? ImageUrl { get; set; }
-    public string? ImageAlt { get; set; }
-    public string? PassageText { get; set; }
+    public string? ImageAlt { get; set; } = null;
     public List<ToeicPassageData> Passages { get; set; } = [];
     public List<ToeicTranscriptSentenceDto> TranscriptSentences { get; set; } = [];
     public List<ToeicEvidenceRegionData> EvidenceRegions { get; set; } = [];

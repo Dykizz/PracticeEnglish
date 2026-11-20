@@ -27,7 +27,6 @@ import { cn } from "@/lib/utils";
 interface ToeicContextPaneProps {
   group: ToeicExamGroupDto;
   isContinuousSimulation?: boolean;
-  examAudioUrl?: string;
   audioVolume?: number;
   isPracticeMode?: boolean;
   isAnswersRevealed?: boolean;
@@ -239,7 +238,6 @@ function renderSentence(
 export default function ToeicContextPane({
   group,
   isContinuousSimulation = false,
-  examAudioUrl,
   audioVolume = 0.8,
   isPracticeMode = false,
   isAnswersRevealed = false,
@@ -251,7 +249,7 @@ export default function ToeicContextPane({
   const [isBilingualActive, setIsBilingualActive] = useState<boolean>(true);
 
   const fontClass = "text-sm sm:text-base leading-relaxed";
-  const audio = group.audioUrl || examAudioUrl;
+  const audio = group.audioUrl;
 
   const hasBilingualContent =
     (group.documents?.length ?? 0) > 0 ||
@@ -426,7 +424,7 @@ export default function ToeicContextPane({
                   {doc.imageUrl && (
                     <ToeicImageStimulus
                       imageUrl={doc.imageUrl}
-                      imageAlt={doc.imageAlt || doc.title || "Passage graphic"}
+                      imageAlt={doc.imageAlt || "Passage graphic"}
                       evidenceRegions={doc.evidenceRegions}
                       evidenceMap={evidenceMap}
                       focusedEvidenceQNum={focusedEvidenceQNum}
@@ -444,95 +442,23 @@ export default function ToeicContextPane({
                         onSelectQuestion={onSelectQuestion}
                       />
 
-                      {showBilingualToggle && isBilingualActive && (
-                        doc.contentHtmlVi ? (
-                          <div className="pt-3 border-t border-border/60 space-y-2">
-                            <div className="flex items-center gap-1.5 text-2xs font-bold uppercase tracking-wider text-muted-foreground">
-                              <Languages className="size-3.5 text-primary" />
-                              <span>Bản dịch tiếng Việt</span>
-                            </div>
-                            <ToeicHtmlStimulus
-                              htmlContent={doc.contentHtmlVi}
-                              evidenceMap={evidenceMap}
-                              focusedEvidenceQNum={focusedEvidenceQNum}
-                              onSelectQuestion={onSelectQuestion}
-                              sentenceIdPrefix="sentence-vi-"
-                            />
+                      {showBilingualToggle && isBilingualActive && doc.contentHtmlVi ? (
+                        <div className="pt-3 border-t border-border/60 space-y-2">
+                          <div className="flex items-center gap-1.5 text-2xs font-bold uppercase tracking-wider text-muted-foreground">
+                            <Languages className="size-3.5 text-primary" />
+                            <span>Bản dịch tiếng Việt</span>
                           </div>
-                        ) : doc.sentences && doc.sentences.length > 0 ? (
-                          <div className="pt-3 border-t border-border/60 space-y-2.5">
-                            <div className="flex items-center gap-1.5 text-2xs font-bold uppercase tracking-wider text-muted-foreground">
-                              <Languages className="size-3.5 text-primary" />
-                              <span>Bản dịch song ngữ theo câu</span>
-                            </div>
-                            <div className="space-y-2">
-                              {doc.sentences.map((sentence) => {
-                                const evInfo = pickEvidenceForSentence(
-                                  evidenceMap[sentence.id],
-                                  focusedEvidenceQNum
-                                );
-                                const evColor = evInfo
-                                  ? getEvidenceColor(evInfo.primary.colorIndex)
-                                  : null;
-
-                                return (
-                                  <div
-                                    key={sentence.id}
-                                    onClick={() =>
-                                      evInfo &&
-                                      onSelectQuestion?.(evInfo.primary.questionNumber)
-                                    }
-                                    className={cn(
-                                      "text-xs leading-relaxed rounded-none px-2 py-1.5 bg-muted/30",
-                                      evInfo && "cursor-pointer",
-                                      evInfo &&
-                                        (evInfo.isFocused
-                                          ? evColor?.highlightActive
-                                          : evColor?.highlight)
-                                    )}
-                                  >
-                                    <p className="font-medium text-foreground">
-                                      {evInfo && evInfo.allRefs.length > 0 && (
-                                        <ToeicMultiEvidencePill
-                                          refs={evInfo.allRefs}
-                                          focusedEvidenceQNum={focusedEvidenceQNum}
-                                          onSelectQuestion={onSelectQuestion}
-                                        />
-                                      )}
-                                      {sentence.englishText}
-                                    </p>
-                                    {sentence.vietnameseText && (
-                                      <p className="text-muted-foreground mt-0.5">
-                                        ↳ {sentence.vietnameseText}
-                                      </p>
-                                    )}
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        ) : null
-                      )}
+                          <ToeicHtmlStimulus
+                            htmlContent={doc.contentHtmlVi}
+                            evidenceMap={evidenceMap}
+                            focusedEvidenceQNum={focusedEvidenceQNum}
+                            onSelectQuestion={onSelectQuestion}
+                            sentenceIdPrefix="sentence-vi-"
+                          />
+                        </div>
+                      ) : null}
                     </div>
-                  ) : (
-                    <div className={cn("space-y-2 text-foreground/90", fontClass)}>
-                      {doc.sentences && doc.sentences.length > 0 ? (
-                        doc.sentences.map((sentence) =>
-                          renderSentence(
-                            sentence,
-                            showBilingualToggle && isBilingualActive,
-                            evidenceMap[sentence.id],
-                            focusedEvidenceQNum,
-                            onSelectQuestion
-                          )
-                        )
-                      ) : (
-                        <p className="whitespace-pre-line leading-relaxed font-sans font-medium">
-                          {doc.content}
-                        </p>
-                      )}
-                    </div>
-                  )}
+                  ) : null}
                 </div>
               ))}
             </div>
@@ -549,10 +475,6 @@ export default function ToeicContextPane({
                   )
                 )}
               </div>
-            </div>
-          ) : group.passageText ? (
-            <div className="bg-card rounded-none border border-border/80 p-5 sm:p-7 lg:p-8 shadow-xs leading-relaxed text-foreground/90">
-              <p className={cn("whitespace-pre-line font-sans font-medium", fontClass)}>{group.passageText}</p>
             </div>
           ) : (
             <div className="bg-card rounded-none border border-dashed border-border/80 p-6 text-center text-muted-foreground text-xs">

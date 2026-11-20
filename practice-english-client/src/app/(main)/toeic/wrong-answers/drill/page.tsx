@@ -275,7 +275,6 @@ function ToeicWrongAnswerDrillContent() {
         leftPane={
           <ToeicContextPane
             group={currentGroup}
-            examAudioUrl={currentItem.examAudioUrl ?? undefined}
             isPracticeMode={isCurrentGroupSubmitted}
             isAnswersRevealed={isCurrentGroupSubmitted}
             focusedEvidenceQNum={focusedEvidenceQNum}

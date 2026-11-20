@@ -35,8 +35,9 @@ export default function ToeicHtmlStimulus({
   className,
 }: ToeicHtmlStimulusProps) {
   const sanitizedHtml = useMemo(() => {
-    if (typeof window === "undefined") return htmlContent;
-    return DOMPurify.sanitize(htmlContent, {
+    const cleaned = htmlContent.replace(/\\n/g, " ");
+    if (typeof window === "undefined") return cleaned;
+    return DOMPurify.sanitize(cleaned, {
       ADD_ATTR: ["data-ev"],
     });
   }, [htmlContent]);

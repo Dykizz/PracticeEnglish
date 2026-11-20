@@ -13,9 +13,6 @@ type GroupSampleTemplate = Omit<
 
 const SAMPLE_BY_PART: Record<ToeicPartNumber, GroupSampleTemplate> = {
   1: {
-    title: "Part 1 • Office Meeting Room",
-    instructions:
-      "Look at the picture and listen to the four statements. Choose the statement that best describes the picture.",
     imageAlt: "A woman presenting charts to colleagues in a conference room.",
     transcriptSentences: [
       {
@@ -81,8 +78,6 @@ const SAMPLE_BY_PART: Record<ToeicPartNumber, GroupSampleTemplate> = {
   },
 
   2: {
-    title: "Part 2 • Question-Response (Time / Schedule)",
-    instructions: "Listen to the question and three responses. Choose the best response.",
     transcriptSentences: [
       {
         id: "s-p2-1",
@@ -146,9 +141,6 @@ const SAMPLE_BY_PART: Record<ToeicPartNumber, GroupSampleTemplate> = {
   },
 
   3: {
-    title: "Part 3 • Rescheduling a Client Meeting",
-    instructions:
-      "Listen to the conversation between two colleagues and answer the three questions.",
     transcriptSentences: [
       {
         id: "s-p3-1",
@@ -262,8 +254,6 @@ const SAMPLE_BY_PART: Record<ToeicPartNumber, GroupSampleTemplate> = {
   },
 
   4: {
-    title: "Part 4 • Company Shuttle Announcement",
-    instructions: "Listen to the announcement and answer the three questions.",
     transcriptSentences: [
       {
         id: "s-p4-1",
@@ -377,8 +367,6 @@ const SAMPLE_BY_PART: Record<ToeicPartNumber, GroupSampleTemplate> = {
   },
 
   5: {
-    title: "Part 5 • Word Form (Adverb)",
-    instructions: "Choose the word or phrase that best completes the sentence.",
     targetVocabularies: [
       {
         id: "v-p5-1",
@@ -415,14 +403,10 @@ const SAMPLE_BY_PART: Record<ToeicPartNumber, GroupSampleTemplate> = {
   },
 
   6: {
-    title: "Part 6 • Internal Workshop Notice",
-    instructions: "Read the text and choose the best option for each blank.",
     passages: [
       {
         id: "p-p6-sample-1",
         passageIndex: 1,
-        title: "Notice",
-        content: "",
         htmlContent: `<div class="space-y-3 text-sm leading-relaxed">
   <div class="border-b pb-2 text-xs text-muted-foreground">
     <div><strong>To:</strong> All Staff</div>
@@ -448,7 +432,6 @@ const SAMPLE_BY_PART: Record<ToeicPartNumber, GroupSampleTemplate> = {
         imageUrl: null,
         imageAlt: null,
         evidenceRegions: [],
-        bilingualSentences: [],
       },
     ],
     targetVocabularies: [
@@ -552,14 +535,10 @@ const SAMPLE_BY_PART: Record<ToeicPartNumber, GroupSampleTemplate> = {
   },
 
   7: {
-    title: "Part 7 • Double Passage (Email & Workshop Schedule)",
-    instructions: "Read the email and schedule, then answer the questions.",
     passages: [
       {
         id: "p-p7-sample-1",
         passageIndex: 1,
-        title: "Document 1",
-        content: "",
         htmlContent: `<div class="space-y-3 text-sm leading-relaxed">
   <div class="border-b pb-2 text-xs text-muted-foreground">
     <div><strong>From:</strong> Elena Rostova &lt;erostova@apexdesign.com&gt;</div>
@@ -583,13 +562,10 @@ const SAMPLE_BY_PART: Record<ToeicPartNumber, GroupSampleTemplate> = {
         imageUrl: null,
         imageAlt: null,
         evidenceRegions: [],
-        bilingualSentences: [],
       },
       {
         id: "p-p7-sample-2",
         passageIndex: 2,
-        title: "Document 2",
-        content: "",
         htmlContent: `<div class="space-y-2 text-sm">
   <p class="font-semibold">City UI/UX Summit — June 12 Schedule</p>
   <table>
@@ -647,7 +623,6 @@ const SAMPLE_BY_PART: Record<ToeicPartNumber, GroupSampleTemplate> = {
         imageUrl: null,
         imageAlt: null,
         evidenceRegions: [],
-        bilingualSentences: [],
       },
     ],
     targetVocabularies: [

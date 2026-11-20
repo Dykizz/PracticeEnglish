@@ -104,16 +104,6 @@ export const ToeicGroupEditor = memo(function ToeicGroupEditor({
           });
         }
       }
-
-      p.bilingualSentences?.forEach((s) => {
-        if (s.id && !seen.has(s.id)) {
-          seen.add(s.id);
-          items.push({
-            id: s.id,
-            preview: `Doc ${pIdx + 1}: ${s.englishText}`,
-          });
-        }
-      });
     });
 
     return items;
@@ -210,14 +200,11 @@ export const ToeicGroupEditor = memo(function ToeicGroupEditor({
         {
           id: `p-${group.groupCode}-${nextIdx}-${Date.now().toString(36).slice(-3)}`,
           passageIndex: nextIdx,
-          title: `Document ${nextIdx}`,
-          content: "",
           htmlContent: "",
           htmlContentVi: "",
           imageUrl: null,
           imageAlt: null,
           evidenceRegions: [],
-          bilingualSentences: [],
         },
       ],
     });
@@ -451,12 +438,12 @@ export const ToeicGroupEditor = memo(function ToeicGroupEditor({
                   />
 
                   <PassageHtmlEditor
-                    htmlEn={passage.htmlContent ?? passage.content ?? ""}
+                    htmlEn={passage.htmlContent ?? ""}
                     htmlVi={passage.htmlContentVi ?? ""}
                     onChangeEn={(val) => {
                       const next = passages.map((p, idx) =>
                         idx === pIdx
-                          ? { ...p, htmlContent: val, content: val }
+                          ? { ...p, htmlContent: val }
                           : p
                       );
                       onChange({ ...group, passages: next });

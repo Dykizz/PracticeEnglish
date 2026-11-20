@@ -88,14 +88,11 @@ export interface ToeicVocabularyItemDto {
 export interface ToeicExamDocumentDto {
   id: string;
   passageIndex?: number | null;
-  title?: string | null;
-  content: string;
   contentHtmlEn?: string | null;
   contentHtmlVi?: string | null;
   imageUrl?: string | null;
   imageAlt?: string | null;
   evidenceRegions?: ToeicEvidenceRegionDto[];
-  sentences?: ToeicTranscriptSentenceDto[];
 }
 
 export interface ToeicExamOptionDto {
@@ -128,7 +125,6 @@ export interface ToeicExamGroupDto {
   audioUrl?: string | null;
   imageUrl?: string | null;
   imageAlt?: string | null;
-  passageText?: string | null;
   documents: ToeicExamDocumentDto[];
   transcriptSentences?: ToeicTranscriptSentenceDto[];
   evidenceRegions?: ToeicEvidenceRegionDto[];
@@ -279,7 +275,6 @@ export interface UpsertToeicQuestionOptionDto {
   choice: ToeicOptionChoice;
   textEn: string;
   textVi?: string | null;
-  distractorExplanation?: string | null;
 }
 
 export interface UpsertToeicQuestionDto {
@@ -293,39 +288,23 @@ export interface UpsertToeicQuestionDto {
   targetVocabularies?: ToeicVocabularyItemDto[];
 }
 
-export interface UpsertToeicSentenceDto {
-  id: string;
-  index: number;
-  speaker?: string | null;
-  englishText: string;
-  vietnameseText: string;
-  audioStartSeconds?: number | null;
-  audioEndSeconds?: number | null;
-}
-
 export interface UpsertToeicPassageDto {
   id: string;
   passageIndex?: number | null;
-  title?: string | null;
-  content: string;
   htmlContent?: string | null;
   htmlContentVi?: string | null;
   imageUrl?: string | null;
   imageAlt?: string | null;
   evidenceRegions?: ToeicEvidenceRegionDto[];
-  bilingualSentences?: UpsertToeicSentenceDto[];
 }
 
 export interface UpsertToeicGroupDto {
   groupCode: string;
   partNumber: ToeicPartNumber;
   orderIndex: number;
-  title?: string | null;
-  instructions?: string | null;
   audioUrl?: string | null;
   imageUrl?: string | null;
   imageAlt?: string | null;
-  passageText?: string | null;
   passages?: UpsertToeicPassageDto[];
   transcriptSentences?: ToeicTranscriptSentenceDto[];
   evidenceRegions?: ToeicEvidenceRegionDto[];

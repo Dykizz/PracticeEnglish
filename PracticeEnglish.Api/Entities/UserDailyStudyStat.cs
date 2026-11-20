@@ -6,6 +6,8 @@ public class UserDailyStudyStat
     public string UserId { get; set; } = string.Empty;
     public DateOnly StudyDate { get; set; }
     public int ReviewCount { get; set; } = 0;
+    public int StudySeconds { get; set; } = 0;
+    public DateTime? LastActiveAt { get; set; }
 
     public AppUser User { get; set; } = null!;
 }

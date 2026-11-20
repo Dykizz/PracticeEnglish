@@ -2,14 +2,7 @@
 
 import { use } from "react";
 import Link from "next/link";
-import { format } from "date-fns";
-import {
-  ArrowLeft,
-  Calendar as CalendarIcon,
-  ExternalLink,
-  Pencil,
-  RotateCcw,
-} from "lucide-react";
+import { ArrowLeft, ExternalLink, Pencil, RotateCcw } from "lucide-react";
 import {
   TOEIC_PART_CONFIGS,
   ToeicExamMode,
@@ -17,13 +10,11 @@ import {
 } from "@/types/toeic";
 import { ToeicAnalyticsTimeRange, ToeicPartStatDto } from "@/types/toeic-dto";
 import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
+import { Button } from "@/components/ui/button";
 import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+  DateRangeFilter,
+  DateRangePresetOption,
+} from "@/components/common/DateRangeFilter";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { useToeicExamAnalytics } from "./hooks/useToeicExamAnalytics";
@@ -33,7 +24,7 @@ import { RecentSubmissionsCard } from "./components/RecentSubmissionsCard";
 import { ScoreDistributionChart } from "./components/ScoreDistributionChart";
 import { SubmissionTrendChart } from "./components/SubmissionTrendChart";
 
-const TIME_RANGE_TABS: { value: ToeicAnalyticsTimeRange; label: string }[] = [
+const TIME_RANGE_TABS: DateRangePresetOption<ToeicAnalyticsTimeRange>[] = [
   { value: ToeicAnalyticsTimeRange.SevenDays, label: "7 ngày" },
   { value: ToeicAnalyticsTimeRange.ThirtyDays, label: "30 ngày" },
   { value: ToeicAnalyticsTimeRange.NinetyDays, label: "90 ngày" },
@@ -172,68 +163,14 @@ export default function AdminToeicExamOverviewPage({
           Khoảng thời gian thống kê{" "}
           <span className="text-foreground/70">(áp dụng toàn trang)</span>
         </p>
-        <div className="flex flex-wrap items-center gap-2.5">
-          {timeRange === ToeicAnalyticsTimeRange.Custom && (
-            <Popover>
-              <PopoverTrigger
-                className={cn(
-                  buttonVariants({ variant: "outline", size: "sm" }),
-                  "h-8 rounded-xl gap-1.5 text-xs font-medium tabular-nums cursor-pointer"
-                )}
-              >
-                <CalendarIcon className="size-3.5 text-muted-foreground" />
-                {customRange?.from ? (
-                  customRange.to ? (
-                    <span>
-                      {format(customRange.from, "dd/MM/yyyy")} -{" "}
-                      {format(customRange.to, "dd/MM/yyyy")}
-                    </span>
-                  ) : (
-                    <span>{format(customRange.from, "dd/MM/yyyy")}</span>
-                  )
-                ) : (
-                  <span className="text-muted-foreground">Chọn khoảng ngày</span>
-                )}
-              </PopoverTrigger>
-              <PopoverContent align="end" className="w-auto p-0">
-                <Calendar
-                  mode="range"
-                  defaultMonth={customRange?.from}
-                  selected={customRange}
-                  onSelect={handleCustomRangeSelect}
-                  numberOfMonths={2}
-                />
-              </PopoverContent>
-            </Popover>
-          )}
-
-          <div
-            role="tablist"
-            aria-label="Lọc dữ liệu thống kê theo khoảng thời gian"
-            className="inline-flex items-center p-1 rounded-xl bg-muted/60 border border-border/70"
-          >
-            {TIME_RANGE_TABS.map((tab) => {
-              const isActive = timeRange === tab.value;
-              return (
-                <button
-                  key={tab.value}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => handleTimeRangeChange(tab.value)}
-                  className={cn(
-                    "px-3 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer",
-                    isActive
-                      ? "bg-primary text-primary-foreground shadow-xs font-semibold"
-                      : "text-muted-foreground hover:text-foreground"
-                  )}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
+        <DateRangeFilter
+          presets={TIME_RANGE_TABS}
+          value={timeRange}
+          onValueChange={handleTimeRangeChange}
+          customValue={ToeicAnalyticsTimeRange.Custom}
+          customRange={customRange}
+          onCustomRangeChange={handleCustomRangeSelect}
+        />
       </div>
 
       {isOverviewError ? (

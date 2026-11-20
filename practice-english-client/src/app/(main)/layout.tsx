@@ -5,6 +5,7 @@ import Header from "@/components/common/Header";
 import Sidebar from "@/components/common/Sidebar";
 import { MobileNav } from "@/components/common/MobileNav";
 import { LoginPromptModal } from "@/components/common/LoginPromptModal";
+import { StudyHeartbeatTracker } from "@/components/common/StudyHeartbeatTracker";
 
 export default function MainLayout({
   children,
@@ -18,7 +19,12 @@ export default function MainLayout({
     /^\/toeic\/lr\/[^/]+\/result\/[^/]+\/review$/.test(pathname);
 
   if (isExamRoom) {
-    return <>{children}</>;
+    return (
+      <>
+        <StudyHeartbeatTracker />
+        {children}
+      </>
+    );
   }
 
   return (
@@ -40,6 +46,7 @@ export default function MainLayout({
       </div>
       <MobileNav />
       <LoginPromptModal />
+      <StudyHeartbeatTracker />
     </div>
   );
 }

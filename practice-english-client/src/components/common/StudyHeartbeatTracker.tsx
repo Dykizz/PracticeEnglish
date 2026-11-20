@@ -1,0 +1,77 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
+import { useAuthStore } from "@/store/use-auth-store";
+import {
+  analyticsService,
+  StudyActivityModule,
+} from "@/services/analytics-service";
+
+const HEARTBEAT_INTERVAL_MS = 30_000;
+const IDLE_THRESHOLD_MS = 120_000;
+
+function resolveStudyModule(pathname: string): StudyActivityModule | null {
+  if (/^\/toeic\/lr\/[^/]+$/.test(pathname)) return "toeic_lr";
+  if (pathname.startsWith("/toeic/dictation")) return "toeic_dictation";
+  if (pathname.startsWith("/toeic/wrong-answers/drill")) return "toeic_drill";
+  if (pathname.startsWith("/decks/study")) return "srs";
+  if (/^\/articles\/[^/]+$/.test(pathname)) return "article";
+  if (/^\/picture-practice\/[^/]+$/.test(pathname)) return "picture";
+  if (/^\/speaking-practice\/[^/]+$/.test(pathname)) return "speaking";
+  return null;
+}
+
+/** Theo dõi thời gian học và trạng thái đang học ở các màn hình luyện tập. */
+export function StudyHeartbeatTracker() {
+  const pathname = usePathname();
+  const user = useAuthStore((state) => state.user);
+  const studyModule = resolveStudyModule(pathname);
+  const lastInteractionRef = useRef<number>(0);
+
+  useEffect(() => {
+    if (!user || !studyModule) return;
+
+    lastInteractionRef.current = Date.now();
+
+    const markInteraction = () => {
+      lastInteractionRef.current = Date.now();
+    };
+
+    const events: (keyof WindowEventMap)[] = [
+      "pointerdown",
+      "keydown",
+      "scroll",
+      "touchstart",
+    ];
+    events.forEach((evt) =>
+      window.addEventListener(evt, markInteraction, { passive: true })
+    );
+
+    const sendPing = (elapsedSeconds: number) => {
+      if (document.visibilityState !== "visible") return;
+      const idleMs = Date.now() - lastInteractionRef.current;
+      const hasActiveAudio = Array.from(document.querySelectorAll("audio")).some(
+        (audio) => !audio.paused && !audio.ended
+      );
+      if (idleMs > IDLE_THRESHOLD_MS && !hasActiveAudio) return;
+
+      analyticsService.sendHeartbeat(studyModule, elapsedSeconds).catch(() => {
+        // Không làm gián đoạn quá trình học nếu request tracking thất bại
+      });
+    };
+
+    sendPing(15);
+
+    const timer = window.setInterval(() => {
+      sendPing(HEARTBEAT_INTERVAL_MS / 1000);
+    }, HEARTBEAT_INTERVAL_MS);
+
+    return () => {
+      window.clearInterval(timer);
+      events.forEach((evt) => window.removeEventListener(evt, markInteraction));
+    };
+  }, [user, studyModule]);
+
+  return null;
+}

@@ -8,7 +8,8 @@ public interface IAiEvaluationEngine
         string systemMessage,
         string userPrompt,
         float temperature = 0.2f,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        AiUsageContext? usageContext = null)
         where T : class;
 
     Task<T?> EvaluateWithMediaAsync<T>(
@@ -16,6 +17,7 @@ public interface IAiEvaluationEngine
         string userPrompt,
         IEnumerable<KernelContent> mediaItems,
         float temperature = 0.2f,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        AiUsageContext? usageContext = null)
         where T : class;
 }

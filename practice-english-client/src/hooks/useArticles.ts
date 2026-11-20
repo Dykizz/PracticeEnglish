@@ -3,6 +3,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { articleService } from "@/services/article-service";
+import { invalidateMyCreditWallet } from "@/hooks/useCredits";
 import {
   ArticleQueryParams,
   ArticleDetailDto,
@@ -91,6 +92,7 @@ export function useArticleStats() {
 }
 
 export function useGenerateArticleAi() {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({
       payload,
@@ -99,6 +101,9 @@ export function useGenerateArticleAi() {
       payload: GenerateArticleAiPayload;
       signal?: AbortSignal;
     }) => articleService.generateArticleAi(payload, signal),
+    onSuccess: () => {
+      invalidateMyCreditWallet(queryClient);
+    },
   });
 }
 
@@ -109,6 +114,7 @@ export function useEvaluateSentence(articleId: string) {
       articleService.evaluateSentence(articleId, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [...ARTICLES_KEY, "detail", articleId] });
+      invalidateMyCreditWallet(queryClient);
     },
   });
 }
@@ -122,6 +128,7 @@ export function useEvaluateFullWriting(articleId: string) {
       queryClient.invalidateQueries({ queryKey: [...ARTICLES_KEY, "detail", articleId] });
       queryClient.invalidateQueries({ queryKey: [...ARTICLES_KEY, "submissions"] });
       queryClient.invalidateQueries({ queryKey: ["writing-submissions"] });
+      invalidateMyCreditWallet(queryClient);
     },
   });
 }

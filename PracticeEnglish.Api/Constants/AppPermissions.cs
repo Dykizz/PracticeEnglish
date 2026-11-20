@@ -85,6 +85,14 @@ public static class AppPermissions
         public const string Delete = "Media.Delete";
     }
 
+    public static class AiCredits
+    {
+        public const string View = "AiCredits.View";
+        public const string Adjust = "AiCredits.Adjust";
+        public const string UpdateSettings = "AiCredits.UpdateSettings";
+        public const string Bypass = "AiCredits.Bypass";
+    }
+
     public sealed record PermissionDefinition(
         string Code,
         string Module,
@@ -155,7 +163,13 @@ public static class AppPermissions
 
         // Quản lý Media & Audio
         new(Media.Upload, "Media", "Tải lên Media & Audio", "Khởi tạo presigned URL và tải tệp media lên Cloudflare R2.", 90),
-        new(Media.Delete, "Media", "Xóa Media & Audio", "Xóa tệp media khỏi Cloudflare R2.", 91)
+        new(Media.Delete, "Media", "Xóa Media & Audio", "Xóa tệp media khỏi Cloudflare R2.", 91),
+
+        // Quản lý AI Credit
+        new(AiCredits.View, "AiCredits", "Xem ví & lịch sử AI Credit", "Xem danh sách ví người dùng, cấu hình tỷ giá và lịch sử giao dịch AI Credit.", 100),
+        new(AiCredits.Adjust, "AiCredits", "Điều chỉnh AI Credit", "Cộng hoặc trừ AI Credit thủ công cho tài khoản người dùng.", 101),
+        new(AiCredits.UpdateSettings, "AiCredits", "Cấu hình tỷ giá AI Credit", "Chỉnh sửa tỷ giá quy đổi token, ngưỡng tối thiểu và mức tặng đăng ký.", 102),
+        new(AiCredits.Bypass, "AiCredits", "Miễn trừ AI Credit", "Bỏ qua kiểm tra và không bị trừ AI Credit khi sử dụng các tính năng AI.", 103)
     ];
 
     public static readonly IReadOnlySet<string> AllCodes =
@@ -198,7 +212,8 @@ public static class AppPermissions
                 ToeicExams.Delete,
                 ToeicExams.Publish,
                 Media.Upload,
-                Media.Delete
+                Media.Delete,
+                AiCredits.Bypass
             ],
             AppRoles.Moderator =>
             [

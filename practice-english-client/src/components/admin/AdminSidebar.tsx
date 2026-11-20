@@ -14,6 +14,7 @@ import {
   ClipboardCheck,
   Users,
   Shield,
+  Coins,
   LogOut,
   ChevronLeft,
   ChevronRight,
@@ -60,6 +61,13 @@ const adminNavItems: Array<{
     icon: Shield,
     iconColor: "text-purple-500",
     requiredPermissions: [AppPermissions.Roles.View],
+  },
+  {
+    title: "AI Credit",
+    href: "/admin/credits",
+    icon: Coins,
+    iconColor: "text-amber-500",
+    requiredPermissions: [AppPermissions.AiCredits.View],
   },
   {
     title: "Quản lý Chủ đề",

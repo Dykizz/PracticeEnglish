@@ -37,6 +37,9 @@ public class AppDbContext : IdentityDbContext<AppUser, AppRole, string>
     public DbSet<ToeicQuestionDailyStat> ToeicQuestionDailyStats => Set<ToeicQuestionDailyStat>();
     public DbSet<UserToeicDictationProgress> UserToeicDictationProgresses => Set<UserToeicDictationProgress>();
     public DbSet<UserToeicWrongQuestion> UserToeicWrongQuestions => Set<UserToeicWrongQuestion>();
+    public DbSet<UserCreditWallet> UserCreditWallets => Set<UserCreditWallet>();
+    public DbSet<CreditTransaction> CreditTransactions => Set<CreditTransaction>();
+    public DbSet<AiCreditSetting> AiCreditSettings => Set<AiCreditSetting>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -556,6 +559,50 @@ public class AppDbContext : IdentityDbContext<AppUser, AppRole, string>
                   .OnDelete(DeleteBehavior.Cascade);
 
             entity.Navigation(w => w.Exam).IsRequired(false);
+        });
+
+        builder.Entity<UserCreditWallet>(entity =>
+        {
+            entity.HasKey(w => w.UserId);
+            entity.Property(w => w.Balance).HasPrecision(18, 4);
+            entity.Property(w => w.ReservedBalance).HasPrecision(18, 4);
+
+            entity.HasOne(w => w.User)
+                  .WithOne()
+                  .HasForeignKey<UserCreditWallet>(w => w.UserId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<CreditTransaction>(entity =>
+        {
+            entity.HasIndex(t => new { t.UserId, t.CreatedAt });
+            entity.Property(t => t.Type)
+                  .HasConversion<string>()
+                  .HasMaxLength(30)
+                  .IsRequired();
+            entity.Property(t => t.Amount).HasPrecision(18, 4);
+            entity.Property(t => t.BalanceAfter).HasPrecision(18, 4);
+            entity.Property(t => t.Description).HasMaxLength(300).IsRequired();
+
+            entity.HasOne(t => t.User)
+                  .WithMany()
+                  .HasForeignKey(t => t.UserId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(t => t.CreatedBy)
+                  .WithMany()
+                  .HasForeignKey(t => t.CreatedById)
+                  .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        builder.Entity<AiCreditSetting>(entity =>
+        {
+            entity.HasKey(s => s.Id);
+            entity.Property(s => s.Id).ValueGeneratedNever();
+            entity.Property(s => s.InputTokenRate).HasPrecision(18, 8);
+            entity.Property(s => s.OutputTokenRate).HasPrecision(18, 8);
+            entity.Property(s => s.MinRequiredBalance).HasPrecision(18, 4);
+            entity.Property(s => s.SignupBonusCredits).HasPrecision(18, 4);
         });
     }
 }

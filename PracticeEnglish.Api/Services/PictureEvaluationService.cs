@@ -52,7 +52,8 @@ public class PictureEvaluationService(
             systemMessage,
             userPrompt,
             temperature: 0.1f,
-            cancellationToken);
+            cancellationToken,
+            new AiUsageContext(userId, "Chấm câu mô tả tranh"));
 
         aiResult ??= new PictureSentenceAiEvaluationDto
         {

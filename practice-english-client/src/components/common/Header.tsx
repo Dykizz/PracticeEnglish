@@ -8,10 +8,12 @@ import {
   BookOpen,
   User as UserIcon,
   ShieldCheck,
+  Coins,
 } from "lucide-react";
 import { useAuthStore } from "@/store/use-auth-store";
 import { useAuth } from "@/hooks/use-auth";
 import { usePermissions } from "@/hooks/use-permissions";
+import { useMyCreditWallet } from "@/hooks/useCredits";
 import { GoogleLogin } from "@react-oauth/google";
 import { ThemeToggle } from "@/components/common/ThemeToggle";
 
@@ -19,6 +21,7 @@ export default function Header() {
   const user = useAuthStore((state) => state.user);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const { canAccessAdmin } = usePermissions();
+  const { data: creditWallet } = useMyCreditWallet();
   const { handleGoogleSuccess, handleGoogleError, handleLogout, loading } =
     useAuth();
 
@@ -41,6 +44,23 @@ export default function Header() {
 
       {/* Right Controls */}
       <div className="flex items-center gap-2.5 sm:gap-3">
+        {isAuthenticated && user && creditWallet && (
+          <Link
+            href="/credits"
+            title="Ví AI Credit & Lịch sử sử dụng"
+            className="flex items-center gap-1.5 px-3 h-9 rounded-full bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/25 text-amber-600 dark:text-amber-400 text-xs font-bold transition-all"
+          >
+            <Coins className="size-3.5 shrink-0" />
+            <span>
+              {creditWallet.isBypassed
+                ? "Unlimited"
+                : creditWallet.availableBalance.toLocaleString("vi-VN", {
+                    maximumFractionDigits: 2,
+                  })}
+            </span>
+          </Link>
+        )}
+
         {isAuthenticated && canAccessAdmin && (
           <Button
             render={<Link href="/admin" />}

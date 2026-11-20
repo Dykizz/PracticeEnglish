@@ -95,14 +95,16 @@ public class SpeakingPracticeEvaluationService(
                 userPrompt,
                 [imageContent],
                 temperature: 0.35f,
-                cancellationToken: cancellationToken);
+                cancellationToken: cancellationToken,
+                usageContext: new AiUsageContext(null, "Chấm bài luyện nói"));
         }
 
         aiResult ??= await aiEngine.EvaluateAsync<AiSpeakingStepsEvaluationDto>(
             SystemMessage,
             userPrompt,
             temperature: 0.35f,
-            cancellationToken: cancellationToken);
+            cancellationToken: cancellationToken,
+            usageContext: new AiUsageContext(null, "Chấm bài luyện nói"));
 
         if (aiResult == null)
         {

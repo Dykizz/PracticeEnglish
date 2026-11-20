@@ -15,6 +15,7 @@ public class AuthService(
     UserManager<AppUser> userManager,
     ITokenService tokenService,
     IUserSecurityCacheService securityCache,
+    ICreditService creditService,
     IConfiguration config) : IAuthService
 {
     public async Task<(UserDto User, string RefreshToken, DateTime RefreshTokenExpiry)> LoginWithGoogleAsync(string idToken)
@@ -110,6 +111,7 @@ public class AuthService(
         }
 
         await securityCache.InvalidateUserAsync(user.Id);
+        await creditService.EnsureWalletExistsAsync(user.Id);
         var snapshot = await securityCache.GetUserSecurityAsync(user.Id);
 
         var token = tokenService.CreateToken(user, snapshot?.Roles.ToList() ?? currentRoles);
@@ -136,6 +138,7 @@ public class AuthService(
         await userManager.UpdateAsync(user);
 
         await securityCache.InvalidateUserAsync(user.Id);
+        await creditService.EnsureWalletExistsAsync(user.Id);
         var snapshot = await securityCache.GetUserSecurityAsync(user.Id);
 
         var token = tokenService.CreateToken(user, snapshot?.Roles.ToList());

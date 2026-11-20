@@ -102,7 +102,8 @@ public class ArticleEvaluationService(
             systemMessage,
             userPrompt,
             temperature: 0.2f,
-            cancellationToken)
+            cancellationToken,
+            new AiUsageContext(userId, "Chấm câu luyện viết"))
             ?? throw new AppException("Hệ thống AI không thể chấm điểm câu dịch vào lúc này. Vui lòng thử lại sau.");
 
         var result = new SentenceEvaluationResultDto
@@ -174,7 +175,8 @@ public class ArticleEvaluationService(
             systemMessage,
             userPrompt,
             temperature: 0.2f,
-            cancellationToken)
+            cancellationToken,
+            new AiUsageContext(userId, "Chấm bài viết tổng thể"))
             ?? throw new AppException("Hệ thống AI không thể chấm điểm bài viết vào lúc này. Vui lòng thử lại sau.");
 
         // Tự động tính điểm tổng kết là trung bình cộng chuẩn xác toán học từ 4 tiêu chí

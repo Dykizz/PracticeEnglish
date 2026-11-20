@@ -15,6 +15,7 @@ public static class DbInitializer
 
         await SeedTopicsAsync(context);
         await SeedPicturePracticeSetsAsync(context);
+        await SeedAiCreditSettingAsync(context);
     }
 
     private static async Task<HashSet<string>> SyncPermissionsAsync(AppDbContext context)
@@ -217,6 +218,27 @@ public static class DbInitializer
         }
 
         await context.PicturePracticeSets.AddRangeAsync(sets);
+        await context.SaveChangesAsync();
+    }
+
+    private static async Task SeedAiCreditSettingAsync(AppDbContext context)
+    {
+        if (await context.AiCreditSettings.AnyAsync(s => s.Id == AiCreditSetting.SingletonId))
+        {
+            return;
+        }
+
+        context.AiCreditSettings.Add(new AiCreditSetting
+        {
+            Id = AiCreditSetting.SingletonId,
+            IsCreditSystemEnabled = true,
+            InputTokenRate = 0.001m,
+            OutputTokenRate = 0.004m,
+            MinRequiredBalance = 1.0000m,
+            SignupBonusCredits = 100.0000m,
+            UpdatedAt = DateTime.UtcNow
+        });
+
         await context.SaveChangesAsync();
     }
 }

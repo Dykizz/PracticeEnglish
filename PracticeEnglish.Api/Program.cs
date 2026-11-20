@@ -47,6 +47,8 @@ builder.Services.AddIdentityCore<AppUser>(opt =>
 builder.Services.AddRedisCaching(builder.Configuration);
 builder.Services.AddAppRateLimiting(builder.Configuration);
 builder.Services.AddScoped<IUserSecurityCacheService, UserSecurityCacheService>();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICreditService, CreditService>();
 builder.Services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
 builder.Services.AddScoped<IAuthorizationHandler, PermissionAuthorizationHandler>();
 builder.Services.AddSingleton<IAuthorizationMiddlewareResultHandler, PermissionAuthorizationResultHandler>();

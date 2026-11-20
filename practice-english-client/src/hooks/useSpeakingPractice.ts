@@ -3,6 +3,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { speakingPracticeService } from "@/services/speaking-practice-service";
+import { invalidateMyCreditWallet } from "@/hooks/useCredits";
 import {
   CreateSpeakingPracticePayload,
   UpdateSpeakingPracticePayload,
@@ -90,9 +91,13 @@ export function useGenerateSpeakingSuggestion() {
 }
 
 export function useEvaluateSpeakingSteps() {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (payload: EvaluateSpeakingStepsPayload) =>
       speakingPracticeService.evaluateSteps(payload),
+    onSuccess: () => {
+      invalidateMyCreditWallet(queryClient);
+    },
     onError: (err: Error) => {
       toast.error(err.message || "Có lỗi xảy ra khi yêu cầu AI chấm điểm 5 bước.");
     },
@@ -100,9 +105,13 @@ export function useEvaluateSpeakingSteps() {
 }
 
 export function useEvaluateSpeakingSpeech() {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (payload: EvaluateSpeakingSpeechPayload) =>
       speakingPracticeService.evaluateSpeech(payload),
+    onSuccess: () => {
+      invalidateMyCreditWallet(queryClient);
+    },
     onError: (err: Error) => {
       toast.error(err.message || "Có lỗi xảy ra khi AI chấm điểm bài nói.");
     },

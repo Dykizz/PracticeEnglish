@@ -71,6 +71,12 @@ export const AppPermissions = {
     Upload: "Media.Upload",
     Delete: "Media.Delete",
   },
+  AiCredits: {
+    View: "AiCredits.View",
+    Adjust: "AiCredits.Adjust",
+    UpdateSettings: "AiCredits.UpdateSettings",
+    Bypass: "AiCredits.Bypass",
+  },
 } as const;
 
 export interface UserDto {

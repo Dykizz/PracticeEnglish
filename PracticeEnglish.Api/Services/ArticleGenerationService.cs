@@ -67,7 +67,8 @@ public class ArticleGenerationService(
             systemMessage,
             userPrompt,
             temperature: 0.3f,
-            cancellationToken)
+            cancellationToken,
+            new AiUsageContext(null, "Tạo bài viết bằng AI"))
             ?? throw new AppException("AI không thể tạo nội dung bài học hợp lệ vào lúc này. Vui lòng thử lại.");
 
         var cefrLevel = request.Level switch

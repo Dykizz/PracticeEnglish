@@ -126,7 +126,8 @@ apiClient.interceptors.response.use(
       const isInternalErrorCode =
         firstErrorCode === 'ACCOUNT_LOCKED' ||
         firstErrorCode === 'PERMISSION_DENIED' ||
-        firstErrorCode === 'RATE_LIMIT_EXCEEDED';
+        firstErrorCode === 'RATE_LIMIT_EXCEEDED' ||
+        firstErrorCode === 'INSUFFICIENT_CREDITS';
 
       const errorMessage =
         (isInternalErrorCode ? apiResponse?.message : firstErrorCode) ||

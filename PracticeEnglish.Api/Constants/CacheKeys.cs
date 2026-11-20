@@ -68,4 +68,10 @@ public static class CacheKeys
         public static string ItemTag(Guid id) => $"tag:speaking:{id}";
         public static readonly TimeSpan Ttl = TimeSpan.FromHours(2);
     }
+
+    public static class AiCredits
+    {
+        public const string Settings = "ai-credits:settings";
+        public static readonly TimeSpan SettingsTtl = TimeSpan.FromMinutes(30);
+    }
 }

@@ -129,6 +129,38 @@ namespace PracticeEnglish.Api.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.AiCreditSetting", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("InputTokenRate")
+                        .HasPrecision(18, 8)
+                        .HasColumnType("numeric(18,8)");
+
+                    b.Property<bool>("IsCreditSystemEnabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<decimal>("MinRequiredBalance")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("OutputTokenRate")
+                        .HasPrecision(18, 8)
+                        .HasColumnType("numeric(18,8)");
+
+                    b.Property<decimal>("SignupBonusCredits")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("AiCreditSettings");
+                });
+
             modelBuilder.Entity("PracticeEnglish.Api.Entities.AppRole", b =>
                 {
                     b.Property<string>("Id")
@@ -434,6 +466,49 @@ namespace PracticeEnglish.Api.Migrations
                     b.HasIndex("UserId", "CreatedAt");
 
                     b.ToTable("ArticleSubmissions");
+                });
+
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.CreditTransaction", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("BalanceAfter")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedById")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("UserId", "CreatedAt");
+
+                    b.ToTable("CreditTransactions");
                 });
 
             modelBuilder.Entity("PracticeEnglish.Api.Entities.Deck", b =>
@@ -1109,6 +1184,27 @@ namespace PracticeEnglish.Api.Migrations
                     b.ToTable("UserArticleProgresses");
                 });
 
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.UserCreditWallet", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("Balance")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("ReservedBalance")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("UserId");
+
+                    b.ToTable("UserCreditWallets");
+                });
+
             modelBuilder.Entity("PracticeEnglish.Api.Entities.UserDailyStudyStat", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1615,6 +1711,24 @@ namespace PracticeEnglish.Api.Migrations
 
                     b.Navigation("Feedback")
                         .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.CreditTransaction", b =>
+                {
+                    b.HasOne("PracticeEnglish.Api.Entities.AppUser", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("PracticeEnglish.Api.Entities.AppUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CreatedBy");
 
                     b.Navigation("User");
                 });
@@ -2223,9 +2337,6 @@ namespace PracticeEnglish.Api.Migrations
                             b1.Property<int>("__synthesizedOrdinal")
                                 .ValueGeneratedOnAdd();
 
-                            b1.Property<string>("Content")
-                                .IsRequired();
-
                             b1.Property<string>("HtmlContent");
 
                             b1.Property<string>("HtmlContentVi");
@@ -2238,8 +2349,6 @@ namespace PracticeEnglish.Api.Migrations
 
                             b1.Property<int?>("PassageIndex");
 
-                            b1.Property<string>("Title");
-
                             b1.HasKey("ToeicQuestionGroupId", "__synthesizedOrdinal");
 
                             b1.ToTable("ToeicQuestionGroups");
@@ -2250,40 +2359,6 @@ namespace PracticeEnglish.Api.Migrations
 
                             b1.WithOwner()
                                 .HasForeignKey("ToeicQuestionGroupId");
-
-                            b1.OwnsMany("PracticeEnglish.Api.Entities.ToeicSentenceData", "BilingualSentences", b2 =>
-                                {
-                                    b2.Property<Guid>("ToeicPassageDataToeicQuestionGroupId");
-
-                                    b2.Property<int>("ToeicPassageData__synthesizedOrdinal");
-
-                                    b2.Property<int>("__synthesizedOrdinal")
-                                        .ValueGeneratedOnAdd();
-
-                                    b2.Property<double?>("AudioEndSeconds");
-
-                                    b2.Property<double?>("AudioStartSeconds");
-
-                                    b2.Property<string>("EnglishText")
-                                        .IsRequired();
-
-                                    b2.Property<string>("Id")
-                                        .IsRequired();
-
-                                    b2.Property<int>("Index");
-
-                                    b2.Property<string>("Speaker");
-
-                                    b2.Property<string>("VietnameseText")
-                                        .IsRequired();
-
-                                    b2.HasKey("ToeicPassageDataToeicQuestionGroupId", "ToeicPassageData__synthesizedOrdinal", "__synthesizedOrdinal");
-
-                                    b2.ToTable("ToeicQuestionGroups");
-
-                                    b2.WithOwner()
-                                        .HasForeignKey("ToeicPassageDataToeicQuestionGroupId", "ToeicPassageData__synthesizedOrdinal");
-                                });
 
                             b1.OwnsMany("PracticeEnglish.Api.Entities.ToeicEvidenceRegionData", "EvidenceRegions", b2 =>
                                 {
@@ -2314,8 +2389,6 @@ namespace PracticeEnglish.Api.Migrations
                                     b2.WithOwner()
                                         .HasForeignKey("ToeicPassageDataToeicQuestionGroupId", "ToeicPassageData__synthesizedOrdinal");
                                 });
-
-                            b1.Navigation("BilingualSentences");
 
                             b1.Navigation("EvidenceRegions");
                         });
@@ -2457,6 +2530,17 @@ namespace PracticeEnglish.Api.Migrations
                         .IsRequired();
 
                     b.Navigation("Article");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.UserCreditWallet", b =>
+                {
+                    b.HasOne("PracticeEnglish.Api.Entities.AppUser", "User")
+                        .WithOne()
+                        .HasForeignKey("PracticeEnglish.Api.Entities.UserCreditWallet", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("User");
                 });

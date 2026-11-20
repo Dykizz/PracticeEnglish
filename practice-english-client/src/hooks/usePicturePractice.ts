@@ -8,6 +8,7 @@ import {
 } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { picturePracticeService } from "@/services/picture-practice-service";
+import { invalidateMyCreditWallet } from "@/hooks/useCredits";
 import {
   CreatePicturePracticeSetPayload,
   EvaluatePictureSentenceRequest,
@@ -35,6 +36,7 @@ export function usePicturePracticeDetail(id?: string) {
 }
 
 export function useEvaluatePictureSentence() {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({
       setId,
@@ -43,6 +45,9 @@ export function useEvaluatePictureSentence() {
       setId: string;
       payload: EvaluatePictureSentenceRequest;
     }) => picturePracticeService.evaluateSentence(setId, payload),
+    onSuccess: () => {
+      invalidateMyCreditWallet(queryClient);
+    },
     onError: (err: Error) => {
       toast.error(
         err.message ||

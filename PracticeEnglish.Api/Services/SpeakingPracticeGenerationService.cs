@@ -38,7 +38,8 @@ public class SpeakingPracticeGenerationService(
             userPrompt,
             [imageContent],
             temperature: 0.35f,
-            cancellationToken: cancellationToken);
+            cancellationToken: cancellationToken,
+            usageContext: new AiUsageContext(null, "Tạo gợi ý luyện nói bằng AI"));
 
         if (aiResult == null || string.IsNullOrWhiteSpace(aiResult.BasicInfo?.Title))
         {

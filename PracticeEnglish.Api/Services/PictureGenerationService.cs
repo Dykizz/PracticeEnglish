@@ -67,7 +67,8 @@ public class PictureGenerationService(
             userPrompt,
             [imageContent],
             temperature: 0.35f,
-            cancellationToken: cancellationToken);
+            cancellationToken: cancellationToken,
+            usageContext: new AiUsageContext(null, "Tạo câu hỏi tranh bằng AI"));
 
         if (result == null || string.IsNullOrWhiteSpace(result.ContextDescription))
         {

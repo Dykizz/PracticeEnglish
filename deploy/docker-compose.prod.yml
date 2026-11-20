@@ -3,6 +3,8 @@ services:
     image: caddy:2-alpine
     container_name: pe_caddy
     restart: unless-stopped
+    environment:
+      API_DOMAIN: ${API_DOMAIN:-api.practice-english.app}
     ports:
       - "80:80"
       - "443:443"

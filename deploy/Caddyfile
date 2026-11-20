@@ -1,4 +1,4 @@
-{$API_DOMAIN:api.example.com} {
+{$API_DOMAIN:api.practice-english.app} {
 	# Khi dùng Cloudflare Proxy (SSL Full Strict), đặt Origin Certificate tại ./certs/origin.pem & origin.key
 	tls /etc/caddy/certs/origin.pem /etc/caddy/certs/origin.key
 

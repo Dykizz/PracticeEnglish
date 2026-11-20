@@ -11,7 +11,8 @@ namespace PracticeEnglish.Api.Services;
 
 public class KokoroTtsService(
     ILogger<KokoroTtsService> logger,
-    IWebHostEnvironment env) : IKokoroTtsService, IDisposable
+    IWebHostEnvironment env,
+    IConfiguration configuration) : IKokoroTtsService, IDisposable
 {
     public const string DefaultVoice = "af_heart";
     public const string DefaultFormat = "opus";
@@ -133,8 +134,10 @@ public class KokoroTtsService(
 
     private string ResolveModelPath()
     {
+        var configuredPath = configuration["KokoroSettings:ModelPath"]?.Trim();
         string[] candidatePaths =
         [
+            .. (!string.IsNullOrWhiteSpace(configuredPath) ? [configuredPath] : Array.Empty<string>()),
             Path.Combine(AppContext.BaseDirectory, "kokoro.onnx"),
             Path.Combine(env.ContentRootPath, "kokoro.onnx"),
             "kokoro.onnx"

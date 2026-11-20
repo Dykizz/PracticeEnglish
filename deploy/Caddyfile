@@ -1,0 +1,13 @@
+{$API_DOMAIN:api.example.com} {
+	# Khi dùng Cloudflare Proxy (SSL Full Strict), đặt Origin Certificate tại ./certs/origin.pem & origin.key
+	tls /etc/caddy/certs/origin.pem /etc/caddy/certs/origin.key
+
+	encode zstd gzip
+
+	reverse_proxy api:8080 {
+		header_up Host {host}
+		header_up X-Real-IP {remote_host}
+		header_up X-Forwarded-For {http.request.header.CF-Connecting-IP}
+		header_up X-Forwarded-Proto {scheme}
+	}
+}

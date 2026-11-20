@@ -1,6 +1,6 @@
 # Phân hệ Tổng hợp Giọng đọc & Lưu trữ Media (Audio TTS & Storage)
 
-> Last verified: 2026-11-15 (commit `4e006c1`)
+> Last verified: 2026-11-20 (commit `cbc370d`)
 
 Phân hệ đảm nhiệm việc tạo giọng phát âm tự nhiên bằng mô hình **Kokoro ONNX**, nén âm thanh chuẩn **OGG/Opus** qua thư viện C# thuần `Concentus`, điều phối hàng đợi sinh audio nền đa luồng và lưu trữ đám mây qua **Cloudflare R2**.
 
@@ -17,7 +17,7 @@ Phân hệ đảm nhiệm việc tạo giọng phát âm tự nhiên bằng mô 
 ## 2. Quy tắc Nghiệp vụ Cốt lõi
 
 1. **Model Kokoro ONNX Chạy In-Process**:
-   - File model `kokoro.onnx` được sao chép vào thư mục xuất bản (`CopyToOutputDirectory: PreserveNewest`).
+   - File model `kokoro.onnx` được ưu tiên đọc từ cấu hình `KokoroSettings:ModelPath` (production mount volume `/models/kokoro.onnx`), hoặc tự động tìm ở thư mục xuất bản (`CopyToOutputDirectory: PreserveNewest`).
    - `KokoroTtsService` đăng ký Singleton, chỉ khởi tạo ONNX InferenceSession một lần duy nhất lúc khởi động để tái sử dụng qua mọi request.
 2. **Nén OGG/Opus Bằng Concentus**:
    - Thay vì sinh file WAV nặng (24kHz 16-bit PCM ~48 KB/s), `Concentus` mã hóa trực tiếp sang OGG Opus (32–48 kbps), giảm kích thước xuống chỉ còn ~4–6 KB/s mà chất lượng âm thanh không đổi.

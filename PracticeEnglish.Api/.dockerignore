@@ -1,0 +1,10 @@
+bin/
+obj/
+*.onnx
+*.onnx.data
+*.bin
+appsettings.Development.json
+appsettings.*.local.json
+*.postman_collection.json
+.vs/
+.vscode/

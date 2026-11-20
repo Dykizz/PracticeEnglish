@@ -45,6 +45,24 @@ builder.Services.AddIdentityCore<AppUser>(opt =>
 .AddEntityFrameworkStores<AppDbContext>();
 
 builder.Services.AddRedisCaching(builder.Configuration);
+builder.Services.AddMemoryCache();
+builder.Services.AddAppHealthChecks();
+
+builder.Services.Configure<OpsAlertSettings>(builder.Configuration.GetSection(OpsAlertSettings.SectionName));
+var opsBotToken = builder.Configuration[$"{OpsAlertSettings.SectionName}:TelegramBotToken"];
+var opsChatId = builder.Configuration[$"{OpsAlertSettings.SectionName}:TelegramChatId"];
+if (!string.IsNullOrWhiteSpace(opsBotToken) && !string.IsNullOrWhiteSpace(opsChatId))
+{
+    builder.Services.AddHttpClient<IOpsNotifier, TelegramOpsNotifier>(client =>
+    {
+        client.Timeout = TimeSpan.FromSeconds(5);
+    });
+}
+else
+{
+    builder.Services.AddSingleton<IOpsNotifier, NoopOpsNotifier>();
+}
+
 builder.Services.AddAppRateLimiting(builder.Configuration);
 builder.Services.AddScoped<IUserSecurityCacheService, UserSecurityCacheService>();
 builder.Services.AddHttpContextAccessor();
@@ -171,12 +189,18 @@ builder.Services.AddAuthentication(options =>
     };
 });
 
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>();
+if (allowedOrigins is null || allowedOrigins.Length == 0)
+{
+    allowedOrigins = ["http://localhost:4200", "http://localhost:3000", "http://localhost:5173"];
+}
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("CorsPolicy", policy =>
     {
         policy
-            .WithOrigins("http://localhost:4200", "http://localhost:3000", "http://localhost:5173")
+            .WithOrigins(allowedOrigins)
             .AllowAnyHeader()
             .AllowAnyMethod()
             .AllowCredentials();
@@ -213,13 +237,23 @@ app.UseMiddleware<UserStatusMiddleware>();
 app.UseRateLimiter();
 app.UseAuthorization();
 app.MapControllers();
+app.MapAppHealthChecks();
 
-using (var scope = app.Services.CreateScope())
+if (builder.Configuration.GetValue("Database:AutoMigrate", true))
 {
+    using var scope = app.Services.CreateScope();
     var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     await context.Database.MigrateAsync();
     var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<AppRole>>();
     await DbInitializer.SeedAsync(context, roleManager);
 }
 
+app.Lifetime.ApplicationStarted.Register(() =>
+{
+    var notifier = app.Services.GetRequiredService<IOpsNotifier>();
+    _ = notifier.NotifyStartupAsync(app.Environment.EnvironmentName, CancellationToken.None);
+});
+
 app.Run();
+
+public partial class Program;

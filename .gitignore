@@ -38,11 +38,16 @@ Desktop.ini
 ## 7. Node / Frontend (Nếu để thư mục client cùng repo)
 node_modules/
 .next/
+.open-next/
+.wrangler/
 dist/
 out/
 .env.local
 .env.*.local
 .env
+deploy/.env
+deploy/certs/
+deploy/models/
 
 ## 8. AI / ML Model Weights & Large Binary Models
 *.onnx

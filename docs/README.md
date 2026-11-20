@@ -11,6 +11,7 @@ docs/
 ├── README.md                              # (File này) Mục lục & Quy chuẩn tài liệu
 ├── architecture.md                        # Kiến trúc hệ thống tổng thể, Auth, AI, TTS & Storage
 ├── database-schema.md                     # Sơ đồ CSDL PostgreSQL, ERD, JSONB & Query Filters
+├── deployment.md                          # Hướng dẫn triển khai PA1.5, CI/CD, Backup R2 & Runbook sự cố
 ├── features/                              # Tài liệu phân hệ chức năng (1 file / 1 phân hệ)
 │   ├── toeic-lr-exam.md                   # TOEIC L&R Exam (Full/Practice, Auto-save 2 tầng, Lock đề)
 │   ├── toeic-dictation-and-wrong-answers.md # Chép chính tả TOEIC & Sổ tay câu sai (Hệ số nợ x2)
@@ -28,7 +29,8 @@ docs/
     ├── 005-multi-provider-semantic-kernel-ai.md # Trừu tượng hóa AI đa nhà cung cấp qua Microsoft Semantic Kernel
     ├── 006-hierarchical-rbac-and-security-cache.md # Phân cấp quyền (Hierarchical RBAC) kết hợp Security Cache
     ├── 007-redis-cache-architecture.md        # Kiến trúc thuần Redis Cache & Tag Invalidation
-    └── 008-role-based-rate-limiting.md        # Rate Limiting phân tầng theo Role (.NET 10)
+    ├── 008-role-based-rate-limiting.md        # Rate Limiting phân tầng theo Role (.NET 10)
+    └── 009-single-node-ec2-deployment.md      # Triển khai Single-Node EC2 + Backup R2 (PA1.5)
 ```
 
 ---

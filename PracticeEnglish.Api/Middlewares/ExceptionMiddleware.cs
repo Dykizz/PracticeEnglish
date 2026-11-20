@@ -3,10 +3,15 @@ using System.Text.Json;
 using Google.Apis.Auth;
 using PracticeEnglish.Api.DTOs.Common;
 using PracticeEnglish.Api.Exceptions;
+using PracticeEnglish.Api.Interfaces;
 
 namespace PracticeEnglish.Api.Middlewares;
 
-public class ExceptionMiddleware(RequestDelegate next, ILogger<ExceptionMiddleware> logger, IHostEnvironment env)
+public class ExceptionMiddleware(
+    RequestDelegate next,
+    ILogger<ExceptionMiddleware> logger,
+    IHostEnvironment env,
+    IOpsNotifier opsNotifier)
 {
     public async Task InvokeAsync(HttpContext context)
     {
@@ -33,11 +38,15 @@ public class ExceptionMiddleware(RequestDelegate next, ILogger<ExceptionMiddlewa
         catch (Exception ex)
         {
             logger.LogError(ex, "Đã xảy ra lỗi unhandled: {Message}", ex.Message);
-            await HandleExceptionAsync(context, ex);
+            var statusCode = await HandleExceptionAsync(context, ex);
+            if (statusCode == HttpStatusCode.InternalServerError)
+            {
+                _ = opsNotifier.NotifyErrorAsync(context.Request.Method, context.Request.Path, ex, CancellationToken.None);
+            }
         }
     }
 
-    private async Task HandleExceptionAsync(HttpContext context, Exception exception)
+    private async Task<HttpStatusCode> HandleExceptionAsync(HttpContext context, Exception exception)
     {
         context.Response.ContentType = "application/json";
 
@@ -97,5 +106,6 @@ public class ExceptionMiddleware(RequestDelegate next, ILogger<ExceptionMiddlewa
         };
 
         await context.Response.WriteAsync(JsonSerializer.Serialize(response, jsonOptions));
+        return statusCode;
     }
 }

@@ -23,8 +23,22 @@ const lora = Lora({
 });
 
 export const metadata: Metadata = {
-  title: "Practice English",
-  description: "Ứng dụng luyện tập tiếng Anh",
+  metadataBase: new URL("https://practice-english.app"),
+  title: {
+    default: "PracticeEnglish — Luyện Tiếng Anh Thông Minh",
+    template: "%s | PracticeEnglish",
+  },
+  description:
+    "Nền tảng luyện tập tiếng Anh toàn diện: TOEIC L&R, Nghe chép, Đọc viết với AI & SRS.",
+  openGraph: {
+    type: "website",
+    locale: "vi_VN",
+    url: "https://practice-english.app",
+    siteName: "PracticeEnglish",
+    title: "PracticeEnglish — Luyện Tiếng Anh Thông Minh",
+    description:
+      "Nền tảng luyện tập tiếng Anh toàn diện: TOEIC L&R, Nghe chép, Đọc viết với AI & SRS.",
+  },
 };
 
 export default function RootLayout({

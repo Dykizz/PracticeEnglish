@@ -33,6 +33,7 @@ jobs:
         env:
           NEXT_PUBLIC_API_URL: ${{ vars.NEXT_PUBLIC_API_URL }}
           NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${{ vars.NEXT_PUBLIC_GOOGLE_CLIENT_ID }}
+          NEXT_PUBLIC_PAYLOAD_ENCRYPTION: "true"
         run: |
           pnpm install --frozen-lockfile
           pnpm cf:build

@@ -72,7 +72,7 @@ export function SRSStatsOverview({
     },
     {
       filterKey: "mastered" as const,
-      title: "Đã thuộc dài hạn",
+      title: "Đã thuộc",
       value: stats.masteredCount,
       desc: "Khoảng cách >= 21 ngày",
       icon: CheckCircle2,
@@ -83,30 +83,30 @@ export function SRSStatsOverview({
   ];
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div className="space-y-3 sm:space-y-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
         <div>
-          <h3 className="text-xl font-bold tracking-tight text-foreground">
+          <h3 className="text-lg sm:text-xl font-bold tracking-tight text-foreground">
             Trạng thái ghi nhớ từ vựng
           </h3>
-          <p className="text-xs text-muted-foreground mt-0.5">
+          <p className="hidden sm:block text-xs text-muted-foreground mt-0.5">
             Thống kê tiến trình ôn tập ngắt quãng SM-2 của bạn
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+        <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 sm:gap-2.5 w-full sm:w-auto">
           {/* Mục tiêu học mỗi ngày (Nhỏ gọn, đơn giản cạnh Tỷ lệ nhớ) */}
-          <div className="flex items-center gap-3 bg-card border border-border/70 shadow-2xs px-3.5 py-2 rounded-2xl">
-            <Target className="size-4 text-primary shrink-0" />
-            <div className="space-y-1">
-              <div className="flex items-center justify-between gap-2 text-xs">
-                <div className="flex items-center gap-1 text-muted-foreground font-medium">
+          <div className="flex items-center gap-2.5 sm:gap-3 bg-card border border-border/70 shadow-2xs px-3 py-2 sm:px-3.5 rounded-2xl min-w-0">
+            <Target className="size-4 text-primary shrink-0 hidden sm:block" />
+            <div className="space-y-1 flex-1 min-w-0">
+              <div className="flex items-center justify-between gap-1.5 text-xs">
+                <div className="flex items-center gap-1 text-muted-foreground font-medium truncate">
                   <span>Mục tiêu:</span>
                   {onOpenDailyGoal && (
                     <button
                       type="button"
                       onClick={onOpenDailyGoal}
-                      className="text-muted-foreground/70 hover:text-primary transition-colors cursor-pointer p-0.5 rounded-full hover:bg-muted"
+                      className="text-muted-foreground/70 hover:text-primary transition-colors cursor-pointer p-0.5 rounded-full hover:bg-muted shrink-0"
                       title="Thay đổi mục tiêu học mỗi ngày"
                     >
                       <Pencil className="size-3" />
@@ -114,30 +114,30 @@ export function SRSStatsOverview({
                   )}
                 </div>
                 {isLoading ? (
-                  <Skeleton className="h-4 w-12 rounded" />
+                  <Skeleton className="h-4 w-12 rounded shrink-0" />
                 ) : (
-                  <span className={cn("font-extrabold font-mono", isGoalCompleted ? "text-emerald-500" : "text-foreground")}>
-                    {todayReviews}/{dailyGoal} từ
+                  <span className={cn("font-extrabold font-mono whitespace-nowrap shrink-0", isGoalCompleted ? "text-emerald-500" : "text-foreground")}>
+                    {todayReviews}/{dailyGoal}
                   </span>
                 )}
               </div>
               <Progress
                 value={isLoading ? 0 : goalPercent}
-                className="h-1.5 w-28 sm:w-32 bg-muted"
+                className="h-1.5 w-full sm:w-28 md:w-32 bg-muted"
               />
             </div>
           </div>
 
           {/* Tỷ lệ nhớ thực tế */}
           <TooltipProvider delay={100}>
-            <div className="flex items-center gap-3 bg-card border border-border/70 shadow-2xs px-3.5 py-2 rounded-2xl">
-              <Target className="size-4 text-teal-500 shrink-0" />
-              <div className="space-y-1">
-                <div className="flex items-center justify-between gap-2 text-xs">
-                  <div className="flex items-center gap-1 text-muted-foreground font-medium">
+            <div className="flex items-center gap-2.5 sm:gap-3 bg-card border border-border/70 shadow-2xs px-3 py-2 sm:px-3.5 rounded-2xl min-w-0">
+              <Target className="size-4 text-teal-500 shrink-0 hidden sm:block" />
+              <div className="space-y-1 flex-1 min-w-0">
+                <div className="flex items-center justify-between gap-1.5 text-xs">
+                  <div className="flex items-center gap-1 text-muted-foreground font-medium truncate">
                     <span>Tỷ lệ nhớ:</span>
                     <Tooltip>
-                      <TooltipTrigger className="text-muted-foreground/70 hover:text-foreground transition-colors cursor-help inline-flex items-center p-0.5 rounded-full hover:bg-muted">
+                      <TooltipTrigger className="text-muted-foreground/70 hover:text-foreground transition-colors cursor-help inline-flex items-center p-0.5 rounded-full hover:bg-muted shrink-0">
                         <HelpCircle className="size-3.5" />
                       </TooltipTrigger>
                       <TooltipContent
@@ -162,18 +162,18 @@ export function SRSStatsOverview({
                   </div>
 
                   {isLoading ? (
-                    <Skeleton className="h-4 w-10 rounded" />
+                    <Skeleton className="h-4 w-10 rounded shrink-0" />
                   ) : stats.totalReviews === 0 ? (
-                    <span className="font-extrabold text-muted-foreground" title="Chưa có lượt ôn tập nào">
+                    <span className="font-extrabold text-muted-foreground shrink-0" title="Chưa có lượt ôn tập nào">
                       --%
                     </span>
                   ) : (
-                    <span className="font-extrabold text-foreground">{stats.retentionRate}%</span>
+                    <span className="font-extrabold text-foreground shrink-0">{stats.retentionRate}%</span>
                   )}
                 </div>
                 <Progress
                   value={isLoading ? 0 : stats.totalReviews === 0 ? 0 : stats.retentionRate}
-                  className="h-1.5 w-28 sm:w-32 bg-muted"
+                  className="h-1.5 w-full sm:w-28 md:w-32 bg-muted"
                 />
               </div>
             </div>
@@ -181,7 +181,7 @@ export function SRSStatsOverview({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
         {statCards.map((card) => {
           const Icon = card.icon;
           return (
@@ -189,23 +189,23 @@ export function SRSStatsOverview({
               key={card.title}
               onClick={() => onSelectFilter?.(card.filterKey)}
               className={cn(
-                "group p-4 sm:p-5 rounded-2xl border bg-card/70 select-none",
+                "group p-3.5 sm:p-5 rounded-2xl border bg-card/70 select-none",
                 card.border,
                 onSelectFilter
                   ? "hover:bg-card hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
                   : "hover:bg-card/90 transition-colors"
               )}
             >
-              <div className="flex items-center justify-between gap-2 mb-2">
+              <div className="flex items-center justify-between gap-2 mb-1.5 sm:mb-2">
                 <span className="text-xs font-semibold text-muted-foreground line-clamp-1 group-hover:text-foreground transition-colors">
                   {card.title}
                 </span>
-                <div className={cn("p-2 rounded-xl", card.bg)}>
-                  <Icon className={cn("size-4", card.color)} />
+                <div className={cn("p-1.5 sm:p-2 rounded-lg sm:rounded-xl shrink-0", card.bg)}>
+                  <Icon className={cn("size-3.5 sm:size-4", card.color)} />
                 </div>
               </div>
 
-              <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground min-h-[36px] flex items-center">
+              <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground min-h-[32px] sm:min-h-[36px] flex items-center">
                 {isLoading ? (
                   <Skeleton className="h-7 w-16 rounded-md" />
                 ) : (
@@ -213,7 +213,7 @@ export function SRSStatsOverview({
                 )}
               </div>
 
-              <div className="flex items-center justify-between gap-1 text-[11px] text-muted-foreground font-medium mt-1">
+              <div className="hidden sm:flex items-center justify-between gap-1 text-[11px] text-muted-foreground font-medium mt-1">
                 <span>{card.desc}</span>
                 {onSelectFilter && (
                   <ArrowRight className="size-3 opacity-0 group-hover:opacity-100 transition-opacity text-primary" />

@@ -62,7 +62,7 @@ export function SpeakingPracticeForm({
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 self-end sm:self-auto flex-wrap">
+        <div className="flex items-center gap-2.5 w-full sm:w-auto flex-wrap">
           <Button
             type="button"
             variant="default"
@@ -126,31 +126,31 @@ export function SpeakingPracticeForm({
         onValueChange={(val) => setActiveTab(val as typeof activeTab)}
         className="space-y-5"
       >
-        <TabsList className="grid grid-cols-4 w-full sm:max-w-3xl h-11 bg-muted/70 p-1 rounded-xl border border-border/50 shadow-2xs">
+        <TabsList className="grid grid-cols-2 sm:grid-cols-4 w-full sm:max-w-3xl h-auto p-1 gap-1 bg-muted/70 rounded-xl border border-border/50 shadow-2xs">
           <TabsTrigger
             value="general"
-            className="h-full rounded-lg text-xs sm:text-sm font-semibold gap-2 cursor-pointer transition-all"
+            className="h-9 sm:h-10 rounded-lg text-xs sm:text-sm font-semibold gap-2 cursor-pointer transition-all"
           >
             <Layers className="size-4" />
             <span>1. Đề & Ảnh</span>
           </TabsTrigger>
           <TabsTrigger
             value="brainstorm"
-            className="h-full rounded-lg text-xs sm:text-sm font-semibold gap-2 cursor-pointer transition-all"
+            className="h-9 sm:h-10 rounded-lg text-xs sm:text-sm font-semibold gap-2 cursor-pointer transition-all"
           >
             <Sparkles className="size-4" />
             <span>2. Brainstorm</span>
           </TabsTrigger>
           <TabsTrigger
             value="model"
-            className="h-full rounded-lg text-xs sm:text-sm font-semibold gap-2 cursor-pointer transition-all"
+            className="h-9 sm:h-10 rounded-lg text-xs sm:text-sm font-semibold gap-2 cursor-pointer transition-all"
           >
             <Volume2 className="size-4" />
             <span>3. Bài mẫu 5 câu</span>
           </TabsTrigger>
           <TabsTrigger
             value="preview"
-            className="h-full rounded-lg text-xs sm:text-sm font-semibold gap-2 cursor-pointer transition-all"
+            className="h-9 sm:h-10 rounded-lg text-xs sm:text-sm font-semibold gap-2 cursor-pointer transition-all"
           >
             <Eye className="size-4" />
             <span>4. Xem trước</span>

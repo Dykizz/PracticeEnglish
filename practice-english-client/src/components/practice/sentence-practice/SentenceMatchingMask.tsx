@@ -354,7 +354,7 @@ export function SentenceMatchingMask({
         onKeyDown={handleKeyDown}
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
-        className="absolute inset-0 opacity-0 cursor-text -z-10 pointer-events-none"
+        className="absolute inset-0 opacity-0 cursor-text -z-10 pointer-events-none text-base"
         autoComplete="off"
         autoCorrect="off"
         autoCapitalize="off"
@@ -510,7 +510,7 @@ export function SentenceMatchingMask({
 
           <div className="flex items-center gap-3 sm:ml-auto">
             {!isAllMatched ? (
-              <span className="text-xs text-muted-foreground/75 font-medium">
+              <span className="hidden sm:inline text-xs text-muted-foreground/75 font-medium">
                 Độ dài câu: <strong>{totalWords}</strong> từ •{" "}
                 <strong>{totalLetters}</strong> ký tự
               </span>

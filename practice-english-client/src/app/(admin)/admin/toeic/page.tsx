@@ -69,7 +69,7 @@ export default function AdminToeicPage() {
 
         <Link
           href="/admin/toeic/create"
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground shadow-xs hover:bg-primary/90 transition-colors self-start sm:self-auto"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 h-9.5 sm:h-10 text-xs sm:text-sm font-bold text-primary-foreground shadow-xs hover:bg-primary/90 transition-colors w-full sm:w-auto shrink-0"
         >
           <Plus className="size-4" />
           <span>Tạo bài thi L&R mới</span>

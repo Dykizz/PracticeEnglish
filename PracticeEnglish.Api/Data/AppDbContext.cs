@@ -47,6 +47,7 @@ public class AppDbContext : IdentityDbContext<AppUser, AppRole, string>
 
         builder.Entity<AppUser>(entity =>
         {
+            entity.HasIndex(u => u.CreatedAt);
             entity.Property(u => u.LockedReason).HasMaxLength(500);
             entity.HasOne(u => u.LockedBy)
                   .WithMany()
@@ -352,6 +353,7 @@ public class AppDbContext : IdentityDbContext<AppUser, AppRole, string>
         builder.Entity<UserDailyStudyStat>(entity =>
         {
             entity.HasIndex(s => new { s.UserId, s.StudyDate }).IsUnique();
+            entity.HasIndex(s => s.StudyDate);
 
             entity.HasOne(s => s.User)
                   .WithMany(u => u.DailyStudyStats)

@@ -92,35 +92,35 @@ export default function HistoryPage() {
       </div>
 
       {/* Bộ lọc phân loại: Bài luận / Email */}
-      <div className="flex items-center gap-2 border-b border-border/70 pb-4">
+      <div className="grid grid-cols-2 sm:inline-flex rounded-xl bg-muted/60 p-1 border border-border/60 w-full sm:w-auto gap-1">
         <button
           onClick={() => handleTypeChange(ArticleType.Essay)}
           className={cn(
-            "flex items-center gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-all cursor-pointer",
+            "flex items-center justify-center gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-all cursor-pointer",
             selectedType === ArticleType.Essay
-              ? "bg-primary text-primary-foreground font-semibold shadow-xs"
-              : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+              ? "bg-background text-foreground font-semibold shadow-2xs"
+              : "text-muted-foreground hover:text-foreground"
           )}
         >
           <PenLine className="size-3.5" />
           <span>Bài luận</span>
           {selectedType === ArticleType.Essay && pagedData?.totalItems !== undefined && (
-            <span className="text-xs opacity-90">({pagedData.totalItems})</span>
+            <span className="text-xs opacity-80 tabular-nums">({pagedData.totalItems})</span>
           )}
         </button>
         <button
           onClick={() => handleTypeChange(ArticleType.Email)}
           className={cn(
-            "flex items-center gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-all cursor-pointer",
+            "flex items-center justify-center gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-all cursor-pointer",
             selectedType === ArticleType.Email
-              ? "bg-primary text-primary-foreground font-semibold shadow-xs"
-              : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+              ? "bg-background text-foreground font-semibold shadow-2xs"
+              : "text-muted-foreground hover:text-foreground"
           )}
         >
           <Mail className="size-3.5" />
           <span>Email</span>
           {selectedType === ArticleType.Email && pagedData?.totalItems !== undefined && (
-            <span className="text-xs opacity-90">({pagedData.totalItems})</span>
+            <span className="text-xs opacity-80 tabular-nums">({pagedData.totalItems})</span>
           )}
         </button>
       </div>

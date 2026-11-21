@@ -330,8 +330,9 @@ function ToeicExamSessionContent({
   );
 
   return (
-    <div className="fixed inset-0 z-50 bg-background flex flex-col overflow-hidden select-none animate-fade-in font-sans">
+    <div className="fixed inset-0 h-dvh z-50 bg-background flex flex-col overflow-hidden select-none animate-fade-in font-sans">
       <ToeicExamHeader
+        examTitle={exam.title}
         partNumber={activeDirectionsPart ?? currentItem.question.partNumber}
         currentQuestionNumber={currentIndex + 1}
         remainingTimeSeconds={remainingTime}
@@ -348,6 +349,15 @@ function ToeicExamSessionContent({
       />
 
       <ToeicSplitWorkspace
+        mobileLayout={
+          activeDirectionsPart !== null
+            ? "left-only"
+            : currentItem.question.partNumber >= 6
+              ? "tabs"
+              : "stack"
+        }
+        mobileLeftLabel="Đoạn văn"
+        mobileRightLabel={`Câu hỏi (${currentItem.group.questions.length})`}
         leftPane={
           activeDirectionsPart !== null ? (
             <ToeicPartDirectionsView

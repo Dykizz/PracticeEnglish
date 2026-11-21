@@ -97,19 +97,19 @@ export function DeckModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-md rounded-3xl p-6">
-        <DialogHeader className="space-y-1">
+      <DialogContent className="sm:max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl sm:rounded-3xl p-4 sm:p-6">
+        <DialogHeader className="space-y-1 pr-6">
           <div
             className={cn(
-              "size-10 rounded-xl flex items-center justify-center mb-1",
+              "size-9 sm:size-10 rounded-xl flex items-center justify-center mb-0.5 sm:mb-1",
               isEditing
                 ? "bg-primary/10 text-primary"
                 : "bg-teal-500/10 text-teal-600 dark:text-teal-400"
             )}
           >
-            {isEditing ? <Pencil className="size-5" /> : <FolderPlus className="size-5" />}
+            {isEditing ? <Pencil className="size-4.5 sm:size-5" /> : <FolderPlus className="size-4.5 sm:size-5" />}
           </div>
-          <DialogTitle className="text-xl font-bold font-heading">
+          <DialogTitle className="text-lg sm:text-xl font-bold font-heading">
             {isEditing ? "Chỉnh Sửa Bộ Thẻ Học Tập" : "Tạo Bộ Thẻ Học Tập Mới"}
           </DialogTitle>
           <p className="text-xs text-muted-foreground">
@@ -215,7 +215,7 @@ export function DeckModal({
 
           <DeckColorPicker value={color} onChange={setColor} />
 
-          <DialogFooter className="pt-2">
+          <DialogFooter className="mx-0 mb-0 px-0 pb-0 pt-3 bg-transparent border-t border-border/60 flex-row justify-end gap-2">
             <Button type="button" variant="ghost" onClick={onClose} disabled={isSaving} className="rounded-xl text-xs h-9">
               Hủy
             </Button>

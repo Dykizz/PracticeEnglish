@@ -89,13 +89,13 @@ export default function AdminPicturePracticePage() {
           </p>
         </div>
 
-        <Link href="/admin/picture-practice/create">
+        <Link href="/admin/picture-practice/create" className="w-full sm:w-auto shrink-0">
           <Button
             size="sm"
-            className="self-start sm:self-auto shadow-xs rounded-xl h-10 px-4 cursor-pointer"
+            className="w-full sm:w-auto shadow-xs rounded-xl h-9.5 sm:h-10 px-4 cursor-pointer gap-2 text-xs sm:text-sm font-semibold"
           >
             <Plus className="size-4" />
-            <span className="text-sm md:text-base font-semibold">Thêm bộ đề mới</span>
+            <span>Thêm bộ đề mới</span>
           </Button>
         </Link>
       </div>
@@ -106,9 +106,9 @@ export default function AdminPicturePracticePage() {
       />
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <Filter className="size-4.5 text-muted-foreground" />
-          <span className="text-sm md:text-base font-semibold text-foreground/85">
+        <div className="flex items-center gap-2.5 flex-wrap w-full sm:w-auto">
+          <Filter className="size-4.5 text-muted-foreground shrink-0" />
+          <span className="text-xs sm:text-sm md:text-base font-semibold text-foreground/85">
             Lọc theo chủ đề:
           </span>
           <Select
@@ -118,7 +118,7 @@ export default function AdminPicturePracticePage() {
               setSelectedTopicSlug(val === "all" ? "" : (val as string))
             }
           >
-            <SelectTrigger className="w-[240px] h-10 rounded-xl text-sm md:text-base bg-card">
+            <SelectTrigger className="w-full sm:w-[240px] h-9.5 sm:h-10 rounded-xl text-xs sm:text-sm md:text-base bg-card">
               <SelectValue placeholder="Tất cả chủ đề" />
             </SelectTrigger>
             <SelectContent>

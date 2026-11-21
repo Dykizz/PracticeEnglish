@@ -64,6 +64,9 @@ else
 }
 
 builder.Services.AddAppRateLimiting(builder.Configuration);
+builder.Services.Configure<PayloadEncryptionSettings>(
+    builder.Configuration.GetSection(PayloadEncryptionSettings.SectionName));
+builder.Services.AddScoped<ICryptoSessionService, CryptoSessionService>();
 builder.Services.AddScoped<IUserSecurityCacheService, UserSecurityCacheService>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICreditService, CreditService>();
@@ -94,6 +97,7 @@ builder.Services.AddScoped<ISpeakingPracticeService, SpeakingPracticeService>();
 builder.Services.AddScoped<IToeicExamService, ToeicExamService>();
 builder.Services.AddScoped<IToeicAnalyticsService, ToeicAnalyticsService>();
 builder.Services.AddScoped<IToeicWrongAnswerService, ToeicWrongAnswerService>();
+builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
 
 // Cấu hình Cloudflare R2 Storage (Options Pattern & IAmazonS3 Singleton)
 builder.Services.Configure<R2Settings>(builder.Configuration.GetSection(R2Settings.SectionName));
@@ -203,7 +207,10 @@ builder.Services.AddCors(options =>
             .WithOrigins(allowedOrigins)
             .AllowAnyHeader()
             .AllowAnyMethod()
-            .AllowCredentials();
+            .AllowCredentials()
+            .WithExposedHeaders(
+                PayloadEncryptionMiddleware.EncryptedHeaderName,
+                PayloadEncryptionMiddleware.SessionExpiredHeaderName);
     });
 });
 
@@ -232,6 +239,7 @@ var app = builder.Build();
 app.UseForwardedHeaders();
 app.UseMiddleware<ExceptionMiddleware>();
 app.UseCors("CorsPolicy");
+app.UseMiddleware<PayloadEncryptionMiddleware>();
 app.UseAuthentication();
 app.UseMiddleware<UserStatusMiddleware>();
 app.UseRateLimiter();

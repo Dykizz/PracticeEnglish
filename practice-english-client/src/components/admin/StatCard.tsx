@@ -31,34 +31,34 @@ export function StatCard({
   return (
     <Card
       className={cn(
-        "rounded-3xl border-border/70 bg-card hover:border-primary/40 hover:shadow-md hover:-translate-y-1 transition-all duration-300 overflow-hidden",
+        "rounded-2xl sm:rounded-3xl border-border/70 bg-card hover:border-primary/40 hover:shadow-md hover:-translate-y-1 transition-all duration-300 overflow-hidden py-3.5 sm:py-6 gap-1.5 sm:gap-6",
         className
       )}
     >
-      <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-        <CardTitle className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+      <CardHeader className="flex flex-row items-center justify-between px-3.5 sm:px-6 pb-1 sm:pb-2 space-y-0 gap-1.5">
+        <CardTitle className="text-[11px] sm:text-sm font-semibold uppercase tracking-wider text-muted-foreground line-clamp-1">
           {title}
         </CardTitle>
         <div
           className={cn(
-            "size-10 rounded-2xl flex items-center justify-center shrink-0 shadow-2xs",
+            "size-7 sm:size-10 rounded-lg sm:rounded-2xl flex items-center justify-center shrink-0 shadow-2xs",
             color
           )}
         >
-          <Icon className="size-5" />
+          <Icon className="size-3.5 sm:size-5" />
         </div>
       </CardHeader>
-      <CardContent>
+      <CardContent className="px-3.5 sm:px-6">
         <div
           className={cn(
-            "h-9 flex items-center text-foreground font-bold tracking-tight truncate",
-            isTextValue ? "text-base sm:text-lg" : "text-2xl sm:text-3xl"
+            "h-7 sm:h-9 flex items-center text-foreground font-bold tracking-tight truncate",
+            isTextValue ? "text-sm sm:text-lg" : "text-xl sm:text-3xl"
           )}
           title={typeof value === "string" ? value : undefined}
         >
-          {isLoading ? <Skeleton className="h-8 w-20" /> : value}
+          {isLoading ? <Skeleton className="h-7 sm:h-8 w-16 sm:w-20" /> : value}
         </div>
-        <p className="text-xs sm:text-sm text-muted-foreground mt-1 truncate">
+        <p className="hidden sm:block text-xs sm:text-sm text-muted-foreground mt-1 truncate">
           {desc}
         </p>
       </CardContent>

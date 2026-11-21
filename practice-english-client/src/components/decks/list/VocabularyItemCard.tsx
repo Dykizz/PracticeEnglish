@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Volume2, Calendar, RotateCw, CheckCircle2, Clock, PlusCircle, Pencil, Trash2, Lightbulb } from "lucide-react";
+import { Volume2, Calendar, RotateCw, CheckCircle2, Clock, PlusCircle, Pencil, Trash2, Lightbulb, ChevronDown } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { LevelBadge } from "@/components/common/LevelBadge";
 import { DeckWordDto, SrsState } from "@/types/deck";
@@ -26,6 +26,7 @@ export function VocabularyItemCard({
   isSystemDeck = false,
 }: VocabularyItemCardProps) {
   const [isPlayingExample, setIsPlayingExample] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
 
   const handlePlayWord = (e: React.MouseEvent) => {
@@ -93,7 +94,10 @@ export function VocabularyItemCard({
   };
 
   return (
-    <div className="p-4 sm:p-5 rounded-2xl border border-border/80 bg-card hover:border-primary/40 hover:shadow-md transition-all duration-200 flex flex-col justify-between gap-3 group">
+    <div
+      onClick={() => setIsExpanded((prev) => !prev)}
+      className="p-4 sm:p-5 rounded-2xl border border-border/80 bg-card hover:border-primary/40 hover:shadow-md transition-all duration-200 flex flex-col justify-between gap-3 group cursor-pointer"
+    >
       <div className="space-y-2.5">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2 flex-wrap">
@@ -123,7 +127,10 @@ export function VocabularyItemCard({
                 {onEdit && (
                   <button
                     type="button"
-                    onClick={() => onEdit(item)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onEdit(item);
+                    }}
                     className="size-7 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors cursor-pointer"
                     title="Chỉnh sửa từ vựng"
                   >
@@ -133,7 +140,10 @@ export function VocabularyItemCard({
                 {onDelete && (
                   <button
                     type="button"
-                    onClick={() => onDelete(item)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onDelete(item);
+                    }}
                     className="size-7 rounded-lg hover:bg-rose-500/10 text-muted-foreground hover:text-rose-500 flex items-center justify-center transition-colors cursor-pointer"
                     title="Gỡ khỏi bộ thẻ"
                   >
@@ -155,73 +165,95 @@ export function VocabularyItemCard({
           {item.vietnameseMeaning}
         </p>
 
-        {item.example && (
-          <div className="p-2.5 rounded-xl bg-muted/30 border border-border/50 text-xs text-muted-foreground space-y-1">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[10px] uppercase font-bold text-muted-foreground/80 tracking-wider">
-                Ví dụ:
-              </span>
-              <button
-                type="button"
-                onClick={handlePlayExample}
-                title={isPlayingExample ? "Đang phát câu ví dụ..." : "Phát âm câu ví dụ"}
-                className={cn(
-                  "size-6 rounded-md flex items-center justify-center transition-all cursor-pointer shrink-0",
-                  isPlayingExample
-                    ? "bg-primary text-primary-foreground scale-105"
-                    : "bg-muted/80 hover:bg-primary/15 hover:text-primary text-muted-foreground"
+        {isExpanded && (
+          <div className="space-y-3 pt-1 animate-in fade-in-0 duration-150">
+            {item.example && (
+              <div className="p-2.5 rounded-xl bg-muted/30 border border-border/50 text-xs text-muted-foreground space-y-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] uppercase font-bold text-muted-foreground/80 tracking-wider">
+                    Ví dụ:
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handlePlayExample}
+                    title={isPlayingExample ? "Đang phát câu ví dụ..." : "Phát âm câu ví dụ"}
+                    className={cn(
+                      "size-6 rounded-md flex items-center justify-center transition-all cursor-pointer shrink-0",
+                      isPlayingExample
+                        ? "bg-primary text-primary-foreground scale-105"
+                        : "bg-muted/80 hover:bg-primary/15 hover:text-primary text-muted-foreground"
+                    )}
+                  >
+                    <Volume2 className={cn("size-3", isPlayingExample && "animate-pulse")} />
+                  </button>
+                </div>
+                <p className="italic leading-relaxed text-foreground/90 font-medium">
+                  &quot;{item.example}&quot;
+                </p>
+                {item.exampleVi && (
+                  <p className="text-[11px] text-muted-foreground not-italic leading-relaxed">
+                    → {item.exampleVi}
+                  </p>
                 )}
-              >
-                <Volume2 className={cn("size-3", isPlayingExample && "animate-pulse")} />
-              </button>
-            </div>
-            <p className="italic leading-relaxed text-foreground/90 font-medium">
-              &quot;{item.example}&quot;
-            </p>
-            {item.exampleVi && (
-              <p className="text-[11px] text-muted-foreground not-italic leading-relaxed">
-                → {item.exampleVi}
-              </p>
+              </div>
             )}
-          </div>
-        )}
 
-        {item.collocations && item.collocations.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-            <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
-              Collocations:
-            </span>
-            {item.collocations.slice(0, 3).map((colloc, idx) => (
-              <span
-                key={`${colloc}-${idx}`}
-                className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-primary/5 text-primary border border-primary/15"
-              >
-                {colloc}
-              </span>
-            ))}
-          </div>
-        )}
+            {item.collocations && item.collocations.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+                  Collocations:
+                </span>
+                {item.collocations.slice(0, 3).map((colloc, idx) => (
+                  <span
+                    key={`${colloc}-${idx}`}
+                    className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-primary/5 text-primary border border-primary/15"
+                  >
+                    {colloc}
+                  </span>
+                ))}
+              </div>
+            )}
 
-        {item.mnemonic && (
-          <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-1.5">
-            <Lightbulb className="size-3.5 shrink-0 text-amber-500 mt-0.5" />
-            <span className="text-[11px] leading-relaxed">
-              <strong className="font-semibold text-amber-600 dark:text-amber-400">Mẹo nhớ:</strong> {item.mnemonic}
-            </span>
+            {item.mnemonic && (
+              <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-1.5">
+                <Lightbulb className="size-3.5 shrink-0 text-amber-500 mt-0.5" />
+                <span className="text-[11px] leading-relaxed">
+                  <strong className="font-semibold text-amber-600 dark:text-amber-400">Mẹo nhớ:</strong> {item.mnemonic}
+                </span>
+              </div>
+            )}
+
+            <div className="pt-2.5 border-t border-border/60 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground font-medium">
+              <div className="flex items-center gap-3">
+                <span>Lần lặp: <strong className="text-foreground">{item.repetition}</strong></span>
+                <span>Khoảng cách: <strong className="text-foreground">{item.intervalDays} ngày</strong></span>
+              </div>
+              <div className="flex items-center gap-1">
+                <Calendar className="size-3 text-muted-foreground" />
+                <span>Ôn tiếp: <strong className="text-foreground">{nextDate}</strong></span>
+              </div>
+            </div>
           </div>
         )}
       </div>
 
-      <div className="pt-3 border-t border-border/60 flex items-center justify-between gap-2 text-[11px] text-muted-foreground font-medium">
-        <div className="flex items-center gap-3">
-          <span>Lần lặp: <strong className="text-foreground">{item.repetition}</strong></span>
-          <span>Khoảng cách: <strong className="text-foreground">{item.intervalDays} ngày</strong></span>
-        </div>
-        <div className="flex items-center gap-1">
-          <Calendar className="size-3 text-muted-foreground" />
-          <span>Ôn tiếp: <strong className="text-foreground">{nextDate}</strong></span>
-        </div>
-      </div>
+      <button
+        type="button"
+        aria-expanded={isExpanded}
+        onClick={(e) => {
+          e.stopPropagation();
+          setIsExpanded((prev) => !prev);
+        }}
+        className="pt-2.5 border-t border-border/60 w-full flex items-center justify-between text-xs font-semibold text-muted-foreground hover:text-primary transition-colors cursor-pointer"
+      >
+        <span>{isExpanded ? "Thu gọn" : "Xem chi tiết"}</span>
+        <ChevronDown
+          className={cn(
+            "size-4 transition-transform duration-200",
+            isExpanded && "rotate-180"
+          )}
+        />
+      </button>
     </div>
   );
 }

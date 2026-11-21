@@ -26,13 +26,13 @@ export function SpeakingPracticeHeader({ className }: SpeakingPracticeHeaderProp
         </p>
       </div>
 
-      <Link href="/admin/speaking-practice/create">
+      <Link href="/admin/speaking-practice/create" className="w-full sm:w-auto shrink-0">
         <Button
           size="sm"
-          className="self-start sm:self-auto shadow-xs rounded-xl h-10 px-4 cursor-pointer gap-2"
+          className="w-full sm:w-auto shadow-xs rounded-xl h-9.5 sm:h-10 px-4 cursor-pointer gap-2 text-xs sm:text-sm font-semibold"
         >
           <Plus className="size-4" />
-          <span className="text-sm md:text-base font-semibold">Thêm đề bài mới</span>
+          <span>Thêm đề bài mới</span>
         </Button>
       </Link>
     </div>

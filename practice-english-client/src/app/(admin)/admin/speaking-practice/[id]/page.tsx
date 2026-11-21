@@ -117,21 +117,21 @@ export default function AdminSpeakingPracticeDetailPage({
           </div>
         }
         actions={
-          <div className="flex items-center gap-2.5">
-            <Link href={`/speaking-practice?id=${set.id}`} target="_blank">
+          <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+            <Link href={`/speaking-practice?id=${set.id}`} target="_blank" className="flex-1 sm:flex-none">
               <Button
                 variant="outline"
                 size="sm"
-                className="gap-2 rounded-xl h-10 px-4 text-sm font-medium cursor-pointer"
+                className="w-full sm:w-auto gap-2 rounded-xl h-10 px-4 text-sm font-medium cursor-pointer"
               >
                 <ExternalLink className="size-4" />
                 <span>Mở màn luyện tập</span>
               </Button>
             </Link>
-            <Link href={`/admin/speaking-practice/${set.id}/edit`}>
+            <Link href={`/admin/speaking-practice/${set.id}/edit`} className="flex-1 sm:flex-none">
               <Button
                 size="sm"
-                className="gap-2 rounded-xl h-10 px-4 text-sm font-semibold cursor-pointer shadow-xs"
+                className="w-full sm:w-auto gap-2 rounded-xl h-10 px-4 text-sm font-semibold cursor-pointer shadow-xs"
               >
                 <Pencil className="size-4" />
                 <span>Chỉnh sửa đề thi</span>

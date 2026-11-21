@@ -146,24 +146,26 @@ export function VocabularyListSection({
       </div>
 
       <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 border-b border-border/70 pb-3">
-        <Tabs value={activeFilter} onValueChange={(val) => handleFilterChange(val as WordListFilter)}>
-          <TabsList variant="line" className="w-max gap-1 flex-wrap">
-            {TABS.map((tab) => (
-              <TabsTrigger
-                key={tab.key}
-                value={tab.key}
-                className={cn("text-xs sm:text-sm font-medium py-1.5 px-3 data-active:font-bold cursor-pointer", tab.active)}
-              >
-                <span>{tab.label}</span>
-                <span className={cn("ml-1.5 rounded-md px-1.5 py-0.2 text-[10px] font-bold", tab.badge)}>
-                  {counts[tab.key]}
-                </span>
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
+        <div className="w-full lg:w-auto overflow-x-auto [scrollbar-width:none] min-w-0">
+          <Tabs value={activeFilter} onValueChange={(val) => handleFilterChange(val as WordListFilter)}>
+            <TabsList variant="line" className="w-max gap-1 flex-nowrap">
+              {TABS.map((tab) => (
+                <TabsTrigger
+                  key={tab.key}
+                  value={tab.key}
+                  className={cn("shrink-0 whitespace-nowrap text-xs sm:text-sm font-medium py-1.5 px-3 data-active:font-bold cursor-pointer", tab.active)}
+                >
+                  <span>{tab.label}</span>
+                  <span className={cn("ml-1.5 rounded-md px-1.5 py-0.2 text-[10px] font-bold", tab.badge)}>
+                    {counts[tab.key]}
+                  </span>
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
+        </div>
 
-        <div className="relative max-w-xs w-full">
+        <div className="relative w-full lg:max-w-xs">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
           <Input
             value={searchTerm}

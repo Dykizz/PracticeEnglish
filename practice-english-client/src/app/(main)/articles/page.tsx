@@ -119,7 +119,7 @@ function ArticlesListContent() {
     selectedType !== "all";
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6 pb-16">
+    <div className="max-w-6xl mx-auto space-y-4 sm:space-y-6 pb-16">
       <VocabularyPageHeader
         totalArticles={totalPublishedCount}
         totalVocab={stats?.totalVocabularies ?? 0}
@@ -127,7 +127,7 @@ function ArticlesListContent() {
       />
 
       {/* 1. Bộ lọc Phân loại thể loại bài học (Segmented Control phong cách hiện đại) */}
-      <div className="flex items-center gap-1.5 p-1.5 bg-muted/60 dark:bg-muted/30 rounded-2xl border border-border/70 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden w-fit max-w-full shadow-2xs">
+      <div className="flex items-center gap-1 sm:gap-1.5 p-1 sm:p-1.5 bg-muted/60 dark:bg-muted/30 rounded-2xl border border-border/70 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden w-full sm:w-fit max-w-full shadow-2xs">
         {TYPE_FILTER_TABS.map((tab) => {
           const Icon = tab.icon;
           const isActive = selectedType === tab.value;
@@ -140,13 +140,13 @@ function ArticlesListContent() {
                 setPageNumber(1);
               }}
               className={cn(
-                "flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0",
+                "flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0",
                 isActive
                   ? "bg-card text-foreground font-bold shadow-xs border border-border/60"
                   : "text-muted-foreground hover:text-foreground hover:bg-background/40"
               )}
             >
-              <Icon className={cn("size-4", isActive ? "text-primary" : "text-muted-foreground")} />
+              <Icon className={cn("size-3.5 sm:size-4", isActive ? "text-primary" : "text-muted-foreground")} />
               <span>{tab.label}</span>
             </button>
           );
@@ -161,11 +161,11 @@ function ArticlesListContent() {
             setSearch(val);
             setPageNumber(1);
           }}
-          placeholder="Tìm kiếm theo tiêu đề bài học, từ khóa..."
+          placeholder="Tìm kiếm bài học, từ khóa..."
           containerClassName="flex-1 w-full"
         />
 
-        <div className="flex items-center gap-2 shrink-0 flex-wrap sm:flex-nowrap">
+        <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 shrink-0">
           <Select<string>
             items={topicFilterItems}
             value={selectedTopicId}
@@ -176,7 +176,7 @@ function ArticlesListContent() {
               }
             }}
           >
-            <SelectTrigger className="w-full sm:w-[190px] h-11 rounded-xl text-xs sm:text-sm bg-background border-border/80">
+            <SelectTrigger className="w-full sm:w-[190px] h-9.5 sm:h-11 rounded-xl text-xs sm:text-sm bg-background border-border/80">
               <SelectValue placeholder="Chủ đề">
                 {topicFilterItems[selectedTopicId] || "Chủ đề"}
               </SelectValue>
@@ -200,7 +200,7 @@ function ArticlesListContent() {
               }
             }}
           >
-            <SelectTrigger className="w-full sm:w-[160px] h-11 rounded-xl text-xs sm:text-sm bg-background border-border/80">
+            <SelectTrigger className="w-full sm:w-[160px] h-9.5 sm:h-11 rounded-xl text-xs sm:text-sm bg-background border-border/80">
               <SelectValue placeholder="Cấp độ">
                 {LEVEL_FILTER_ITEMS[selectedLevel] || "Cấp độ"}
               </SelectValue>
@@ -219,11 +219,11 @@ function ArticlesListContent() {
               variant="outline"
               size="default"
               onClick={handleResetFilters}
-              className="h-11 px-3.5 rounded-xl text-xs sm:text-sm font-semibold gap-1.5 cursor-pointer text-muted-foreground hover:text-foreground shrink-0"
+              className="col-span-2 sm:col-span-1 h-9 sm:h-11 px-3.5 rounded-xl text-xs sm:text-sm font-semibold gap-1.5 cursor-pointer text-muted-foreground hover:text-foreground shrink-0"
               title="Đặt lại bộ lọc tìm kiếm"
             >
               <RotateCcw className="size-3.5" />
-              <span className="hidden sm:inline">Đặt lại</span>
+              <span>Đặt lại bộ lọc</span>
             </Button>
           )}
         </div>
@@ -231,13 +231,13 @@ function ArticlesListContent() {
 
       {/* 3. Nội dung danh sách bài học */}
       {isLoading ? (
-        <div className="flex flex-col items-center justify-center min-h-[300px] gap-3">
+        <div className="flex flex-col items-center justify-center min-h-[260px] gap-3">
           <Loader2 className="size-8 animate-spin text-primary" />
           <p className="text-sm text-muted-foreground">Đang tải danh sách bài học...</p>
         </div>
       ) : articles.length > 0 ? (
-        <div className="space-y-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="space-y-6 sm:space-y-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             {articles.map((article) => (
               <ArticleCard key={article.id} article={article} />
             ))}

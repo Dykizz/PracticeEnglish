@@ -45,10 +45,10 @@ export function CriteriaScorecardList({
   return (
     <div className="space-y-2.5">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-sm sm:text-base font-bold text-foreground">
+        <span className="text-xs sm:text-base font-bold text-foreground">
           {title}
         </span>
-        <span className="text-xs text-muted-foreground">{hint}</span>
+        <span className="text-[11px] sm:text-xs text-muted-foreground shrink-0">{hint}</span>
       </div>
 
       <div
@@ -72,10 +72,10 @@ export function CriteriaScorecardList({
                 onClick={() =>
                   setExpandedId((prev) => (prev === item.id ? null : item.id))
                 }
-                className="w-full p-3 sm:p-3.5 flex items-center justify-between text-left hover:bg-muted/40 transition-colors cursor-pointer"
+                className="w-full p-2.5 sm:p-3.5 flex items-center justify-between text-left hover:bg-muted/40 transition-colors cursor-pointer"
               >
                 <div className="space-y-0.5 pr-2 min-w-0">
-                  <span className="text-sm font-semibold text-foreground block truncate">
+                  <span className="text-xs sm:text-sm font-semibold text-foreground block truncate">
                     {item.label}
                   </span>
                   {item.desc && (

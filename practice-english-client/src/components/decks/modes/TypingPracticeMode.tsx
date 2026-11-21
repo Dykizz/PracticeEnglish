@@ -111,36 +111,53 @@ export function TypingPracticeMode({
           )}
         </div>
 
-        <input
-          ref={inputRef}
-          type="text"
-          autoFocus
-          autoComplete="off"
-          autoCapitalize="off"
-          spellCheck="false"
-          value={typedInput}
-          onChange={handleInputChange}
-          className="opacity-0 absolute -z-10 size-0"
-        />
+        <div className="relative">
+          <input
+            ref={inputRef}
+            type="text"
+            autoFocus
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="off"
+            spellCheck="false"
+            enterKeyHint="done"
+            readOnly={hasSubmitted}
+            aria-label="Nhập từ tiếng Anh theo từng ô"
+            value={typedInput}
+            onChange={handleInputChange}
+            className={
+              hasSubmitted
+                ? "sr-only pointer-events-none"
+                : "absolute inset-0 z-10 w-full h-full opacity-0 text-base cursor-text"
+            }
+          />
 
-        <LetterCellGrid
-          targetWord={targetWord}
-          typedValue={typedInput}
-          hasSubmitted={hasSubmitted}
-          onClick={focusInput}
-        />
+          <LetterCellGrid
+            targetWord={targetWord}
+            typedValue={typedInput}
+            hasSubmitted={hasSubmitted}
+            onClick={focusInput}
+          />
+        </div>
 
         {!hasSubmitted && typedInput.length > 0 && (
           <div className="text-center text-xs transition-all">
             {hasTypingError ? (
               <span className="inline-flex items-center gap-1.5 text-rose-500 font-semibold animate-pulse">
-                <AlertCircle className="size-3.5" />
-                <span>Ký tự màu đỏ chưa đúng - hãy bấm phím xóa (Backspace) để sửa lại</span>
+                <AlertCircle className="size-3.5 shrink-0" />
+                <span>
+                  Ký tự màu đỏ chưa đúng{" "}
+                  <span className="hidden sm:inline">- hãy bấm phím xóa (Backspace) để sửa lại</span>
+                  <span className="sm:hidden">- hãy xóa để sửa lại</span>
+                </span>
               </span>
             ) : isMatch ? (
               <span className="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-bold">
-                <CheckCircle2 className="size-3.5" />
-                <span>Chính xác 100%! Nhấn Enter để xác nhận</span>
+                <CheckCircle2 className="size-3.5 shrink-0" />
+                <span>
+                  Chính xác 100%!{" "}
+                  <span className="hidden sm:inline">Nhấn Enter để xác nhận</span>
+                </span>
               </span>
             ) : (
               <span className="text-emerald-600 dark:text-emerald-400 font-medium">

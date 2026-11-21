@@ -50,7 +50,7 @@ export function AdminPageHeader({
       </div>
 
       {actions && (
-        <div className="flex items-center gap-2.5 shrink-0 self-start sm:self-center">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0 w-full sm:w-auto self-start sm:self-center">
           {actions}
         </div>
       )}

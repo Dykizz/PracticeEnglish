@@ -30,7 +30,7 @@ export interface ToeicPartDirection {
 }
 
 const DIRECTION_AUDIO_BASE_URL =
-  "https://pub-c49056c6a3144488af06eb4f83d58279.r2.dev/instructions-audio";
+  "https://media.practice-english.app/instructions-audio";
 
 export const TOEIC_PART_DIRECTIONS: Record<ToeicPartNumber, ToeicPartDirection> = {
   [ToeicPartNumber.Part1]: {

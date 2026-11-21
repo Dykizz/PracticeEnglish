@@ -19,6 +19,7 @@ import {
   ChevronLeft,
   ChevronRight,
   User as UserIcon,
+  X,
 } from "lucide-react";
 import {
   Tooltip,
@@ -147,7 +148,15 @@ const adminNavItems: Array<{
   },
 ];
 
-export function AdminSidebar() {
+interface AdminSidebarProps {
+  mobileOpen?: boolean;
+  onCloseMobile?: () => void;
+}
+
+export function AdminSidebar({
+  mobileOpen = false,
+  onCloseMobile,
+}: AdminSidebarProps) {
   const pathname = usePathname();
   const user = useAuthStore((state) => state.user);
   const { handleLogout, loading } = useAuth();
@@ -160,21 +169,33 @@ export function AdminSidebar() {
     (item) => !item.requiredPermissions || hasAnyPermission(item.requiredPermissions)
   );
 
+  // Trên mobile luôn hiển thị đầy đủ nhãn trong ngăn kéo
+  const effectiveCollapsed = mobileOpen ? false : isCollapsed;
+
   return (
     <TooltipProvider delay={100}>
+      {mobileOpen && (
+        <div
+          onClick={onCloseMobile}
+          aria-hidden="true"
+          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-xs md:hidden transition-opacity"
+        />
+      )}
       <aside
         className={cn(
-          "border-r border-border/70 bg-card/75 backdrop-blur-sm flex flex-col justify-between shrink-0 h-full select-none z-30 transition-[width] duration-300 ease-in-out relative",
-          isCollapsed ? "w-20" : "w-64"
+          "border-r border-border/70 bg-card md:bg-card/75 backdrop-blur-sm flex flex-col justify-between shrink-0 h-full select-none transition-all duration-300 ease-in-out",
+          "fixed inset-y-0 left-0 z-50 md:static md:z-30",
+          mobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0",
+          effectiveCollapsed ? "w-20" : "w-64"
         )}
       >
-        {/* Nút thu gọn / mở rộng thanh bên */}
+        {/* Nút thu gọn / mở rộng thanh bên (chỉ hiện trên desktop) */}
         <button
           type="button"
           onClick={toggleSidebar}
           aria-label={isCollapsed ? "Mở rộng thanh bên" : "Thu nhỏ thanh bên"}
           title={isCollapsed ? "Mở rộng thanh bên" : "Thu nhỏ thanh bên"}
-          className="absolute -right-3.5 top-5 z-40 flex size-7 items-center justify-center rounded-full border border-border/80 bg-card text-muted-foreground shadow-sm hover:bg-primary hover:text-primary-foreground hover:border-primary transition-all duration-200 cursor-pointer hover:scale-110 active:scale-95"
+          className="hidden md:flex absolute -right-3.5 top-5 z-40 size-7 items-center justify-center rounded-full border border-border/80 bg-card text-muted-foreground shadow-sm hover:bg-primary hover:text-primary-foreground hover:border-primary transition-all duration-200 cursor-pointer hover:scale-110 active:scale-95"
         >
           {isCollapsed ? (
             <ChevronRight className="size-4" />
@@ -187,24 +208,40 @@ export function AdminSidebar() {
           {/* Tiêu đề Logo */}
           <div
             className={cn(
-              "h-16 shrink-0 flex items-center border-b border-border/70 transition-all",
-              isCollapsed ? "justify-center px-2" : "justify-between px-4"
+              "h-14 sm:h-16 shrink-0 flex items-center border-b border-border/70 transition-all",
+              effectiveCollapsed ? "justify-center px-2" : "justify-between px-4"
             )}
           >
-            {!isCollapsed ? (
-              <Link href="/admin" className="flex items-center gap-2.5 min-w-0">
-                <div className="size-9 rounded-2xl bg-gradient-to-tr from-primary via-emerald-500 to-teal-400 text-white flex items-center justify-center shadow-md shadow-primary/25 shrink-0">
-                  <BookOpen className="size-4.5" />
-                </div>
-                <div className="flex flex-col min-w-0">
-                  <span className="font-black text-sm tracking-tight text-foreground truncate">
-                    Practice<span className="text-primary font-bold">English</span>
-                  </span>
-                  <span className="text-[10px] uppercase font-bold text-primary tracking-wider">
-                    Quản trị viên
-                  </span>
-                </div>
-              </Link>
+            {!effectiveCollapsed ? (
+              <>
+                <Link
+                  href="/admin"
+                  onClick={onCloseMobile}
+                  className="flex items-center gap-2.5 min-w-0"
+                >
+                  <div className="size-9 rounded-2xl bg-gradient-to-tr from-primary via-emerald-500 to-teal-400 text-white flex items-center justify-center shadow-md shadow-primary/25 shrink-0">
+                    <BookOpen className="size-4.5" />
+                  </div>
+                  <div className="flex flex-col min-w-0">
+                    <span className="font-black text-sm tracking-tight text-foreground truncate">
+                      Practice<span className="text-primary font-bold">English</span>
+                    </span>
+                    <span className="text-[10px] uppercase font-bold text-primary tracking-wider">
+                      Quản trị viên
+                    </span>
+                  </div>
+                </Link>
+                {onCloseMobile && (
+                  <button
+                    type="button"
+                    onClick={onCloseMobile}
+                    aria-label="Đóng menu quản trị"
+                    className="md:hidden p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
+                  >
+                    <X className="size-4" />
+                  </button>
+                )}
+              </>
             ) : (
               <Tooltip>
                 <TooltipTrigger
@@ -227,7 +264,7 @@ export function AdminSidebar() {
           {/* Danh mục điều hướng */}
           <div className="flex-1 overflow-y-auto p-3.5 space-y-5">
             <div className="space-y-1">
-              {!isCollapsed && (
+              {!effectiveCollapsed && (
                 <span className="px-3 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                   Quản lý hệ thống
                 </span>
@@ -240,13 +277,14 @@ export function AdminSidebar() {
                     : pathname === item.href ||
                       pathname.startsWith(`${item.href}/`);
 
-                  if (isCollapsed) {
+                  if (effectiveCollapsed) {
                     return (
                       <Tooltip key={item.href}>
                         <TooltipTrigger
                           render={
                             <Link
                               href={item.href}
+                              onClick={onCloseMobile}
                               className={cn(
                                 "flex items-center justify-center size-11 rounded-2xl transition-all duration-200 cursor-pointer mx-auto group relative",
                                 isActive
@@ -274,6 +312,7 @@ export function AdminSidebar() {
                     <Link
                       key={item.href}
                       href={item.href}
+                      onClick={onCloseMobile}
                       className={cn(
                         "group flex items-center justify-between rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer relative",
                         isActive
@@ -304,7 +343,7 @@ export function AdminSidebar() {
 
         {/* Thông tin tài khoản Admin & Đăng xuất */}
         <div className="p-3 pb-5 border-t border-border/70 shrink-0">
-          {!isCollapsed ? (
+          {!effectiveCollapsed ? (
             <div className="p-2.5 rounded-2xl bg-muted/30 border border-border/60 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 min-w-0">
                 {user?.avatarUrl ? (

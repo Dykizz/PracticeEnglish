@@ -1,6 +1,6 @@
 "use client";
 
-import { Volume2, Lightbulb, BookMarked, RotateCcw } from "lucide-react";
+import { Volume2, Lightbulb, BookMarked } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { LevelBadge } from "@/components/common/LevelBadge";
 import { VocabularyDto } from "@/types/vocabulary";
@@ -9,10 +9,9 @@ import { getPartOfSpeechLabel } from "@/lib/vocabulary-json-helpers";
 interface CardBackProps {
   vocabulary: VocabularyDto;
   onPlayAudio: (e: React.MouseEvent) => void;
-  onFlipBack?: () => void;
 }
 
-export function CardBack({ vocabulary, onPlayAudio, onFlipBack }: CardBackProps) {
+export function CardBack({ vocabulary, onPlayAudio }: CardBackProps) {
   return (
     <div className="flex flex-col justify-between h-full p-4 sm:p-5 overflow-y-auto [scrollbar-width:thin]">
       <div className="space-y-2.5">
@@ -45,19 +44,6 @@ export function CardBack({ vocabulary, onPlayAudio, onFlipBack }: CardBackProps)
               </Badge>
             )}
             <LevelBadge level={vocabulary.cefrLevel} size="sm" className="rounded-md" />
-            {onFlipBack && (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onFlipBack();
-                }}
-                className="size-7 rounded-lg bg-muted/60 hover:bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center transition-all cursor-pointer"
-                title="Lật lại mặt trước"
-              >
-                <RotateCcw className="size-3" />
-              </button>
-            )}
           </div>
         </div>
 

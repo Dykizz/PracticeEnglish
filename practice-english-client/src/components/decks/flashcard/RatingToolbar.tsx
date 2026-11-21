@@ -67,7 +67,7 @@ export function RatingToolbar({
           </button>
         </div>
 
-        <p className="text-center text-[10px] text-muted-foreground font-medium">
+        <p className="hidden sm:block text-center text-[10px] text-muted-foreground font-medium">
           Nhấn phím <strong>1</strong> (Chưa nhớ) hoặc <strong>2</strong> (Đã nhớ) trên bàn phím
         </p>
       </div>
@@ -91,7 +91,7 @@ export function RatingToolbar({
           >
             <div className="flex items-center gap-1.5 mb-0.5">
               <span className="font-extrabold text-xs sm:text-sm">{p.label}</span>
-              <kbd className="px-1.5 py-0.2 text-[9px] font-mono bg-muted rounded border border-border text-muted-foreground group-hover:border-current">
+              <kbd className="hidden sm:inline-block px-1.5 py-0.2 text-[9px] font-mono bg-muted rounded border border-border text-muted-foreground group-hover:border-current">
                 {p.rating}
               </kbd>
             </div>
@@ -103,7 +103,7 @@ export function RatingToolbar({
         ))}
       </div>
 
-      <p className="text-center text-[10px] text-muted-foreground font-medium">
+      <p className="hidden sm:block text-center text-[10px] text-muted-foreground font-medium">
         Nhấn phím số <strong>1, 2, 3, 4</strong> trên bàn phím để đánh giá nhanh
       </p>
     </div>

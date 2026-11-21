@@ -26,7 +26,7 @@ import { DictationPlayerCard } from "./components/DictationPlayerCard";
 import { useToeicDictationSession } from "./hooks/useToeicDictationSession";
 
 const PART_TAB_BASE_CLASS =
-  "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer";
+  "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0";
 const PART_TAB_STYLES = {
   selected: "bg-primary text-primary-foreground shadow-xs",
   done: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
@@ -168,8 +168,8 @@ export default function ToeicDictationPracticePage() {
       : null;
 
   return (
-    <div className="space-y-6 pb-12 animate-fade-in">
-      <div className="bg-card border border-border/70 rounded-3xl p-4 sm:p-5 shadow-xs space-y-4">
+    <div className="space-y-4 sm:space-y-6 pb-12 animate-fade-in">
+      <div className="bg-card border border-border/70 rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 shadow-xs space-y-3 sm:space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <Link
@@ -225,7 +225,7 @@ export default function ToeicDictationPracticePage() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1 bg-muted/50 p-1 rounded-2xl border border-border/60">
+          <div className="flex items-center gap-1 bg-muted/50 p-1 rounded-2xl border border-border/60 overflow-x-auto [scrollbar-width:none] max-w-full">
             {availableParts.map((part) => {
               const info = LISTENING_PART_META_MAP[part];
               const isSelected = part === activePart;

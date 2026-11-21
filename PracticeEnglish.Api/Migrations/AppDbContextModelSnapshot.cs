@@ -296,6 +296,8 @@ namespace PracticeEnglish.Api.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CreatedAt");
+
                     b.HasIndex("LockedById");
 
                     b.HasIndex("NormalizedEmail")
@@ -1211,17 +1213,25 @@ namespace PracticeEnglish.Api.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<DateTime?>("LastActiveAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<int>("ReviewCount")
                         .HasColumnType("integer");
 
                     b.Property<DateOnly>("StudyDate")
                         .HasColumnType("date");
 
+                    b.Property<int>("StudySeconds")
+                        .HasColumnType("integer");
+
                     b.Property<string>("UserId")
                         .IsRequired()
                         .HasColumnType("text");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("StudyDate");
 
                     b.HasIndex("UserId", "StudyDate")
                         .IsUnique();
@@ -1661,11 +1671,19 @@ namespace PracticeEnglish.Api.Migrations
 
                                     b2.Property<int>("CoherenceCohesion");
 
+                                    b2.Property<string>("CoherenceCohesionFeedback");
+
                                     b2.Property<int>("GrammaticalAccuracy");
+
+                                    b2.Property<string>("GrammaticalAccuracyFeedback");
 
                                     b2.Property<int>("LexicalResource");
 
+                                    b2.Property<string>("LexicalResourceFeedback");
+
                                     b2.Property<int>("TaskAchievement");
+
+                                    b2.Property<string>("TaskAchievementFeedback");
 
                                     b2.HasKey("WritingEvaluationFeedbackDtoArticleSubmissionId");
 

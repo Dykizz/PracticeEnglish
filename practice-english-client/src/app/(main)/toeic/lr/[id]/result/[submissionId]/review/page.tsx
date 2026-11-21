@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { ReviewFilterType, useToeicReview } from "../hooks/useToeicReview";
 import { useToeicDeckSaver } from "../hooks/useToeicDeckSaver";
+import { useIsDesktopLg } from "@/hooks/useMediaQuery";
 import ToeicContextPane from "../../../components/ToeicContextPane";
 import ToeicQuestionPane from "../../../components/ToeicQuestionPane";
 import ToeicQuestionPalette from "../../../components/ToeicQuestionPalette";
@@ -64,7 +65,11 @@ export default function ToeicSubmissionReviewPage({
     setIsVocabDrawerOpen,
   } = useToeicDeckSaver();
 
-  const [isPaletteOpen, setIsPaletteOpen] = useState<boolean>(true);
+  const isDesktopLg = useIsDesktopLg();
+  const [desktopPaletteOpen, setDesktopPaletteOpen] = useState<boolean>(true);
+  const [mobilePaletteOpen, setMobilePaletteOpen] = useState<boolean>(false);
+  const isPaletteOpen = isDesktopLg ? desktopPaletteOpen : mobilePaletteOpen;
+  const setIsPaletteOpen = isDesktopLg ? setDesktopPaletteOpen : setMobilePaletteOpen;
   const [focusedEvidenceQNum, setFocusedEvidenceQNum] = useState<number | null>(null);
 
   const flagsMap = useMemo(() => {
@@ -182,38 +187,97 @@ export default function ToeicSubmissionReviewPage({
   }).length;
 
   return (
-    <div className="fixed inset-0 z-50 bg-background flex flex-col overflow-hidden animate-fade-in font-sans">
-      <header className="h-14 shrink-0 border-b border-border/70 bg-card/95 backdrop-blur-md px-3 sm:px-5 flex items-center justify-between gap-3 z-30 select-none">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <Link
-            href={`/toeic/lr/${examSlugOrId}/result/${submissionId}`}
-            className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border border-border/80 bg-background hover:bg-muted text-xs font-medium text-foreground transition-colors shrink-0"
-          >
-            <ArrowLeft className="size-3.5" />
-            <span className="hidden sm:inline">Quay lại kết quả</span>
-          </Link>
+    <div className="fixed inset-0 h-dvh z-50 bg-background flex flex-col overflow-hidden animate-fade-in font-sans">
+      <header className="shrink-0 border-b border-border/70 bg-card/95 backdrop-blur-md z-30 select-none">
+        <div className="h-14 px-3 sm:px-5 flex items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
+            <Link
+              href={`/toeic/lr/${examSlugOrId}/result/${submissionId}`}
+              className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border border-border/80 bg-background hover:bg-muted text-xs font-medium text-foreground transition-colors shrink-0"
+              title="Quay lại kết quả"
+            >
+              <ArrowLeft className="size-3.5" />
+              <span className="hidden sm:inline">Quay lại kết quả</span>
+            </Link>
 
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <h1 className="text-xs sm:text-sm font-bold text-foreground truncate">
-                {review.title}
-              </h1>
-              <span className="hidden md:inline-flex items-center px-2 py-0.5 rounded-md bg-primary/10 text-primary text-[11px] font-semibold tabular-nums shrink-0">
-                {isFull
-                  ? `${submission.totalScore}/990 điểm`
-                  : `${submission.correctCount}/${answeredCount} câu (${submission.accuracyPercentage.toFixed(2)}%)`}
-              </span>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 min-w-0">
+                <h1 className="text-xs sm:text-sm font-bold text-foreground truncate" title={review.title}>
+                  {review.title}
+                </h1>
+                <span className="hidden md:inline-flex items-center px-2 py-0.5 rounded-md bg-primary/10 text-primary text-[11px] font-semibold tabular-nums shrink-0">
+                  {isFull
+                    ? `${submission.totalScore}/990 điểm`
+                    : `${submission.correctCount}/${answeredCount} câu (${submission.accuracyPercentage.toFixed(2)}%)`}
+                </span>
+              </div>
             </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <div className="hidden sm:inline-flex items-center p-0.5 rounded-lg bg-muted/60 border border-border/70 text-xs">
+              <button
+                type="button"
+                onClick={() => handleSelectFilter(ReviewFilterType.All)}
+                className={cn(
+                  "px-2.5 py-1 rounded-md font-medium transition-all cursor-pointer tabular-nums",
+                  filter === ReviewFilterType.All
+                    ? "bg-background text-foreground shadow-2xs font-semibold"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                Tất cả ({allQuestionsWithGroups.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSelectFilter(ReviewFilterType.Incorrect)}
+                className={cn(
+                  "px-2.5 py-1 rounded-md font-medium transition-all cursor-pointer tabular-nums",
+                  filter === ReviewFilterType.Incorrect
+                    ? "bg-rose-500 text-white shadow-2xs font-semibold"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                Sai ({incorrectCount})
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSelectFilter(ReviewFilterType.Unanswered)}
+                className={cn(
+                  "px-2.5 py-1 rounded-md font-medium transition-all cursor-pointer tabular-nums",
+                  filter === ReviewFilterType.Unanswered
+                    ? "bg-amber-500 text-white shadow-2xs font-semibold"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                Bỏ qua ({unansweredCount})
+              </button>
+            </div>
+
+            {allExamVocabularies.length > 0 && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setIsVocabDrawerOpen(true)}
+                className="h-8 px-2.5 rounded-lg text-xs gap-1.5 cursor-pointer shrink-0"
+                title="Mở sổ từ vựng bài thi"
+              >
+                <BookOpen className="size-3.5" />
+                <span className="hidden sm:inline">Từ vựng</span>
+                <span className="tabular-nums">({allExamVocabularies.length})</span>
+              </Button>
+            )}
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <div className="inline-flex items-center p-0.5 rounded-lg bg-muted/60 border border-border/70 text-xs">
+        {/* Bộ lọc trên mobile tách riêng 1 dải gọn để không ép mất tên đề thi */}
+        <div className="sm:hidden px-3 pb-2 flex items-center justify-between gap-2">
+          <div className="grid grid-cols-3 w-full p-0.5 rounded-lg bg-muted/60 border border-border/70 text-[11px]">
             <button
               type="button"
               onClick={() => handleSelectFilter(ReviewFilterType.All)}
               className={cn(
-                "px-2.5 py-1 rounded-md font-medium transition-all cursor-pointer tabular-nums",
+                "px-2 py-1 rounded-md font-medium transition-all cursor-pointer tabular-nums truncate",
                 filter === ReviewFilterType.All
                   ? "bg-background text-foreground shadow-2xs font-semibold"
                   : "text-muted-foreground hover:text-foreground"
@@ -225,7 +289,7 @@ export default function ToeicSubmissionReviewPage({
               type="button"
               onClick={() => handleSelectFilter(ReviewFilterType.Incorrect)}
               className={cn(
-                "px-2.5 py-1 rounded-md font-medium transition-all cursor-pointer tabular-nums",
+                "px-2 py-1 rounded-md font-medium transition-all cursor-pointer tabular-nums truncate",
                 filter === ReviewFilterType.Incorrect
                   ? "bg-rose-500 text-white shadow-2xs font-semibold"
                   : "text-muted-foreground hover:text-foreground"
@@ -237,7 +301,7 @@ export default function ToeicSubmissionReviewPage({
               type="button"
               onClick={() => handleSelectFilter(ReviewFilterType.Unanswered)}
               className={cn(
-                "px-2.5 py-1 rounded-md font-medium transition-all cursor-pointer tabular-nums",
+                "px-2 py-1 rounded-md font-medium transition-all cursor-pointer tabular-nums truncate",
                 filter === ReviewFilterType.Unanswered
                   ? "bg-amber-500 text-white shadow-2xs font-semibold"
                   : "text-muted-foreground hover:text-foreground"
@@ -246,18 +310,6 @@ export default function ToeicSubmissionReviewPage({
               Bỏ qua ({unansweredCount})
             </button>
           </div>
-
-          {allExamVocabularies.length > 0 && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setIsVocabDrawerOpen(true)}
-              className="h-8 rounded-lg text-xs gap-1.5 cursor-pointer hidden sm:inline-flex"
-            >
-              <BookOpen className="size-3.5" />
-              <span>Từ vựng ({allExamVocabularies.length})</span>
-            </Button>
-          )}
         </div>
       </header>
 
@@ -277,6 +329,11 @@ export default function ToeicSubmissionReviewPage({
         </div>
       ) : (
         <ToeicSplitWorkspace
+          mobileLayout={
+            activeItem.question.partNumber >= 6 ? "tabs" : "stack"
+          }
+          mobileLeftLabel="Đoạn văn &amp; Giải thích"
+          mobileRightLabel={`Câu hỏi (${activeItem.group.questions.length})`}
           leftPane={
             <ToeicContextPane
               group={activeItem.group}

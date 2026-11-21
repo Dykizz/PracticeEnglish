@@ -74,4 +74,24 @@ public static class CacheKeys
         public const string Settings = "ai-credits:settings";
         public static readonly TimeSpan SettingsTtl = TimeSpan.FromMinutes(30);
     }
+
+    public static class Analytics
+    {
+        public static string DauSynced(DateOnly date, string userId) => $"analytics:dau:synced:{date:yyyy-MM-dd}:{userId}";
+        public static string HeartbeatLastPing(string userId) => $"analytics:hb:last:{userId}";
+        public const string OnlineLearnersZSet = "analytics:online:learners";
+        public const string OnlineLearnerModulesHash = "analytics:online:modules";
+        public static string AdminOverview(DateOnly fromDate, DateOnly toDate, int tzOffset)
+            => $"analytics:admin:overview:{fromDate:yyyyMMdd}:{toDate:yyyyMMdd}:{tzOffset}";
+
+        public static readonly TimeSpan DauSyncedTtl = TimeSpan.FromHours(26);
+        public static readonly TimeSpan HeartbeatLastPingTtl = TimeSpan.FromMinutes(5);
+        public static readonly TimeSpan OnlineLearnerWindow = TimeSpan.FromSeconds(90);
+        public static readonly TimeSpan AdminOverviewTtl = TimeSpan.FromSeconds(60);
+    }
+
+    public static class Crypto
+    {
+        public static string Session(string sessionId) => $"crypto:sess:{sessionId}";
+    }
 }

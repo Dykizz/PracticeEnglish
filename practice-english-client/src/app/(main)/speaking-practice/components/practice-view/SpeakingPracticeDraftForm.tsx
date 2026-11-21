@@ -102,26 +102,26 @@ export function SpeakingPracticeDraftForm({
   };
 
   return (
-    <div className="space-y-5 animate-in fade-in-50 duration-200">
-      <Card className="rounded-2xl border border-border/80 shadow-xs p-6 bg-card space-y-6">
+    <div className="space-y-4 sm:space-y-5 animate-in fade-in-50 duration-200">
+      <Card className="rounded-2xl border border-border/80 shadow-xs p-4 sm:p-6 bg-card space-y-4 sm:space-y-6">
         {/* Tiêu đề & Nút chuyển chế độ */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/60 pb-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/60 pb-3 sm:pb-4">
           <div>
-            <h3 className="font-bold text-lg text-foreground">
-              Soạn nội dung theo sườn miêu tả tranh (30s nói)
+            <h3 className="font-bold text-base sm:text-lg text-foreground">
+              Soạn nội dung theo sườn 5 bước
             </h3>
-            <p className="text-sm text-muted-foreground mt-1">
-              Soạn bài theo 5 phần (mỗi phần có thể gồm một hoặc nhiều câu; trong 30s thi thật, bạn có thể chọn nói 3-4 phần cốt lõi)
+            <p className="text-xs sm:text-sm text-muted-foreground mt-0.5 sm:mt-1">
+              Trong 30s thi thật, bạn có thể chọn nói 3–4 phần cốt lõi.
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2 shrink-0">
             {hasEvaluatedBefore && onViewResults && (
               <Button
                 size="sm"
                 variant="ghost"
                 onClick={onViewResults}
-                className="rounded-xl text-sm font-semibold h-9 cursor-pointer text-muted-foreground hover:text-foreground"
+                className="rounded-xl text-xs sm:text-sm font-semibold h-8.5 sm:h-9 cursor-pointer text-muted-foreground hover:text-foreground"
               >
                 Xem kết quả AI
               </Button>
@@ -130,7 +130,7 @@ export function SpeakingPracticeDraftForm({
               size="sm"
               variant="outline"
               onClick={onSwitchToAnalysis}
-              className="rounded-xl text-sm font-semibold h-9 px-3.5 cursor-pointer"
+              className="rounded-xl text-xs sm:text-sm font-semibold h-8.5 sm:h-9 px-3 cursor-pointer"
             >
               Xem bài mẫu
             </Button>
@@ -138,23 +138,23 @@ export function SpeakingPracticeDraftForm({
         </div>
 
         {/* Danh sách 5 phần soạn thảo */}
-        <div className="space-y-5">
+        <div className="space-y-3.5 sm:space-y-5">
           {PRACTICE_STEPS.map((step) => {
             const wordCount = countWords(userDraftSentences[step.key]);
 
             return (
-              <div key={step.key} className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <label className="text-base sm:text-lg font-bold text-foreground">
+              <div key={step.key} className="space-y-1.5 sm:space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center flex-wrap gap-1.5">
+                    <label className="text-sm sm:text-base font-bold text-foreground">
                       {step.label}
                     </label>
                     {step.optional && (
-                      <span className="text-xs font-semibold text-muted-foreground bg-muted/50 px-2 py-0.5 rounded-md ml-2 border border-border/50">
+                      <span className="text-[11px] font-semibold text-muted-foreground bg-muted/50 px-1.5 py-0.5 rounded-md border border-border/50">
                         Tùy chọn
                       </span>
                     )}
-                    <span className="text-sm sm:text-base text-muted-foreground ml-2 hidden sm:inline">
+                    <span className="text-xs sm:text-sm text-muted-foreground hidden sm:inline">
                       — {step.desc}
                     </span>
                   </div>
@@ -166,7 +166,7 @@ export function SpeakingPracticeDraftForm({
                 </div>
 
                 <Textarea
-                  placeholder={`Nhập nội dung ${step.label.toLowerCase()} của bạn (có thể gồm một hoặc nhiều câu)...`}
+                  placeholder={step.desc}
                   value={userDraftSentences[step.key] || ""}
                   onChange={(e) =>
                     setUserDraftSentences((prev) => ({
@@ -175,7 +175,7 @@ export function SpeakingPracticeDraftForm({
                     }))
                   }
                   rows={2}
-                  className="rounded-xl text-base sm:text-lg md:text-lg bg-muted/20 p-4 leading-relaxed focus:bg-background transition-colors min-h-[80px]"
+                  className="rounded-xl text-base bg-muted/20 p-3 sm:p-4 leading-relaxed focus:bg-background transition-colors min-h-[68px] sm:min-h-[80px]"
                 />
               </div>
             );
@@ -183,23 +183,23 @@ export function SpeakingPracticeDraftForm({
         </div>
 
         {/* Nút gửi AI chấm điểm 5 phần */}
-        <div className="pt-2">
+        <div className="pt-1 sm:pt-2">
           <Button
             type="button"
             onClick={handleEvaluate}
             disabled={evaluateMutation.isPending}
-            className="w-full rounded-xl h-12 text-base font-bold cursor-pointer bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 hover:from-emerald-700 hover:to-cyan-700 text-white shadow-xs transition-all"
+            className="w-full rounded-xl h-10 sm:h-11 text-xs sm:text-sm font-semibold cursor-pointer bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 hover:from-emerald-700 hover:to-cyan-700 text-white shadow-xs transition-all"
           >
             {evaluateMutation.isPending ? (
               <>
-                <Loader2 className="size-5 animate-spin mr-2" />
-                <span>AI đang chấm điểm 5 phần & sửa lỗi ngữ pháp...</span>
+                <Loader2 className="size-4 animate-spin mr-2" />
+                <span>AI đang chấm điểm &amp; sửa lỗi...</span>
               </>
             ) : (
               <span>
                 {hasEvaluatedBefore
-                  ? "Chấm điểm lại với nội dung vừa sửa"
-                  : "Chấm điểm 5 phần & Sửa lỗi bằng AI"}
+                  ? "Chấm điểm lại"
+                  : "Chấm điểm & Sửa lỗi bằng AI"}
               </span>
             )}
           </Button>

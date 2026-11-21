@@ -236,20 +236,23 @@ function ToeicWrongAnswerDrillContent() {
     .join(" · ");
 
   return (
-    <div className="fixed inset-0 z-50 bg-background flex flex-col overflow-hidden animate-fade-in font-sans">
-      <header className="h-14 shrink-0 border-b border-border/70 bg-card/95 backdrop-blur-md px-3 sm:px-5 flex items-center justify-between gap-3 z-30">
-        <div className="flex items-center gap-2.5 min-w-0">
+    <div className="fixed inset-0 h-dvh z-50 bg-background flex flex-col overflow-hidden animate-fade-in font-sans">
+      <header className="h-14 shrink-0 border-b border-border/70 bg-card/95 backdrop-blur-md px-3 sm:px-5 flex items-center justify-between gap-2 sm:gap-3 z-30">
+        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
           <Link
             href="/toeic/wrong-answers"
-            className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border border-border/80 bg-background hover:bg-muted text-xs font-medium text-foreground transition-colors shrink-0"
+            className="inline-flex items-center gap-1.5 h-8 px-2 sm:px-2.5 rounded-lg border border-border/80 bg-background hover:bg-muted text-xs font-medium text-foreground transition-colors shrink-0"
+            title="Quay lại Sổ tay câu sai"
           >
             <ArrowLeft className="size-3.5" />
-            <span>Sổ tay câu sai</span>
+            <span className="hidden sm:inline">Sổ tay câu sai</span>
           </Link>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <Badge variant="secondary">Part {currentGroup.partNumber}</Badge>
-              <span className="text-xs sm:text-sm font-bold text-foreground truncate">
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+              <Badge variant="secondary" className="shrink-0">
+                Part {currentGroup.partNumber}
+              </Badge>
+              <span className="text-xs sm:text-sm font-bold text-foreground truncate" title={currentItem.examTitle}>
                 {currentItem.examTitle}
               </span>
             </div>
@@ -261,17 +264,23 @@ function ToeicWrongAnswerDrillContent() {
           </div>
         </div>
 
-        <div className="flex items-center gap-3 text-xs text-muted-foreground">
+        <div className="flex items-center gap-2 sm:gap-3 text-xs text-muted-foreground shrink-0 tabular-nums">
           <span>
-            Nhóm {safeIndex + 1}/{groups.length} ({totalDrillQuestions} câu)
+            Nhóm {safeIndex + 1}/{groups.length}
+            <span className="hidden sm:inline"> ({totalDrillQuestions} câu)</span>
           </span>
           {removedSessionCount > 0 && (
-            <Badge variant="default">Đã xử lý: {removedSessionCount}</Badge>
+            <Badge variant="default" className="hidden sm:inline-flex">
+              Đã xử lý: {removedSessionCount}
+            </Badge>
           )}
         </div>
       </header>
 
       <ToeicSplitWorkspace
+        mobileLayout={currentGroup.partNumber >= 6 ? "tabs" : "stack"}
+        mobileLeftLabel="Đoạn văn"
+        mobileRightLabel={`Câu hỏi (${currentGroup.questions.length})`}
         leftPane={
           <ToeicContextPane
             group={currentGroup}
@@ -302,7 +311,7 @@ function ToeicWrongAnswerDrillContent() {
         }
       />
 
-      <footer className="h-14 shrink-0 border-t border-border/70 bg-card/95 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between gap-3 z-30 shadow-xs">
+      <footer className="h-14 shrink-0 border-t border-border/70 bg-card/95 backdrop-blur-md px-3 sm:px-6 flex items-center justify-between gap-2.5 sm:gap-3 z-30 shadow-xs">
         <Button
           variant="outline"
           className="h-9 px-3.5 rounded-xl text-xs sm:text-sm font-medium cursor-pointer"

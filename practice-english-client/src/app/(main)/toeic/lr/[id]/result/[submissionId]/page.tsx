@@ -123,6 +123,7 @@ export default function ToeicResultPage({ params }: ResultPageProps) {
       </div>
 
       <ToeicScoreHeader
+        examTitle={review.title}
         submission={submission}
         totalVocabCount={allExamVocabularies.length}
         onOpenVocabDrawer={() => setIsVocabDrawerOpen(true)}
@@ -168,7 +169,7 @@ export default function ToeicResultPage({ params }: ResultPageProps) {
           )}
           <Link
             href={reviewBaseUrl}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary text-primary-foreground px-4 h-9 text-xs sm:text-sm font-semibold hover:bg-primary/90 transition-colors shadow-xs"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary text-primary-foreground px-4 h-10 sm:h-9 text-xs sm:text-sm font-semibold hover:bg-primary/90 transition-colors shadow-xs"
           >
             <span>Xem bài làm</span>
             <ArrowRight className="size-4" />

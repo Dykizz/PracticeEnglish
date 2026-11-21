@@ -149,7 +149,7 @@ public partial class UpsertToeicExamRequest : IValidatableObject
     }
 
     [GeneratedRegex(
-        @"\b(look at the graphic|chart|table|map|schedule|graph|diagram|sign|coupon|receipt|menu|form|list|directory|floor plan|itinerary|timeline)\b",
+        @"\b(look at|refer to) the (graphic|chart|table|map|schedule|graph|diagram|sign|coupon|receipt|menu|form|list|directory|floor plan|itinerary|timeline)\b",
         RegexOptions.IgnoreCase)]
     private static partial Regex MyGraphicQuestionRegex();
 }

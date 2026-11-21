@@ -57,7 +57,7 @@ export function PictureEvaluationResultCard({
     <Card className="rounded-2xl border-border/80 pt-0 shadow-md overflow-hidden animate-in fade-in-50 duration-300">
       <CardHeader
         className={cn(
-          "py-3.5 px-4 sm:px-5 border-b",
+          "py-3 px-3.5 sm:py-3.5 sm:px-5 border-b",
           isPerfect
             ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-700 dark:text-emerald-400"
             : isGood
@@ -113,7 +113,7 @@ export function PictureEvaluationResultCard({
         </div>
       </CardHeader>
 
-      <CardContent className="p-4 sm:p-5 space-y-4">
+      <CardContent className="p-3.5 sm:p-5 space-y-3 sm:space-y-4">
         {/* 1. Câu viết của người dùng */}
         <div className="space-y-1.5">
           <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
@@ -218,27 +218,27 @@ export function PictureEvaluationResultCard({
         )}
 
         {/* 5. Nút điều hướng chuyển câu */}
-        <div className="flex flex-col-reverse sm:flex-row items-center justify-between gap-3 pt-3 border-t border-border/60">
+        <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-between gap-2.5 sm:gap-3 pt-3 border-t border-border/60">
           <Button
             variant="outline"
             size="default"
             onClick={onRetry}
-            className="w-full sm:w-auto gap-2 rounded-xl text-xs sm:text-sm font-semibold h-9 sm:h-10 px-4 cursor-pointer"
+            className="w-full sm:w-auto gap-1.5 sm:gap-2 rounded-xl text-xs sm:text-sm font-semibold h-9 sm:h-10 px-3 sm:px-4 cursor-pointer"
           >
-            <RotateCcw className="size-4 text-muted-foreground" />
-            <span>Luyện lại câu này</span>
+            <RotateCcw className="size-3.5 sm:size-4 text-muted-foreground shrink-0" />
+            <span>Luyện lại</span>
           </Button>
 
           <Button
             variant="default"
             size="default"
             onClick={onNext}
-            className="w-full sm:w-auto gap-2 rounded-xl text-xs sm:text-sm font-semibold h-9 sm:h-10 px-5 shadow-xs cursor-pointer"
+            className="w-full sm:w-auto gap-1.5 sm:gap-2 rounded-xl text-xs sm:text-sm font-semibold h-9 sm:h-10 px-3 sm:px-5 shadow-xs cursor-pointer"
           >
-            <span>
-              {isLastSentence ? "Hoàn thành bài luyện" : "Câu tiếp theo"}
+            <span className="truncate">
+              {isLastSentence ? "Hoàn thành" : "Câu tiếp theo"}
             </span>
-            <ArrowRight className="size-4" />
+            <ArrowRight className="size-3.5 sm:size-4 shrink-0" />
           </Button>
         </div>
       </CardContent>

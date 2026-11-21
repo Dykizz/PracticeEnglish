@@ -156,43 +156,47 @@ function StudySessionContent({ deckId, filter }: StudySessionContentProps) {
   }
 
   return (
-    <div className="max-w-2xl mx-auto space-y-2 py-0">
-      <StudyHeader
-        currentIndex={currentIndex}
-        totalCards={totalCardsInSession}
-        progressPercent={progressPercent}
-        onPlayAudio={playCurrentAudio}
-        deckTitle={deck?.title}
-        deckCategory={deck?.category}
-        backHref={backHref}
-      />
+    <div className="max-w-2xl mx-auto w-full flex-1 min-h-0 flex flex-col gap-2 py-0">
+      <div className="shrink-0 space-y-2">
+        <StudyHeader
+          currentIndex={currentIndex}
+          totalCards={totalCardsInSession}
+          progressPercent={progressPercent}
+          onPlayAudio={playCurrentAudio}
+          deckTitle={deck?.title}
+          deckCategory={deck?.category}
+          backHref={backHref}
+        />
 
-      <StudyModeTabs
-        mode={studyMode}
-        onModeChange={setStudyMode}
-        effectiveMode={effectiveMode}
-      />
+        <StudyModeTabs
+          mode={studyMode}
+          onModeChange={setStudyMode}
+          effectiveMode={effectiveMode}
+        />
+      </div>
 
       {effectiveMode === StudyMode.Flashcard && (
-        <div className="space-y-2 animate-in fade-in-0 duration-200">
+        <div className="flex-1 min-h-0 flex flex-col gap-2.5 animate-in fade-in-0 duration-200">
           <FlashcardContainer
             card={currentCard}
             isFlipped={isFlipped}
             onFlip={flipCard}
             onPlayAudio={playCurrentAudio}
           />
-          <RatingToolbar
-            isFlipped={isFlipped}
-            progress={currentCard.progress}
-            onFlip={flipCard}
-            onRate={rateCurrentCard}
-            isReviewMode={queueFilter === StudyQueueFilter.Learned}
-          />
+          <div className="shrink-0">
+            <RatingToolbar
+              isFlipped={isFlipped}
+              progress={currentCard.progress}
+              onFlip={flipCard}
+              onRate={rateCurrentCard}
+              isReviewMode={queueFilter === StudyQueueFilter.Learned}
+            />
+          </div>
         </div>
       )}
 
       {effectiveMode === StudyMode.Quiz && (
-        <div className="animate-in fade-in-0 duration-200">
+        <div className="flex-1 min-h-0 overflow-y-auto animate-in fade-in-0 duration-200">
           <QuizPracticeMode
             key={currentCard.vocabulary.id}
             card={currentCard}
@@ -204,7 +208,7 @@ function StudySessionContent({ deckId, filter }: StudySessionContentProps) {
       )}
 
       {effectiveMode === StudyMode.Typing && (
-        <div className="animate-in fade-in-0 duration-200">
+        <div className="flex-1 min-h-0 overflow-y-auto animate-in fade-in-0 duration-200">
           <TypingPracticeMode
             key={currentCard.vocabulary.id}
             card={currentCard}

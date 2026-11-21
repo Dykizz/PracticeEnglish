@@ -5,15 +5,19 @@ import {
   Layers,
   Image as ImageIcon,
   ArrowUpRight,
-  ShieldCheck,
-  CheckCircle2,
-  Clock,
-  Sparkles,
   BookA,
   BookMarked,
+  Headphones,
+  Mic,
+  Users,
 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import { useAuthStore } from "@/store/use-auth-store";
@@ -22,27 +26,31 @@ import { useArticles } from "@/hooks/useArticles";
 import { usePicturePracticeSets } from "@/hooks/usePicturePractice";
 import { deckService } from "@/services/deck-service";
 import { adminDeckKeys } from "@/app/(admin)/admin/decks/hooks/useAdminDecks";
+import { AdminAnalyticsSection } from "@/app/(admin)/admin/components/AdminAnalyticsSection";
 
 export default function AdminDashboardPage() {
   const user = useAuthStore((state) => state.user);
 
   const { data: topics = [], isPending: topicsLoading } = useTopics();
-  const { data: articlesData, isPending: articlesLoading } = useArticles({ pageSize: 1 });
-  const { data: pictureData, isPending: picturesLoading } = usePicturePracticeSets({ pageSize: 1 });
+  const { data: articlesData, isPending: articlesLoading } = useArticles({
+    pageSize: 1,
+  });
+  const { data: pictureData, isPending: picturesLoading } =
+    usePicturePracticeSets({ pageSize: 1 });
   const { data: adminDecksData, isPending: decksLoading } = useQuery({
     queryKey: adminDeckKeys.list({ isSystem: true, pageSize: 1 }),
     queryFn: () => deckService.getDecks({ isSystem: true, pageSize: 1 }),
     staleTime: 60 * 1000,
   });
 
-  const stats = [
+  const contentStats = [
     {
       title: "Chủ đề bài học",
       count: topicsLoading ? "..." : topics.length,
       subtitle: "Danh mục phân loại",
       icon: Layers,
       href: "/admin/topics",
-      color: "text-blue-500 bg-blue-500/10 border-blue-500/20",
+      color: "text-blue-600 dark:text-blue-400 bg-blue-500/10 border-blue-500/20",
     },
     {
       title: "Bộ từ vựng (Decks)",
@@ -50,15 +58,15 @@ export default function AdminDashboardPage() {
       subtitle: "Gói luyện thi & chuyên đề",
       icon: BookA,
       href: "/admin/decks",
-      color: "text-amber-500 bg-amber-500/10 border-amber-500/20",
+      color: "text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/20",
     },
     {
-      title: "Bài học & Bài đọc (Articles)",
+      title: "Bài học & Bài đọc",
       count: articlesLoading ? "..." : articlesData?.totalItems ?? 0,
-      subtitle: "Bài đọc ngữ cảnh, Essay & Email",
+      subtitle: "Ngữ cảnh, Essay & Email",
       icon: BookMarked,
       href: "/admin/articles",
-      color: "text-teal-500 bg-teal-500/10 border-teal-500/20",
+      color: "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
     },
     {
       title: "Bộ đề Miêu tả tranh",
@@ -66,175 +74,162 @@ export default function AdminDashboardPage() {
       subtitle: "Đề luyện TOEIC Part 1",
       icon: ImageIcon,
       href: "/admin/picture-practice",
-      color: "text-amber-500 bg-amber-500/10 border-amber-500/20",
+      color: "text-violet-600 dark:text-violet-400 bg-violet-500/10 border-violet-500/20",
     },
   ];
 
-  const modules = [
+  const quickLinks = [
     {
-      id: "topics",
-      title: "Quản lý Chủ đề (Topics)",
-      description: "Thêm, chỉnh sửa hoặc xóa các danh mục chủ đề dùng cho Essay và Picture Sets.",
-      status: "Đang hoạt động",
-      isNext: false,
-      href: "/admin/topics",
-      icon: Layers,
+      title: "Quản lý Đề thi TOEIC",
+      description: "Tải đề ETS, chỉnh sửa nhóm câu hỏi, audio và lời giải.",
+      href: "/admin/toeic",
+      icon: Headphones,
     },
     {
-      id: "decks",
       title: "Quản lý Bộ từ vựng (Decks)",
-      description: "Quản lý kho từ điển tiếng Anh chuẩn, AI tự động điền, nhập JSON hàng loạt và tích hợp bộ thẻ SRS.",
-      status: "Đang hoạt động",
-      isNext: false,
+      description: "Kho từ điển chuẩn, AI tự động điền và nhập JSON hàng loạt.",
       href: "/admin/decks",
       icon: BookA,
     },
     {
-      id: "articles",
-      title: "Quản lý Bài học & Bài đọc (Articles)",
-      description: "Quản lý toàn bộ bài đọc ngữ cảnh, bài luận IELTS/TOEIC và email thương mại hợp nhất.",
-      status: "Đang hoạt động",
-      isNext: false,
+      title: "Quản lý Bài đọc & Viết",
+      description: "Biên soạn bài đọc ngữ cảnh, bài luận và email thương mại.",
       href: "/admin/articles",
       icon: BookMarked,
     },
     {
-      id: "pictures",
-      title: "Quản lý Đề Miêu tả tranh",
-      description: "Tải ảnh tranh vẽ, gán 2 từ khóa bắt buộc và thiết lập các câu mẫu tham khảo.",
-      status: "Đang hoạt động",
-      isNext: false,
-      href: "/admin/picture-practice",
-      icon: ImageIcon,
+      title: "Quản lý Speaking & Tranh",
+      description: "Thiết lập đề phản xạ nói và bộ tranh miêu tả Part 1.",
+      href: "/admin/speaking-practice",
+      icon: Mic,
+    },
+    {
+      title: "Quản lý Chủ đề (Topics)",
+      description: "Thêm, chỉnh sửa các danh mục chủ đề dùng chung.",
+      href: "/admin/topics",
+      icon: Layers,
+    },
+    {
+      title: "Quản lý Người dùng",
+      description: "Tra cứu tài khoản, phân vai trò và kiểm soát trạng thái.",
+      href: "/admin/users",
+      icon: Users,
     },
   ];
 
   return (
-    <div className="space-y-8 pb-16">
-      {/* Banner Chào mừng */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-primary/10 via-emerald-500/5 to-teal-500/10 border border-primary/20 p-6 sm:p-7 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-        <div className="space-y-1.5 max-w-2xl">
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
-              Bảng điều khiển Quản trị
-            </h1>
-            <Badge
-              variant="outline"
-              className="gap-1 text-xs border-primary/30 text-primary bg-primary/10 font-bold rounded-full px-2.5 py-0.5"
-            >
-              <ShieldCheck className="size-3.5 text-primary" />
-              Admin
-            </Badge>
-          </div>
-          <p className="text-sm text-muted-foreground leading-relaxed">
-            Xin chào <strong className="text-foreground">{user?.fullName || "Quản trị viên"}</strong>, quản lý toàn bộ kho nội dung, đề bài và theo dõi số liệu hệ thống tại đây.
+    <div className="space-y-5 sm:space-y-8 pb-16">
+      {/* Header gọn, đưa số liệu lên ngay đầu màn hình */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-3 sm:pb-4 border-b border-border/60">
+        <div className="space-y-1">
+          <h1 className="text-xl sm:text-3xl font-extrabold tracking-tight text-foreground">
+            Bảng điều khiển Quản trị
+          </h1>
+          <p className="text-xs sm:text-sm text-muted-foreground">
+            Xin chào <strong className="text-foreground">{user?.fullName || "Quản trị viên"}</strong>, theo dõi hoạt động học tập và quản lý kho nội dung tại đây.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="grid grid-cols-2 sm:flex items-center gap-2 shrink-0 w-full sm:w-auto">
+          <Button
+            render={<Link href="/admin/toeic" />}
+            variant="outline"
+            size="sm"
+            className="rounded-xl h-9 px-3.5 text-xs font-semibold cursor-pointer"
+          >
+            Đề thi TOEIC
+          </Button>
           <Button
             render={<Link href="/admin/topics" />}
             variant="default"
             size="sm"
-            className="gap-2 rounded-2xl h-10 px-4 font-bold shadow-xs cursor-pointer hover:scale-105 transition-transform"
+            className="rounded-xl h-9 px-3.5 text-xs font-semibold cursor-pointer"
           >
-            <Sparkles className="size-4" />
-            <span>Quản lý Chủ đề</span>
+            Quản lý Chủ đề
           </Button>
         </div>
       </div>
 
-      {/* Thống kê nhanh */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-        {stats.map((item) => {
-          const Icon = item.icon;
-          return (
-            <Card
-              key={item.title}
-              className="rounded-3xl border-border/70 bg-card hover:border-primary/50 hover:shadow-md hover:-translate-y-1 transition-all duration-300 shadow-2xs group overflow-hidden"
-            >
-              <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-                <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-                  {item.title}
-                </span>
-                <div className={`size-10 rounded-2xl flex items-center justify-center border shadow-2xs ${item.color}`}>
-                  <Icon className="size-5" />
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-1">
-                <div className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
-                  {item.count}
-                </div>
-                <div className="flex items-center justify-between text-xs text-muted-foreground pt-1.5 font-medium">
-                  <span>{item.subtitle}</span>
-                  <Link
-                    href={item.href}
-                    className="inline-flex items-center gap-0.5 text-primary font-bold hover:underline"
-                  >
-                    <span>Chi tiết</span>
-                    <ArrowUpRight className="size-3.5" />
-                  </Link>
-                </div>
-              </CardContent>
-            </Card>
-          );
-        })}
-      </div>
+      {/* Thống kê hoạt động người học */}
+      <AdminAnalyticsSection />
 
-      {/* Lộ trình mô-đun quản trị */}
-      <div className="space-y-4">
-        <div>
-          <h2 className="text-lg sm:text-xl font-bold tracking-tight text-foreground">
-            Lộ trình phát triển tính năng Quản trị
-          </h2>
-          <p className="text-sm md:text-base text-muted-foreground">
-            Các phân hệ quản trị CRUD sẽ lần lượt được mở khóa theo thứ tự ưu tiên.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {modules.map((mod) => {
-            const Icon = mod.icon;
+      {/* Kho nội dung hệ thống */}
+      <section className="space-y-2.5 sm:space-y-3">
+        <h2 className="text-base sm:text-lg font-bold tracking-tight text-foreground">
+          Kho nội dung hệ thống
+        </h2>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+          {contentStats.map((item) => {
+            const Icon = item.icon;
             return (
               <Card
-                key={mod.id}
-                className={`rounded-2xl border transition-all duration-200 ${
-                  mod.isNext
-                    ? "border-primary/40 bg-primary/5 shadow-xs"
-                    : "border-border/70 bg-card/60 opacity-80"
-                }`}
+                key={item.title}
+                className="rounded-2xl border-border/70 bg-card hover:border-primary/40 transition-colors shadow-2xs py-3 sm:py-6 gap-1 sm:gap-6"
               >
-                <CardHeader className="pb-3 space-y-2">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-2.5">
-                      <div className="p-2 rounded-xl bg-card border border-border/60 text-primary shadow-2xs">
-                        <Icon className="size-5" />
-                      </div>
-                      <CardTitle className="text-base font-bold tracking-tight">
-                        {mod.title}
-                      </CardTitle>
-                    </div>
-                    {mod.isNext ? (
-                      <Badge className="bg-primary text-primary-foreground font-semibold text-xs gap-1">
-                        <CheckCircle2 className="size-3" />
-                        Ưu tiên kế tiếp
-                      </Badge>
-                    ) : (
-                      <Badge variant="secondary" className="gap-1 text-xs text-muted-foreground">
-                        <Clock className="size-3" />
-                        {mod.status}
-                      </Badge>
-                    )}
+                <CardHeader className="flex flex-row items-center justify-between px-3.5 sm:px-6 pb-1 sm:pb-1.5 space-y-0 gap-1.5">
+                  <span className="text-[10px] sm:text-[11px] font-semibold text-muted-foreground uppercase tracking-wider line-clamp-1">
+                    {item.title}
+                  </span>
+                  <div
+                    className={`size-7 sm:size-8 rounded-lg sm:rounded-xl flex items-center justify-center border shrink-0 ${item.color}`}
+                  >
+                    <Icon className="size-3.5 sm:size-4" />
                   </div>
-                  <CardDescription className="text-xs sm:text-sm leading-relaxed text-muted-foreground">
-                    {mod.description}
-                  </CardDescription>
                 </CardHeader>
+                <CardContent className="px-3.5 sm:px-6 space-y-0.5 sm:space-y-1">
+                  <div className="text-xl sm:text-3xl font-extrabold tracking-tight text-foreground tabular-nums">
+                    {item.count}
+                  </div>
+                  <div className="flex items-center justify-between text-xs text-muted-foreground pt-0.5 sm:pt-1">
+                    <span className="hidden sm:inline truncate">{item.subtitle}</span>
+                    <Link
+                      href={item.href}
+                      className="inline-flex items-center gap-0.5 text-primary font-semibold hover:underline"
+                    >
+                      <span>Mở</span>
+                      <ArrowUpRight className="size-3.5" />
+                    </Link>
+                  </div>
+                </CardContent>
               </Card>
             );
           })}
         </div>
-      </div>
+      </section>
+
+      {/* Truy cập nhanh các phân hệ quản trị */}
+      <section className="space-y-2.5 sm:space-y-3">
+        <h2 className="text-base sm:text-lg font-bold tracking-tight text-foreground">
+          Truy cập nhanh Phân hệ
+        </h2>
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
+          {quickLinks.map((mod) => {
+            const Icon = mod.icon;
+            return (
+              <Link key={mod.href} href={mod.href} className="group block">
+                <Card className="rounded-2xl border-border/70 bg-card group-hover:border-primary/50 group-hover:shadow-sm transition-all h-full py-3.5 sm:py-6">
+                  <CardHeader className="px-3.5 sm:px-6 pb-0 sm:pb-3 space-y-1.5">
+                    <div className="flex items-center justify-between gap-1.5 sm:gap-2">
+                      <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+                        <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-muted/60 text-primary shrink-0">
+                          <Icon className="size-3.5 sm:size-4" />
+                        </div>
+                        <CardTitle className="text-xs sm:text-sm font-bold tracking-tight group-hover:text-primary transition-colors line-clamp-2 sm:line-clamp-1">
+                          {mod.title}
+                        </CardTitle>
+                      </div>
+                      <ArrowUpRight className="size-3.5 sm:size-4 text-muted-foreground group-hover:text-primary transition-colors shrink-0 hidden sm:block" />
+                    </div>
+                    <CardDescription className="hidden sm:block text-xs leading-relaxed text-muted-foreground">
+                      {mod.description}
+                    </CardDescription>
+                  </CardHeader>
+                </Card>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
     </div>
   );
 }

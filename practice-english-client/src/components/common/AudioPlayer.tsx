@@ -14,6 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { cn, formatTime } from "@/lib/utils";
 import { useTtsAudio } from "@/hooks/useTts";
+import { useIsDesktopMd } from "@/hooks/useMediaQuery";
 import { AudioWaveformVisualizer } from "./AudioWaveformVisualizer";
 
 export interface AudioPlayerProps {
@@ -56,6 +57,7 @@ export function AudioPlayer({
   const [isMuted, setIsMuted] = useState(false);
   const [hasRequestedAudio, setHasRequestedAudio] = useState(autoPlay);
   const playAfterLoadRef = useRef(false);
+  const isDesktopMd = useIsDesktopMd();
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
@@ -150,10 +152,37 @@ export function AudioPlayer({
 
   // Biến thể thu gọn cho từng dòng câu/từ
   if (variant === "inline") {
+    const speedButton = showSpeedControl ? (
+      <button
+        type="button"
+        onClick={() => {
+          const speeds = [1.0, 0.8, 1.2];
+          const nextIdx = (speeds.indexOf(playbackSpeed) + 1) % speeds.length;
+          handleSpeedChange(speeds[nextIdx]);
+        }}
+        className="text-[11px] font-bold font-mono px-2 py-1 rounded-md bg-muted hover:bg-muted/80 text-foreground transition-colors shrink-0 cursor-pointer"
+        title="Đổi tốc độ phát"
+      >
+        {playbackSpeed}x
+      </button>
+    ) : null;
+
+    const closeButton = onClose ? (
+      <Button
+        size="xs"
+        variant="ghost"
+        onClick={onClose}
+        className="size-6 p-0 text-muted-foreground hover:text-foreground rounded-md shrink-0 cursor-pointer"
+        title="Đóng thanh audio"
+      >
+        ✕
+      </Button>
+    ) : null;
+
     return (
       <div
         className={cn(
-          "flex items-center gap-2.5 p-2 px-3 rounded-xl bg-background/90 border border-primary/25 shadow-2xs backdrop-blur-xs transition-all",
+          "flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-2.5 p-2.5 px-3 rounded-xl bg-background/90 border border-primary/25 shadow-2xs backdrop-blur-xs transition-all min-w-0",
           className
         )}
       >
@@ -173,104 +202,93 @@ export function AudioPlayer({
           />
         )}
 
-        <button
-          type="button"
-          onClick={() => handleSkip(-5)}
-          disabled={isLoading || !audioSrc}
-          className="size-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors shrink-0 cursor-pointer disabled:opacity-40"
-          title="Lùi 5 giây"
-        >
-          <RotateCcw className="size-3.5" />
-        </button>
+        <div className="flex items-center justify-between sm:justify-start gap-2 shrink-0">
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => handleSkip(-5)}
+              disabled={isLoading || !audioSrc}
+              className="size-8 sm:size-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors shrink-0 cursor-pointer disabled:opacity-40"
+              title="Lùi 5 giây"
+            >
+              <RotateCcw className="size-3.5" />
+            </button>
 
-        <Button
-          size="sm"
-          variant={isPlaying ? "default" : "secondary"}
-          onClick={togglePlay}
-          disabled={isLoading}
-          className="size-8 rounded-lg p-0 shrink-0 cursor-pointer"
-          title={isPlaying ? "Tạm dừng" : "Phát audio"}
-        >
-          {isLoading ? (
-            <Loader2 className="size-4 animate-spin" />
-          ) : isPlaying ? (
-            <Pause className="size-4 fill-current" />
-          ) : (
-            <Play className="size-4 fill-current ml-0.5" />
-          )}
-        </Button>
+            <Button
+              size="sm"
+              variant={isPlaying ? "default" : "secondary"}
+              onClick={togglePlay}
+              disabled={isLoading}
+              className="size-9 sm:size-8 rounded-lg p-0 shrink-0 cursor-pointer"
+              title={isPlaying ? "Tạm dừng" : "Phát audio"}
+            >
+              {isLoading ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : isPlaying ? (
+                <Pause className="size-4 fill-current" />
+              ) : (
+                <Play className="size-4 fill-current ml-0.5" />
+              )}
+            </Button>
 
-        <button
-          type="button"
-          onClick={() => handleSkip(5)}
-          disabled={isLoading || !audioSrc}
-          className="size-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors shrink-0 cursor-pointer disabled:opacity-40"
-          title="Tua tới 5 giây"
-        >
-          <RotateCw className="size-3.5" />
-        </button>
+            <button
+              type="button"
+              onClick={() => handleSkip(5)}
+              disabled={isLoading || !audioSrc}
+              className="size-8 sm:size-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors shrink-0 cursor-pointer disabled:opacity-40"
+              title="Tua tới 5 giây"
+            >
+              <RotateCw className="size-3.5" />
+            </button>
 
-        <button
-          type="button"
-          onClick={handleReplay}
-          disabled={isLoading || !audioSrc}
-          className="text-[11px] font-medium px-1.5 py-0.5 rounded-md bg-muted/70 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors shrink-0 cursor-pointer disabled:opacity-40"
-          title="Nghe lại từ đầu"
-        >
-          Nghe lại
-        </button>
+            <button
+              type="button"
+              onClick={handleReplay}
+              disabled={isLoading || !audioSrc}
+              className="text-[11px] font-medium px-2 py-1 rounded-md bg-muted/70 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors shrink-0 cursor-pointer disabled:opacity-40"
+              title="Nghe lại từ đầu"
+            >
+              Nghe lại
+            </button>
+          </div>
 
-        <span className="text-[11px] font-mono text-muted-foreground w-8 shrink-0 text-right">
-          {formatTime(currentTime)}
-        </span>
-
-        <div className="flex-1 min-w-[120px] px-1">
-          <AudioWaveformVisualizer
-            currentTime={currentTime}
-            duration={duration}
-            isPlaying={isPlaying}
-            audioSrc={audioSrc}
-            barCount={42}
-            height={28}
-            onSeek={(newTime) => {
-              if (audioRef.current) {
-                audioRef.current.currentTime = newTime;
-                setCurrentTime(newTime);
-              }
-            }}
-          />
+          <div className="flex items-center gap-1.5 sm:hidden">
+            {speedButton}
+            {closeButton}
+          </div>
         </div>
 
-        <span className="text-[11px] font-mono text-muted-foreground w-8 shrink-0">
-          {formatTime(duration)}
-        </span>
+        <div className="flex items-center gap-2 flex-1 min-w-0">
+          <span className="text-[11px] font-mono text-muted-foreground w-8 shrink-0 text-right tabular-nums">
+            {formatTime(currentTime)}
+          </span>
 
-        {showSpeedControl && (
-          <button
-            type="button"
-            onClick={() => {
-              const speeds = [1.0, 0.8, 1.2];
-              const nextIdx = (speeds.indexOf(playbackSpeed) + 1) % speeds.length;
-              handleSpeedChange(speeds[nextIdx]);
-            }}
-            className="text-[11px] font-bold font-mono px-1.5 py-0.5 rounded-md bg-muted hover:bg-muted/80 text-foreground transition-colors shrink-0 cursor-pointer"
-            title="Đổi tốc độ phát"
-          >
-            {playbackSpeed}x
-          </button>
-        )}
+          <div className="flex-1 min-w-0 px-0.5">
+            <AudioWaveformVisualizer
+              currentTime={currentTime}
+              duration={duration}
+              isPlaying={isPlaying}
+              audioSrc={audioSrc}
+              barCount={isDesktopMd ? 42 : 24}
+              height={28}
+              onSeek={(newTime) => {
+                if (audioRef.current) {
+                  audioRef.current.currentTime = newTime;
+                  setCurrentTime(newTime);
+                }
+              }}
+            />
+          </div>
 
-        {onClose && (
-          <Button
-            size="xs"
-            variant="ghost"
-            onClick={onClose}
-            className="size-6 p-0 text-muted-foreground hover:text-foreground rounded-md shrink-0 cursor-pointer"
-            title="Đóng thanh audio"
-          >
-            ✕
-          </Button>
-        )}
+          <span className="text-[11px] font-mono text-muted-foreground w-8 shrink-0 tabular-nums">
+            {formatTime(duration)}
+          </span>
+
+          <div className="hidden sm:flex items-center gap-1.5 shrink-0">
+            {speedButton}
+            {closeButton}
+          </div>
+        </div>
       </div>
     );
   }

@@ -30,19 +30,19 @@ export function SpeakingPracticeQuickNotesCard({
     (userPlaces.trim() ? 1 : 0);
 
   return (
-    <Card className="rounded-2xl border border-border/80 bg-card p-5 space-y-4 shadow-xs">
-      <div className="flex items-center justify-between border-b border-border/60 pb-3">
+    <Card className="rounded-2xl border border-border/80 bg-card p-4 sm:p-5 space-y-3 sm:space-y-4 shadow-xs">
+      <div className="flex items-center justify-between border-b border-border/60 pb-2.5 sm:pb-3">
         <div>
-          <h3 className="font-bold text-base text-foreground flex items-center gap-2">
+          <h3 className="font-bold text-sm sm:text-base text-foreground flex items-center gap-2">
             Sổ tay Brainstorm 45s
             {countFilled > 0 && (
               <span className="text-xs font-semibold text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded-md">
-                {countFilled}/3 mục đã ghi
+                {countFilled}/3
               </span>
             )}
           </h3>
-          <p className="text-sm text-muted-foreground mt-0.5">
-            Nhìn tranh & ghi nhanh từ khóa cốt lõi
+          <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
+            Nhìn tranh &amp; ghi nhanh từ khóa cốt lõi
           </p>
         </div>
 
@@ -71,7 +71,7 @@ export function SpeakingPracticeQuickNotesCard({
               value={userSubjects}
               onChange={(e) => setUserSubjects(e.target.value)}
               rows={2}
-              className="rounded-xl text-base md:text-base bg-muted/20 p-3.5 resize-none leading-relaxed"
+              className="rounded-xl text-base bg-muted/20 p-3 sm:p-3.5 resize-none leading-relaxed"
             />
           </div>
 
@@ -84,20 +84,20 @@ export function SpeakingPracticeQuickNotesCard({
               value={userObjects}
               onChange={(e) => setUserObjects(e.target.value)}
               rows={2}
-              className="rounded-xl text-base md:text-base bg-muted/20 p-3.5 resize-none leading-relaxed"
+              className="rounded-xl text-base bg-muted/20 p-3 sm:p-3.5 resize-none leading-relaxed"
             />
           </div>
 
           <div className="space-y-1.5">
             <label className="font-semibold text-foreground text-sm sm:text-base block">
-              3. Bối cảnh & vị trí:
+              3. Bối cảnh &amp; vị trí:
             </label>
             <Textarea
               placeholder="VD: meeting room, modern office, glass wall..."
               value={userPlaces}
               onChange={(e) => setUserPlaces(e.target.value)}
               rows={2}
-              className="rounded-xl text-base md:text-base bg-muted/20 p-3.5 resize-none leading-relaxed"
+              className="rounded-xl text-base bg-muted/20 p-3 sm:p-3.5 resize-none leading-relaxed"
             />
           </div>
         </div>

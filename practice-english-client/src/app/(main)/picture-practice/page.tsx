@@ -32,12 +32,12 @@ export default function PicturePracticePage() {
   const totalItems = setData?.totalItems ?? 0;
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6 pb-12">
-      <div className="space-y-2">
-        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
+    <div className="max-w-6xl mx-auto space-y-4 sm:space-y-6 pb-12">
+      <div className="space-y-1.5 sm:space-y-2">
+        <h1 className="text-xl sm:text-3xl md:text-4xl font-bold tracking-tight text-foreground">
           Luyện viết miêu tả tranh
         </h1>
-        <p className="text-muted-foreground text-base leading-relaxed max-w-3xl font-normal">
+        <p className="hidden sm:block text-muted-foreground text-sm md:text-base leading-relaxed max-w-3xl font-normal">
           Thực hành viết 1 câu miêu tả hoàn chỉnh dựa trên tranh vẽ thực tế và 2
           từ khóa gợi ý. AI sẽ phân tích ngữ pháp, cách dùng từ và chấm điểm câu
           viết của bạn.
@@ -65,14 +65,14 @@ export default function PicturePracticePage() {
       />
 
       {setsLoading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
           {Array.from({ length: 3 }).map((_, index) => (
             <PictureSetCardSkeleton key={index} />
           ))}
         </div>
       ) : sets.length > 0 ? (
-        <div className="space-y-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="space-y-6 sm:space-y-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             {sets.map((set) => (
               <PictureSetCard
                 key={set.id}

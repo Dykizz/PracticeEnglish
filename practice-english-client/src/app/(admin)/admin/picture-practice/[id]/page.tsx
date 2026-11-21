@@ -98,10 +98,10 @@ export default function AdminPicturePracticeDetailPage({
           </div>
         }
         actions={
-          <Link href={`/admin/picture-practice/${set.id}/edit`}>
+          <Link href={`/admin/picture-practice/${set.id}/edit`} className="w-full sm:w-auto">
             <Button
               size="sm"
-              className="gap-2 rounded-xl h-10 px-4 self-start sm:self-auto font-medium shadow-xs cursor-pointer"
+              className="w-full sm:w-auto gap-2 rounded-xl h-10 px-4 font-medium shadow-xs cursor-pointer"
             >
               <Pencil className="size-4" />
               <span className="text-sm">Chỉnh sửa bộ đề này</span>

@@ -142,6 +142,10 @@ public class R2StorageService(
                 Key = key,
                 InputStream = stream,
                 ContentType = contentType,
+                Headers =
+                {
+                    CacheControl = "public, max-age=31536000, immutable"
+                },
                 DisablePayloadSigning = true
             }, cancellationToken);
         }

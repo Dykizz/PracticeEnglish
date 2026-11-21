@@ -23,9 +23,9 @@ export default function ToeicCatalogCard({
   onOpenPreExam,
 }: ToeicCatalogCardProps) {
   return (
-    <div className="group relative flex flex-col justify-between bg-card hover:bg-card/90 border border-border/70 hover:border-primary/50 rounded-2xl p-5 sm:p-6 transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5">
+    <div className="group relative flex flex-col justify-between bg-card hover:bg-card/90 border border-border/70 hover:border-primary/50 rounded-2xl p-4 sm:p-6 transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5">
       <div>
-        <div className="flex items-center justify-between gap-2 mb-3">
+        <div className="flex items-center justify-between gap-2 mb-2.5 sm:mb-3">
           <div className="flex items-center gap-1.5 flex-wrap">
             <Badge
               variant="outline"
@@ -60,18 +60,18 @@ export default function ToeicCatalogCard({
           ) : null}
         </div>
 
-        <h3 className="text-base sm:text-lg font-bold text-foreground group-hover:text-primary transition-colors line-clamp-2 mb-2">
+        <h3 className="text-base sm:text-lg font-bold text-foreground group-hover:text-primary transition-colors line-clamp-2 mb-2 sm:mb-2">
           {exam.title}
         </h3>
 
-        <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2 mb-4 leading-relaxed">
+        <p className="hidden sm:block text-sm text-muted-foreground line-clamp-2 mb-4 leading-relaxed">
           {exam.description}
         </p>
       </div>
 
-      <div className="pt-4 border-t border-border/50">
-        <div className="grid grid-cols-3 gap-2 text-center mb-4">
-          <div className="bg-muted/40 rounded-xl p-2">
+      <div className="pt-3 sm:pt-4 border-t border-border/50">
+        <div className="grid grid-cols-3 gap-2 text-center mb-3 sm:mb-4">
+          <div className="bg-muted/40 rounded-xl p-1.5 sm:p-2">
             <div className="flex items-center justify-center gap-1 text-2xs text-muted-foreground mb-0.5">
               <HelpCircle className="size-3" />
               Câu hỏi
@@ -105,14 +105,14 @@ export default function ToeicCatalogCard({
         <div className="grid grid-cols-2 gap-2">
           <Link
             href={`/toeic/lr/${exam.slug || exam.id}/overview`}
-            className="inline-flex items-center justify-center rounded-xl border border-input bg-background h-10 px-3 text-xs sm:text-sm font-medium text-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
+            className="inline-flex items-center justify-center rounded-xl border border-input bg-background h-9 sm:h-10 px-3 text-xs sm:text-sm font-medium text-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
           >
             Xem chi tiết
           </Link>
 
           <Button
             onClick={() => onOpenPreExam(exam)}
-            className="w-full rounded-xl h-10 text-xs sm:text-sm font-medium group/btn shadow-xs hover:shadow-md transition-all cursor-pointer"
+            className="w-full rounded-xl h-9 sm:h-10 text-xs sm:text-sm font-medium group/btn shadow-xs hover:shadow-md transition-all cursor-pointer"
           >
             <span>Vào thi</span>
             <ArrowRight className="size-4 ml-1.5 group-hover/btn:translate-x-0.5 transition-transform" />

@@ -255,7 +255,7 @@ export function renumberExamGroups(
 }
 
 const GRAPHIC_QUESTION_REGEX =
-  /\b(look at the graphic|chart|table|map|schedule|graph|diagram|sign|coupon|receipt|menu|form|list|directory|floor plan|itinerary|timeline)\b/i;
+  /\b(look at|refer to) the (graphic|chart|table|map|schedule|graph|diagram|sign|coupon|receipt|menu|form|list|directory|floor plan|itinerary|timeline)\b/i;
 
 export function getGroupMissingMaterials(group: UpsertToeicGroupDto): string[] {
   const missing: string[] = [];

@@ -15,7 +15,10 @@ public class UserStatusMiddleware(RequestDelegate next)
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase
     };
 
-    public async Task InvokeAsync(HttpContext context, IUserSecurityCacheService securityCache)
+    public async Task InvokeAsync(
+        HttpContext context,
+        IUserSecurityCacheService securityCache,
+        IAnalyticsService analyticsService)
     {
         if (context.User.Identity?.IsAuthenticated == true)
         {
@@ -35,6 +38,11 @@ public class UserStatusMiddleware(RequestDelegate next)
                 }
 
                 context.Items[RateLimitPolicies.SecuritySnapshotItemKey] = snapshot;
+
+                if (!snapshot.Permissions.Contains(AppPermissions.AdminPanel.Access))
+                {
+                    await analyticsService.RecordDailyActiveAsync(userId, context.RequestAborted);
+                }
             }
         }
 

@@ -38,25 +38,25 @@ export function ArticlesToolbar({
   levelFilterItems,
 }: ArticlesToolbarProps) {
   return (
-    <div className="rounded-2xl border border-border/70 bg-card p-4 shadow-xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+    <div className="rounded-2xl border border-border/70 bg-card p-3.5 sm:p-4 shadow-xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5 sm:gap-3">
       <div className="relative flex-1">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
         <Input
           value={searchTerm}
           onChange={(e) => onSearchChange(e.target.value)}
-          placeholder="Tìm kiếm theo tiêu đề tiếng Anh hoặc tiếng Việt..."
-          className="pl-9 rounded-xl text-sm h-10 bg-background/60"
+          placeholder="Tìm theo tiêu đề tiếng Anh hoặc tiếng Việt..."
+          className="pl-9 rounded-xl text-xs sm:text-sm h-9.5 sm:h-10 bg-background/60"
         />
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
         {/* Bộ lọc Thể loại */}
         <Select
           items={typeFilterItems}
           value={selectedType}
           onValueChange={(val) => val && onTypeChange(val)}
         >
-          <SelectTrigger className="w-[155px] rounded-xl text-sm h-10 bg-background/60">
+          <SelectTrigger className="w-full sm:w-[155px] rounded-xl text-xs sm:text-sm h-9.5 sm:h-10 bg-background/60">
             <SelectValue placeholder="Thể loại">
               {typeFilterItems[selectedType] || "Thể loại"}
             </SelectValue>
@@ -76,7 +76,7 @@ export function ArticlesToolbar({
           value={selectedTopic}
           onValueChange={(val) => val && onTopicChange(val)}
         >
-          <SelectTrigger className="w-[165px] rounded-xl text-sm h-10 bg-background/60">
+          <SelectTrigger className="w-full sm:w-[165px] rounded-xl text-xs sm:text-sm h-9.5 sm:h-10 bg-background/60">
             <SelectValue placeholder="Chủ đề">
               {topicFilterItems[selectedTopic] || "Chủ đề"}
             </SelectValue>
@@ -96,7 +96,7 @@ export function ArticlesToolbar({
           value={selectedLevel}
           onValueChange={(val) => val && onLevelChange(val)}
         >
-          <SelectTrigger className="w-[165px] rounded-xl text-sm h-10 bg-background/60">
+          <SelectTrigger className="col-span-2 sm:col-span-1 w-full sm:w-[165px] rounded-xl text-xs sm:text-sm h-9.5 sm:h-10 bg-background/60">
             <SelectValue placeholder="Cấp độ">
               {levelFilterItems[selectedLevel] || "Cấp độ"}
             </SelectValue>

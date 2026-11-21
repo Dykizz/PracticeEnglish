@@ -143,7 +143,7 @@ export function DataTable<TData, TValue>({
         </div>
       )}
 
-      <div className="rounded-2xl border border-border/70 overflow-hidden bg-card shadow-2xs">
+      <div className="rounded-2xl border border-border/70 overflow-x-auto bg-card shadow-2xs">
         <Table>
           <TableHeader className="bg-muted/40  border-b border-border/70">
             {table.getHeaderGroups().map((headerGroup) => (

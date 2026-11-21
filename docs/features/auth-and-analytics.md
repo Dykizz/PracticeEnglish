@@ -1,6 +1,6 @@
 # Phân hệ Xác thực, Tài khoản & Phân cấp Quyền (Auth, Account & RBAC)
 
-> Last verified: 2026-11-18 (commit `27598f2`)
+> Last verified: 2026-11-21 (pending commit)
 
 Phân hệ quản lý định danh người dùng qua **Google OAuth 2.0**, cơ chế bảo mật kết hợp **JWT trên RAM**, **HttpOnly Refresh Cookie**, **Hierarchical RBAC (`IMemoryCache`)**, quản lý tài khoản (Admin & Cá nhân) và thống kê học tập hàng ngày (`UserDailyStudyStat`).
 
@@ -14,7 +14,8 @@ Phân hệ quản lý định danh người dùng qua **Google OAuth 2.0**, cơ 
 - **Quản lý Tài khoản**:
   - **Cá nhân (`/profile`)**: Sửa `FullName`, `DailyGoal`, xem vai trò & lịch sử đăng nhập; `AvatarUrl` đồng bộ tự động từ Google.
   - **Quản trị (`/admin/users`, `/admin/roles`)**: Tạo trước tài khoản, lọc/tìm kiếm, phân vai trò, khóa/mở khóa kèm lý do & thu hồi phiên tức thì, quản lý ma trận quyền hạn.
-- **Thống kê Học tập & Streak**: Theo dõi lượt ôn tập (`ReviewCount`) theo từng ngày `StudyDate` trên bảng `UserDailyStudyStat`.
+- **Thống kê Học tập & Streak**: Theo dõi lượt ôn tập (`ReviewCount`), thời gian học (`StudySeconds`) và lần hoạt động cuối (`LastActiveAt`) theo từng ngày `StudyDate` trên bảng `UserDailyStudyStat`.
+- **Admin Analytics Dashboard (`/admin`)**: Đo lường 4 chỉ số hệ thống — Số người đang học real-time (Redis `ZSET` cửa sổ 90s), Đăng ký mới, Truy cập hàng ngày (DAU), và Tổng/trung bình thời gian học (loại trừ tài khoản có `AdminPanel.Access`).
 
 ---
 
@@ -27,7 +28,10 @@ Phân hệ quản lý định danh người dùng qua **Google OAuth 2.0**, cơ 
 3. **Chống Leo thang Đặc quyền (Anti-Escalation)**:
    - Actor chỉ được quản lý User/Role có `HierarchyLevel < ActorEffectiveLevel` và chỉ được cấp/gỡ quyền mình sở hữu.
    - Chặn tự khóa/tự hạ quyền chính mình và chặn khóa/gỡ `SuperAdmin` cuối cùng; chỉ cho phép xóa vĩnh viễn tài khoản tạo trước chưa từng đăng nhập.
-4. **Nhất quán Múi giờ & Ghi Nhật ký Đồng thời**: `UserDailyStudyStat` dùng `(UserId, StudyDate)` Unique Index kết hợp UPSERT / retry khi ghi đồng thời.
+4. **Nhất quán Múi giờ & Ghi Nhật ký Đồng thời**: `UserDailyStudyStat` dùng `(UserId, StudyDate)` Unique Index kết hợp PostgreSQL `ON CONFLICT DO UPDATE` (Safe UPSERT) khi ghi đồng thời.
+5. **Tracking DAU & Heartbeat không làm chậm hệ thống**:
+   - `UserStatusMiddleware` dùng cờ Redis `analytics:dau:synced:{date}:{userId}` (TTL 26h) để chỉ UPSERT `LastActiveAt` xuống PostgreSQL **tối đa 1 lần/user/ngày**.
+   - [StudyHeartbeatTracker.tsx](../../practice-english-client/src/components/common/StudyHeartbeatTracker.tsx) gửi `POST /api/analytics/heartbeat` mỗi 30s khi tab đang mở và có tương tác gần đây; Backend kiểm tra delta tối thiểu 15s qua Redis `analytics:hb:last:{userId}` để chống spam/mở nhiều tab và cập nhật `analytics:online:learners` (`ZSET`).
 
 ---
 
@@ -66,8 +70,8 @@ sequenceDiagram
   - [AppRoles.cs](../../PracticeEnglish.Api/Constants/AppRoles.cs), [AppPermissions.cs](../../PracticeEnglish.Api/Constants/AppPermissions.cs), [DbInitializer.cs](../../PracticeEnglish.Api/Data/DbInitializer.cs)
 - **Backend Authorization & Services**:
   - [HasPermissionAttribute.cs](../../PracticeEnglish.Api/Authorization/HasPermissionAttribute.cs), [PermissionAuthorizationHandler.cs](../../PracticeEnglish.Api/Authorization/PermissionAuthorizationHandler.cs), [UserStatusMiddleware.cs](../../PracticeEnglish.Api/Middlewares/UserStatusMiddleware.cs)
-  - [AuthController.cs](../../PracticeEnglish.Api/Controllers/AuthController.cs), [AccountController.cs](../../PracticeEnglish.Api/Controllers/AccountController.cs), [AdminUsersController.cs](../../PracticeEnglish.Api/Controllers/AdminUsersController.cs), [AdminRolesController.cs](../../PracticeEnglish.Api/Controllers/AdminRolesController.cs)
-  - [AuthService.cs](../../PracticeEnglish.Api/Services/AuthService.cs), [UserSecurityCacheService.cs](../../PracticeEnglish.Api/Services/UserSecurityCacheService.cs), [AccountService.cs](../../PracticeEnglish.Api/Services/AccountService.cs), [AdminUserService.cs](../../PracticeEnglish.Api/Services/AdminUserService.cs), [AdminRoleService.cs](../../PracticeEnglish.Api/Services/AdminRoleService.cs)
+  - [AuthController.cs](../../PracticeEnglish.Api/Controllers/AuthController.cs), [AccountController.cs](../../PracticeEnglish.Api/Controllers/AccountController.cs), [AdminUsersController.cs](../../PracticeEnglish.Api/Controllers/AdminUsersController.cs), [AdminRolesController.cs](../../PracticeEnglish.Api/Controllers/AdminRolesController.cs), [AnalyticsController.cs](../../PracticeEnglish.Api/Controllers/AnalyticsController.cs), [AdminAnalyticsController.cs](../../PracticeEnglish.Api/Controllers/AdminAnalyticsController.cs)
+  - [AuthService.cs](../../PracticeEnglish.Api/Services/AuthService.cs), [UserSecurityCacheService.cs](../../PracticeEnglish.Api/Services/UserSecurityCacheService.cs), [AccountService.cs](../../PracticeEnglish.Api/Services/AccountService.cs), [AdminUserService.cs](../../PracticeEnglish.Api/Services/AdminUserService.cs), [AdminRoleService.cs](../../PracticeEnglish.Api/Services/AdminRoleService.cs), [AnalyticsService.cs](../../PracticeEnglish.Api/Services/AnalyticsService.cs)
 - **Frontend**:
-  - Guard, Auth & Permissions: [api-client.ts](../../practice-english-client/src/lib/api-client.ts), [use-auth-store.ts](../../practice-english-client/src/store/use-auth-store.ts), [use-permissions.ts](../../practice-english-client/src/hooks/use-permissions.ts), [AdminGuard.tsx](../../practice-english-client/src/components/admin/AdminGuard.tsx), [AdminSidebar.tsx](../../practice-english-client/src/components/admin/AdminSidebar.tsx)
-  - Pages & Services: [profile/page.tsx](../../practice-english-client/src/app/(main)/profile/page.tsx), [admin/users/page.tsx](../../practice-english-client/src/app/(admin)/admin/users/page.tsx), [admin/roles/page.tsx](../../practice-english-client/src/app/(admin)/admin/roles/page.tsx)
+  - Guard, Auth & Permissions: [api-client.ts](../../practice-english-client/src/lib/api-client.ts), [use-auth-store.ts](../../practice-english-client/src/store/use-auth-store.ts), [use-permissions.ts](../../practice-english-client/src/hooks/use-permissions.ts), [AdminGuard.tsx](../../practice-english-client/src/components/admin/AdminGuard.tsx), [AdminSidebar.tsx](../../practice-english-client/src/components/admin/AdminSidebar.tsx), [StudyHeartbeatTracker.tsx](../../practice-english-client/src/components/common/StudyHeartbeatTracker.tsx)
+  - Pages & Services: [profile/page.tsx](../../practice-english-client/src/app/(main)/profile/page.tsx), [admin/page.tsx](../../practice-english-client/src/app/(admin)/admin/page.tsx), [AdminAnalyticsSection.tsx](../../practice-english-client/src/app/(admin)/admin/components/AdminAnalyticsSection.tsx), [analytics-service.ts](../../practice-english-client/src/services/analytics-service.ts), [admin/users/page.tsx](../../practice-english-client/src/app/(admin)/admin/users/page.tsx), [admin/roles/page.tsx](../../practice-english-client/src/app/(admin)/admin/roles/page.tsx)

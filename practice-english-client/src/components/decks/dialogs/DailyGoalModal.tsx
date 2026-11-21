@@ -76,14 +76,14 @@ export function DailyGoalModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-lg p-6 sm:p-7 rounded-3xl border border-border/80 shadow-2xl">
-        <DialogHeader className="space-y-1.5 pb-1">
+      <DialogContent className="sm:max-w-lg max-h-[90dvh] overflow-y-auto p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-border/80 shadow-2xl">
+        <DialogHeader className="space-y-1.5 pb-1 pr-6">
           <div className="flex items-center gap-3">
-            <div className="size-11 rounded-2xl bg-gradient-to-br from-primary/20 to-teal-500/20 text-primary flex items-center justify-center shrink-0 border border-primary/25 shadow-2xs">
-              <Target className="size-6" />
+            <div className="size-9 sm:size-11 rounded-xl sm:rounded-2xl bg-gradient-to-br from-primary/20 to-teal-500/20 text-primary flex items-center justify-center shrink-0 border border-primary/25 shadow-2xs">
+              <Target className="size-5 sm:size-6" />
             </div>
             <div>
-              <DialogTitle className="text-xl font-bold font-heading text-foreground">
+              <DialogTitle className="text-lg sm:text-xl font-bold font-heading text-foreground">
                 Chọn Mục Tiêu Học Mỗi Ngày
               </DialogTitle>
               <p className="text-xs text-muted-foreground">
@@ -93,9 +93,9 @@ export function DailyGoalModal({
           </div>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4 pt-2">
+        <form onSubmit={handleSubmit} className="space-y-3.5 sm:space-y-4 pt-1 sm:pt-2">
           {/* Lưới chọn mục tiêu dạng thẻ trực quan (Grid 3 cột) */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-2.5">
             {PRESET_GOALS.map((preset) => {
               const Icon = preset.icon;
               const isSelected = !isCustomMode && selectedGoal === preset.value;
@@ -106,7 +106,7 @@ export function DailyGoalModal({
                   type="button"
                   onClick={() => handleSelectPreset(preset.value)}
                   className={cn(
-                    "relative flex flex-col items-center justify-center p-3.5 rounded-2xl border transition-all text-center cursor-pointer group",
+                    "relative flex flex-col items-center justify-center p-2.5 sm:p-3.5 rounded-2xl border transition-all text-center cursor-pointer group",
                     isSelected
                       ? "border-primary bg-primary/10 shadow-sm ring-2 ring-primary/40 -translate-y-0.5"
                       : "border-border/70 bg-card hover:bg-muted/40 hover:border-border/90"
@@ -219,20 +219,20 @@ export function DailyGoalModal({
             </div>
           )}
 
-          <DialogFooter className="pt-2 gap-2 sm:gap-0">
+          <DialogFooter className="mx-0 mb-0 px-0 pb-0 pt-3 bg-transparent border-t border-border/60 flex-row justify-end gap-2">
             <Button
               type="button"
               variant="outline"
               onClick={onClose}
               disabled={isSaving}
-              className="rounded-xl text-xs font-semibold h-10 cursor-pointer"
+              className="rounded-xl text-xs font-semibold h-9 sm:h-10 cursor-pointer"
             >
               Hủy
             </Button>
             <Button
               type="submit"
               disabled={isSaving}
-              className="rounded-xl text-xs font-bold gap-2 h-10 px-5 cursor-pointer shadow-md"
+              className="rounded-xl text-xs font-bold gap-2 h-9 sm:h-10 px-4 sm:px-5 cursor-pointer shadow-md"
             >
               <Check className="size-4" />
               <span>{isSaving ? "Đang lưu..." : "Xác nhận mục tiêu"}</span>

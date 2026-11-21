@@ -12,7 +12,6 @@ import {
   AlertTriangle,
   Loader2,
   Volume2,
-  GraduationCap,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/common/ThemeToggle";
@@ -26,6 +25,7 @@ import {
 } from "@/components/ui/dialog";
 
 interface ToeicExamHeaderProps {
+  examTitle?: string;
   partNumber: number;
   currentQuestionNumber: number;
   totalQuestions: number;
@@ -50,6 +50,7 @@ function formatCountdownClock(seconds: number): string {
 }
 
 export default function ToeicExamHeader({
+  examTitle,
   partNumber,
   currentQuestionNumber,
   totalQuestions,
@@ -106,31 +107,32 @@ export default function ToeicExamHeader({
 
   return (
     <>
-      <header className="h-16 shrink-0 border-b border-border/70 bg-card/95 backdrop-blur-md text-foreground px-4 sm:px-6 flex items-center justify-between gap-3 select-none z-30 shadow-xs">
-        <div className="flex items-center gap-3 min-w-0">
+      <header className="h-14 sm:h-16 shrink-0 border-b border-border/70 bg-card/95 backdrop-blur-md text-foreground px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-3 select-none z-30 shadow-xs">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <Button
             variant="ghost"
             size="sm"
             onClick={() => setIsExitDialogOpen(true)}
-            className="h-9 px-2.5 text-xs text-muted-foreground hover:text-rose-500 hover:bg-rose-500/10 rounded-xl"
+            className="h-9 px-2 sm:px-2.5 text-xs text-muted-foreground hover:text-rose-500 hover:bg-rose-500/10 rounded-xl shrink-0"
             title="Rời khỏi phòng thi"
           >
-            <LogOut className="size-3.5 mr-1" />
+            <LogOut className="size-4 sm:size-3.5 sm:mr-1" />
             <span className="hidden sm:inline">Exit</span>
           </Button>
 
           <div className="h-5 w-px bg-border/80 hidden sm:block" />
 
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="size-8 rounded-xl bg-gradient-to-tr from-primary via-emerald-500 to-teal-400 text-white flex items-center justify-center shadow-xs shrink-0">
-              <GraduationCap className="size-4" />
-            </div>
+          <div className="flex items-center gap-2 min-w-0">
+            {examTitle && (
+              <span
+                className="hidden md:inline-block max-w-[240px] lg:max-w-[360px] xl:max-w-[460px] truncate text-xs sm:text-sm font-semibold text-foreground"
+                title={examTitle}
+              >
+                {examTitle}
+              </span>
+            )}
 
-            <span className="text-xs font-black tracking-tight text-foreground uppercase font-sans">
-              TOEIC® <span className="text-primary font-bold">CBT</span>
-            </span>
-
-            <span className="text-[11px] bg-primary/10 text-primary border border-primary/20 px-2 py-0.5 rounded-full font-bold">
+            <span className="text-[11px] bg-primary/10 text-primary border border-primary/20 px-2 py-0.5 rounded-full font-bold shrink-0">
               Part {partNumber}
             </span>
 
@@ -170,8 +172,10 @@ export default function ToeicExamHeader({
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <ThemeToggle />
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="hidden sm:inline-flex">
+            <ThemeToggle />
+          </div>
 
           {!isPracticeMode && partNumber <= 4 && (
             <div className="relative">
@@ -233,6 +237,15 @@ export default function ToeicExamHeader({
           </Button>
         </div>
       </header>
+
+      {examTitle && (
+        <div
+          className="md:hidden shrink-0 px-3 py-1 bg-muted/40 border-b border-border/60 text-[11px] font-semibold text-foreground/85 truncate text-center"
+          title={examTitle}
+        >
+          {examTitle}
+        </div>
+      )}
 
       <Dialog open={isExitDialogOpen} onOpenChange={setIsExitDialogOpen}>
         <DialogContent className="sm:max-w-md rounded-2xl p-6">

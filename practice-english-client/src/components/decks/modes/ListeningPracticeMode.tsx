@@ -107,7 +107,10 @@ export function ListeningPracticeMode({
             </div>
           ) : (
             <p className="text-xs text-muted-foreground">
-              Nghe và chọn nghĩa tiếng Việt đúng (Bấm phím <kbd className="px-1 py-0.2 rounded bg-muted border font-mono font-bold text-[10px]">R</kbd> để nghe lại)
+              Nghe và chọn nghĩa tiếng Việt đúng
+              <span className="hidden sm:inline">
+                {" "}(Bấm phím <kbd className="px-1 py-0.2 rounded bg-muted border font-mono font-bold text-[10px]">R</kbd> để nghe lại)
+              </span>
             </p>
           )}
         </div>

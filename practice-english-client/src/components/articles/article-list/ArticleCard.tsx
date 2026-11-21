@@ -45,18 +45,15 @@ export function ArticleCard({ article }: ArticleCardProps) {
     (article.type !== ArticleType.Reading || completedCount > 0 || isCompleted);
 
   return (
-    <Card className="group flex flex-col justify-between transition-all duration-300 hover:border-primary/50 hover:shadow-lg hover:-translate-y-1 rounded-3xl bg-card border-border/70 overflow-hidden">
-      <CardHeader className="space-y-3 pb-2">
+    <Card className="group flex flex-col justify-between transition-all duration-300 hover:border-primary/50 hover:shadow-lg hover:-translate-y-1 rounded-2xl sm:rounded-3xl bg-card border-border/70 overflow-hidden">
+      <CardHeader className="p-4 sm:p-6 space-y-2 sm:space-y-3 pb-2">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-1.5 flex-wrap">
             <ArticleTypeBadge type={article.type} />
-            <Badge
-              variant="outline"
-              className="text-xs font-semibold border-primary/25 bg-primary/10 text-primary px-2.5 py-0.5 rounded-lg"
-            >
-              {topicName}
-            </Badge>
             <LevelBadge level={article.level} className="rounded-lg" />
+            <span className="text-[11px] font-semibold text-primary/90 truncate max-w-[120px]">
+              · {topicName}
+            </span>
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
@@ -87,7 +84,7 @@ export function ArticleCard({ article }: ArticleCardProps) {
 
         {/* Tiêu đề bài học */}
         <div className="space-y-1">
-          <CardTitle className="text-base sm:text-lg font-bold tracking-tight text-foreground transition-colors group-hover:text-primary leading-snug line-clamp-2 min-h-[2.8rem]">
+          <CardTitle className="text-base sm:text-lg font-bold tracking-tight text-foreground transition-colors group-hover:text-primary leading-snug line-clamp-2 min-h-0 sm:min-h-[2.8rem]">
             <Link href={`/articles/${slugOrId}`}>{article.titleEn}</Link>
           </CardTitle>
           {article.titleVi && (
@@ -101,15 +98,15 @@ export function ArticleCard({ article }: ArticleCardProps) {
         </div>
       </CardHeader>
 
-      <CardContent className="pt-1 pb-4 space-y-3">
+      <CardContent className="px-4 sm:px-6 pt-1 pb-3 sm:pb-4 space-y-2.5 sm:space-y-3">
         {/* Tóm tắt nội dung */}
         {article.summary && (
-          <p className="line-clamp-2 text-xs sm:text-sm text-muted-foreground leading-relaxed min-h-[2.5rem]">
+          <p className="hidden sm:block line-clamp-2 text-xs sm:text-sm text-muted-foreground leading-relaxed min-h-[2.5rem]">
             {article.summary}
           </p>
         )}
 
-        <div className="pt-3 border-t border-border/50 flex items-center justify-between text-xs text-muted-foreground">
+        <div className="pt-2.5 sm:pt-3 border-t border-border/50 flex items-center justify-between text-xs text-muted-foreground">
           <span>{totalSentences} câu song ngữ</span>
           <span className="font-medium text-foreground/80" title="Từ vựng mục tiêu">
             {totalVocab} từ vựng
@@ -127,10 +124,10 @@ export function ArticleCard({ article }: ArticleCardProps) {
         )}
       </CardContent>
 
-      <CardFooter className="px-4 sm:px-5 pt-3.5 pb-4 sm:pb-5 bg-muted/20 border-t border-border/50">
+      <CardFooter className="px-4 sm:px-5 py-3 sm:pt-3.5 sm:pb-5 bg-muted/20 border-t border-border/50">
         <Button
           render={<Link href={`/articles/${slugOrId}`} />}
-          className="w-full rounded-xl sm:rounded-2xl h-10 font-semibold gap-2 transition-all cursor-pointer shadow-xs text-xs sm:text-sm"
+          className="w-full rounded-xl sm:rounded-2xl h-9 sm:h-10 font-semibold gap-2 transition-all cursor-pointer shadow-xs text-xs sm:text-sm"
           variant="default"
         >
           <span>

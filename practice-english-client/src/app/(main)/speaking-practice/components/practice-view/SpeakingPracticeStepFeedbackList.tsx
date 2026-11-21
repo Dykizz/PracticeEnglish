@@ -62,38 +62,38 @@ function StepFeedbackCard({
           }
         }}
         className={cn(
-          "flex items-center justify-between p-4 sm:p-5 cursor-pointer select-none hover:bg-muted/30 transition-colors",
+          "flex items-center justify-between gap-2 p-3.5 sm:p-5 cursor-pointer select-none hover:bg-muted/30 transition-colors",
           isExpanded && "border-b border-border/60"
         )}
       >
-        <div className="flex items-center gap-2.5">
-          <Badge variant="outline" className="font-bold text-sm px-2.5 py-0.5">
+        <div className="flex items-center gap-2 min-w-0 flex-wrap">
+          <Badge variant="outline" className="font-bold text-xs sm:text-sm px-2 sm:px-2.5 py-0.5 shrink-0">
             {step.stepLabel}
           </Badge>
           {isNotDone ? (
-            <span className="text-sm font-semibold text-muted-foreground bg-muted/50 px-2 py-0.5 rounded-md border border-border/60">
-              Bỏ qua (Tùy chọn)
+            <span className="text-xs sm:text-sm font-semibold text-muted-foreground bg-muted/50 px-2 py-0.5 rounded-md border border-border/60">
+              Bỏ qua
             </span>
           ) : step.isSatisfied ? (
-            <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400">
+            <span className="text-xs sm:text-sm font-bold text-emerald-600 dark:text-emerald-400">
               Đạt yêu cầu
             </span>
           ) : (
-            <span className="text-sm font-bold text-amber-600 dark:text-amber-400">
+            <span className="text-xs sm:text-sm font-bold text-amber-600 dark:text-amber-400">
               Cần cải thiện
             </span>
           )}
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           {isNotDone ? (
-            <span className="text-xs font-semibold text-muted-foreground bg-muted/40 px-2.5 py-1 rounded-md border border-dashed border-border/60">
+            <span className="hidden sm:inline-flex text-xs font-semibold text-muted-foreground bg-muted/40 px-2.5 py-1 rounded-md border border-dashed border-border/60">
               Tùy chọn
             </span>
           ) : (
-            <span className="text-base font-bold font-mono text-foreground">
+            <span className="text-sm sm:text-base font-bold font-mono text-foreground">
               {step.score}
-              <span className="text-sm text-muted-foreground font-normal">
+              <span className="text-xs sm:text-sm text-muted-foreground font-normal">
                 /100
               </span>
             </span>

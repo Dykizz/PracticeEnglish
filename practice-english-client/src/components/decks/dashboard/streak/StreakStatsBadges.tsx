@@ -50,22 +50,22 @@ export function StreakStatsBadges({ streakData, wordsLearnedCount }: StreakStats
   ];
 
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
       {items.map((it) => {
         const Icon = it.icon;
         return (
           <div
             key={it.id}
-            className="flex items-center gap-3 p-3.5 rounded-2xl bg-muted/30 border border-border/60 hover:bg-muted/50 transition-colors"
+            className="flex items-center gap-2.5 sm:gap-3 p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl bg-muted/30 border border-border/60 hover:bg-muted/50 transition-colors"
           >
-            <div className={cn("size-10 rounded-xl flex items-center justify-center shrink-0 border", it.bg)}>
-              <Icon className={cn("size-5", it.color)} />
+            <div className={cn("size-8 sm:size-10 rounded-lg sm:rounded-xl flex items-center justify-center shrink-0 border", it.bg)}>
+              <Icon className={cn("size-4 sm:size-5", it.color)} />
             </div>
             <div className="min-w-0">
               <span className="text-[11px] font-medium text-muted-foreground block truncate">
                 {it.label}
               </span>
-              <span className="text-base sm:text-lg font-black text-foreground font-heading block tracking-tight">
+              <span className="text-sm sm:text-lg font-black text-foreground font-heading block tracking-tight">
                 {it.value}
               </span>
             </div>

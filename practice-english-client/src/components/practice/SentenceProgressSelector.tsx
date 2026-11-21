@@ -29,7 +29,7 @@ export function SentenceProgressSelector({
   return (
     <div
       className={cn(
-        "rounded-2xl border border-border/70 bg-card/60 backdrop-blur-xs px-4 sm:px-5 py-2.5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3",
+        "rounded-2xl border border-border/70 bg-card/60 backdrop-blur-xs px-3.5 sm:px-5 py-2 sm:py-2.5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3",
         className
       )}
     >

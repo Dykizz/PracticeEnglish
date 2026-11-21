@@ -87,11 +87,14 @@ export function CardFront({
         <p className="text-[11px] text-muted-foreground inline-flex items-center gap-1.5">
           <Sparkles className="size-3 text-primary animate-pulse" />
           <span>
-            Bấm vào thẻ hoặc phím{" "}
-            <kbd className="px-1.5 py-0.2 rounded bg-muted border border-border text-foreground font-mono font-bold text-[10px]">
-              Space
-            </kbd>{" "}
-            để lật đáp án
+            <span className="sm:hidden">Chạm vào thẻ để lật đáp án</span>
+            <span className="hidden sm:inline">
+              Bấm vào thẻ hoặc phím{" "}
+              <kbd className="px-1.5 py-0.2 rounded bg-muted border border-border text-foreground font-mono font-bold text-[10px]">
+                Space
+              </kbd>{" "}
+              để lật đáp án
+            </span>
           </span>
         </p>
       </div>

@@ -257,7 +257,7 @@ export default function AdminCreditsPage() {
         </div>
 
         {/* Segmented Tabs */}
-        <div className="inline-flex flex-wrap gap-1 rounded-xl border border-border/70 bg-card p-1 shadow-2xs self-start sm:self-auto">
+        <div className="flex items-center gap-1 rounded-xl border border-border/70 bg-card p-1 shadow-2xs overflow-x-auto [scrollbar-width:none] w-full sm:w-auto">
           {(
             [
               { key: "wallets", label: "Ví người dùng" },
@@ -269,7 +269,7 @@ export default function AdminCreditsPage() {
               key={tab.key}
               variant={activeTab === tab.key ? "default" : "ghost"}
               size="sm"
-              className="rounded-lg h-8 text-xs font-semibold cursor-pointer"
+              className="rounded-lg h-8 text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 flex-1 sm:flex-initial"
               onClick={() => setActiveTab(tab.key)}
             >
               {tab.label}
@@ -285,7 +285,7 @@ export default function AdminCreditsPage() {
             Thống kê theo khoảng thời gian
           </span>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <Select<string>
               items={STATS_PRESET_ITEMS}
               value={statsPreset}
@@ -293,7 +293,7 @@ export default function AdminCreditsPage() {
                 if (val) setStatsPreset(val as StatsPresetKey);
               }}
             >
-              <SelectTrigger className="w-48 h-9 rounded-xl bg-card text-xs font-medium">
+              <SelectTrigger className="w-full sm:w-48 h-9 rounded-xl bg-card text-xs font-medium">
                 <SelectValue placeholder="Chọn khoảng thời gian" />
               </SelectTrigger>
               <SelectContent>
@@ -339,7 +339,7 @@ export default function AdminCreditsPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
           <StatCard
             title="Credit đã tiêu thụ"
             value={stats ? formatCredit(stats.totalConsumed) : "—"}

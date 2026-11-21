@@ -49,7 +49,7 @@ interface DictationPlayerCardProps {
 const SPEED_OPTIONS = [0.75, 0.9, 1, 1.25] as const;
 
 const SENTENCE_PILL_BASE_CLASS =
-  "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-colors cursor-pointer";
+  "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap shrink-0";
 const SENTENCE_PILL_STYLES = {
   current: "bg-primary text-primary-foreground border-primary shadow-2xs",
   done: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30",
@@ -98,7 +98,7 @@ export function DictationPlayerCard({
   const targetSentence = extractDictationTargetText(activeSentence.englishText);
 
   return (
-    <div className="bg-card border border-border/70 rounded-3xl p-5 sm:p-6 shadow-xs space-y-5">
+    <div className="bg-card border border-border/70 rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 shadow-xs space-y-3.5 sm:space-y-5">
       {audioUrl && (
         <audio
           ref={audioRef}
@@ -109,11 +109,11 @@ export function DictationPlayerCard({
         />
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-border/60">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="flex items-center justify-between gap-2 pb-3 sm:pb-4 border-b border-border/60">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
           <Badge
             variant="secondary"
-            className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20 font-semibold px-2.5 py-0.5 rounded-full"
+            className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20 font-semibold px-2.5 py-0.5 rounded-full shrink-0"
           >
             Câu {activeSentenceIndex + 1} / {sentences.length}
           </Badge>
@@ -121,28 +121,28 @@ export function DictationPlayerCard({
           {isCompleted && (
             <Badge
               variant="secondary"
-              className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 gap-1 font-medium px-2.5 py-0.5 rounded-full"
+              className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 gap-1 font-medium px-2 py-0.5 rounded-full shrink-0"
             >
               <CheckCircle2 className="size-3" />
-              <span>Đã hoàn thành</span>
+              <span className="hidden sm:inline">Đã hoàn thành</span>
             </Badge>
           )}
 
           {activeSentence.speaker && (
-            <span className="text-xs font-medium text-muted-foreground">
+            <span className="text-xs font-medium text-muted-foreground truncate">
               {activeSentence.speaker}
             </span>
           )}
 
           {hasTimestamps && (
-            <span className="text-xs text-muted-foreground tabular-nums">
+            <span className="hidden sm:inline text-xs text-muted-foreground tabular-nums">
               • {activeSentence.startSeconds?.toFixed(1)}s –{" "}
               {activeSentence.endSeconds?.toFixed(1)}s
             </span>
           )}
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 shrink-0">
           <Button
             type="button"
             variant={showAnswer ? "secondary" : "outline"}
@@ -191,7 +191,7 @@ export function DictationPlayerCard({
       </div>
 
       {sentences.length > 1 && (
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] pb-0.5 sm:flex-wrap">
           {sentences.map((s, idx) => {
             const done = completedSet.has(s.id);
             const current = s.id === activeSentence.id;
@@ -217,7 +217,7 @@ export function DictationPlayerCard({
               type="button"
               disabled={!audioUrl}
               onClick={onTogglePlay}
-              className="h-9 rounded-xl px-4 text-xs font-semibold gap-1.5 cursor-pointer"
+              className="h-10 sm:h-9 rounded-xl px-4 text-xs font-semibold gap-1.5 cursor-pointer"
             >
               {isPlaying ? (
                 <>
@@ -240,7 +240,7 @@ export function DictationPlayerCard({
               onClick={onPlayFromStart}
               title="Nghe lại từ đầu câu"
               aria-label="Nghe lại từ đầu câu"
-              className="size-9 rounded-xl cursor-pointer"
+              className="size-10 sm:size-9 rounded-xl cursor-pointer"
             >
               <RotateCcw className="size-3.5" />
             </Button>
@@ -251,7 +251,7 @@ export function DictationPlayerCard({
               size="sm"
               onClick={onToggleLoop}
               className={cn(
-                "h-9 rounded-xl gap-1.5 text-xs font-medium cursor-pointer",
+                "h-10 sm:h-9 rounded-xl gap-1.5 text-xs font-medium cursor-pointer",
                 isLooping &&
                   "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30"
               )}

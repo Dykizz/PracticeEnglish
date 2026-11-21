@@ -160,7 +160,7 @@ export default function ToeicExamOverviewPage({
       : undefined;
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6 pb-16 animate-fade-in">
+    <div className="max-w-6xl mx-auto space-y-4 sm:space-y-6 pb-16 animate-fade-in">
       <div>
         <Link
           href="/toeic/lr"
@@ -171,9 +171,9 @@ export default function ToeicExamOverviewPage({
         </Link>
       </div>
 
-      <section className="rounded-2xl border border-emerald-500/25 bg-gradient-to-br from-emerald-500/[0.07] via-card to-sky-500/[0.06] p-5 sm:p-6 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="space-y-2 min-w-0">
-          <div className="flex flex-wrap items-center gap-2.5">
+      <section className="rounded-2xl border border-emerald-500/25 bg-gradient-to-br from-emerald-500/[0.07] via-card to-sky-500/[0.06] p-4 sm:p-6 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="space-y-1.5 sm:space-y-2 min-w-0">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
             <Badge
               variant="outline"
               className="bg-primary/10 text-primary border-primary/25 font-semibold text-xs px-2.5 py-0.5"
@@ -181,25 +181,25 @@ export default function ToeicExamOverviewPage({
               {exam.source} {exam.year}
             </Badge>
             <span className="text-xs text-muted-foreground">
-              {exam.totalQuestions} câu hỏi • {exam.durationMinutes} phút • 7 Parts (L&R)
+              {exam.totalQuestions} câu • {exam.durationMinutes} phút • 7 Parts
             </span>
           </div>
 
-          <h1 className="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight text-foreground">
+          <h1 className="text-lg sm:text-2xl md:text-3xl font-bold tracking-tight text-foreground">
             {exam.title}
           </h1>
 
           {exam.description && (
-            <p className="text-sm text-muted-foreground max-w-3xl leading-relaxed">
+            <p className="hidden sm:block text-sm text-muted-foreground max-w-3xl leading-relaxed">
               {exam.description}
             </p>
           )}
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-2.5 shrink-0 w-full md:w-auto">
           <Button
             onClick={() => setIsConfigOpen(true)}
-            className="h-10 px-5 rounded-xl font-semibold text-sm shadow-xs cursor-pointer gap-2"
+            className="w-full md:w-auto h-10 px-5 rounded-xl font-semibold text-sm shadow-xs cursor-pointer gap-2"
           >
             <span>Làm bài ngay</span>
             <ArrowRight className="size-4" />
@@ -264,7 +264,7 @@ export default function ToeicExamOverviewPage({
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="grid grid-cols-2 sm:flex items-center gap-2 shrink-0 w-full md:w-auto">
                   <Button
                     variant="outline"
                     size="sm"

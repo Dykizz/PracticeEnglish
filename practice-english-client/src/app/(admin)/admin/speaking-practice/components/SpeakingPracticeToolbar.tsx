@@ -38,9 +38,9 @@ export function SpeakingPracticeToolbar({
         className
       )}
     >
-      <div className="flex items-center gap-2.5 flex-wrap">
-        <Filter className="size-4.5 text-muted-foreground" />
-        <span className="text-sm md:text-base font-semibold text-foreground/85">
+      <div className="flex items-center gap-2.5 flex-wrap w-full sm:w-auto">
+        <Filter className="size-4.5 text-muted-foreground shrink-0" />
+        <span className="text-xs sm:text-sm md:text-base font-semibold text-foreground/85">
           Lọc theo chủ đề:
         </span>
         <Select
@@ -48,7 +48,7 @@ export function SpeakingPracticeToolbar({
           value={selectedTopicSlug || "all"}
           onValueChange={(val) => onTopicChange(val === "all" ? "" : (val as string))}
         >
-          <SelectTrigger className="w-[240px] h-10 rounded-xl text-sm md:text-base bg-card">
+          <SelectTrigger className="w-full sm:w-[240px] h-9.5 sm:h-10 rounded-xl text-xs sm:text-sm md:text-base bg-card">
             <SelectValue placeholder="Tất cả chủ đề" />
           </SelectTrigger>
           <SelectContent>
@@ -64,7 +64,7 @@ export function SpeakingPracticeToolbar({
         </Select>
       </div>
 
-      <div className="flex items-center bg-muted/60 p-1 rounded-xl border border-border/60 self-start sm:self-auto">
+      <div className="grid grid-cols-2 sm:flex items-center bg-muted/60 p-1 rounded-xl border border-border/60 w-full sm:w-auto">
         <Button
           variant="ghost"
           size="sm"

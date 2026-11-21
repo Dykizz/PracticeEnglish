@@ -49,32 +49,32 @@ export function SpeakingPracticeHeader({
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5">
-          <div className="inline-flex items-center bg-muted/60 p-1 rounded-xl border border-border/60 text-sm">
+        <div className="flex items-center gap-2 w-full sm:w-auto">
+          <div className="grid grid-cols-2 sm:inline-flex flex-1 sm:flex-initial items-center bg-muted/60 p-1 rounded-xl border border-border/60 text-sm">
             <button
               type="button"
               onClick={() => setViewMode("analysis")}
               className={cn(
-                "flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg font-semibold transition-all cursor-pointer text-xs sm:text-sm",
+                "flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg font-semibold transition-all cursor-pointer text-xs sm:text-sm whitespace-nowrap",
                 viewMode === "analysis"
                   ? "bg-card text-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
-              <Eye className="size-4 text-primary" />
-              <span>Bài mẫu & Gợi ý</span>
+              <Eye className="size-3.5 sm:size-4 text-primary shrink-0" />
+              <span>Bài mẫu &amp; Gợi ý</span>
             </button>
             <button
               type="button"
               onClick={() => setViewMode("practice")}
               className={cn(
-                "flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg font-semibold transition-all cursor-pointer text-xs sm:text-sm",
+                "flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg font-semibold transition-all cursor-pointer text-xs sm:text-sm whitespace-nowrap",
                 viewMode === "practice"
                   ? "bg-card text-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
-              <PenTool className="size-4 text-primary" />
+              <PenTool className="size-3.5 sm:size-4 text-primary shrink-0" />
               <span>Tự thực hành</span>
             </button>
           </div>
@@ -83,7 +83,7 @@ export function SpeakingPracticeHeader({
             variant="outline"
             size="sm"
             onClick={onCopyScript}
-            className="rounded-xl gap-1.5 text-xs sm:text-sm font-semibold h-9 cursor-pointer"
+            className="rounded-xl gap-1.5 text-xs sm:text-sm font-semibold h-9 cursor-pointer shrink-0"
           >
             {isCopied ? (
               <Check className="size-4 text-primary" />

@@ -24,7 +24,7 @@ export function FlashcardContainer({
   };
 
   return (
-    <div className="perspective-1000 w-full h-[clamp(300px,calc(100dvh-330px),480px)] max-w-2xl mx-auto select-none group">
+    <div className="perspective-1000 w-full flex-1 min-h-[260px] sm:max-h-[580px] max-w-2xl mx-auto select-none group">
       <div
         className={cn(
           "relative w-full h-full transform-style-3d transition-transform duration-500 ease-out",
@@ -45,14 +45,16 @@ export function FlashcardContainer({
           />
         </div>
 
-        <div className="absolute inset-0 w-full h-full backface-hidden rotate-y-180 rounded-3xl border-2 border-border/80 bg-card shadow-lg hover:shadow-xl hover:border-primary/40 transition-shadow duration-300 overflow-hidden backdrop-blur-md">
+        <div
+          onClick={onFlip}
+          className="absolute inset-0 w-full h-full backface-hidden rotate-y-180 rounded-3xl border-2 border-border/80 bg-card shadow-lg hover:shadow-xl hover:border-primary/40 transition-shadow duration-300 overflow-hidden backdrop-blur-md cursor-pointer"
+        >
           <div className="absolute -top-16 -left-16 size-48 rounded-full bg-amber-500/10 blur-3xl pointer-events-none" />
           <div className="absolute -bottom-16 -right-16 size-48 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
 
           <CardBack
             vocabulary={card.vocabulary}
             onPlayAudio={handlePlayAudio}
-            onFlipBack={onFlip}
           />
         </div>
       </div>

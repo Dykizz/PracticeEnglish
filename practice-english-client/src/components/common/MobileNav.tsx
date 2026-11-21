@@ -1,53 +1,83 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  LayoutDashboard,
+  BookmarkX,
   BookOpen,
-  Image as ImageIcon,
+  GraduationCap,
+  Headphones,
   History,
+  Image as ImageIcon,
   Layers,
+  LayoutDashboard,
+  Menu,
+  Mic,
 } from "lucide-react";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store/use-auth-store";
 
-const mobileNavItems: Array<{
-  title: string;
-  href: string;
-  icon: typeof LayoutDashboard;
-  color: string;
-  requiresAuth?: boolean;
-}> = [
+const primaryMobileItems = [
   {
     title: "Tổng quan",
     href: "/dashboard",
     icon: LayoutDashboard,
-    color: "group-hover:text-indigo-500",
   },
   {
-    title: "Bài đọc & Viết",
-    href: "/articles",
-    icon: BookOpen,
-    color: "group-hover:text-teal-500",
+    title: "TOEIC",
+    href: "/toeic/lr",
+    icon: GraduationCap,
   },
   {
     title: "Từ vựng",
     href: "/decks",
     icon: Layers,
-    color: "group-hover:text-amber-500",
   },
   {
-    title: "Tả tranh",
+    title: "Bài học",
+    href: "/articles",
+    icon: BookOpen,
+  },
+];
+
+const moreMobileItems: Array<{
+  title: string;
+  href: string;
+  icon: typeof Headphones;
+  requiresAuth?: boolean;
+}> = [
+  {
+    title: "Nghe chép TOEIC",
+    href: "/toeic/dictation",
+    icon: Headphones,
+  },
+  {
+    title: "Sổ tay câu sai",
+    href: "/toeic/wrong-answers",
+    icon: BookmarkX,
+    requiresAuth: true,
+  },
+  {
+    title: "Luyện Speaking",
+    href: "/speaking-practice",
+    icon: Mic,
+    requiresAuth: true,
+  },
+  {
+    title: "Miêu tả tranh",
     href: "/picture-practice",
     icon: ImageIcon,
-    color: "group-hover:text-amber-500",
   },
   {
-    title: "Lịch sử",
+    title: "Lịch sử bài viết",
     href: "/history",
     icon: History,
-    color: "group-hover:text-rose-500",
     requiresAuth: true,
   },
 ];
@@ -55,18 +85,23 @@ const mobileNavItems: Array<{
 export function MobileNav() {
   const pathname = usePathname();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const [moreOpen, setMoreOpen] = useState(false);
 
-  const visibleItems = mobileNavItems.filter(
+  const visibleMoreItems = moreMobileItems.filter(
     (item) => !item.requiresAuth || isAuthenticated
+  );
+
+  const isMoreActive = visibleMoreItems.some(
+    (item) => pathname === item.href || pathname.startsWith(`${item.href}/`)
   );
 
   return (
     <nav
       aria-label="Điều hướng di động"
-      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-background/95 backdrop-blur-md border-t border-border/80 px-2 py-1.5 shadow-[0_-4px_16px_rgba(0,0,0,0.04)]"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-background/95 backdrop-blur-md border-t border-border/80 px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(0,0,0,0.04)]"
     >
-      <div className="flex items-center justify-around max-w-md mx-auto">
-        {visibleItems.map((item) => {
+      <div className="flex items-center justify-around gap-1 max-w-md mx-auto">
+        {primaryMobileItems.map((item) => {
           const Icon = item.icon;
           const isActive =
             pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -76,9 +111,9 @@ export function MobileNav() {
               key={item.href}
               href={item.href}
               className={cn(
-                "group flex flex-col items-center justify-center gap-1 py-1 px-2.5 rounded-xl text-xs font-medium transition-all duration-200 cursor-pointer min-w-[56px]",
+                "group flex flex-col items-center justify-center gap-0.5 py-1 px-2 rounded-xl text-xs font-medium transition-all duration-200 cursor-pointer min-w-[56px] min-h-[44px]",
                 isActive
-                  ? "text-primary font-bold scale-105"
+                  ? "text-primary font-bold"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
@@ -92,12 +127,70 @@ export function MobileNav() {
               >
                 <Icon className="size-4.5" />
               </div>
-              <span className="text-[10px] tracking-tight truncate max-w-[62px]">
+              <span className="text-[10px] tracking-tight truncate max-w-[60px]">
                 {item.title}
               </span>
             </Link>
           );
         })}
+
+        <Popover open={moreOpen} onOpenChange={setMoreOpen}>
+          <PopoverTrigger
+            render={
+              <button
+                type="button"
+                aria-label="Mở thêm kỹ năng luyện tập"
+                className={cn(
+                  "group flex flex-col items-center justify-center gap-0.5 py-1 px-2 rounded-xl text-xs font-medium transition-all duration-200 cursor-pointer min-w-[56px] min-h-[44px]",
+                  isMoreActive
+                    ? "text-primary font-bold"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              />
+            }
+          >
+            <div
+              className={cn(
+                "p-1.5 rounded-xl transition-all duration-200",
+                isMoreActive
+                  ? "bg-primary/15 text-primary shadow-xs"
+                  : "bg-transparent text-muted-foreground group-hover:bg-muted"
+              )}
+            >
+              <Menu className="size-4.5" />
+            </div>
+            <span className="text-[10px] tracking-tight">Thêm</span>
+          </PopoverTrigger>
+
+          <PopoverContent
+            side="top"
+            align="end"
+            sideOffset={10}
+            className="w-56 p-1.5 space-y-0.5"
+          >
+            {visibleMoreItems.map((item) => {
+              const Icon = item.icon;
+              const isActive =
+                pathname === item.href || pathname.startsWith(`${item.href}/`);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMoreOpen(false)}
+                  className={cn(
+                    "flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-xs font-medium transition-colors min-h-[40px]",
+                    isActive
+                      ? "bg-primary/10 text-primary font-semibold"
+                      : "text-foreground hover:bg-muted"
+                  )}
+                >
+                  <Icon className="size-4 shrink-0" />
+                  <span>{item.title}</span>
+                </Link>
+              );
+            })}
+          </PopoverContent>
+        </Popover>
       </div>
     </nav>
   );

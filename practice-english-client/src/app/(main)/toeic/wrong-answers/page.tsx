@@ -129,34 +129,34 @@ export default function ToeicWrongAnswersPage() {
   const totalCount = summary?.totalCount ?? 0;
 
   return (
-    <div className="space-y-8 pb-12 animate-fade-in">
-      <div className="relative overflow-hidden rounded-3xl bg-linear-to-br from-primary/15 via-primary/5 to-background border border-primary/20 p-6 sm:p-8 md:p-10 shadow-sm">
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="max-w-3xl space-y-3">
-            <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-foreground leading-tight">
+    <div className="space-y-4 sm:space-y-8 pb-12 animate-fade-in">
+      <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-linear-to-br from-primary/15 via-primary/5 to-background border border-primary/20 p-4 sm:p-7 md:p-10 shadow-sm">
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-6">
+          <div className="max-w-3xl space-y-2 sm:space-y-3">
+            <h1 className="text-xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-foreground leading-tight">
               Sổ Tay Câu Sai{" "}
               <span className="text-transparent bg-clip-text bg-linear-to-r from-primary to-teal-500">
                 TOEIC Listening & Reading
               </span>
             </h1>
 
-            <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+            <p className="hidden sm:block text-sm sm:text-base text-muted-foreground leading-relaxed">
               Tự động tổng hợp các câu chọn sai khi làm đề thi để bạn ôn lại kèm đầy đủ audio, đoạn văn và giải thích. Làm đúng theo hệ số 2 sẽ tự động xóa khỏi sổ tay.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <div className="rounded-2xl bg-background/80 border border-border/60 px-4 py-2.5 text-center">
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+            <div className="rounded-xl sm:rounded-2xl bg-background/80 border border-border/60 px-3.5 py-2 sm:px-4 sm:py-2.5 text-center">
               <p className="text-[11px] font-medium text-muted-foreground">
                 Cần ôn
               </p>
-              <p className="text-xl font-bold tabular-nums text-foreground">
+              <p className="text-lg sm:text-xl font-bold tabular-nums text-foreground">
                 {isSummaryLoading ? "..." : totalCount}
               </p>
             </div>
 
             {totalCount === 0 ? (
-              <Button disabled size="lg" className="rounded-xl gap-2">
+              <Button disabled size="lg" className="rounded-xl gap-2 h-11 flex-1 sm:flex-initial">
                 <span>Luyện ngay (0)</span>
                 <ArrowRight className="size-4" />
               </Button>
@@ -165,7 +165,7 @@ export default function ToeicWrongAnswersPage() {
                 href={drillHref}
                 className={cn(
                   buttonVariants({ size: "lg" }),
-                  "rounded-xl gap-2 shadow-xs"
+                  "rounded-xl gap-2 shadow-xs h-11 flex-1 sm:flex-initial"
                 )}
               >
                 <span>Luyện ngay ({totalCount} câu)</span>
@@ -177,12 +177,12 @@ export default function ToeicWrongAnswersPage() {
       </div>
 
       <div className="bg-card border border-border/70 rounded-2xl p-3 sm:p-4 shadow-xs space-y-3">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto [scrollbar-width:none] pb-0.5 sm:flex-wrap">
           <button
             type="button"
             onClick={() => handleFilterChange(() => setSelectedPart(undefined))}
             className={cn(
-              "cursor-pointer px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors",
+              "cursor-pointer px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors whitespace-nowrap shrink-0",
               selectedPart === undefined
                 ? "bg-primary text-primary-foreground border-primary"
                 : "bg-background/80 text-muted-foreground border-border/80 hover:text-foreground"
@@ -205,7 +205,7 @@ export default function ToeicWrongAnswersPage() {
                   )
                 }
                 className={cn(
-                  "cursor-pointer px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors",
+                  "cursor-pointer px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors whitespace-nowrap shrink-0",
                   isSelected
                     ? "bg-primary text-primary-foreground border-primary"
                     : "bg-background/80 text-muted-foreground border-border/80 hover:text-foreground"
@@ -217,7 +217,7 @@ export default function ToeicWrongAnswersPage() {
           })}
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-border/60">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 pt-2 border-t border-border/60">
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <span>
               Hiển thị{" "}
@@ -240,7 +240,7 @@ export default function ToeicWrongAnswersPage() {
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5">
             <Select
               value={selectedExamId ?? "ALL"}
               onValueChange={(val) =>
@@ -249,7 +249,7 @@ export default function ToeicWrongAnswersPage() {
                 )
               }
             >
-              <SelectTrigger className="h-9 min-w-[190px] text-xs bg-background/80 rounded-xl border-border/80 cursor-pointer">
+              <SelectTrigger className="h-9 w-full sm:min-w-[190px] sm:w-auto text-xs bg-background/80 rounded-xl border-border/80 cursor-pointer">
                 <SelectValue placeholder="Tất cả đề thi">
                   {selectedExamId
                     ? (summary?.byExam ?? []).find(

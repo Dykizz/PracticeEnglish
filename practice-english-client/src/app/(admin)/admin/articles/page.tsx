@@ -117,10 +117,10 @@ export default function AdminArticlesPage() {
           </p>
         </div>
 
-        <Link href="/admin/articles/create">
+        <Link href="/admin/articles/create" className="w-full sm:w-auto shrink-0">
           <Button
             size="sm"
-            className="shadow-xs rounded-xl h-10 px-4 cursor-pointer bg-primary text-primary-foreground font-semibold flex items-center gap-2"
+            className="w-full sm:w-auto shadow-xs rounded-xl h-9.5 sm:h-10 px-4 cursor-pointer bg-primary text-primary-foreground font-semibold flex items-center justify-center gap-2 text-xs sm:text-sm"
           >
             <Plus className="size-4" />
             <span>Thêm bài học mới</span>

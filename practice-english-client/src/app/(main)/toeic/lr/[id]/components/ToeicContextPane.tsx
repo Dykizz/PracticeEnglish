@@ -284,6 +284,7 @@ export default function ToeicContextPane({
     <div
       className={cn(
         "w-full h-full overflow-y-auto p-3 sm:p-5 lg:p-6 space-y-4 bg-card/30",
+        partNumber === 5 && "hidden lg:block",
         isAnswersRevealed && "select-text"
       )}
     >
@@ -310,14 +311,13 @@ export default function ToeicContextPane({
               type="button"
               onClick={() => setIsBilingualActive(true)}
               className={cn(
-                "px-2.5 py-0.5 rounded-md text-2xs font-semibold transition-all cursor-pointer flex items-center gap-1",
+                "px-2.5 py-0.5 rounded-md text-2xs font-semibold transition-all cursor-pointer",
                 isBilingualActive
                   ? "bg-primary text-primary-foreground shadow-2xs font-bold"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
-              <Languages className="size-3" />
-              <span>Song ngữ</span>
+              Dịch
             </button>
           </div>
         )}
@@ -351,7 +351,7 @@ export default function ToeicContextPane({
       {partNumber >= 1 && partNumber <= 4 && (
         <div className="space-y-4">
           {partNumber === 2 && !showBilingualToggle && (
-            <div className="py-6 px-4 text-center max-w-sm mx-auto">
+            <div className="hidden lg:block py-6 px-4 text-center max-w-sm mx-auto">
               <p className="text-xs text-muted-foreground/80 leading-relaxed">
                 Nghe câu hỏi và 3 câu phản hồi (A, B, C) trong audio để chọn câu đúng nhất.
               </p>
@@ -402,7 +402,7 @@ export default function ToeicContextPane({
       )}
 
       {partNumber === 5 && (
-        <div className="py-8 px-4 space-y-4 max-w-md mx-auto">
+        <div className="hidden lg:block py-8 px-4 space-y-4 max-w-md mx-auto">
           <p className="text-xs text-muted-foreground/80 leading-relaxed text-center">
             Chọn phương án đúng nhất (A, B, C, D) ở cột bên phải để hoàn thành câu.
           </p>

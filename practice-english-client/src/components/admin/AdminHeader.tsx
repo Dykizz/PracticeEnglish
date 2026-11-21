@@ -1,29 +1,46 @@
 "use client";
 
 import Link from "next/link";
-import { ExternalLink, ShieldCheck, User as UserIcon } from "lucide-react";
+import { ExternalLink, Menu, ShieldCheck, User as UserIcon } from "lucide-react";
 import { useAuthStore } from "@/store/use-auth-store";
 import { ThemeToggle } from "@/components/common/ThemeToggle";
 
-export function AdminHeader() {
+interface AdminHeaderProps {
+  onOpenMobileMenu?: () => void;
+}
+
+export function AdminHeader({ onOpenMobileMenu }: AdminHeaderProps) {
   const user = useAuthStore((state) => state.user);
 
   return (
-    <header className="h-16 border-b border-border/70 bg-card/75 backdrop-blur-md px-6 flex items-center justify-between sticky top-0 z-20">
-      <div className="flex items-center gap-3">
-        <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold">
-          <ShieldCheck className="size-3.5" />
-          <span>Hệ thống Quản trị</span>
+    <header className="h-14 sm:h-16 border-b border-border/70 bg-card/75 backdrop-blur-md px-3 sm:px-6 flex items-center justify-between gap-2 sticky top-0 z-20">
+      <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+        {onOpenMobileMenu && (
+          <button
+            type="button"
+            onClick={onOpenMobileMenu}
+            aria-label="Mở menu quản trị"
+            className="md:hidden p-2 rounded-xl border border-border/70 bg-muted/50 text-foreground hover:bg-muted transition-colors cursor-pointer shrink-0"
+          >
+            <Menu className="size-4.5" />
+          </button>
+        )}
+
+        <div className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold shrink-0">
+          <ShieldCheck className="size-3.5 shrink-0" />
+          <span className="sm:hidden">Quản trị</span>
+          <span className="hidden sm:inline">Hệ thống Quản trị</span>
         </div>
       </div>
 
-      <div className="flex items-center gap-3 sm:gap-4">
+      <div className="flex items-center gap-2 sm:gap-4 shrink-0">
         <Link
           href="/"
           target="_blank"
-          className="inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-semibold rounded-full text-foreground/80 hover:text-foreground bg-muted/60 hover:bg-muted transition-all border border-border/70 shadow-2xs hover:scale-105"
+          title="Xem Website"
+          className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 text-xs font-semibold rounded-full text-foreground/80 hover:text-foreground bg-muted/60 hover:bg-muted transition-all border border-border/70 shadow-2xs hover:scale-105"
         >
-          <span>Xem Website</span>
+          <span className="hidden sm:inline">Xem Website</span>
           <ExternalLink className="size-3.5 text-muted-foreground" />
         </Link>
 

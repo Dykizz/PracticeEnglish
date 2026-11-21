@@ -1,5 +1,15 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 import { toast } from 'sonner';
+import {
+  CRYPTO_SESSION_EXPIRED_HEADER,
+  CRYPTO_SESSION_HEADER,
+  decryptPayloadEnvelope,
+  ensureCryptoSession,
+  isEncryptedEnvelope,
+  isPayloadEncryptionEnabled,
+  PAYLOAD_ENCRYPTED_HEADER,
+  refreshCryptoSessionIfMatching,
+} from '@/lib/payload-crypto';
 import { ApiResponse } from '@/types/api';
 import { UserDto } from '@/types/auth';
 
@@ -34,19 +44,79 @@ const processQueue = (error: unknown, token: string | null = null) => {
 };
 
 apiClient.interceptors.request.use(
-  (config: InternalAxiosRequestConfig) => {
+  async (config: InternalAxiosRequestConfig) => {
     if (accessToken && config.headers) {
       config.headers.Authorization = `Bearer ${accessToken}`;
     }
+
+    if (
+      isPayloadEncryptionEnabled() &&
+      config.headers &&
+      !config.url?.includes('/crypto/handshake')
+    ) {
+      const sessionId = await ensureCryptoSession(API_BASE_URL);
+      config.headers[CRYPTO_SESSION_HEADER] = sessionId;
+    }
+
     return config;
   },
   (error) => Promise.reject(error)
 );
 
 apiClient.interceptors.response.use(
-  (response) => response,
+  async (response) => {
+    if (
+      response.headers?.[PAYLOAD_ENCRYPTED_HEADER] === '1' &&
+      isEncryptedEnvelope(response.data)
+    ) {
+      const requestSessionId = response.config?.headers?.[CRYPTO_SESSION_HEADER] as
+        | string
+        | undefined;
+      response.data = await decryptPayloadEnvelope(response.data, requestSessionId);
+    }
+    return response;
+  },
   async (error: AxiosError) => {
-    const originalRequest = error.config as InternalAxiosRequestConfig & { _retry?: boolean };
+    const originalRequest = error.config as InternalAxiosRequestConfig & {
+      _retry?: boolean;
+      _cryptoRetry?: boolean;
+    };
+
+    const isCryptoExpired =
+      error.response?.status === 428 ||
+      error.response?.headers?.[CRYPTO_SESSION_EXPIRED_HEADER] === '1';
+
+    if (
+      originalRequest &&
+      isCryptoExpired &&
+      isPayloadEncryptionEnabled() &&
+      !originalRequest._cryptoRetry &&
+      !originalRequest.url?.includes('/crypto/handshake')
+    ) {
+      originalRequest._cryptoRetry = true;
+      const failedSessionId = originalRequest.headers?.[CRYPTO_SESSION_HEADER] as
+        | string
+        | undefined;
+      const newSessionId = await refreshCryptoSessionIfMatching(API_BASE_URL, failedSessionId);
+      if (originalRequest.headers) {
+        originalRequest.headers[CRYPTO_SESSION_HEADER] = newSessionId;
+      }
+      return apiClient(originalRequest);
+    }
+
+    if (
+      error.response?.headers?.[PAYLOAD_ENCRYPTED_HEADER] === '1' &&
+      isEncryptedEnvelope(error.response.data)
+    ) {
+      try {
+        const requestSessionId = originalRequest?.headers?.[CRYPTO_SESSION_HEADER] as
+          | string
+          | undefined;
+        error.response.data = await decryptPayloadEnvelope(error.response.data, requestSessionId);
+      } catch {
+        // Giữ nguyên error gốc nếu không thể giải mã (ví dụ phiên đã đổi)
+      }
+    }
 
     if (originalRequest && error.response?.status === 401) {
       const isAuthRoute =
@@ -67,11 +137,51 @@ apiClient.interceptors.response.use(
         isRefreshing = true;
 
         try {
-          const response = await axios.post<ApiResponse<UserDto>>(
-            `${API_BASE_URL}/auth/refresh-token`,
-            {},
-            { withCredentials: true }
-          );
+          const callRefreshToken = async (cryptoSessionId?: string) => {
+            const refreshHeaders: Record<string, string> = {};
+            if (cryptoSessionId) {
+              refreshHeaders[CRYPTO_SESSION_HEADER] = cryptoSessionId;
+            }
+            return axios.post<ApiResponse<UserDto>>(
+              `${API_BASE_URL}/auth/refresh-token`,
+              {},
+              { withCredentials: true, headers: refreshHeaders }
+            );
+          };
+
+          let refreshCryptoSessionId = isPayloadEncryptionEnabled()
+            ? await ensureCryptoSession(API_BASE_URL)
+            : undefined;
+
+          let response;
+          try {
+            response = await callRefreshToken(refreshCryptoSessionId);
+          } catch (err) {
+            if (
+              isPayloadEncryptionEnabled() &&
+              axios.isAxiosError(err) &&
+              (err.response?.status === 428 ||
+                err.response?.headers?.[CRYPTO_SESSION_EXPIRED_HEADER] === '1')
+            ) {
+              refreshCryptoSessionId = await refreshCryptoSessionIfMatching(
+                API_BASE_URL,
+                refreshCryptoSessionId
+              );
+              response = await callRefreshToken(refreshCryptoSessionId);
+            } else {
+              throw err;
+            }
+          }
+
+          if (
+            response.headers?.[PAYLOAD_ENCRYPTED_HEADER] === '1' &&
+            isEncryptedEnvelope(response.data)
+          ) {
+            response.data = await decryptPayloadEnvelope<ApiResponse<UserDto>>(
+              response.data,
+              refreshCryptoSessionId
+            );
+          }
 
           const newAccessToken = response.data.data?.token;
           if (!newAccessToken) {
@@ -127,7 +237,9 @@ apiClient.interceptors.response.use(
         firstErrorCode === 'ACCOUNT_LOCKED' ||
         firstErrorCode === 'PERMISSION_DENIED' ||
         firstErrorCode === 'RATE_LIMIT_EXCEEDED' ||
-        firstErrorCode === 'INSUFFICIENT_CREDITS';
+        firstErrorCode === 'INSUFFICIENT_CREDITS' ||
+        firstErrorCode === 'CRYPTO_SESSION_EXPIRED' ||
+        firstErrorCode === 'CRYPTO_SESSION_REQUIRED';
 
       const errorMessage =
         (isInternalErrorCode ? apiResponse?.message : firstErrorCode) ||

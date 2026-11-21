@@ -89,4 +89,9 @@ public static class CacheKeys
         public static readonly TimeSpan OnlineLearnerWindow = TimeSpan.FromSeconds(90);
         public static readonly TimeSpan AdminOverviewTtl = TimeSpan.FromSeconds(60);
     }
+
+    public static class Crypto
+    {
+        public static string Session(string sessionId) => $"crypto:sess:{sessionId}";
+    }
 }

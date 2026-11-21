@@ -64,6 +64,9 @@ else
 }
 
 builder.Services.AddAppRateLimiting(builder.Configuration);
+builder.Services.Configure<PayloadEncryptionSettings>(
+    builder.Configuration.GetSection(PayloadEncryptionSettings.SectionName));
+builder.Services.AddScoped<ICryptoSessionService, CryptoSessionService>();
 builder.Services.AddScoped<IUserSecurityCacheService, UserSecurityCacheService>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICreditService, CreditService>();
@@ -204,7 +207,10 @@ builder.Services.AddCors(options =>
             .WithOrigins(allowedOrigins)
             .AllowAnyHeader()
             .AllowAnyMethod()
-            .AllowCredentials();
+            .AllowCredentials()
+            .WithExposedHeaders(
+                PayloadEncryptionMiddleware.EncryptedHeaderName,
+                PayloadEncryptionMiddleware.SessionExpiredHeaderName);
     });
 });
 
@@ -233,6 +239,7 @@ var app = builder.Build();
 app.UseForwardedHeaders();
 app.UseMiddleware<ExceptionMiddleware>();
 app.UseCors("CorsPolicy");
+app.UseMiddleware<PayloadEncryptionMiddleware>();
 app.UseAuthentication();
 app.UseMiddleware<UserStatusMiddleware>();
 app.UseRateLimiter();

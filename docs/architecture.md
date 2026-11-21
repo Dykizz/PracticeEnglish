@@ -1,6 +1,6 @@
 # Kiến trúc Hệ thống PracticeEnglish
 
-> Last verified: 2026-11-18
+> Last verified: 2026-11-21
 
 Tài liệu này mô tả kiến trúc tổng thể, mô hình phân tầng, cơ chế xác thực, luồng xử lý nền và các tích hợp ngoại vi của dự án PracticeEnglish.
 
@@ -58,6 +58,7 @@ flowchart TD
 3. **Data Access Layer** ([PracticeEnglish.Api/Data/AppDbContext.cs](file:///d:/PracticeEnglish/PracticeEnglish.Api/Data/AppDbContext.cs)): Quản lý 23 DbSet, quan hệ thực thể, query filters và cấu hình JSONB.
 4. **Middlewares, Rate Limiting & Exceptions**:
    - `ExceptionMiddleware`: Bắt toàn bộ lỗi chưa xử lý và trả về `ApiResponse<T>` thống nhất.
+   - `PayloadEncryptionMiddleware`: Mã hóa JSON response theo phiên (ECDH P-256 + HKDF-SHA256 → AES-256-GCM, lưu khóa trên Redis 120 phút), tự động bỏ qua binary/health/handshake (chi tiết tại [ADR-010](decisions/010-session-payload-encryption.md)).
    - `UserStatusMiddleware`: Nạp `UserSecuritySnapshot` (từ Redis cache) để kiểm tra khóa tài khoản (`403 ACCOUNT_LOCKED`) và gắn vào `HttpContext.Items` cho tầng Rate Limiting tái sử dụng.
    - **Role-Based Rate Limiting** ([RateLimitingServiceExtensions.cs](file:///d:/PracticeEnglish/PracticeEnglish.Api/Extensions/RateLimitingServiceExtensions.cs)): Sử dụng `Microsoft.AspNetCore.RateLimiting` phân tầng theo `RateLimitRoleTier` (`Guest`, `Member`, `Staff`, `Admin`) và 5 nhóm policy (`Global`, `AuthStrict`, `AiHeavy`, `TtsSynthesis`, `WriteMutation`), trả về `429 Too Many Requests` kèm `Retry-After` và mã `RATE_LIMIT_EXCEEDED`.
    - Các Exception chuẩn: `NotFoundException` (404), `AppException` (400), `UnauthorizedException` (401), `ForbiddenException` (403).

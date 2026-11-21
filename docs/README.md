@@ -31,6 +31,7 @@ docs/
     ├── 007-redis-cache-architecture.md        # Kiến trúc thuần Redis Cache & Tag Invalidation
     ├── 008-role-based-rate-limiting.md        # Rate Limiting phân tầng theo Role (.NET 10)
     └── 009-single-node-ec2-deployment.md      # Triển khai Single-Node EC2 + Backup R2 (PA1.5)
+    └── 010-session-payload-encryption.md      # Mã hóa Payload theo phiên (ECDH P-256 + AES-256-GCM)
 ```
 
 ---

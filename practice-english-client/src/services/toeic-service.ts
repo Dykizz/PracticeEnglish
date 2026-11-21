@@ -1,4 +1,5 @@
 import { API_BASE_URL, apiClient, getAccessToken } from "@/lib/api-client";
+import { CRYPTO_SESSION_HEADER, getCurrentCryptoSessionId } from "@/lib/payload-crypto";
 import { ApiResponse, PagedResult } from "@/types/api";
 import {
   SaveToeicDictationSentenceRequest,
@@ -98,11 +99,15 @@ export const toeicService = {
     payload: SaveToeicSessionRequest
   ): void {
     const token = getAccessToken();
+    const cryptoSessionId = getCurrentCryptoSessionId();
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
     };
     if (token) {
       headers.Authorization = `Bearer ${token}`;
+    }
+    if (cryptoSessionId) {
+      headers[CRYPTO_SESSION_HEADER] = cryptoSessionId;
     }
 
     // Dùng fetch keepalive để request không bị hủy khi người dùng đóng tab đột ngột

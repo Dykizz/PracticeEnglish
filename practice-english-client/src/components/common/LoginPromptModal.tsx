@@ -1,8 +1,9 @@
-"use client";
+﻿"use client";
 
 import { useRouter } from "next/navigation";
-import { CredentialResponse, GoogleLogin } from "@react-oauth/google";
+import type { CredentialResponse } from "@react-oauth/google";
 import { BookOpen, Check } from "lucide-react";
+import { GoogleLoginButton } from "@/components/common/GoogleLoginButton";
 import { useAuth } from "@/hooks/use-auth";
 import { useLoginModalStore } from "@/store/use-login-modal-store";
 import {
@@ -77,7 +78,7 @@ export function LoginPromptModal() {
                 Đang xác thực tài khoản Google...
               </div>
             ) : (
-              <GoogleLogin
+              <GoogleLoginButton
                 onSuccess={onSuccess}
                 onError={handleGoogleError}
                 useOneTap={false}

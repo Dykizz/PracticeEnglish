@@ -14,7 +14,6 @@ import {
   TriangleAlert,
   User as UserIcon,
 } from "lucide-react";
-import { GoogleLogin } from "@react-oauth/google";
 import { Button } from "@/components/ui/button";
 import {
   Popover,
@@ -23,6 +22,7 @@ import {
 } from "@/components/ui/popover";
 import { ThemeToggle } from "@/components/common/ThemeToggle";
 import { useAuthStore } from "@/store/use-auth-store";
+import { useLoginModalStore } from "@/store/use-login-modal-store";
 import { useAuth } from "@/hooks/use-auth";
 import { usePermissions } from "@/hooks/use-permissions";
 import { useMyCreditWallet } from "@/hooks/useCredits";
@@ -35,8 +35,8 @@ export default function Header() {
   const isLoggedIn = isAuthenticated && Boolean(user);
   const { canAccessAdmin } = usePermissions();
   const { data: creditWallet } = useMyCreditWallet();
-  const { handleGoogleSuccess, handleGoogleError, handleLogout, loading } =
-    useAuth();
+  const { handleLogout, loading } = useAuth();
+  const openLoginModal = useLoginModalStore((state) => state.openLoginModal);
 
   const { data: streakStats } = useQuery({
     queryKey: ["header", "srs-streak", user?.id],
@@ -291,34 +291,14 @@ export default function Header() {
             </PopoverContent>
           </Popover>
         ) : (
-          <div className="flex items-center">
-            {loading ? (
-              <span className="text-xs text-muted-foreground animate-pulse">
-                Đang xử lý...
-              </span>
-            ) : (
-              <>
-                <div className="sm:hidden">
-                  <GoogleLogin
-                    onSuccess={handleGoogleSuccess}
-                    onError={handleGoogleError}
-                    type="icon"
-                    size="medium"
-                    shape="circle"
-                  />
-                </div>
-                <div className="hidden sm:block">
-                  <GoogleLogin
-                    onSuccess={handleGoogleSuccess}
-                    onError={handleGoogleError}
-                    size="medium"
-                    shape="pill"
-                    text="signin"
-                  />
-                </div>
-              </>
-            )}
-          </div>
+          <Button
+            type="button"
+            size="sm"
+            onClick={() => openLoginModal()}
+            className="h-9 rounded-full px-3.5 sm:px-4 text-xs sm:text-sm font-semibold shadow-sm shadow-primary/20 cursor-pointer"
+          >
+            Đăng nhập
+          </Button>
         )}
       </div>
     </header>

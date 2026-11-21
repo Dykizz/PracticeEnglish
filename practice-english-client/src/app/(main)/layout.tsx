@@ -21,16 +21,16 @@ export default function MainLayout({
 
   if (isExamRoom) {
     return (
-      <>
+      <div className="min-h-dvh pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
         <StudyHeartbeatTracker />
         {children}
-      </>
+      </div>
     );
   }
 
   if (isStudyFocus) {
     return (
-      <div className="h-dvh flex flex-col overflow-hidden bg-background px-3 py-3 sm:p-5 md:p-6">
+      <div className="h-dvh flex flex-col overflow-hidden bg-background px-3 sm:px-5 md:px-6 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pt-[max(1.25rem,env(safe-area-inset-top))] sm:pb-[max(1.25rem,env(safe-area-inset-bottom))] md:pt-[max(1.5rem,env(safe-area-inset-top))] md:pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         <StudyHeartbeatTracker />
         <div className="mx-auto max-w-4xl w-full flex-1 min-h-0 flex flex-col">
           {children}

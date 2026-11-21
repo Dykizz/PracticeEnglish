@@ -1,6 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Lora } from "next/font/google";
 import AuthInitializer from "@/components/common/AuthInitializer";
+import { NativeAppBridge } from "@/components/common/NativeAppBridge";
+import { PwaRegistrar } from "@/components/common/PwaRegistrar";
 import GoogleProvider from "@/providers/google-provider";
 import QueryProvider from "@/providers/QueryProvider";
 import { ThemeProvider } from "@/providers/ThemeProvider";
@@ -22,6 +24,16 @@ const lora = Lora({
   subsets: ["latin", "vietnamese"],
 });
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fafdfb" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b1a16" },
+  ],
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://practice-english.app"),
   title: {
@@ -30,6 +42,20 @@ export const metadata: Metadata = {
   },
   description:
     "Nền tảng luyện tập tiếng Anh toàn diện: TOEIC L&R, Nghe chép, Đọc viết với AI & SRS.",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "PracticeEnglish",
+  },
+  icons: {
+    icon: [
+      { url: "/icons/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "/icons/icon-192x192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512x512.png", sizes: "512x512", type: "image/png" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: "/icons/apple-touch-icon.png",
+  },
   openGraph: {
     type: "website",
     locale: "vi_VN",
@@ -62,6 +88,8 @@ export default function RootLayout({
           <QueryProvider>
             <GoogleProvider>
               <AuthInitializer>
+                <PwaRegistrar />
+                <NativeAppBridge />
                 {children}
                 <Toaster richColors />
               </AuthInitializer>

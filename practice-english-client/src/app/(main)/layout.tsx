@@ -17,6 +17,7 @@ export default function MainLayout({
   const isExamRoom =
     /^\/toeic\/lr\/[^/]+$/.test(pathname) ||
     /^\/toeic\/lr\/[^/]+\/result\/[^/]+\/review$/.test(pathname);
+  const isStudyFocus = pathname.startsWith("/decks/study");
 
   if (isExamRoom) {
     return (
@@ -24,6 +25,17 @@ export default function MainLayout({
         <StudyHeartbeatTracker />
         {children}
       </>
+    );
+  }
+
+  if (isStudyFocus) {
+    return (
+      <div className="h-dvh flex flex-col overflow-hidden bg-background px-3 py-3 sm:p-5 md:p-6">
+        <StudyHeartbeatTracker />
+        <div className="mx-auto max-w-4xl w-full flex-1 min-h-0 flex flex-col">
+          {children}
+        </div>
+      </div>
     );
   }
 

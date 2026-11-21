@@ -30,17 +30,17 @@ export default function ToeicDictationCatalogPage() {
   } = useToeicCatalog();
 
   return (
-    <div className="space-y-8 pb-12 animate-fade-in">
-      <div className="relative overflow-hidden rounded-3xl bg-linear-to-br from-emerald-500/15 via-teal-500/5 to-background border border-emerald-500/20 p-6 sm:p-8 md:p-10 shadow-sm">
-        <div className="relative z-10 max-w-3xl space-y-3">
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-foreground leading-tight">
+    <div className="space-y-4 sm:space-y-8 pb-12 animate-fade-in">
+      <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-linear-to-br from-emerald-500/15 via-teal-500/5 to-background border border-emerald-500/20 p-4 sm:p-7 md:p-10 shadow-sm">
+        <div className="relative z-10 max-w-3xl space-y-2 sm:space-y-3">
+          <h1 className="text-xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-foreground leading-tight">
             Nghe Chép Chính Tả{" "}
             <span className="text-transparent bg-clip-text bg-linear-to-r from-emerald-600 to-teal-500">
               TOEIC Listening
             </span>
           </h1>
 
-          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+          <p className="hidden sm:block text-sm sm:text-base text-muted-foreground leading-relaxed">
             Luyện nghe sâu từng câu theo từng Part (Part 1–4) trên chính bộ đề ETS chuẩn, chấm lỗi từng từ tức thì, hỗ trợ lặp đoạn và đối chiếu dịch nghĩa song ngữ.
           </p>
         </div>
@@ -99,7 +99,7 @@ export default function ToeicDictationCatalogPage() {
           </Button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
           {exams.map((exam) => (
             <DictationExamCard key={exam.id} exam={exam} />
           ))}

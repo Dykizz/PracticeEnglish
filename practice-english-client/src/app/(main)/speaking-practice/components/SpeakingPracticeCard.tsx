@@ -61,12 +61,12 @@ export function SpeakingPracticeCard({
           </div>
         </div>
 
-        <CardContent className="p-4 space-y-2.5">
+        <CardContent className="p-3.5 sm:p-4 space-y-2 sm:space-y-2.5">
           <Link
             href={`/speaking-practice/${set.id}`}
             className="group/title block"
           >
-            <h3 className="font-bold text-sm sm:text-base text-foreground group-hover/title:text-primary transition-colors line-clamp-2 leading-snug min-h-[2.5rem] sm:min-h-[2.75rem]">
+            <h3 className="font-bold text-sm sm:text-base text-foreground group-hover/title:text-primary transition-colors line-clamp-2 leading-snug min-h-0 sm:min-h-[2.75rem]">
               {set.title}
             </h3>
           </Link>
@@ -85,7 +85,7 @@ export function SpeakingPracticeCard({
         </CardContent>
       </div>
 
-      <div className="px-4 py-3 bg-muted/20 border-t border-border/50">
+      <div className="px-3.5 py-2.5 sm:px-4 sm:py-3 bg-muted/20 border-t border-border/50">
         <Button
           render={<Link href={`/speaking-practice/${set.id}`} />}
           variant="default"

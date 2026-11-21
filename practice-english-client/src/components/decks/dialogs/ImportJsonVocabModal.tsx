@@ -94,20 +94,20 @@ export function ImportJsonVocabModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
-      <DialogContent className="sm:max-w-xl max-h-[90vh] overflow-y-auto rounded-3xl p-6">
-        <DialogHeader className="space-y-1.5">
+      <DialogContent className="sm:max-w-xl max-h-[90dvh] overflow-y-auto rounded-2xl sm:rounded-3xl p-4 sm:p-6">
+        <DialogHeader className="space-y-1.5 pr-6">
           <div className="flex items-center justify-between gap-2">
-            <div className="size-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
-              <FileJson className="size-5" />
+            <div className="size-9 sm:size-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+              <FileJson className="size-4.5 sm:size-5" />
             </div>
             {isDeckFixed && (
-              <Badge variant="secondary" className="gap-1.5 bg-primary/10 text-primary border border-primary/20 text-xs font-semibold py-1 px-2.5 rounded-lg max-w-[220px]">
+              <Badge variant="secondary" className="gap-1.5 bg-primary/10 text-primary border border-primary/20 text-xs font-semibold py-1 px-2.5 rounded-lg max-w-[200px] sm:max-w-[220px]">
                 <Bookmark className="size-3 shrink-0" />
                 <span className="truncate">{activeDeckTitle}</span>
               </Badge>
             )}
           </div>
-          <DialogTitle className="text-xl font-bold font-heading">
+          <DialogTitle className="text-lg sm:text-xl font-bold font-heading">
             {isDeckFixed ? "Nhập Hàng Loạt Từ Bằng JSON" : "Tạo Hàng Loạt Từ Vựng Bằng JSON"}
           </DialogTitle>
           <p className="text-xs text-muted-foreground">
@@ -186,12 +186,12 @@ export function ImportJsonVocabModal({
             </div>
           )}
 
-          <DialogFooter className="pt-2">
-            <Button type="button" variant="ghost" onClick={handleClose} disabled={isPending} className="rounded-xl">Hủy</Button>
+          <DialogFooter className="mx-0 mb-0 px-0 pb-0 pt-3 bg-transparent border-t border-border/60 flex-row justify-end gap-2">
+            <Button type="button" variant="ghost" onClick={handleClose} disabled={isPending} className="rounded-xl text-xs h-9">Hủy</Button>
             <Button
               type="submit"
               disabled={!parseResult.isValid || parseResult.items.length === 0 || isPending}
-              className="rounded-xl font-bold shadow-sm cursor-pointer gap-1.5"
+              className="rounded-xl text-xs h-9 font-bold shadow-sm cursor-pointer gap-1.5"
             >
               {isPending && <Loader2 className="size-3.5 animate-spin" />}
               <span>Nhập {parseResult.items.length > 0 ? `${parseResult.items.length} từ vựng` : ""}</span>

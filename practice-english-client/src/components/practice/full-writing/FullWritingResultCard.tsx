@@ -85,10 +85,10 @@ export function FullWritingResultCard({
               : "bg-amber-500/10 border-amber-500/20 text-amber-700 dark:text-amber-400"
         )}
       >
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 min-w-0 flex-1">
           <div
             className={cn(
-              "p-2 rounded-xl border flex items-center justify-center shadow-xs",
+              "p-2 rounded-xl border flex items-center justify-center shadow-xs shrink-0",
               isHigh
                 ? "bg-emerald-500/20 border-emerald-500/30 text-emerald-600 dark:text-emerald-300"
                 : isAcceptable
@@ -105,9 +105,9 @@ export function FullWritingResultCard({
             )}
           </div>
 
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="font-bold text-base sm:text-lg">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="font-bold text-sm sm:text-lg">
                 {isHigh
                   ? "Bài viết xuất sắc!"
                   : isAcceptable
@@ -121,7 +121,7 @@ export function FullWritingResultCard({
                 {result.score}/100 điểm
               </Badge>
             </div>
-            <p className="text-xs text-muted-foreground mt-0.5">
+            <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2 sm:line-clamp-none">
               Đánh giá bởi AI Examiner dựa trên độ mạch lạc, ngữ pháp và văn phong
             </p>
           </div>
@@ -132,7 +132,7 @@ export function FullWritingResultCard({
             onClick={onRetry}
             variant="outline"
             size="sm"
-            className="rounded-xl gap-1.5 cursor-pointer bg-background hover:bg-muted/60 shadow-2xs text-xs font-semibold"
+            className="w-full sm:w-auto rounded-xl gap-1.5 cursor-pointer bg-background hover:bg-muted/60 shadow-2xs text-xs font-semibold h-9"
           >
             {retryIcon ?? <RotateCcw className="size-3.5" />}
             <span>{retryLabel}</span>

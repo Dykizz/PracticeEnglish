@@ -211,31 +211,31 @@ export function PicturePracticeForm({
         className="w-full space-y-6"
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <TabsList className="grid grid-cols-2 w-full sm:w-[500px] h-12 bg-muted/70 border border-border/60 rounded-2xl shadow-xs">
+          <TabsList className="grid grid-cols-2 w-full sm:w-[500px] h-auto sm:h-12 p-1 bg-muted/70 border border-border/60 rounded-2xl shadow-xs">
             <TabsTrigger
               value="general"
-              className="gap-2.5 text-sm md:text-base font-semibold rounded-xl h-full transition-all data-[state=active]:shadow-sm"
+              className="gap-2 text-xs sm:text-sm md:text-base font-semibold rounded-xl h-10 sm:h-full transition-all data-[state=active]:shadow-sm"
             >
-              <Layers className="size-4.5 sm:size-5" />
+              <Layers className="size-4 sm:size-5" />
               <span>1. Thông tin chung</span>
             </TabsTrigger>
             <TabsTrigger
               value="sentences"
-              className="gap-2.5 text-sm md:text-base font-semibold rounded-xl h-full transition-all data-[state=active]:shadow-sm"
+              className="gap-2 text-xs sm:text-sm md:text-base font-semibold rounded-xl h-10 sm:h-full transition-all data-[state=active]:shadow-sm"
             >
-              <ImageIcon className="size-4.5 sm:size-5" />
+              <ImageIcon className="size-4 sm:size-5" />
               <span>2. Soạn câu hỏi ({sentences.length})</span>
             </TabsTrigger>
           </TabsList>
 
-          <div className="flex items-center gap-2.5 self-end sm:self-auto flex-wrap">
+          <div className="flex items-center gap-2.5 w-full sm:w-auto flex-wrap">
             <Button
               type="button"
               variant="outline"
               size="sm"
               onClick={() => router.back()}
               disabled={isSubmitting}
-              className="rounded-xl h-11 px-5 text-sm md:text-base font-medium cursor-pointer"
+              className="flex-1 sm:flex-none rounded-xl h-11 px-5 text-sm md:text-base font-medium cursor-pointer"
             >
               Hủy bỏ
             </Button>
@@ -243,7 +243,7 @@ export function PicturePracticeForm({
               type="submit"
               size="sm"
               disabled={isSubmitting}
-              className="rounded-xl h-11 px-6 text-sm md:text-base font-semibold gap-2 shadow-xs cursor-pointer"
+              className="flex-1 sm:flex-none rounded-xl h-11 px-6 text-sm md:text-base font-semibold gap-2 shadow-xs cursor-pointer"
             >
               {isSubmitting ? (
                 <Loader2 className="size-4.5 animate-spin" />

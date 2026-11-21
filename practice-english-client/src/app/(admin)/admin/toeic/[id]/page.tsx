@@ -138,19 +138,19 @@ export default function AdminToeicExamOverviewPage({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0 w-full sm:w-auto">
           <Link
             href={`/toeic/lr/${examSlugOrId}/overview`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-border/80 bg-background/80 px-4 h-10 text-xs sm:text-sm font-medium text-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
+            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 rounded-xl border border-border/80 bg-background/80 px-4 h-10 text-xs sm:text-sm font-medium text-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
           >
             <span>Xem trang học viên</span>
             <ExternalLink className="size-3.5" />
           </Link>
           <Link
             href={`/admin/toeic/${id}/edit`}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 h-10 text-xs sm:text-sm font-semibold text-primary-foreground shadow-xs hover:bg-primary/90 transition-colors"
+            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 h-10 text-xs sm:text-sm font-semibold text-primary-foreground shadow-xs hover:bg-primary/90 transition-colors"
           >
             <Pencil className="size-3.5" />
             <span>Chỉnh sửa đề thi</span>

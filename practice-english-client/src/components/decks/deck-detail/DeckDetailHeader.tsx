@@ -38,70 +38,76 @@ export function DeckDetailHeader({
   const wordsCount = totalWords ?? deck.counts?.total ?? 0;
   const { className: colorClass, style: colorStyle } = getDeckColorStyle(
     deck.color,
-    "from-indigo-500 to-purple-600"
+    "from-emerald-500 to-teal-500"
   );
 
   return (
-    <div className="space-y-4 pb-2 border-b border-border/60">
+    <div className="relative overflow-hidden rounded-2xl border border-border/70 bg-card/85 p-4 sm:p-5 shadow-2xs space-y-2.5 sm:space-y-3.5">
+      {/* Dải màu nhận diện riêng của bộ thẻ */}
+      <div
+        aria-hidden="true"
+        className={cn(
+          "absolute inset-x-0 top-0 h-1",
+          colorClass ? cn("bg-gradient-to-r", colorClass) : ""
+        )}
+        style={colorStyle}
+      />
+      <div
+        aria-hidden="true"
+        className={cn(
+          "pointer-events-none absolute -top-12 -right-12 size-44 rounded-full opacity-[0.12] blur-3xl",
+          colorClass ? cn("bg-gradient-to-br", colorClass) : ""
+        )}
+        style={colorStyle}
+      />
       <Button
         render={<Link href="/decks" />}
         variant="ghost"
         size="sm"
-        className="gap-1.5 text-xs text-muted-foreground hover:text-foreground rounded-xl -ml-2"
+        className="h-8 gap-1.5 text-xs text-muted-foreground hover:text-foreground rounded-xl -ml-2"
       >
-        <ArrowLeft className="size-4" />
-        <span>Quay lại trang danh sách bộ thẻ</span>
+        <ArrowLeft className="size-3.5 sm:size-4" />
+        <span>Quay lại danh sách bộ thẻ</span>
       </Button>
 
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div className="flex items-start gap-4">
-          {/* Biểu tượng chữ cái đầu với dải màu Gradient */}
-          <div
-            className={cn(
-              "size-12 sm:size-14 rounded-2xl flex items-center justify-center text-white font-bold text-lg sm:text-xl font-heading shadow-md shrink-0 mt-1 select-none",
-              colorClass ? cn("bg-gradient-to-br", colorClass) : ""
-            )}
-            style={colorStyle}
-          >
-            {deck.title.charAt(0).toUpperCase()}
-          </div>
-
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-2.5 flex-wrap">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3.5 sm:gap-6">
+        <div className="space-y-1 sm:space-y-1.5 min-w-0">
+            <div className="flex items-center gap-1.5 sm:gap-2.5 flex-wrap">
               {deck.category && (
-                <span className="text-xs font-semibold text-primary bg-primary/10 border border-primary/20 px-2.5 py-0.5 rounded-lg">
+                <span className="text-[11px] sm:text-xs font-semibold text-primary bg-primary/10 border border-primary/20 px-2 sm:px-2.5 py-0.5 rounded-lg">
                   {deck.category}
                 </span>
               )}
 
               {!deck.isSystem && deck.category !== "Cá nhân" && (
-                <Badge variant="outline" className="text-xs font-medium">
+                <Badge variant="outline" className="text-[11px] sm:text-xs font-medium">
                   Cá nhân
                 </Badge>
               )}
 
-              <span className="text-xs text-muted-foreground font-medium">
+              <span className="text-[11px] sm:text-xs text-muted-foreground font-medium">
                 • {wordsCount} từ vựng
               </span>
 
               {deck.isSystem ? (
-                <span className="text-xs text-muted-foreground font-medium inline-flex items-center gap-1">
+                <span className="text-[11px] sm:text-xs text-muted-foreground font-medium inline-flex items-center gap-1">
                   • <Users className="size-3 text-muted-foreground" /> {(deck.learnerCount ?? 0).toLocaleString("vi-VN")} người học
                 </span>
               ) : null}
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-heading font-extrabold tracking-tight text-foreground">
+            <h1 className="text-xl sm:text-3xl font-heading font-extrabold tracking-tight text-foreground leading-tight">
               {deck.title}
             </h1>
 
-            <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
-              {deck.description}
-            </p>
-          </div>
+            {deck.description && (
+              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-2xl line-clamp-2 sm:line-clamp-none">
+                {deck.description}
+              </p>
+            )}
         </div>
 
-        <div className="flex items-center gap-2 shrink-0 self-start md:self-center flex-wrap">
+        <div className="flex items-center gap-2 shrink-0 w-full md:w-auto flex-wrap">
           {!deck.isSystem && onOpenEditDeck && (
             <Button
               variant="outline"
@@ -126,11 +132,11 @@ export function DeckDetailHeader({
             </Button>
           )}
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 flex-1 md:flex-initial">
             <Button
               render={<Link href={`/decks/study?deckId=${deck.id}`} />}
               size="lg"
-              className="font-bold gap-2 shadow-md hover:shadow-lg transition-all rounded-xl h-11 px-5 cursor-pointer"
+              className="flex-1 md:flex-initial font-bold gap-2 shadow-md hover:shadow-lg transition-all rounded-xl h-10 sm:h-11 px-5 cursor-pointer"
             >
               <BookOpenCheck className="size-4" />
               <span>Bắt đầu học</span>

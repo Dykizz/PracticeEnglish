@@ -124,7 +124,7 @@ export default function ToeicSubmitDialog({
           </div>
 
           <div className="p-3 rounded-2xl bg-muted/40 text-center border border-border/60">
-            <div className="text-2xs text-muted-foreground mb-1">Cắm cờ</div>
+            <div className="text-2xs text-muted-foreground mb-1">Đánh dấu</div>
             <div className="text-lg font-bold text-foreground font-mono flex items-center justify-center gap-1">
               <Flag className="size-3.5 fill-amber-500 text-amber-500" />
               {flaggedCount}

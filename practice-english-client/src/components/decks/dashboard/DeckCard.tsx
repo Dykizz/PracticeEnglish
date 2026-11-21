@@ -46,7 +46,7 @@ export function DeckCard({ deck }: DeckCardProps) {
         <Link
           href={`/decks/${deck.id}`}
           className={cn(
-            "h-16 sm:h-18 w-full px-5 py-3 flex items-center justify-between relative overflow-hidden transition-all",
+            "h-13 sm:h-16 w-full px-4 sm:px-5 py-2.5 sm:py-3 flex items-center justify-between relative overflow-hidden transition-all",
             colorClass ? cn("bg-gradient-to-r", colorClass) : ""
           )}
           style={colorStyle}
@@ -56,12 +56,12 @@ export function DeckCard({ deck }: DeckCardProps) {
           <div className="absolute -right-4 -bottom-4 size-28 rounded-full bg-white/20 blur-lg pointer-events-none" />
 
           {/* Huy hiệu danh mục hiệu ứng kính cao cấp (độ tương phản cao trên mọi màu nền) */}
-          <span className="inline-flex items-center px-3 py-1 rounded-xl bg-black/25 backdrop-blur-md text-white font-bold text-xs border border-white/25 shadow-xs tracking-wide z-10 drop-shadow-xs">
+          <span className="inline-flex items-center px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-lg sm:rounded-xl bg-black/25 backdrop-blur-md text-white font-bold text-[11px] sm:text-xs border border-white/25 shadow-xs tracking-wide z-10 drop-shadow-xs">
             {deck.category || "Chuyên đề"}
           </span>
 
           {!deck.isSystem && (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-black/35 backdrop-blur-md text-white text-[11px] font-semibold z-10 border border-white/20 shadow-xs">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 sm:py-1 rounded-lg sm:rounded-xl bg-black/35 backdrop-blur-md text-white text-[11px] font-semibold z-10 border border-white/20 shadow-xs">
               <User className="size-3" />
               <span>Cá nhân</span>
             </span>
@@ -69,14 +69,14 @@ export function DeckCard({ deck }: DeckCardProps) {
         </Link>
 
         {/* Phần thân nội dung */}
-        <div className="p-5 space-y-3">
+        <div className="p-4 sm:p-5 space-y-2.5 sm:space-y-3">
           <div>
             <Link href={`/decks/${deck.id}`} className="block">
               <h3 className="text-base sm:text-lg font-bold tracking-tight text-foreground transition-colors group-hover:text-primary leading-snug line-clamp-1">
                 {deck.title}
               </h3>
             </Link>
-            <p className="text-xs text-muted-foreground line-clamp-2 mt-1 leading-relaxed font-normal min-h-[2rem]">
+            <p className="text-xs text-muted-foreground line-clamp-2 mt-1 leading-relaxed font-normal min-h-0 sm:min-h-[2rem]">
               {deck.description}
             </p>
           </div>
@@ -87,7 +87,7 @@ export function DeckCard({ deck }: DeckCardProps) {
       </div>
 
       {/* Footer: Thông tin từ vựng + Cụm nút hành động */}
-      <div className="p-4 sm:px-5 sm:py-3.5 border-t border-border/60 flex items-center justify-between gap-2 mt-auto bg-muted/15">
+      <div className="p-3.5 sm:px-5 sm:py-3.5 border-t border-border/60 flex items-center justify-between gap-2 mt-auto bg-muted/15">
         <Link
           href={`/decks/${deck.id}`}
           className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary font-medium transition-colors shrink-0"

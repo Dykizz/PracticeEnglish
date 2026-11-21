@@ -45,7 +45,7 @@ export function EvaluationResultCard({
     <Card className="rounded-2xl border-border/80 pt-0 shadow-md overflow-hidden animate-in fade-in-50 duration-300">
       <CardHeader
         className={cn(
-          "py-4 px-5 border-b",
+          "py-3 px-4 sm:py-4 sm:px-5 border-b",
           isPerfect
             ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-700 dark:text-emerald-400"
             : isGood
@@ -53,17 +53,17 @@ export function EvaluationResultCard({
               : "bg-amber-500/10 border-amber-500/20 text-amber-700 dark:text-amber-400",
         )}
       >
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
+        <div className="flex items-start sm:items-center justify-between gap-2.5 sm:gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             {isPerfect ? (
-              <CheckCircle2 className="size-6 shrink-0 text-emerald-600 dark:text-emerald-400" />
+              <CheckCircle2 className="size-5 sm:size-6 shrink-0 text-emerald-600 dark:text-emerald-400" />
             ) : isGood ? (
-              <Sparkles className="size-6 shrink-0 text-primary" />
+              <Sparkles className="size-5 sm:size-6 shrink-0 text-primary" />
             ) : (
-              <AlertCircle className="size-6 shrink-0 text-amber-600 dark:text-amber-400" />
+              <AlertCircle className="size-5 sm:size-6 shrink-0 text-amber-600 dark:text-amber-400" />
             )}
             <div className="min-w-0">
-              <h3 className="text-base sm:text-lg font-bold truncate">
+              <h3 className="text-sm sm:text-lg font-bold truncate">
                 {isPerfect
                   ? "Chính xác tuyệt đối!"
                   : isGood
@@ -80,14 +80,14 @@ export function EvaluationResultCard({
 
           <Badge
             variant="secondary"
-            className="text-xs sm:text-sm font-bold px-3 py-1 rounded-lg shrink-0"
+            className="text-xs sm:text-sm font-bold px-2.5 sm:px-3 py-1 rounded-lg shrink-0"
           >
-            {result.score}/100 điểm
+            {result.score}/100
           </Badge>
         </div>
       </CardHeader>
 
-      <CardContent className="p-4 sm:p-5 space-y-4">
+      <CardContent className="p-3.5 sm:p-5 space-y-3 sm:space-y-4">
         <div className="space-y-2">
           <span className="text-xs sm:text-sm font-bold uppercase tracking-wider text-muted-foreground">
             Bản dịch của bạn:
@@ -125,27 +125,27 @@ export function EvaluationResultCard({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border/60">
+        <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-between gap-2.5 sm:gap-3 pt-3 border-t border-border/60">
           <Button
             onClick={onRetry}
             variant="outline"
             size="default"
-            className="gap-2 rounded-xl text-sm font-semibold h-10 cursor-pointer"
+            className="w-full sm:w-auto gap-1.5 sm:gap-2 rounded-xl text-xs sm:text-sm font-semibold h-9 sm:h-10 px-3 sm:px-4 cursor-pointer"
           >
-            <RotateCcw className="size-4" />
-            <span>Luyện lại câu này</span>
+            <RotateCcw className="size-3.5 sm:size-4 shrink-0" />
+            <span>Luyện lại</span>
           </Button>
 
           <Button
             onClick={onNext}
             variant="default"
             size="default"
-            className="gap-2 rounded-xl text-sm font-semibold h-10 px-6 shadow-sm cursor-pointer"
+            className="w-full sm:w-auto gap-1.5 sm:gap-2 rounded-xl text-xs sm:text-sm font-semibold h-9 sm:h-10 px-3 sm:px-6 shadow-sm cursor-pointer"
           >
-            <span>
-              {isLastSentence ? "Xem tổng kết bài viết" : "Câu tiếp theo"}
+            <span className="truncate">
+              {isLastSentence ? "Xem tổng kết" : "Câu tiếp theo"}
             </span>
-            <ArrowRight className="size-4" />
+            <ArrowRight className="size-3.5 sm:size-4 shrink-0" />
           </Button>
         </div>
       </CardContent>

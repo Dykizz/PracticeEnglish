@@ -92,7 +92,7 @@ export function StudyHeader({
             <Tooltip>
               <TooltipTrigger
                 type="button"
-                className="size-8 rounded-xl flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors cursor-help"
+                className="hidden sm:inline-flex size-8 rounded-xl items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors cursor-help"
                 aria-label="Phím tắt học tập"
               >
                 <Keyboard className="size-4" />

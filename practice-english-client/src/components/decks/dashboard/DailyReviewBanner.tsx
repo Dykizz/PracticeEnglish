@@ -24,26 +24,26 @@ export function DailyReviewBanner({
   const hasDueCards = stats.dueTodayCount > 0;
 
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-500/15 via-teal-500/10 to-primary/15 border border-primary/20 p-6 sm:p-8 shadow-sm">
+    <section className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-r from-emerald-500/15 via-teal-500/10 to-primary/15 border border-primary/20 p-4 sm:p-6 md:p-8 shadow-sm">
       {/* Hiệu ứng ánh sáng nền mờ */}
       <div className="absolute -top-12 -right-12 size-48 rounded-full bg-primary/20 blur-2xl pointer-events-none" />
       <div className="absolute -bottom-10 right-1/3 size-36 rounded-full bg-amber-400/15 blur-xl pointer-events-none" />
 
-      <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div className="space-y-3 max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary font-bold text-xs">
+      <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6">
+        <div className="space-y-2 sm:space-y-3 max-w-2xl">
+          <div className="hidden sm:inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary font-bold text-xs">
             <Sparkles className="size-3.5 text-primary" />
             <span>Lộ trình ôn tập khoa học SM-2</span>
           </div>
 
           {isLoading ? (
             <div className="space-y-2 py-1">
-              <Skeleton className="h-8 w-80 max-w-full rounded-lg" />
-              <Skeleton className="h-4 w-96 max-w-full rounded-md" />
+              <Skeleton className="h-7 sm:h-8 w-72 sm:w-80 max-w-full rounded-lg" />
+              <Skeleton className="h-4 w-80 sm:w-96 max-w-full rounded-md" />
             </div>
           ) : (
             <>
-              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground leading-tight">
+              <h2 className="text-lg sm:text-2xl md:text-3xl font-extrabold tracking-tight text-foreground leading-snug sm:leading-tight">
                 {hasDueCards ? (
                   <>
                     Hôm nay bạn có{" "}
@@ -53,11 +53,11 @@ export function DailyReviewBanner({
                     đến kỳ ôn tập!
                   </>
                 ) : (
-                  "Tuyệt vời! Bạn đã hoàn thành tất cả từ vựng cần ôn hôm nay."
+                  "Bạn đã hoàn thành từ vựng cần ôn hôm nay!"
                 )}
               </h2>
 
-              <p className="text-muted-foreground text-sm sm:text-base leading-relaxed">
+              <p className="hidden sm:block text-muted-foreground text-sm sm:text-base leading-relaxed">
                 {hasDueCards
                   ? "Ôn tập ngay bây giờ để ngăn chặn đường cong quên lãng (Forgetting Curve) và củng cố trí nhớ dài hạn."
                   : "Bộ não của bạn đã sẵn sàng nạp thêm kiến thức mới hoặc ôn tập tự do trước hạn để tăng độ nhuần nhuyễn."}
@@ -65,22 +65,22 @@ export function DailyReviewBanner({
             </>
           )}
 
-          <div className="flex flex-wrap items-center gap-4 pt-1 text-xs sm:text-sm">
-            <div className="flex items-center gap-2 font-medium text-amber-500">
-              <div className="flex items-center justify-center size-6 rounded-lg bg-amber-500/10 border border-amber-500/20">
-                <Flame className="size-3.5 fill-amber-500 text-amber-500 animate-pulse" />
+          <div className="flex flex-wrap items-center gap-3 sm:gap-4 pt-0.5 sm:pt-1 text-xs sm:text-sm">
+            <div className="flex items-center gap-1.5 sm:gap-2 font-medium text-amber-500">
+              <div className="flex items-center justify-center size-5 sm:size-6 rounded-lg bg-amber-500/10 border border-amber-500/20">
+                <Flame className="size-3 sm:size-3.5 fill-amber-500 text-amber-500" />
               </div>
               <span>
                 Chuỗi học:{" "}
                 {isLoading ? (
                   <Skeleton className="inline-block h-4 w-16 rounded align-middle ml-1" />
                 ) : (
-                  <strong className="text-foreground">{stats.streakDays} ngày liên tục</strong>
+                  <strong className="text-foreground">{stats.streakDays} ngày</strong>
                 )}
               </span>
             </div>
 
-            <div className="flex items-center gap-2 font-medium text-muted-foreground">
+            <div className="hidden sm:flex items-center gap-2 font-medium text-muted-foreground">
               <div className="flex items-center justify-center size-6 rounded-lg bg-sky-500/10 border border-sky-500/20 text-sky-500">
                 <Clock className="size-3.5" />
               </div>
@@ -89,23 +89,23 @@ export function DailyReviewBanner({
           </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row md:flex-col gap-3 shrink-0">
+        <div className="flex flex-col sm:flex-row md:flex-col gap-2.5 sm:gap-3 shrink-0">
           {hasDueCards ? (
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1.5 w-full sm:w-auto">
               <Button
                 render={<Link href="/decks/study" />}
                 size="lg"
-                className="font-bold gap-2 shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all text-sm sm:text-base px-6 h-12 rounded-xl"
+                className="flex-1 sm:flex-initial font-bold gap-2 shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all text-sm sm:text-base px-5 sm:px-6 h-11 sm:h-12 rounded-xl"
               >
-                <BookOpenCheck className="size-5" />
-                <span>Bắt đầu ôn tập ({stats.dueTodayCount} từ đến hạn)</span>
-                <ArrowRight className="size-4 ml-1" />
+                <BookOpenCheck className="size-4 sm:size-5" />
+                <span>Ôn tập ngay ({stats.dueTodayCount} từ)</span>
+                <ArrowRight className="size-4 ml-0.5" />
               </Button>
               <TooltipProvider delay={100}>
                 <Tooltip>
                   <TooltipTrigger
                     type="button"
-                    className="p-1.5 text-muted-foreground hover:text-foreground rounded-full hover:bg-muted/60 transition-colors cursor-pointer"
+                    className="p-1.5 text-muted-foreground hover:text-foreground rounded-full hover:bg-muted/60 transition-colors cursor-pointer shrink-0"
                     aria-label="Giải thích hàng đợi ôn tập"
                   >
                     <HelpCircle className="size-4 text-muted-foreground/80" />
@@ -117,24 +117,15 @@ export function DailyReviewBanner({
               </TooltipProvider>
             </div>
           ) : (
-            <div className="flex flex-col items-center sm:items-start md:items-end gap-2">
-              <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 font-bold text-sm">
-                <Sparkles className="size-4 text-emerald-500" />
-                <span>Đã hoàn thành ôn tập!</span>
+            <div className="flex items-center justify-between sm:justify-end gap-3">
+              <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 font-bold text-xs sm:text-sm">
+                <Sparkles className="size-4 text-emerald-500 shrink-0" />
+                <span>Đã hoàn thành ôn tập</span>
               </div>
-              <Button
-                variant="outline"
-                size="sm"
-                render={<Link href="/decks" />}
-                className="text-xs font-semibold rounded-lg gap-1.5"
-              >
-                <BookOpenCheck className="size-3.5" />
-                <span>Khám phá thêm bộ thẻ</span>
-              </Button>
             </div>
           )}
 
-          <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground font-medium">
+          <div className="flex items-center sm:justify-center gap-2 text-xs text-muted-foreground font-medium">
             <span className={hasDueCards ? "text-rose-500 font-semibold" : "text-emerald-500 font-semibold"}>
               {stats.dueTodayCount} đến hạn
             </span>

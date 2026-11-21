@@ -50,13 +50,13 @@ export function SentencePracticeWorkspace({
       <div className="lg:col-span-7 xl:col-span-8">
         <div className="rounded-2xl border border-border/80 bg-card shadow-xs overflow-hidden transition-all">
           {/* Header thống nhất của Bài tập: Chỉ số câu + Nhãn đề bài + Bộ chuyển chế độ */}
-          <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5 py-3 border-b border-border/60 bg-muted/25">
-            <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 px-3.5 sm:px-5 py-2.5 sm:py-3 border-b border-border/60 bg-muted/25">
+            <div className="flex items-center gap-2">
               <Badge
                 variant="outline"
-                className="text-[11px] font-bold text-primary border-primary/25 bg-primary/10 px-2 py-0.5"
+                className="text-[11px] font-bold text-primary border-primary/25 bg-primary/10 px-2 py-0.5 shrink-0"
               >
-                Câu {currentIndex} / {totalSentences}
+                Câu {currentIndex}/{totalSentences}
               </Badge>
             </div>
 
@@ -67,36 +67,38 @@ export function SentencePracticeWorkspace({
                   type="button"
                   onClick={() => setSubMode("guided")}
                   className={cn(
-                    "flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer",
+                    "flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer whitespace-nowrap",
                     subMode === "guided"
                       ? "bg-background text-foreground font-semibold shadow-2xs border border-border/40"
                       : "text-muted-foreground hover:text-foreground"
                   )}
                 >
-                  <Sparkles className="size-3 text-primary" />
-                  <span>Gõ gợi ý (So khớp)</span>
+                  <Sparkles className="size-3 text-primary shrink-0" />
+                  <span className="sm:hidden">Gõ gợi ý</span>
+                  <span className="hidden sm:inline">Gõ gợi ý (So khớp)</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setSubMode("free")}
                   className={cn(
-                    "flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer",
+                    "flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer whitespace-nowrap",
                     subMode === "free"
                       ? "bg-background text-foreground font-semibold shadow-2xs border border-border/40"
                       : "text-muted-foreground hover:text-foreground"
                   )}
                 >
-                  <PenTool className="size-3 text-primary" />
-                  <span>Tự viết dịch (AI chấm)</span>
+                  <PenTool className="size-3 text-primary shrink-0" />
+                  <span className="sm:hidden">Tự viết (AI)</span>
+                  <span className="hidden sm:inline">Tự viết dịch (AI chấm)</span>
                 </button>
               </div>
             )}
           </div>
 
           {/* Phần 1: Nội dung câu tiếng Việt */}
-          <div className="p-4 sm:p-5 bg-card">
-            <p className="text-base sm:text-lg font-medium text-foreground leading-relaxed">
+          <div className="p-3.5 sm:p-5 bg-card">
+            <p className="text-sm sm:text-lg font-medium text-foreground leading-relaxed">
               {currentSentence.vietnameseText}
             </p>
           </div>

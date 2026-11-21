@@ -8,6 +8,7 @@ import {
 } from "@/types/toeic";
 import { ToeicExamGroupDto, ToeicExamQuestionDto } from "@/types/toeic-dto";
 import { Flag, X, LayoutGrid } from "lucide-react";
+import { useIsDesktopLg } from "@/hooks/useMediaQuery";
 import { cn } from "@/lib/utils";
 
 interface ToeicQuestionPaletteProps {
@@ -33,6 +34,8 @@ export default function ToeicQuestionPalette({
   isReviewMode = false,
   isPracticeMode = false,
 }: ToeicQuestionPaletteProps) {
+  const isDesktopLg = useIsDesktopLg();
+
   const partGroups = useMemo(() => {
     const groups: Record<
       number,
@@ -69,15 +72,23 @@ export default function ToeicQuestionPalette({
   };
 
   return (
-    <aside
-      className={cn(
-        "h-full shrink-0 border-l border-border/80 bg-card select-none flex flex-col overflow-hidden transition-all duration-300 ease-in-out shadow-xs",
-        isOpen
-          ? "w-64 sm:w-70 opacity-100"
-          : "w-0 border-l-0 opacity-0 pointer-events-none"
+    <>
+      {isOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-black/45 backdrop-blur-[1px] lg:hidden"
+          onClick={onClose}
+          aria-hidden="true"
+        />
       )}
-    >
-      <div className="w-64 sm:w-70 flex flex-col h-full shrink-0">
+      <aside
+        className={cn(
+          "fixed inset-y-0 right-0 z-50 lg:static lg:z-auto h-full shrink-0 border-l border-border/80 bg-card select-none flex flex-col overflow-hidden transition-all duration-300 ease-in-out shadow-xl lg:shadow-xs",
+          isOpen
+            ? "w-72 sm:w-80 lg:w-70 translate-x-0 opacity-100"
+            : "w-0 translate-x-full lg:translate-x-0 border-l-0 opacity-0 pointer-events-none"
+        )}
+      >
+        <div className="w-72 sm:w-80 lg:w-70 flex flex-col h-full shrink-0">
         <div className="p-3 border-b border-border/70 space-y-2.5 shrink-0 bg-card">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -90,7 +101,7 @@ export default function ToeicQuestionPalette({
                 </h3>
                 <p className="text-[11px] text-muted-foreground font-mono">
                   {answeredCount}/{questions.length} câu đã làm
-                  {flaggedCount > 0 && ` • ${flaggedCount} cắm cờ`}
+                  {flaggedCount > 0 && ` • ${flaggedCount} đánh dấu`}
                 </p>
               </div>
             </div>
@@ -202,7 +213,12 @@ export default function ToeicQuestionPalette({
                       <button
                         key={qNum}
                         type="button"
-                        onClick={() => onJumpToQuestion(qNum)}
+                        onClick={() => {
+                          onJumpToQuestion(qNum);
+                          if (!isDesktopLg) {
+                            onClose();
+                          }
+                        }}
                         className={cn(
                           "relative w-full aspect-square rounded-lg text-xs font-mono font-medium flex items-center justify-center transition-all cursor-pointer",
                           isActive
@@ -210,7 +226,7 @@ export default function ToeicQuestionPalette({
                             : "",
                           cellClass
                         )}
-                        title={`Câu ${qNum}${titleStatus}${isFlagged ? " [Cắm cờ]" : ""}`}
+                        title={`Câu ${qNum}${titleStatus}${isFlagged ? " [Đánh dấu]" : ""}`}
                       >
                         {isFlagged && (
                           <Flag className="absolute top-1 right-1 size-2 text-amber-500 fill-amber-500 z-10" />
@@ -242,7 +258,7 @@ export default function ToeicQuestionPalette({
               </div>
               <div className="flex items-center gap-1.5">
                 <Flag className="size-2.5 text-amber-500 fill-amber-500 inline-block" />
-                <span>Cắm cờ</span>
+                <span>Đánh dấu</span>
               </div>
             </>
           ) : (
@@ -257,12 +273,13 @@ export default function ToeicQuestionPalette({
               </div>
               <div className="flex items-center gap-1.5">
                 <Flag className="size-2.5 text-amber-500 fill-amber-500 inline-block" />
-                <span>Cắm cờ</span>
+                <span>Đánh dấu</span>
               </div>
             </>
           )}
         </div>
       </div>
     </aside>
+    </>
   );
 }

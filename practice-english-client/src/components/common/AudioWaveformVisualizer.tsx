@@ -237,7 +237,7 @@ export function AudioWaveformVisualizer({
       onMouseLeave={handleContainerMouseLeave}
       style={{ height: typeof height === "number" ? `${height}px` : height }}
       className={cn(
-        "relative flex items-center gap-[2px] sm:gap-[2.5px] w-full cursor-pointer select-none group py-0.5",
+        "relative flex items-center gap-[1.5px] sm:gap-[2.5px] w-full min-w-0 overflow-hidden cursor-pointer select-none group py-0.5",
         className
       )}
       title="Nhấn hoặc kéo trên sóng âm để tua audio"
@@ -253,7 +253,7 @@ export function AudioWaveformVisualizer({
         return (
           <div
             key={idx}
-            className="flex-1 flex items-center justify-center h-full min-w-[2px]"
+            className="flex-1 flex items-center justify-center h-full min-w-[1px]"
           >
             <div
               className={cn(

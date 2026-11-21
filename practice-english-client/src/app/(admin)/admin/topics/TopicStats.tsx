@@ -44,9 +44,14 @@ export function TopicStats({ topics, isLoading }: TopicStatsProps) {
   ];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-      {stats.map((item) => (
-        <StatCard key={item.title} {...item} isLoading={isLoading} />
+    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-4">
+      {stats.map((item, idx) => (
+        <StatCard
+          key={item.title}
+          {...item}
+          isLoading={isLoading}
+          className={idx === 2 ? "col-span-2 sm:col-span-1" : undefined}
+        />
       ))}
     </div>
   );

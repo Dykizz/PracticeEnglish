@@ -128,22 +128,23 @@ export default function AdminArticleDetailPage({
           </div>
         }
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <Button
               render={<Link href={`/articles/${article.slug || article.id}`} target="_blank" />}
               variant="outline"
               size="sm"
-              className="rounded-xl h-10 px-3.5 gap-2 cursor-pointer text-xs sm:text-sm font-semibold"
+              className="flex-1 sm:flex-none rounded-xl h-10 px-3.5 gap-2 cursor-pointer text-xs sm:text-sm font-semibold"
               title="Mở giao diện người học để trải nghiệm thực tế"
             >
               <ExternalLink className="size-4 text-primary" />
+              <span className="sm:hidden">Học viên</span>
               <span className="hidden sm:inline">Xem ở trang Học viên</span>
             </Button>
 
             <Button
               render={<Link href={`/admin/articles/${article.id}/edit`} />}
               size="sm"
-              className="rounded-xl h-10 px-4 gap-2 cursor-pointer bg-primary text-primary-foreground font-semibold text-xs sm:text-sm shadow-xs"
+              className="flex-1 sm:flex-none rounded-xl h-10 px-4 gap-2 cursor-pointer bg-primary text-primary-foreground font-semibold text-xs sm:text-sm shadow-xs"
             >
               <Pencil className="size-4" />
               <span>Chỉnh sửa bài đọc</span>
@@ -168,7 +169,7 @@ export default function AdminArticleDetailPage({
       />
 
       <Tabs defaultValue="bilingual" className="space-y-5">
-        <TabsList className="h-11 p-1 bg-muted/70 rounded-2xl border border-border/70 flex flex-wrap gap-1">
+        <TabsList className="h-auto min-h-11 w-full sm:w-fit p-1 bg-muted/70 rounded-2xl border border-border/70 flex flex-wrap gap-1">
           <TabsTrigger
             value="bilingual"
             className="rounded-xl text-xs sm:text-sm font-semibold gap-1.5 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs cursor-pointer"

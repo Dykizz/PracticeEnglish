@@ -258,13 +258,13 @@ export default function MyCreditsPage() {
               Ghi nhận các lần trừ credit theo token và điều chỉnh từ hệ thống.
             </p>
           </div>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] pb-0.5 sm:flex-wrap">
             {FILTER_OPTIONS.map((opt) => (
               <Button
                 key={opt.value}
                 size="sm"
                 variant={typeFilter === opt.value ? "default" : "outline"}
-                className="rounded-full h-8 text-xs cursor-pointer"
+                className="rounded-full h-8 text-xs cursor-pointer whitespace-nowrap shrink-0"
                 onClick={() => {
                   setTypeFilter(opt.value);
                   setPageNumber(1);
@@ -302,7 +302,7 @@ export default function MyCreditsPage() {
               Chưa có giao dịch AI Credit nào phù hợp với bộ lọc hiện tại.
             </div>
           ) : (
-            <div className="rounded-2xl border border-border/60 overflow-hidden">
+            <div className="rounded-2xl border border-border/60 overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow className="bg-muted/30 hover:bg-muted/30">

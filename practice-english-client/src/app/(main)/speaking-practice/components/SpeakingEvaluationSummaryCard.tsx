@@ -179,11 +179,11 @@ export function SpeakingEvaluationSummaryCard({
   };
 
   return (
-    <Card className="rounded-2xl border border-border/80 bg-card p-5 sm:p-6 space-y-4 sm:space-y-5 shadow-xs">
+    <Card className="rounded-2xl border border-border/80 bg-card p-4 sm:p-6 space-y-3.5 sm:space-y-5 shadow-xs">
       {/* Header Điểm tổng & Nút làm lại */}
-      <div className="flex items-center justify-between border-b border-border/50 pb-3">
-        <div className="flex items-center gap-2.5">
-          <span className="text-3xl font-black text-foreground tracking-tight">
+      <div className="flex items-center justify-between border-b border-border/50 pb-2.5 sm:pb-3">
+        <div className="flex items-center gap-2 sm:gap-2.5">
+          <span className="text-2xl sm:text-3xl font-black text-foreground tracking-tight">
             {result.overallScore}
             <span className="text-sm font-normal text-muted-foreground ml-0.5">
               /100
@@ -243,7 +243,7 @@ export function SpeakingEvaluationSummaryCard({
             </Button>
           </div>
 
-          <p className="text-base sm:text-lg text-foreground font-serif italic leading-relaxed select-text">
+          <p className="text-sm sm:text-lg text-foreground font-serif italic leading-relaxed select-text">
             &ldquo;{result.transcribedText}&rdquo;
           </p>
 

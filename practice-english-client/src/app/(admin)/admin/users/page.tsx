@@ -169,7 +169,7 @@ export default function AdminUsersPage() {
         {canCreate && (
           <Button
             onClick={() => setCreateOpen(true)}
-            className="gap-2 self-start sm:self-auto font-semibold shadow-xs rounded-xl h-10 px-4 cursor-pointer"
+            className="w-full sm:w-auto gap-2 font-semibold shadow-xs rounded-xl h-9.5 sm:h-10 px-4 cursor-pointer text-xs sm:text-sm"
           >
             <Plus className="size-4" />
             <span>Tạo trước tài khoản</span>
@@ -177,7 +177,7 @@ export default function AdminUsersPage() {
         )}
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-4">
         <StatCard
           title="Tổng tài khoản"
           value={usersPage?.totalItems ?? 0}
@@ -200,6 +200,7 @@ export default function AdminUsersPage() {
           desc="Giới hạn quản lý tài khoản cấp thấp hơn"
           icon={Lock}
           color="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+          className="col-span-2 sm:col-span-1"
         />
       </div>
 
@@ -231,7 +232,7 @@ export default function AdminUsersPage() {
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5">
           {roles.length > 0 && (
             <Select
               items={roleFilterItems}

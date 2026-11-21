@@ -96,7 +96,7 @@ export function ArticleReader({
   }
 
   const renderSections = () => (
-    <div className="space-y-8" onMouseUp={handleTextSelection}>
+    <div className="space-y-5 sm:space-y-8" onMouseUp={handleTextSelection}>
       {paragraphs.map((para, index) => (
         <ReadingParagraphSection
           key={para.id}
@@ -144,11 +144,11 @@ export function ArticleReader({
           onToggleVocabDrawer={() => setIsVocabDrawerOpen((prev) => !prev)}
         />
 
-        {/* Khung đọc văn bản chính */}
+        {/* Khung đọc văn bản chính: tràn lề như trang sách trên mobile, đóng khung trang giấy trên sm+ */}
         <div
           style={themeStyle.fontStyle}
           className={cn(
-            "rounded-3xl border p-6 sm:p-10 transition-all duration-300",
+            "-mx-4 rounded-none border-y border-x-0 px-4 py-5 sm:mx-0 sm:rounded-3xl sm:border sm:p-10 transition-all duration-300",
             themeStyle.canvasClass,
             fontFamily === "serif" ? "font-serif" : "font-sans"
           )}
@@ -196,6 +196,7 @@ export function ArticleReader({
               activeVocabId={activeVocabId}
               onSelectVocab={onSelectVocab}
               className="z-[110]"
+              backdropClassName="z-[105]"
             />
           }
         >

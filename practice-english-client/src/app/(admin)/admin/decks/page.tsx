@@ -197,10 +197,10 @@ function DeckHeader({ onOpenCreateDeck }: { onOpenCreateDeck: () => void }) {
         </p>
       </div>
 
-      <div className="flex items-center gap-2.5 self-start sm:self-auto shrink-0">
+      <div className="flex items-center gap-2.5 w-full sm:w-auto shrink-0">
         <Button
           onClick={onOpenCreateDeck}
-          className="gap-2 font-semibold shadow-xs rounded-xl h-9.5 px-4 cursor-pointer bg-primary hover:bg-primary/90 text-primary-foreground text-xs sm:text-sm"
+          className="w-full sm:w-auto gap-2 font-semibold shadow-xs rounded-xl h-9.5 sm:h-10 px-4 cursor-pointer bg-primary hover:bg-primary/90 text-primary-foreground text-xs sm:text-sm"
         >
           <FolderPlus className="size-4" />
           <span>Tạo bộ từ vựng mới</span>

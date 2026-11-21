@@ -63,7 +63,7 @@ export default function RootLayout({
             <GoogleProvider>
               <AuthInitializer>
                 {children}
-                <Toaster richColors position="top-right" />
+                <Toaster richColors />
               </AuthInitializer>
             </GoogleProvider>
           </QueryProvider>

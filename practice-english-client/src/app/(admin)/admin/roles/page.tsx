@@ -64,7 +64,7 @@ export default function AdminRolesPage() {
         {canCreate && (
           <Button
             onClick={() => setCreateOpen(true)}
-            className="gap-2 self-start sm:self-auto font-semibold shadow-xs rounded-xl h-10 px-4 cursor-pointer"
+            className="w-full sm:w-auto gap-2 font-semibold shadow-xs rounded-xl h-9.5 sm:h-10 px-4 cursor-pointer text-xs sm:text-sm"
           >
             <Plus className="size-4" />
             <span>Tạo vai trò mới</span>

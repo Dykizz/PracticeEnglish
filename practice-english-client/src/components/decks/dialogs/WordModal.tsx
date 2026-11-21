@@ -86,20 +86,20 @@ function WordModalContent({
   const showDeckSelector = !isEditing && !isDeckFixed && selectableDecks.length > 1;
 
   return (
-    <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl p-6 sm:p-7">
-      <DialogHeader className="space-y-1.5">
+    <DialogContent className="sm:max-w-2xl max-h-[90dvh] overflow-y-auto rounded-2xl sm:rounded-3xl p-4 sm:p-6">
+      <DialogHeader className="space-y-1.5 pr-6">
         <div className="flex items-center justify-between gap-2">
-          <div className="size-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
-            <BookA className="size-5" />
+          <div className="size-9 sm:size-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+            <BookA className="size-4.5 sm:size-5" />
           </div>
           {activeDeckTitle && (
-            <Badge variant="secondary" className="gap-1.5 bg-primary/10 text-primary border border-primary/20 text-xs font-semibold py-1 px-2.5 rounded-lg max-w-[240px]">
+            <Badge variant="secondary" className="gap-1.5 bg-primary/10 text-primary border border-primary/20 text-xs font-semibold py-1 px-2.5 rounded-lg max-w-[200px] sm:max-w-[240px]">
               <Bookmark className="size-3 shrink-0" />
               <span className="truncate">{activeDeckTitle}</span>
             </Badge>
           )}
         </div>
-        <DialogTitle className="text-xl font-bold font-heading">
+        <DialogTitle className="text-lg sm:text-xl font-bold font-heading">
           {isEditing ? `Chỉnh sửa: "${vocabulary?.word}"` : "Thêm Từ vựng Mới"}
         </DialogTitle>
         <p className="text-xs text-muted-foreground">
@@ -266,7 +266,7 @@ function WordModalContent({
           </div>
         </div>
 
-        <DialogFooter className="pt-2 gap-2 sm:gap-0">
+        <DialogFooter className="mx-0 mb-0 px-0 pb-0 pt-3 bg-transparent border-t border-border/60 flex-row justify-end gap-2">
           <Button type="button" variant="outline" onClick={onClose} disabled={isSaving} className="rounded-xl text-xs h-9 cursor-pointer">
             Hủy
           </Button>

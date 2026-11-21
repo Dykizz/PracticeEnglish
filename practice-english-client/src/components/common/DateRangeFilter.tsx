@@ -10,6 +10,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { useIsDesktopMd } from "@/hooks/useMediaQuery";
 import { cn } from "@/lib/utils";
 
 export interface DateRangePresetOption<T extends string> {
@@ -38,9 +39,12 @@ export function DateRangeFilter<T extends string>({
   customRange,
   onCustomRangeChange,
   disableFutureDates = false,
-  numberOfMonths = 2,
+  numberOfMonths,
   ariaLabel = "Lọc dữ liệu thống kê theo khoảng thời gian",
 }: DateRangeFilterProps<T>) {
+  const isDesktop = useIsDesktopMd();
+  const resolvedMonths = numberOfMonths ?? (isDesktop ? 2 : 1);
+
   return (
     <div className="flex flex-wrap items-center gap-2.5">
       {value === customValue && (
@@ -71,7 +75,7 @@ export function DateRangeFilter<T extends string>({
               defaultMonth={customRange?.from}
               selected={customRange}
               onSelect={onCustomRangeChange}
-              numberOfMonths={numberOfMonths}
+              numberOfMonths={resolvedMonths}
               disabled={disableFutureDates ? { after: new Date() } : undefined}
             />
           </PopoverContent>

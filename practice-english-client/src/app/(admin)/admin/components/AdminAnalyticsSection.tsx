@@ -189,85 +189,87 @@ export function AdminAnalyticsSection() {
       )}
 
       {/* 4 thẻ KPI chính */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="rounded-2xl border-border/70 bg-card shadow-2xs">
-          <CardHeader className="pb-1.5 flex flex-row items-center justify-between space-y-0">
-            <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+        <Card className="rounded-2xl border-border/70 bg-card shadow-2xs py-3 sm:py-6 gap-1 sm:gap-6">
+          <CardHeader className="px-3.5 sm:px-6 pb-1 sm:pb-1.5 flex flex-row items-center justify-between space-y-0 gap-1">
+            <span className="text-[10px] sm:text-[11px] font-semibold text-muted-foreground uppercase tracking-wider truncate">
               Đang học lúc này
             </span>
-            <span className="relative flex size-2.5" aria-hidden="true">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex rounded-full size-2.5 bg-emerald-500" />
+            <span className="relative flex size-2 sm:size-2.5 shrink-0" aria-hidden="true">
+              <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex rounded-full size-2 sm:size-2.5 bg-emerald-500" />
             </span>
           </CardHeader>
-          <CardContent className="space-y-1">
+          <CardContent className="px-3.5 sm:px-6 space-y-0.5 sm:space-y-1">
             {isPending ? (
               <div className="space-y-2 py-0.5">
-                <Skeleton className="h-8 w-16" />
-                <Skeleton className="h-3.5 w-36" />
+                <Skeleton className="h-7 sm:h-8 w-14 sm:w-16" />
+                <Skeleton className="h-3.5 w-24 sm:w-36" />
               </div>
             ) : (
               <>
-                <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground tabular-nums">
+                <div className="text-xl sm:text-3xl font-extrabold tracking-tight text-foreground tabular-nums">
                   {data?.onlineLearnersNow ?? 0}
                 </div>
-                <p className="text-[11px] text-muted-foreground">
-                  Cửa sổ hoạt động 90 giây gần nhất
+                <p className="text-[11px] text-muted-foreground line-clamp-1">
+                  90 giây gần nhất
                 </p>
               </>
             )}
           </CardContent>
         </Card>
 
-        <Card className="rounded-2xl border-border/70 bg-card shadow-2xs">
-          <CardHeader className="pb-1.5 space-y-0">
-            <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+        <Card className="rounded-2xl border-border/70 bg-card shadow-2xs py-3 sm:py-6 gap-1 sm:gap-6">
+          <CardHeader className="px-3.5 sm:px-6 pb-1 sm:pb-1.5 space-y-0">
+            <span className="text-[10px] sm:text-[11px] font-semibold text-muted-foreground uppercase tracking-wider truncate block">
               Đăng ký hôm nay
             </span>
           </CardHeader>
-          <CardContent className="space-y-1">
+          <CardContent className="px-3.5 sm:px-6 space-y-0.5 sm:space-y-1">
             {isPending ? (
               <div className="space-y-2 py-0.5">
-                <Skeleton className="h-8 w-16" />
-                <Skeleton className="h-3.5 w-28" />
+                <Skeleton className="h-7 sm:h-8 w-14 sm:w-16" />
+                <Skeleton className="h-3.5 w-24 sm:w-28" />
               </div>
             ) : (
               <>
-                <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground tabular-nums">
+                <div className="text-xl sm:text-3xl font-extrabold tracking-tight text-foreground tabular-nums">
                   {data?.registrationsToday ?? 0}
                 </div>
-                <DeltaIndicator
-                  current={data?.registrationsToday ?? 0}
-                  previous={data?.registrationsYesterday ?? 0}
-                />
+                <div className="truncate">
+                  <DeltaIndicator
+                    current={data?.registrationsToday ?? 0}
+                    previous={data?.registrationsYesterday ?? 0}
+                  />
+                </div>
               </>
             )}
           </CardContent>
         </Card>
 
-        <Card className="rounded-2xl border-border/70 bg-card shadow-2xs">
-          <CardHeader className="pb-1.5 space-y-0">
-            <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
-              Truy cập hôm nay (DAU)
+        <Card className="rounded-2xl border-border/70 bg-card shadow-2xs py-3 sm:py-6 gap-1 sm:gap-6">
+          <CardHeader className="px-3.5 sm:px-6 pb-1 sm:pb-1.5 space-y-0">
+            <span className="text-[10px] sm:text-[11px] font-semibold text-muted-foreground uppercase tracking-wider truncate block">
+              Truy cập (DAU)
             </span>
           </CardHeader>
-          <CardContent className="space-y-1">
+          <CardContent className="px-3.5 sm:px-6 space-y-0.5 sm:space-y-1">
             {isPending ? (
               <div className="space-y-2 py-0.5">
-                <Skeleton className="h-8 w-16" />
-                <Skeleton className="h-3.5 w-36" />
+                <Skeleton className="h-7 sm:h-8 w-14 sm:w-16" />
+                <Skeleton className="h-3.5 w-24 sm:w-36" />
               </div>
             ) : (
               <>
-                <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground tabular-nums">
+                <div className="text-xl sm:text-3xl font-extrabold tracking-tight text-foreground tabular-nums">
                   {data?.activeUsersToday ?? 0}
                 </div>
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
                   <DeltaIndicator
                     current={data?.activeUsersToday ?? 0}
                     previous={data?.activeUsersYesterday ?? 0}
                   />
-                  <span className="text-[11px] text-muted-foreground tabular-nums">
+                  <span className="hidden sm:inline text-[11px] text-muted-foreground tabular-nums">
                     · 7 ngày: {data?.activeUsers7Days ?? 0}
                   </span>
                 </div>
@@ -276,25 +278,24 @@ export function AdminAnalyticsSection() {
           </CardContent>
         </Card>
 
-        <Card className="rounded-2xl border-border/70 bg-card shadow-2xs">
-          <CardHeader className="pb-1.5 space-y-0">
-            <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
-              Thời gian học hôm nay
+        <Card className="rounded-2xl border-border/70 bg-card shadow-2xs py-3 sm:py-6 gap-1 sm:gap-6">
+          <CardHeader className="px-3.5 sm:px-6 pb-1 sm:pb-1.5 space-y-0">
+            <span className="text-[10px] sm:text-[11px] font-semibold text-muted-foreground uppercase tracking-wider truncate block">
+              Thời gian học
             </span>
           </CardHeader>
-          <CardContent className="space-y-1">
+          <CardContent className="px-3.5 sm:px-6 space-y-0.5 sm:space-y-1">
             {isPending ? (
               <div className="space-y-2 py-0.5">
-                <Skeleton className="h-8 w-24" />
-                <Skeleton className="h-3.5 w-40" />
+                <Skeleton className="h-7 sm:h-8 w-20 sm:w-24" />
+                <Skeleton className="h-3.5 w-28 sm:w-40" />
               </div>
             ) : (
               <>
-                <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground tabular-nums">
+                <div className="text-xl sm:text-3xl font-extrabold tracking-tight text-foreground tabular-nums">
                   {formatDurationMinutes(data?.totalStudyMinutesToday ?? 0)}
                 </div>
-                <p className="text-[11px] text-muted-foreground tabular-nums">
-                  TB {data?.avgStudyMinutesPerLearnerToday ?? 0}p/
+                <p className="text-[11px] text-muted-foreground tabular-nums truncate">
                   {data?.activeLearnersToday ?? 0} học viên ·{" "}
                   {data?.totalReviewsToday ?? 0} lượt ôn
                 </p>

@@ -118,19 +118,19 @@ export default function AdminDashboardPage() {
   ];
 
   return (
-    <div className="space-y-8 pb-16">
+    <div className="space-y-5 sm:space-y-8 pb-16">
       {/* Header gọn, đưa số liệu lên ngay đầu màn hình */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border/60">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-3 sm:pb-4 border-b border-border/60">
         <div className="space-y-1">
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
+          <h1 className="text-xl sm:text-3xl font-extrabold tracking-tight text-foreground">
             Bảng điều khiển Quản trị
           </h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-xs sm:text-sm text-muted-foreground">
             Xin chào <strong className="text-foreground">{user?.fullName || "Quản trị viên"}</strong>, theo dõi hoạt động học tập và quản lý kho nội dung tại đây.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="grid grid-cols-2 sm:flex items-center gap-2 shrink-0 w-full sm:w-auto">
           <Button
             render={<Link href="/admin/toeic" />}
             variant="outline"
@@ -154,34 +154,34 @@ export default function AdminDashboardPage() {
       <AdminAnalyticsSection />
 
       {/* Kho nội dung hệ thống */}
-      <section className="space-y-3">
+      <section className="space-y-2.5 sm:space-y-3">
         <h2 className="text-base sm:text-lg font-bold tracking-tight text-foreground">
           Kho nội dung hệ thống
         </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
           {contentStats.map((item) => {
             const Icon = item.icon;
             return (
               <Card
                 key={item.title}
-                className="rounded-2xl border-border/70 bg-card hover:border-primary/40 transition-colors shadow-2xs"
+                className="rounded-2xl border-border/70 bg-card hover:border-primary/40 transition-colors shadow-2xs py-3 sm:py-6 gap-1 sm:gap-6"
               >
-                <CardHeader className="flex flex-row items-center justify-between pb-1.5 space-y-0">
-                  <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+                <CardHeader className="flex flex-row items-center justify-between px-3.5 sm:px-6 pb-1 sm:pb-1.5 space-y-0 gap-1.5">
+                  <span className="text-[10px] sm:text-[11px] font-semibold text-muted-foreground uppercase tracking-wider line-clamp-1">
                     {item.title}
                   </span>
                   <div
-                    className={`size-8 rounded-xl flex items-center justify-center border ${item.color}`}
+                    className={`size-7 sm:size-8 rounded-lg sm:rounded-xl flex items-center justify-center border shrink-0 ${item.color}`}
                   >
-                    <Icon className="size-4" />
+                    <Icon className="size-3.5 sm:size-4" />
                   </div>
                 </CardHeader>
-                <CardContent className="space-y-1">
-                  <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground tabular-nums">
+                <CardContent className="px-3.5 sm:px-6 space-y-0.5 sm:space-y-1">
+                  <div className="text-xl sm:text-3xl font-extrabold tracking-tight text-foreground tabular-nums">
                     {item.count}
                   </div>
-                  <div className="flex items-center justify-between text-xs text-muted-foreground pt-1">
-                    <span>{item.subtitle}</span>
+                  <div className="flex items-center justify-between text-xs text-muted-foreground pt-0.5 sm:pt-1">
+                    <span className="hidden sm:inline truncate">{item.subtitle}</span>
                     <Link
                       href={item.href}
                       className="inline-flex items-center gap-0.5 text-primary font-semibold hover:underline"
@@ -198,29 +198,29 @@ export default function AdminDashboardPage() {
       </section>
 
       {/* Truy cập nhanh các phân hệ quản trị */}
-      <section className="space-y-3">
+      <section className="space-y-2.5 sm:space-y-3">
         <h2 className="text-base sm:text-lg font-bold tracking-tight text-foreground">
           Truy cập nhanh Phân hệ
         </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
           {quickLinks.map((mod) => {
             const Icon = mod.icon;
             return (
               <Link key={mod.href} href={mod.href} className="group block">
-                <Card className="rounded-2xl border-border/70 bg-card group-hover:border-primary/50 group-hover:shadow-sm transition-all h-full">
-                  <CardHeader className="pb-3 space-y-1.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2.5">
-                        <div className="p-2 rounded-xl bg-muted/60 text-primary">
-                          <Icon className="size-4" />
+                <Card className="rounded-2xl border-border/70 bg-card group-hover:border-primary/50 group-hover:shadow-sm transition-all h-full py-3.5 sm:py-6">
+                  <CardHeader className="px-3.5 sm:px-6 pb-0 sm:pb-3 space-y-1.5">
+                    <div className="flex items-center justify-between gap-1.5 sm:gap-2">
+                      <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+                        <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-muted/60 text-primary shrink-0">
+                          <Icon className="size-3.5 sm:size-4" />
                         </div>
-                        <CardTitle className="text-sm font-bold tracking-tight group-hover:text-primary transition-colors">
+                        <CardTitle className="text-xs sm:text-sm font-bold tracking-tight group-hover:text-primary transition-colors line-clamp-2 sm:line-clamp-1">
                           {mod.title}
                         </CardTitle>
                       </div>
-                      <ArrowUpRight className="size-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                      <ArrowUpRight className="size-3.5 sm:size-4 text-muted-foreground group-hover:text-primary transition-colors shrink-0 hidden sm:block" />
                     </div>
-                    <CardDescription className="text-xs leading-relaxed text-muted-foreground">
+                    <CardDescription className="hidden sm:block text-xs leading-relaxed text-muted-foreground">
                       {mod.description}
                     </CardDescription>
                   </CardHeader>

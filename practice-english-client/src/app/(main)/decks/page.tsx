@@ -38,7 +38,7 @@ export default function DecksDashboardPage() {
   const [isDailyGoalOpen, setIsDailyGoalOpen] = useState(false);
 
   return (
-    <div className="space-y-8 max-w-6xl mx-auto pb-16">
+    <div className="space-y-5 sm:space-y-8 max-w-6xl mx-auto pb-16">
       <SRSPageHeader stats={stats} />
 
       {isError && (

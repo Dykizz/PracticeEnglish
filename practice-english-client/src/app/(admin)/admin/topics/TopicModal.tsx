@@ -159,7 +159,7 @@ function TopicForm({ topic, onOpenChange }: TopicFormProps) {
 export function TopicModal({ open, onOpenChange, topic }: TopicModalProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg p-0 overflow-hidden rounded-2xl">
+      <DialogContent className="sm:max-w-lg max-h-[90dvh] overflow-y-auto p-0 rounded-2xl">
         {open && (
           <TopicForm
             key={topic?.id ?? "new"}

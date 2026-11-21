@@ -27,7 +27,6 @@ import { InstantLookupPopover } from "@/components/articles/lookup/InstantLookup
 import { DetailErrorState } from "@/components/common/DetailErrorState";
 import { LevelBadge } from "@/components/common/LevelBadge";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { SentencePracticeWorkspace } from "@/components/practice/sentence-practice/SentencePracticeWorkspace";
 import { SentenceProgressSelector } from "@/components/practice/SentenceProgressSelector";
 import { FullWritingWorkspace } from "@/components/practice/full-writing/FullWritingWorkspace";
@@ -193,15 +192,15 @@ function ArticleDetailContent({ id }: { id: string }) {
   };
 
   const handleSelectVocab = (vocabId: string) => {
-    setActiveVocabId((prev) => (prev === vocabId ? null : vocabId));
+    setActiveVocabId(vocabId);
   };
 
   const itemTypeLabel = isEmail ? "email" : isEssay ? "bài luận" : "bài học";
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto pb-16">
+    <div className="space-y-4 sm:space-y-6 max-w-6xl mx-auto pb-16">
       {/* Tab chuyển đổi giữa Đọc song ngữ & Luyện tập */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/70 pb-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 border-b border-border/70 pb-3">
         <Button
           render={<Link href="/articles" />}
           variant="ghost"
@@ -212,31 +211,31 @@ function ArticleDetailContent({ id }: { id: string }) {
           <span>Quay lại danh sách bài học</span>
         </Button>
 
-        <div className="inline-flex rounded-xl bg-muted/60 p-1 border border-border/60 self-start sm:self-auto">
+        <div className="grid grid-cols-2 sm:inline-flex rounded-xl bg-muted/60 p-1 border border-border/60 w-full sm:w-auto">
           <button
             onClick={() => handleTabChange("reader")}
             className={cn(
-              "flex items-center gap-2 px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-all cursor-pointer",
+              "flex items-center justify-center gap-2 px-3 sm:px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-all cursor-pointer",
               activeTab === "reader"
                 ? "bg-background text-foreground shadow-2xs font-semibold"
                 : "text-muted-foreground hover:text-foreground"
             )}
           >
-            <BookOpen className="size-4 text-primary" />
+            <BookOpen className="size-4 text-primary shrink-0" />
             <span>Đọc song ngữ</span>
           </button>
 
           <button
             onClick={() => handleTabChange("practice")}
             className={cn(
-              "flex items-center gap-2 px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-all cursor-pointer",
+              "flex items-center justify-center gap-2 px-3 sm:px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-all cursor-pointer",
               activeTab === "practice"
                 ? "bg-background text-foreground shadow-2xs font-semibold"
                 : "text-muted-foreground hover:text-foreground"
             )}
           >
-            <PenTool className="size-4 text-primary" />
-            <span>Luyện viết & Dịch</span>
+            <PenTool className="size-4 text-primary shrink-0" />
+            <span>Luyện viết &amp; Dịch</span>
           </button>
         </div>
       </div>
@@ -265,35 +264,40 @@ function ArticleDetailContent({ id }: { id: string }) {
       ) : (
         <div className="space-y-4 sm:space-y-5">
           {/* Header tóm tắt & Chuyển chế độ luyện tập tinh gọn */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 rounded-2xl border border-border/80 bg-card p-4 sm:p-5 shadow-xs">
-            <div className="space-y-1">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 rounded-2xl border border-border/80 bg-card p-3.5 sm:p-5 shadow-xs">
+            <div className="space-y-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <Badge variant="outline" className="text-[11px] font-semibold border-primary/25 bg-primary/10 text-primary px-2 py-0.5">
-                  {article.topicName || "Chung"}
-                </Badge>
                 <LevelBadge level={article.level} />
-                <Badge variant="secondary" className="text-[11px] font-medium px-2 py-0.5">
-                  {totalSentences} câu bài tập
-                </Badge>
+                <span className="text-xs font-semibold text-primary/90 truncate">
+                  · {article.topicName || "Chung"}
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  · {totalSentences} câu
+                </span>
               </div>
 
-              <h1 className="text-base sm:text-lg lg:text-xl font-bold text-foreground">
+              <h1 className="text-base sm:text-lg lg:text-xl font-bold text-foreground leading-snug">
                 {article.titleEn}
               </h1>
               {article.titleVi && (
-                <p className="text-xs sm:text-sm text-muted-foreground italic">
+                <p className="hidden sm:block text-sm text-muted-foreground italic">
                   &ldquo;{article.titleVi}&rdquo;
+                </p>
+              )}
+              {article.summary && (
+                <p className="text-xs sm:text-sm text-muted-foreground/90 leading-relaxed line-clamp-3 sm:line-clamp-none pt-0.5">
+                  {article.summary}
                 </p>
               )}
             </div>
 
             {hasFullWritingMode && (
-              <div className="self-start md:self-auto shrink-0">
+              <div className="w-full md:w-auto shrink-0">
                 <PracticeModeTabs
                   mode={practiceMode}
                   onModeChange={handlePracticeModeChange}
-                  sentenceLabel="Luyện dịch từng câu"
-                  fullLabel={isEmail ? "Tự viết Email" : "Tự viết bài luận"}
+                  sentenceLabel="Dịch từng câu"
+                  fullLabel={isEmail ? "Viết Email" : "Viết bài luận"}
                   hideDescription={true}
                   className="border-b-0 pb-0"
                 />

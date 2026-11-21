@@ -205,8 +205,8 @@ export default function ToeicPreExamModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl p-5 sm:p-6">
-        <DialogHeader className="space-y-1">
+      <DialogContent className="sm:max-w-lg max-h-[90dvh] overflow-y-auto rounded-2xl p-4 sm:p-6">
+        <DialogHeader className="space-y-1 pr-6">
           <DialogTitle className="text-lg sm:text-xl font-bold tracking-tight text-foreground">
             {exam.title}
           </DialogTitle>
@@ -421,7 +421,7 @@ export default function ToeicPreExamModal({
           </div>
         )}
 
-        <DialogFooter className="mt-2 pt-3 border-t border-border/40 flex-row items-center justify-end gap-2 flex-wrap">
+        <DialogFooter className="mx-0 mb-0 px-0 pb-0 mt-2 pt-3 bg-transparent border-t border-border/40 flex-row items-center justify-end gap-2 flex-wrap">
           <Button variant="outline" onClick={onClose} className="rounded-xl cursor-pointer h-9">
             Hủy
           </Button>

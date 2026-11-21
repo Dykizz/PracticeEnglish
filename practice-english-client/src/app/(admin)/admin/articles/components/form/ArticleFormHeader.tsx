@@ -44,7 +44,7 @@ export function ArticleFormHeader({
         </p>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2.5 shrink-0 self-start sm:self-center">
+      <div className="flex flex-wrap items-center gap-2.5 shrink-0 w-full sm:w-auto self-start sm:self-center">
         {onOpenGenerateAi && (
           <Button
             type="button"

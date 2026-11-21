@@ -55,7 +55,7 @@ export default function SpeakingPracticeListPage() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto space-y-7 pb-16">
+    <div className="max-w-6xl mx-auto space-y-4 sm:space-y-7 pb-16">
       <SpeakingPracticeListHeader />
 
       <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
@@ -76,14 +76,14 @@ export default function SpeakingPracticeListPage() {
       />
 
       {isSetsLoading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
           {Array.from({ length: ITEMS_PER_PAGE }).map((_, idx) => (
             <SpeakingPracticeCardSkeleton key={idx} />
           ))}
         </div>
       ) : speakingSets.length > 0 ? (
-        <div className="space-y-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="space-y-6 sm:space-y-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
             {speakingSets.map((set) => (
               <SpeakingPracticeCard
                 key={set.id}

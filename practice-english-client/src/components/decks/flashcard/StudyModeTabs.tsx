@@ -18,17 +18,20 @@ const SHORT_MODE_LABELS: Record<StudyMode, string> = {
   [StudyMode.Random]: "",
 };
 
+const TRIGGER_BASE_CLASS =
+  "!h-8 gap-1.5 text-xs font-bold py-1 px-3 rounded-xl data-active:bg-card data-active:shadow-xs transition-all cursor-pointer";
+
 export function StudyModeTabs({ mode, onModeChange, effectiveMode }: StudyModeTabsProps) {
   return (
-    <div className="flex justify-center pb-1 overflow-x-auto [scrollbar-width:none]">
+    <div className="flex justify-center pb-1">
       <Tabs
         value={mode}
         onValueChange={(val) => onModeChange(val as StudyMode)}
       >
-        <TabsList className="bg-muted/60 p-1 rounded-2xl border border-border/60 shadow-2xs flex-wrap justify-center gap-0.5">
+        <TabsList className="!h-auto bg-muted/60 p-1 rounded-2xl border border-border/60 shadow-2xs flex-wrap justify-center gap-1">
           <TabsTrigger
             value={StudyMode.Flashcard}
-            className="gap-1.5 text-xs font-bold py-1.5 px-3 rounded-xl data-active:bg-card data-active:shadow-xs data-active:text-primary transition-all cursor-pointer"
+            className={`${TRIGGER_BASE_CLASS} data-active:text-primary`}
           >
             <Layers className="size-3.5" />
             <span>Flashcard</span>
@@ -36,7 +39,7 @@ export function StudyModeTabs({ mode, onModeChange, effectiveMode }: StudyModeTa
 
           <TabsTrigger
             value={StudyMode.Quiz}
-            className="gap-1.5 text-xs font-bold py-1.5 px-3 rounded-xl data-active:bg-card data-active:shadow-xs data-active:text-primary transition-all cursor-pointer"
+            className={`${TRIGGER_BASE_CLASS} data-active:text-primary`}
           >
             <HelpCircle className="size-3.5" />
             <span>Trắc nghiệm</span>
@@ -44,7 +47,7 @@ export function StudyModeTabs({ mode, onModeChange, effectiveMode }: StudyModeTa
 
           <TabsTrigger
             value={StudyMode.Typing}
-            className="gap-1.5 text-xs font-bold py-1.5 px-3 rounded-xl data-active:bg-card data-active:shadow-xs data-active:text-primary transition-all cursor-pointer"
+            className={`${TRIGGER_BASE_CLASS} data-active:text-primary`}
           >
             <Keyboard className="size-3.5" />
             <span>Gõ chính tả</span>
@@ -52,7 +55,7 @@ export function StudyModeTabs({ mode, onModeChange, effectiveMode }: StudyModeTa
 
           <TabsTrigger
             value={StudyMode.Listening}
-            className="gap-1.5 text-xs font-bold py-1.5 px-3 rounded-xl data-active:bg-card data-active:shadow-xs data-active:text-teal-500 transition-all cursor-pointer"
+            className={`${TRIGGER_BASE_CLASS} data-active:text-teal-500`}
           >
             <Headphones className="size-3.5" />
             <span>Luyện nghe</span>
@@ -60,7 +63,7 @@ export function StudyModeTabs({ mode, onModeChange, effectiveMode }: StudyModeTa
 
           <TabsTrigger
             value={StudyMode.Random}
-            className="gap-1.5 text-xs font-bold py-1.5 px-3 rounded-xl data-active:bg-card data-active:shadow-xs data-active:text-amber-600 dark:data-active:text-amber-400 transition-all cursor-pointer"
+            className={`${TRIGGER_BASE_CLASS} data-active:text-amber-600 dark:data-active:text-amber-400`}
           >
             <Dices className="size-3.5 text-amber-500" />
             <span>Ngẫu nhiên</span>

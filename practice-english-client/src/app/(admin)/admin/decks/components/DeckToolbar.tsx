@@ -48,9 +48,9 @@ export function DeckToolbar({
   }, [availableCategories]);
 
   return (
-    <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-card border border-border/80 shadow-2xs">
-      <div className="flex flex-1 flex-wrap items-center gap-2.5">
-        <div className="relative flex-1 min-w-[200px] max-w-sm">
+    <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-3 p-3 sm:p-3.5 rounded-2xl bg-card border border-border/80 shadow-2xs">
+      <div className="flex flex-1 flex-wrap items-center gap-2 sm:gap-2.5">
+        <div className="relative w-full sm:flex-1 sm:max-w-sm">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
           <Input
             value={searchTerm}
@@ -70,13 +70,13 @@ export function DeckToolbar({
           )}
         </div>
 
-        <div className="w-[180px]">
+        <div className="flex-1 sm:w-[180px] sm:flex-initial">
           <Select<string>
             items={categoryItems}
             value={selectedCategory}
             onValueChange={(val) => onCategoryChange(val || "all")}
           >
-            <SelectTrigger className="h-9 text-xs rounded-xl bg-muted/40 border-border/70">
+            <SelectTrigger className="w-full h-9 text-xs rounded-xl bg-muted/40 border-border/70">
               <div className="flex items-center gap-1.5 truncate">
                 <Filter className="size-3.5 text-muted-foreground shrink-0" />
                 <SelectValue placeholder="Danh mục" />

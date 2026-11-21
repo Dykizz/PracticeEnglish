@@ -20,7 +20,8 @@ docs/
 │   ├── context-articles.md                # Đọc hiểu theo ngữ cảnh, AI sinh bài & chấm bài
 │   ├── picture-practice.md                # Luyện mô tả tranh & AI đánh giá câu
 │   ├── speaking-practice.md               # Luyện nói phản xạ, STT Whisper & AI chấm phát âm
-│   └── audio-tts-and-storage.md           # Kokoro TTS in-process, Audio Queue Worker & Cloudflare R2
+│   ├── audio-tts-and-storage.md           # Kokoro TTS in-process, Audio Queue Worker & Cloudflare R2
+│   └── mobile-pwa-and-capacitor.md        # Ứng dụng di động: PWA Standalone & Vỏ Native Capacitor 7
 └── decisions/                             # Architecture Decision Records (ADR)
     ├── 001-hybrid-toeic-session-save.md   # Lưu phiên làm bài 2 tầng (localStorage 5s + DB 1m + keepalive + 6h)
     ├── 002-toeic-wrong-answer-debt.md     # Cơ chế xóa câu sai TOEIC theo hệ số nợ x2 (trần 6)
@@ -30,8 +31,9 @@ docs/
     ├── 006-hierarchical-rbac-and-security-cache.md # Phân cấp quyền (Hierarchical RBAC) kết hợp Security Cache
     ├── 007-redis-cache-architecture.md        # Kiến trúc thuần Redis Cache & Tag Invalidation
     ├── 008-role-based-rate-limiting.md        # Rate Limiting phân tầng theo Role (.NET 10)
-    └── 009-single-node-ec2-deployment.md      # Triển khai Single-Node EC2 + Backup R2 (PA1.5)
-    └── 010-session-payload-encryption.md      # Mã hóa Payload theo phiên (ECDH P-256 + AES-256-GCM)
+    ├── 009-single-node-ec2-deployment.md      # Triển khai Single-Node EC2 + Backup R2 (PA1.5)
+    ├── 010-session-payload-encryption.md      # Mã hóa Payload theo phiên (ECDH P-256 + AES-256-GCM)
+    └── 011-pwa-and-capacitor-remote-url.md    # Kiến trúc di động 2 tầng: PWA Standalone + Capacitor Remote URL
 ```
 
 ---

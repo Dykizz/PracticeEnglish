@@ -1,8 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { CredentialResponse, GoogleLogin } from "@react-oauth/google";
-import { BookOpen, Check } from "lucide-react";
+import type { CredentialResponse } from "@react-oauth/google";
+import { Check } from "lucide-react";
+import { GoogleLoginButton } from "@/components/common/GoogleLoginButton";
 import { useAuth } from "@/hooks/use-auth";
 import { useLoginModalStore } from "@/store/use-login-modal-store";
 import {
@@ -41,9 +42,12 @@ export function LoginPromptModal() {
       <DialogContent className="sm:max-w-md rounded-3xl p-0 gap-0 overflow-hidden border-border/70">
         {/* Dải accent thương hiệu phía trên */}
         <div className="bg-gradient-to-br from-primary/12 via-emerald-500/8 to-teal-400/10 px-6 pt-7 pb-5 border-b border-border/50 text-center space-y-3">
-          <div className="mx-auto size-12 rounded-2xl bg-gradient-to-tr from-primary via-emerald-500 to-teal-400 text-white flex items-center justify-center shadow-md shadow-primary/25">
-            <BookOpen className="size-6" />
-          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/icons/icon-192x192.png"
+            alt="PracticeEnglish"
+            className="mx-auto size-12 rounded-2xl object-cover shadow-md shadow-primary/25"
+          />
 
           <DialogHeader className="text-center sm:text-center space-y-1.5">
             <DialogTitle className="text-xl font-bold tracking-tight text-foreground">
@@ -77,7 +81,7 @@ export function LoginPromptModal() {
                 Đang xác thực tài khoản Google...
               </div>
             ) : (
-              <GoogleLogin
+              <GoogleLoginButton
                 onSuccess={onSuccess}
                 onError={handleGoogleError}
                 useOneTap={false}

@@ -140,12 +140,15 @@
   html {
     @apply font-sans;
     scroll-behavior: smooth;
+    overscroll-behavior-y: none;
   }
   body {
     @apply bg-background text-foreground;
     font-size: var(--text-base);
     font-weight: 400;
     letter-spacing: -0.011em;
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
   }
   h1, h2, h3, h4, h5, h6 {
     font-weight: 700;

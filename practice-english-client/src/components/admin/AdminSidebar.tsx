@@ -6,7 +6,6 @@ import { cn } from "@/lib/utils";
 import {
   LayoutDashboard,
   Layers,
-  BookOpen,
   Image as ImageIcon,
   Mic,
   BookMarked,
@@ -219,9 +218,12 @@ export function AdminSidebar({
                   onClick={onCloseMobile}
                   className="flex items-center gap-2.5 min-w-0"
                 >
-                  <div className="size-9 rounded-2xl bg-gradient-to-tr from-primary via-emerald-500 to-teal-400 text-white flex items-center justify-center shadow-md shadow-primary/25 shrink-0">
-                    <BookOpen className="size-4.5" />
-                  </div>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/icons/icon-192x192.png"
+                    alt="PracticeEnglish"
+                    className="size-9 rounded-2xl object-cover shadow-md shadow-primary/25 shrink-0"
+                  />
                   <div className="flex flex-col min-w-0">
                     <span className="font-black text-sm tracking-tight text-foreground truncate">
                       Practice<span className="text-primary font-bold">English</span>
@@ -248,9 +250,14 @@ export function AdminSidebar({
                   render={
                     <Link
                       href="/admin"
-                      className="size-9 rounded-2xl bg-gradient-to-tr from-primary to-teal-400 text-white flex items-center justify-center font-bold text-base shadow-sm shadow-primary/25 hover:scale-105 transition-transform"
+                      className="size-9 rounded-2xl overflow-hidden shadow-sm shadow-primary/25 hover:scale-105 transition-transform block"
                     >
-                      <BookOpen className="size-4.5" />
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="/icons/icon-192x192.png"
+                        alt="PracticeEnglish"
+                        className="size-full object-cover"
+                      />
                     </Link>
                   }
                 />

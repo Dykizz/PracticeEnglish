@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import {
   Bell,
-  BookOpen,
   ChevronDown,
   Coins,
   History,
@@ -14,7 +13,6 @@ import {
   TriangleAlert,
   User as UserIcon,
 } from "lucide-react";
-import { GoogleLogin } from "@react-oauth/google";
 import { Button } from "@/components/ui/button";
 import {
   Popover,
@@ -22,7 +20,13 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { ThemeToggle } from "@/components/common/ThemeToggle";
+import {
+  InstallAppGuideDialog,
+  InstallAppMenuItem,
+  usePwaInstall,
+} from "@/components/common/InstallAppButton";
 import { useAuthStore } from "@/store/use-auth-store";
+import { useLoginModalStore } from "@/store/use-login-modal-store";
 import { useAuth } from "@/hooks/use-auth";
 import { usePermissions } from "@/hooks/use-permissions";
 import { useMyCreditWallet } from "@/hooks/useCredits";
@@ -35,8 +39,10 @@ export default function Header() {
   const isLoggedIn = isAuthenticated && Boolean(user);
   const { canAccessAdmin } = usePermissions();
   const { data: creditWallet } = useMyCreditWallet();
-  const { handleGoogleSuccess, handleGoogleError, handleLogout, loading } =
-    useAuth();
+  const { handleLogout, loading } = useAuth();
+  const openLoginModal = useLoginModalStore((state) => state.openLoginModal);
+  const { canShowInstall, guideOpen, setGuideOpen, triggerInstall } =
+    usePwaInstall();
 
   const { data: streakStats } = useQuery({
     queryKey: ["header", "srs-streak", user?.id],
@@ -60,17 +66,21 @@ export default function Header() {
     isLoggedIn && (remainingSrsCards > 0 || wrongQuestionCount > 0);
 
   return (
-    <header className="h-14 sm:h-16 border-b border-border/70 bg-background/85 backdrop-blur-md px-3 sm:px-6 flex items-center justify-between gap-2 sticky top-0 z-30 transition-all">
-      {/* Brand & Logo */}
-      <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-        <Link
-          href="/dashboard"
-          className="flex items-center gap-1.5 sm:gap-2.5 font-black text-xl tracking-tight group min-w-0"
-        >
-          <div className="size-8 sm:size-10 rounded-xl sm:rounded-2xl bg-gradient-to-tr from-primary via-emerald-500 to-teal-400 text-white flex items-center justify-center shadow-md shadow-primary/25 group-hover:scale-105 group-hover:rotate-2 transition-transform duration-200 shrink-0">
-            <BookOpen className="size-4 sm:size-5" />
-          </div>
-          <span className="text-foreground font-black text-sm sm:text-xl leading-none truncate">
+    <header className="pt-[env(safe-area-inset-top)] border-b border-border/70 bg-background/85 backdrop-blur-md sticky top-0 z-30 transition-all">
+      <div className="h-14 sm:h-16 px-3 sm:px-6 flex items-center justify-between gap-2">
+        {/* Brand & Logo */}
+        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+          <Link
+            href="/dashboard"
+            className="flex items-center gap-1.5 sm:gap-2.5 font-black text-xl tracking-tight group min-w-0"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/icons/icon-192x192.png"
+              alt="PracticeEnglish"
+              className="size-8 sm:size-10 rounded-xl sm:rounded-2xl object-cover shadow-md shadow-primary/25 group-hover:scale-105 group-hover:rotate-2 transition-transform duration-200 shrink-0"
+            />
+            <span className="text-foreground font-black text-sm sm:text-xl leading-none truncate">
             Practice<span className="text-primary font-bold">English</span>
           </span>
         </Link>
@@ -267,6 +277,10 @@ export default function Header() {
                 <span>Lịch sử bài viết</span>
               </Link>
 
+              {canShowInstall && (
+                <InstallAppMenuItem onTrigger={triggerInstall} />
+              )}
+
               {canAccessAdmin && (
                 <Link
                   href="/admin"
@@ -291,36 +305,18 @@ export default function Header() {
             </PopoverContent>
           </Popover>
         ) : (
-          <div className="flex items-center">
-            {loading ? (
-              <span className="text-xs text-muted-foreground animate-pulse">
-                Đang xử lý...
-              </span>
-            ) : (
-              <>
-                <div className="sm:hidden">
-                  <GoogleLogin
-                    onSuccess={handleGoogleSuccess}
-                    onError={handleGoogleError}
-                    type="icon"
-                    size="medium"
-                    shape="circle"
-                  />
-                </div>
-                <div className="hidden sm:block">
-                  <GoogleLogin
-                    onSuccess={handleGoogleSuccess}
-                    onError={handleGoogleError}
-                    size="medium"
-                    shape="pill"
-                    text="signin"
-                  />
-                </div>
-              </>
-            )}
-          </div>
+          <Button
+            type="button"
+            size="sm"
+            onClick={() => openLoginModal()}
+            className="h-9 rounded-full px-3.5 sm:px-4 text-xs sm:text-sm font-semibold shadow-sm shadow-primary/20 cursor-pointer"
+          >
+            Đăng nhập
+          </Button>
         )}
+        </div>
       </div>
+      <InstallAppGuideDialog open={guideOpen} onOpenChange={setGuideOpen} />
     </header>
   );
 }

@@ -23,9 +23,18 @@ public class AuthService(
         var clientId = config["Authentication:Google:ClientId"]
             ?? throw new InvalidOperationException("Google ClientId chưa được cấu hình.");
 
+        var additionalClientIds = config
+            .GetSection("Authentication:Google:AdditionalClientIds")
+            .Get<string[]>() ?? [];
+
+        var validAudiences = new[] { clientId }
+            .Concat(additionalClientIds.Where(id => !string.IsNullOrWhiteSpace(id)))
+            .Distinct(StringComparer.Ordinal)
+            .ToArray();
+
         var settings = new GoogleJsonWebSignature.ValidationSettings
         {
-            Audience = [clientId]
+            Audience = validAudiences
         };
 
         var payload = await GoogleJsonWebSignature.ValidateAsync(idToken, settings);

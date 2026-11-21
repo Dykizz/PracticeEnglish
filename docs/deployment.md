@@ -1,10 +1,10 @@
 # Hướng dẫn Triển khai, Vận hành & Xử lý Sự cố (PA1.5)
 
-> Last verified: 2026-11-20 (commit cbc370d)
+> Last verified: 2026-11-21 (commit 3b8c45b)
 
 ## 1. Kiến trúc tổng thể
 
-* **Cloudflare**: DNS + Proxy (SSL Full Strict) + WAF + R2 (`practice-english-media`, `practice-english-backups`).
+* **Cloudflare**: DNS + Proxy (SSL Full Strict) + WAF + Workers & Assets (`practice-english-client`) + R2 (`practice-english` gắn custom domain `media.practice-english.app`, `practice-english-backups`).
 * **EC2 (`t4g.medium`, Ubuntu 24.04 ARM64, 30 GB gp3, `ap-southeast-1`)**: Chạy [docker-compose.prod.yml](file:///d:/PracticeEnglish/deploy/docker-compose.prod.yml) gồm `caddy`, `api`, `postgres`, `redis`, `autoheal`.
 * **Entry points code liên quan**:
   * [Program.cs](file:///d:/PracticeEnglish/PracticeEnglish.Api/Program.cs) — CORS theo cấu hình, `Database:AutoMigrate`, Startup hook.
@@ -57,3 +57,25 @@
 * **Xem log API**: `docker compose -f docker-compose.prod.yml logs -n 200 -f api` (hoặc mở Dozzle qua SSH tunnel: `ssh -L 8888:127.0.0.1:8888 ubuntu@<ec2-ip>` và chạy `--profile tools up -d dozzle`).
 * **Khôi phục DB từ R2**: `bash deploy/scripts/restore-db.sh pe_backup_YYYYMMDD_HHMMSS.dump`.
 * **Chuyển sang VPS mới khi hết AWS Credit**: Cài Docker + rclone trên VPS mới → copy `deploy/` + `.env` → `up -d postgres redis` → chạy `restore-db.sh` → đổi DNS Cloudflare sang IP mới.
+
+---
+
+## 5. Cấu hình Cloudflare Free tối ưu (Dashboard Checklist)
+
+Để tận dụng tối đa gói Cloudflare Free và giảm tải cho R2 / EC2 / Workers:
+
+1. **R2 Media (`practice-english` → `media.practice-english.app`)**:
+   * Upload từ server qua [R2StorageService.cs](file:///d:/PracticeEnglish/PracticeEnglish.Api/Services/R2StorageService.cs) tự động gắn `Cache-Control: public, max-age=31536000, immutable`.
+   * **CORS Policy** của bucket: cho phép `AllowedOrigins` (`https://practice-english.app`, `https://www.practice-english.app`), `AllowedMethods` (`GET`, `HEAD`, `PUT`), `AllowedHeaders` (`Content-Type`) để hỗ trợ Presigned Upload trực tiếp từ trình duyệt.
+   * Tạo **Cache Rule** (`Hostname equals media.practice-english.app`): `Eligible for cache`, **Edge TTL** = `Ignore cache-control header and use this TTL` (`1 year`), **Browser TTL** = `Override origin` (`1 year`) — giảm ~80–95% R2 Class B reads và tăng tốc tải audio/ảnh qua Edge Cache.
+   * Bật **Caching → Tiered Cache → Smart Tiered Caching Topology** — gom cache qua PoP trung gian, giảm số lần gọi về R2/EC2.
+   * *(Lưu ý)*: Chỉ bấm **Disable** `Public Development URL (*.r2.dev)` sau khi đã đổi toàn bộ URL cũ trong DB và [toeic-part-directions.ts](file:///d:/PracticeEnglish/practice-english-client/src/data/toeic-part-directions.ts) sang `media.practice-english.app` (và chạy `docker exec pe_redis redis-cli FLUSHDB` nếu cần xóa cache Redis cũ ngay).
+2. **R2 Backups (`practice-english-backups`)**:
+   * Cấu hình **Object lifecycle rule** trên prefix `db/`: tự động xóa bản backup sau **14–30 ngày** để tổng dung lượng các bucket luôn nằm trong ngưỡng **10 GB Free**.
+3. **API (`api.practice-english.app`)**:
+   * Tạo **Cache Rule**: `Hostname equals api.practice-english.app` → **Bypass cache** (tránh cache nhầm dữ liệu cá nhân, JWT hoặc cookie `refreshToken`).
+   * Tạo **WAF Custom Rule**: Chặn các path quét lỗ hổng (`/.env`, `/.git`, `/wp-login`, `/wp-admin`, `/xmlrpc.php`, `/phpmyadmin`) ngay tại Edge, tiết kiệm CPU/RAM cho EC2.
+4. **SSL/TLS, Speed & Analytics (Free)**:
+   * **SSL/TLS**: `Full (Strict)` (khớp với Origin Certificate trên Caddy) + `Always Use HTTPS` + Minimum TLS `1.2`/`1.3`.
+   * **Speed → Settings & Protocol**: Giữ bật **Brotli** (mặc định), **Early Hints**, **HTTP/3 (QUIC)**, **0-RTT** để giảm độ trễ kết nối; **tắt** `Rocket Loader` (tránh lỗi hydration Next.js) và `Cloudflare Fonts` (Next.js đã tự đóng gói font).
+   * **Web Analytics (RUM)**: Bật `Enable globally` (không cookie) để theo dõi Core Web Vitals (LCP/INP/CLS) thực tế.

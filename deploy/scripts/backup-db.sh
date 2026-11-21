@@ -18,6 +18,7 @@ fi
 
 TIMESTAMP="$(date -u +%Y%m%d_%H%M%S)"
 TMP_FILE="/tmp/pe_backup_${TIMESTAMP}.dump"
+# Lưu ý: Retention (xóa bản backup cũ sau 14–30 ngày) được quản lý bởi R2 Object Lifecycle Rule trên prefix db/
 REMOTE_TARGET="${BACKUP_RCLONE_REMOTE:-r2backup}:${BACKUP_R2_BUCKET:-practice-english-backups}/db"
 
 notify_telegram() {

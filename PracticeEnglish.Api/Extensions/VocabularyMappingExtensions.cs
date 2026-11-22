@@ -49,23 +49,6 @@ public static class VocabularyMappingExtensions
         CreatedAt = DateTime.UtcNow
     };
 
-    public static Vocabulary CloneForDeck(this Vocabulary source) => new()
-    {
-        Id = Guid.NewGuid(),
-        Word = source.Word,
-        Phonetic = source.Phonetic,
-        PartOfSpeech = source.PartOfSpeech,
-        CefrLevel = source.CefrLevel,
-        VietnameseMeaning = source.VietnameseMeaning,
-        EnglishDefinition = source.EnglishDefinition,
-        Example = source.Example,
-        ExampleVi = source.ExampleVi,
-        Collocations = [.. source.Collocations],
-        Mnemonic = source.Mnemonic,
-        ExampleAudioUrl = source.ExampleAudioUrl,
-        CreatedAt = DateTime.UtcNow
-    };
-
     public static void ApplyUpdate(this Vocabulary vocab, CreateVocabularyDto req)
     {
         vocab.Word = req.Word;

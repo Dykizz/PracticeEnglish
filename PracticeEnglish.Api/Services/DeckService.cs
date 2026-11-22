@@ -18,8 +18,11 @@ public class DeckService(
     IStorageService storageService,
     AudioJobStateStore audioJobStateStore,
     IRedisCacheService cache,
+    IUserSecurityCacheService securityCache,
     ILogger<DeckService> logger) : IDeckService
 {
+    private const int MaxPersonalWordsPerUser = 500;
+
     public async Task<PagedResult<DeckSummaryDto>> GetDecksAsync(string? userId, DeckParams queryParams, bool isAdmin = false, CancellationToken ct = default)
     {
         var query = context.Decks.AsNoTracking();
@@ -350,56 +353,16 @@ public class DeckService(
             .Select(w => w.ToEntity())
             .ToList();
 
-        return await FilterAndInsertVocabulariesAsync(deckId, cleanWords, throwIfSingleDuplicate: false, ct);
-    }
-
-    public async Task<IReadOnlyList<DeckWordDto>> AddWordsByIdsToDeckAsync(
-        Guid deckId, string? userId, bool isAdmin, AddWordsByIdsDto request, CancellationToken ct = default)
-    {
-        var deck = await context.Decks.FirstOrDefaultAsync(d => d.Id == deckId, ct)
-            ?? throw new NotFoundException($"Không tìm thấy bộ từ vựng với mã: {deckId}");
-
-        EnsureOwnership(deck, userId, isAdmin, "thêm từ vào");
-
-        var distinctIds = request.VocabularyIds?.Distinct().ToList() ?? [];
-        if (distinctIds.Count == 0) return [];
-
-        var sourceVocabs = await context.Vocabularies
-            .AsNoTracking()
-            .Where(v => distinctIds.Contains(v.Id))
-            .ToListAsync(ct);
-
-        if (sourceVocabs.Count == 0)
-        {
-            throw new NotFoundException("Không tìm thấy từ vựng nguồn để thêm vào bộ thẻ.");
-        }
-
-        // Giữ nguyên thứ tự ID từ client gửi lên khi clone sang bản sao độc lập cho bộ thẻ
-        var vocabMap = sourceVocabs.ToDictionary(v => v.Id);
-        var clonedVocabs = distinctIds
-            .Where(vocabMap.ContainsKey)
-            .Select(id => vocabMap[id].CloneForDeck())
-            .DistinctBy(v => (
-                Word: v.Word.Trim().ToLower(),
-                v.PartOfSpeech,
-                v.CefrLevel
-            ))
-            .ToList();
-
-        return await FilterAndInsertVocabulariesAsync(
-            deckId,
-            clonedVocabs,
-            throwIfSingleDuplicate: distinctIds.Count == 1,
-            ct);
+        return await FilterAndInsertVocabulariesAsync(deck, cleanWords, ct);
     }
 
     private async Task<IReadOnlyList<DeckWordDto>> FilterAndInsertVocabulariesAsync(
-        Guid deckId,
+        Deck deck,
         IReadOnlyList<Vocabulary> candidates,
-        bool throwIfSingleDuplicate,
         CancellationToken ct)
     {
         if (candidates.Count == 0) return [];
+        var deckId = deck.Id;
 
         // Lọc các từ đã có trong bộ thẻ này (chỉ loại khi trùng cả Word, PartOfSpeech và CefrLevel)
         var existingWordsInDeck = await context.DeckVocabularies
@@ -426,13 +389,10 @@ public class DeckService(
 
         if (wordsToAdd.Count == 0)
         {
-            if (throwIfSingleDuplicate)
-            {
-                var first = candidates[0];
-                throw new AppException($"Từ '{first.Word.Trim()}' ({first.PartOfSpeech} - {first.CefrLevel}) đã có trong bộ thẻ này.");
-            }
             return [];
         }
+
+        await EnsurePersonalWordLimitAsync(deck, wordsToAdd.Count, ct);
 
         var currentMaxOrder = await context.DeckVocabularies
             .Where(dv => dv.DeckId == deckId)
@@ -451,6 +411,32 @@ public class DeckService(
         await cache.RemoveByTagAsync(CacheKeys.Decks.DeckTag(deckId), ct);
 
         return entries.Select(e => e.ToWordDto()).ToList();
+    }
+
+    private async Task EnsurePersonalWordLimitAsync(Deck deck, int incomingCount, CancellationToken ct)
+    {
+        if (deck.IsSystem || string.IsNullOrEmpty(deck.CreatedByUserId) || incomingCount <= 0)
+            return;
+
+        // Chỉ áp dụng giới hạn 500 từ đối với tài khoản chỉ mang vai trò User mặc định
+        var ownerSecurity = await securityCache.GetUserSecurityAsync(deck.CreatedByUserId, ct);
+        var isStandardUserOnly = ownerSecurity is not null
+            && ownerSecurity.EffectiveLevel <= AppRoles.UserLevel
+            && ownerSecurity.Roles.All(r => string.Equals(r, AppRoles.User, StringComparison.Ordinal));
+
+        if (!isStandardUserOnly)
+            return;
+
+        var currentPersonalWordCount = await context.DeckVocabularies
+            .CountAsync(dv => !dv.Deck.IsSystem && dv.Deck.CreatedByUserId == deck.CreatedByUserId, ct);
+
+        if (currentPersonalWordCount + incomingCount > MaxPersonalWordsPerUser)
+        {
+            var remaining = Math.Max(0, MaxPersonalWordsPerUser - currentPersonalWordCount);
+            throw new AppException(remaining == 0
+                ? $"Bạn đã đạt giới hạn tối đa {MaxPersonalWordsPerUser:N0} từ vựng cá nhân. Vui lòng xóa bớt từ hoặc bộ thẻ cũ trước khi thêm mới."
+                : $"Không thể thêm {incomingCount} từ. Bạn chỉ còn lưu thêm được {remaining} từ trong giới hạn tối đa {MaxPersonalWordsPerUser:N0} từ vựng cá nhân.");
+        }
     }
 
     public async Task<DeckWordDto> AddSingleWordToDeckAsync(

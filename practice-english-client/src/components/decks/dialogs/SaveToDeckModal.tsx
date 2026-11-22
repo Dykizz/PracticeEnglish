@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import axios from "axios";
 import { toast } from "sonner";
 import { Loader2, Bookmark, FolderPlus, BookOpen } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
@@ -23,8 +24,23 @@ interface SaveToDeckModalProps {
   onSuccess?: (targetDeckId: string) => void;
 }
 
-function hasVocabularyId(item: VocabularyItem | CreateVocabularyDto): item is VocabularyItem {
-  return "id" in item && typeof item.id === "string" && item.id.length > 0;
+function toCreateVocabularyPayload(
+  item: VocabularyItem | CreateVocabularyDto
+): CreateVocabularyDto {
+  return {
+    word: item.word,
+    phonetic: item.phonetic ?? null,
+    partOfSpeech: item.partOfSpeech,
+    cefrLevel: item.cefrLevel,
+    vietnameseMeaning: item.vietnameseMeaning,
+    englishDefinition: item.englishDefinition ?? null,
+    example: item.example ?? null,
+    exampleVi: item.exampleVi ?? null,
+    collocations: item.collocations ?? [],
+    mnemonic: item.mnemonic ?? null,
+    exampleAudioUrl: item.exampleAudioUrl ?? null,
+    audioUrl: item.audioUrl ?? null,
+  };
 }
 
 export function SaveToDeckModal({
@@ -83,6 +99,7 @@ export function SaveToDeckModal({
       if (itemsToSave.length === 0) throw new Error("Không có từ vựng để lưu.");
 
       let targetDeckId = activeDeckId;
+      let createdDeckId: string | null = null;
       if (isCreateMode) {
         if (newDeckTitle.trim().length < 2) {
           throw new Error("Tên bộ thẻ mới phải có ít nhất 2 ký tự.");
@@ -93,30 +110,26 @@ export function SaveToDeckModal({
           isSystem: false,
         });
         targetDeckId = newDeck.id;
+        createdDeckId = newDeck.id;
       }
 
       if (!targetDeckId) throw new Error("Vui lòng chọn hoặc tạo một bộ thẻ.");
 
-      const vocabIds = itemsToSave.filter(hasVocabularyId).map((v) => v.id);
-      if (vocabIds.length === itemsToSave.length) {
-        const added = await deckService.addWordsByIdsToDeck(targetDeckId, {
-          vocabularyIds: vocabIds,
-        });
-        return {
-          count: added.length,
-          word: added.length === 1 ? added[0].word : null,
-          targetDeckId,
-        };
-      }
+      const payloadWords = itemsToSave.map(toCreateVocabularyPayload);
+      try {
+        if (payloadWords.length === 1) {
+          const added = await deckService.addSingleWordToDeck(targetDeckId, payloadWords[0]);
+          return { count: 1, word: added.word, targetDeckId };
+        }
 
-      const newWords = itemsToSave as CreateVocabularyDto[];
-      if (newWords.length === 1) {
-        const added = await deckService.addSingleWordToDeck(targetDeckId, newWords[0]);
-        return { count: 1, word: added.word, targetDeckId };
+        const added = await deckService.addWordsToDeck(targetDeckId, { words: payloadWords });
+        return { count: added.length, word: null, targetDeckId };
+      } catch (err) {
+        if (createdDeckId) {
+          await deckService.deleteDeck(createdDeckId).catch(() => {});
+        }
+        throw err;
       }
-
-      const added = await deckService.addWordsToDeck(targetDeckId, { words: newWords });
-      return { count: added.length, word: null, targetDeckId };
     },
     onSuccess: ({ count, word, targetDeckId }) => {
       if (typeof window !== "undefined" && targetDeckId) {
@@ -141,6 +154,8 @@ export function SaveToDeckModal({
       onClose();
     },
     onError: (err: unknown) => {
+      // Lỗi Axios đã được interceptor trong api-client.ts hiển thị toast tiếng Việt
+      if (axios.isAxiosError(err)) return;
       const msg = err instanceof Error ? err.message : "Không thể thêm từ vào bộ thẻ.";
       toast.error(msg);
     },

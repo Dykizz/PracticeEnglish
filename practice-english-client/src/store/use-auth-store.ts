@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { UserDto } from "@/types/auth";
-import { setAccessToken } from "@/lib/api-client";
+import { registerUnauthorizedHandler, setAccessToken } from "@/lib/api-client";
 
 interface AuthState {
   user: UserDto | null;
@@ -39,3 +39,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     });
   },
 }));
+
+registerUnauthorizedHandler(() => {
+  useAuthStore.getState().logoutState();
+});

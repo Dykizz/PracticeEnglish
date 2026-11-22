@@ -17,7 +17,9 @@ namespace PracticeEnglish.Api.Services;
 public class AdminUserService(
     AppDbContext context,
     UserManager<AppUser> userManager,
-    IUserSecurityCacheService securityCache) : IAdminUserService
+    IUserSecurityCacheService securityCache,
+    IRedisCacheService redisCache,
+    ITokenService tokenService) : IAdminUserService
 {
     public async Task<PagedResult<AdminUserListItemDto>> GetUsersAsync(
         string actorId,
@@ -367,8 +369,7 @@ public class AdminUserService(
             targetUser.LockedReason = dto.Reason.Trim();
             targetUser.LockedAt = DateTime.UtcNow;
             targetUser.LockedById = actorId;
-            targetUser.RefreshToken = null;
-            targetUser.RefreshTokenExpiryTime = null;
+            await RevokeAllUserSessionsAsync(targetUserId, "AccountLocked", cancellationToken);
         }
         else
         {
@@ -390,16 +391,44 @@ public class AdminUserService(
         CancellationToken cancellationToken = default)
     {
         var actor = await securityCache.GetRequiredUserSecurityAsync(actorId, cancellationToken);
-        var targetUser = await userManager.FindByIdAsync(targetUserId)
+        _ = await userManager.FindByIdAsync(targetUserId)
             ?? throw new NotFoundException("Không tìm thấy tài khoản.");
 
         await EnsureCanManageTargetUserAsync(actor, targetUserId, allowSelf: true, cancellationToken);
 
-        targetUser.RefreshToken = null;
-        targetUser.RefreshTokenExpiryTime = null;
-        await userManager.UpdateAsync(targetUser);
-
+        await RevokeAllUserSessionsAsync(targetUserId, "RevokedByAdmin", cancellationToken);
         await securityCache.InvalidateUserAsync(targetUserId, cancellationToken);
+    }
+
+    private async Task RevokeAllUserSessionsAsync(
+        string userId,
+        string reason,
+        CancellationToken cancellationToken)
+    {
+        var now = DateTime.UtcNow;
+        var activeSessions = await context.UserSessions
+            .Where(s => s.UserId == userId && s.RevokedAt == null && s.ExpiresAt > now)
+            .ToListAsync(cancellationToken);
+
+        if (activeSessions.Count == 0) return;
+
+        var accessTokenTtl = tokenService.GetAccessTokenLifetime();
+        foreach (var session in activeSessions)
+        {
+            session.RevokedAt = now;
+            session.RevokedReason = reason;
+        }
+
+        await context.SaveChangesAsync(cancellationToken);
+
+        foreach (var session in activeSessions)
+        {
+            await redisCache.SetAsync(
+                CacheKeys.Security.RevokedSession(session.Id),
+                "1",
+                accessTokenTtl,
+                ct: cancellationToken);
+        }
     }
 
     public async Task DeletePendingUserAsync(

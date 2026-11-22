@@ -1,3 +1,4 @@
+using System.IdentityModel.Tokens.Jwt;
 using System.Net;
 using System.Security.Claims;
 using System.Text.Json;
@@ -18,10 +19,30 @@ public class UserStatusMiddleware(RequestDelegate next)
     public async Task InvokeAsync(
         HttpContext context,
         IUserSecurityCacheService securityCache,
+        IRedisCacheService redisCache,
         IAnalyticsService analyticsService)
     {
         if (context.User.Identity?.IsAuthenticated == true)
         {
+            var sidRaw = context.User.FindFirstValue(JwtRegisteredClaimNames.Sid);
+            if (Guid.TryParse(sidRaw, out var sessionId))
+            {
+                var revokedFlag = await redisCache.GetAsync<string>(
+                    CacheKeys.Security.RevokedSession(sessionId),
+                    context.RequestAborted);
+                if (!string.IsNullOrEmpty(revokedFlag))
+                {
+                    context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
+                    context.Response.ContentType = "application/json";
+
+                    var response = ApiResponse.FailureResult(
+                        "Phiên đăng nhập đã hết hiệu lực hoặc bị thu hồi.",
+                        ["SESSION_REVOKED"]);
+                    await context.Response.WriteAsync(JsonSerializer.Serialize(response, JsonOptions));
+                    return;
+                }
+            }
+
             var userId = context.User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (!string.IsNullOrWhiteSpace(userId))
             {

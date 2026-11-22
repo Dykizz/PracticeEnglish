@@ -1,10 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { format } from "date-fns";
-import { vi } from "date-fns/locale";
 import { useProfile } from "./hooks/useProfile";
-import { AccountProfileDto } from "@/types/account";
+import { useUserSessions } from "./hooks/useUserSessions";
+import { AccountProfileDto, UserSessionDto } from "@/types/account";
 import { useAuthStore } from "@/store/use-auth-store";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,7 +16,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { cn } from "@/lib/utils";
+import { cn, formatDate } from "@/lib/utils";
 
 const DAILY_GOAL_PRESETS = [10, 20, 30, 50];
 
@@ -185,9 +184,7 @@ export default function ProfilePage() {
                   Ngày tham gia
                 </span>
                 <span className="font-medium">
-                  {format(new Date(profile.createdAt), "dd/MM/yyyy HH:mm", {
-                    locale: vi,
-                  })}
+                  {formatDate(profile.createdAt)}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-2">
@@ -196,11 +193,7 @@ export default function ProfilePage() {
                 </span>
                 <span className="font-medium">
                   {profile.lastLoginAt
-                    ? format(
-                        new Date(profile.lastLoginAt),
-                        "dd/MM/yyyy HH:mm",
-                        { locale: vi }
-                      )
+                    ? formatDate(profile.lastLoginAt)
                     : "Chưa ghi nhận"}
                 </span>
               </div>
@@ -208,6 +201,8 @@ export default function ProfilePage() {
           </CardContent>
         </Card>
       </div>
+
+      <ActiveSessionsSection />
     </div>
   );
 }
@@ -328,5 +323,137 @@ function ProfileEditForm({
         </form>
       </CardContent>
     </Card>
+  );
+}
+
+function ActiveSessionsSection() {
+  const {
+    sessions,
+    isLoading,
+    isError,
+    refetch,
+    revokeSession,
+    isRevoking,
+    revokingId,
+    revokeOtherSessions,
+    isRevokingOthers,
+  } = useUserSessions();
+
+  const otherSessionsCount = sessions.filter((s) => !s.isCurrent).length;
+
+  return (
+    <Card className="rounded-3xl border-border/70 shadow-xs">
+      <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <CardTitle className="text-base font-bold">
+            Thiết bị đang đăng nhập ({sessions.length})
+          </CardTitle>
+          <CardDescription>
+            Quản lý các trình duyệt và thiết bị đang giữ phiên đăng nhập của bạn.
+          </CardDescription>
+        </div>
+
+        {otherSessionsCount > 0 && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={isRevokingOthers}
+            onClick={() => revokeOtherSessions()}
+            className="rounded-xl cursor-pointer shrink-0"
+          >
+            {isRevokingOthers
+              ? "Đang đăng xuất..."
+              : `Đăng xuất ${otherSessionsCount} thiết bị khác`}
+          </Button>
+        )}
+      </CardHeader>
+
+      <CardContent>
+        {isLoading ? (
+          <div className="space-y-3">
+            <Skeleton className="h-16 w-full rounded-2xl" />
+            <Skeleton className="h-16 w-full rounded-2xl" />
+          </div>
+        ) : isError ? (
+          <div className="flex items-center justify-between rounded-2xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm">
+            <span className="text-destructive">
+              Không thể tải danh sách thiết bị đang đăng nhập.
+            </span>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => refetch()}
+              className="rounded-xl cursor-pointer"
+            >
+              Thử lại
+            </Button>
+          </div>
+        ) : sessions.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            Chưa có phiên đăng nhập nào được ghi nhận.
+          </p>
+        ) : (
+          <div className="divide-y divide-border/60 rounded-2xl border border-border/60">
+            {sessions.map((session) => (
+              <SessionRow
+                key={session.id}
+                session={session}
+                isRevoking={isRevoking && revokingId === session.id}
+                onRevoke={() =>
+                  revokeSession({
+                    sessionId: session.id,
+                    isCurrent: session.isCurrent,
+                  })
+                }
+              />
+            ))}
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+function SessionRow({
+  session,
+  isRevoking,
+  onRevoke,
+}: {
+  session: UserSessionDto;
+  isRevoking: boolean;
+  onRevoke: () => void;
+}) {
+  return (
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3.5">
+      <div className="min-w-0 space-y-1">
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="text-sm font-semibold text-foreground truncate">
+            {session.deviceName}
+          </span>
+          {session.isCurrent && (
+            <Badge variant="secondary" className="text-[11px] font-medium">
+              Thiết bị hiện tại
+            </Badge>
+          )}
+        </div>
+        <p className="text-xs text-muted-foreground">
+          {session.ipAddress ? `IP: ${session.ipAddress} · ` : ""}
+          Hoạt động gần nhất: {formatDate(session.lastUsedAt)}
+        </p>
+      </div>
+
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        disabled={isRevoking}
+        onClick={onRevoke}
+        className="rounded-xl text-destructive hover:text-destructive hover:bg-destructive/10 cursor-pointer self-start sm:self-center shrink-0"
+      >
+        {isRevoking ? "Đang xử lý..." : "Đăng xuất"}
+      </Button>
+    </div>
   );
 }

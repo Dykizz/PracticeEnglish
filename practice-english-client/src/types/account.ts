@@ -24,6 +24,18 @@ export interface UpdateAccountProfileDto {
   dailyGoal: number;
 }
 
+export interface UserSessionDto {
+  id: string;
+  deviceName: string;
+  browser?: string | null;
+  operatingSystem?: string | null;
+  ipAddress?: string | null;
+  createdAt: string;
+  lastUsedAt: string;
+  expiresAt: string;
+  isCurrent: boolean;
+}
+
 export enum AdminUserStatusFilter {
   All = "All",
   Active = "Active",

@@ -24,6 +24,7 @@ export const apiClient = axios.create({
 
 let accessToken: string | null = null;
 let isRefreshing = false;
+let unauthorizedHandler: (() => void) | null = null;
 let failedQueue: Array<{
   resolve: (token: string) => void;
   reject: (err: unknown) => void;
@@ -34,6 +35,10 @@ export const setAccessToken = (token: string | null) => {
 };
 
 export const getAccessToken = () => accessToken;
+
+export const registerUnauthorizedHandler = (handler: () => void) => {
+  unauthorizedHandler = handler;
+};
 
 const processQueue = (error: unknown, token: string | null = null) => {
   failedQueue.forEach((prom) => {
@@ -119,6 +124,19 @@ apiClient.interceptors.response.use(
     }
 
     if (originalRequest && error.response?.status === 401) {
+      const apiResp = error.response.data as ApiResponse | undefined;
+      if (apiResp?.errors?.includes('SESSION_REVOKED')) {
+        setAccessToken(null);
+        unauthorizedHandler?.();
+        if (typeof window !== 'undefined') {
+          toast.error(
+            apiResp.message || 'Phiên đăng nhập trên thiết bị này đã bị đăng xuất.',
+            { id: 'session-revoked' }
+          );
+        }
+        return Promise.reject(error);
+      }
+
       const isAuthRoute =
         originalRequest.url?.includes('/auth/refresh-token') ||
         originalRequest.url?.includes('/auth/logout');
@@ -204,6 +222,7 @@ apiClient.interceptors.response.use(
           }
 
           setAccessToken(null);
+          unauthorizedHandler?.();
 
           if (typeof window !== 'undefined' && window.location.pathname !== '/dashboard') {
             // eslint-disable-next-line @next/next/no-location-assign-relative-destination
@@ -222,6 +241,7 @@ apiClient.interceptors.response.use(
 
       if (error.response?.status === 403 && firstErrorCode === 'ACCOUNT_LOCKED') {
         setAccessToken(null);
+        unauthorizedHandler?.();
         const lockMessage = apiResponse?.message || 'Tài khoản của bạn đã bị khóa.';
         if (window.location.pathname !== '/account-locked') {
           const query = new URLSearchParams({ reason: lockMessage }).toString();
@@ -235,6 +255,7 @@ apiClient.interceptors.response.use(
 
       const isInternalErrorCode =
         firstErrorCode === 'ACCOUNT_LOCKED' ||
+        firstErrorCode === 'SESSION_REVOKED' ||
         firstErrorCode === 'PERMISSION_DENIED' ||
         firstErrorCode === 'RATE_LIMIT_EXCEEDED' ||
         firstErrorCode === 'INSUFFICIENT_CREDITS' ||

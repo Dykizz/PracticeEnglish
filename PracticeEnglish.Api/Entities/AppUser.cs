@@ -13,9 +13,9 @@ public class AppUser : IdentityUser
     public DateTime? LockedAt { get; set; }
     public string? LockedById { get; set; }
     public AppUser? LockedBy { get; set; }
-    public string? RefreshToken { get; set; }
-    public DateTime? RefreshTokenExpiryTime { get; set; }
     public int DailyGoal { get; set; } = 20;
+
+    public ICollection<UserSession> Sessions { get; set; } = [];
 
     public ICollection<UserArticleProgress> ArticleProgresses { get; set; } = [];
     public ICollection<UserPictureSetProgress> PictureSetProgresses { get; set; } = [];

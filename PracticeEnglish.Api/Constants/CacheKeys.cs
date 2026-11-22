@@ -5,6 +5,7 @@ public static class CacheKeys
     public static class Security
     {
         public static string User(string userId) => $"sec:user:{userId}";
+        public static string RevokedSession(Guid sessionId) => $"sec:revoked-sid:{sessionId:N}";
         public static readonly TimeSpan Ttl = TimeSpan.FromMinutes(15);
     }
 

@@ -12,17 +12,33 @@ namespace PracticeEnglish.Api.Controllers;
 public class AuthController(
     IAuthService authService) : BaseApiController
 {
+    private SessionClientInfo ExtractClientInfo()
+    {
+        var userAgent = Request.Headers.UserAgent.ToString();
+        var forwardedFor = Request.Headers["X-Forwarded-For"].FirstOrDefault();
+        var ipAddress = !string.IsNullOrWhiteSpace(forwardedFor)
+            ? forwardedFor.Split(',')[0].Trim()
+            : HttpContext.Connection.RemoteIpAddress?.ToString();
+
+        return new SessionClientInfo(userAgent, ipAddress);
+    }
+
     [EnableRateLimiting(RateLimitPolicies.AuthStrict)]
     [HttpPost("google")]
-    public async Task<ActionResult<ApiResponse<UserDto>>> LoginWithGoogle([FromBody] GoogleLoginDto request)
+    public async Task<ActionResult<ApiResponse<UserDto>>> LoginWithGoogle(
+        [FromBody] GoogleLoginDto request,
+        CancellationToken cancellationToken)
     {
-        var (user, refreshToken, expiry) = await authService.LoginWithGoogleAsync(request.IdToken);
+        var (user, refreshToken, expiry) = await authService.LoginWithGoogleAsync(
+            request.IdToken,
+            ExtractClientInfo(),
+            cancellationToken);
         SetRefreshTokenCookie(refreshToken, expiry);
         return Ok(ApiResponse<UserDto>.SuccessResult(user, "Đăng nhập thành công."));
     }
 
     [HttpPost("refresh-token")]
-    public async Task<ActionResult<ApiResponse<UserDto>>> RefreshToken()
+    public async Task<ActionResult<ApiResponse<UserDto>>> RefreshToken(CancellationToken cancellationToken)
     {
         var oldRefreshToken = Request.Cookies["refreshToken"];
 
@@ -33,9 +49,15 @@ public class AuthController(
 
         try
         {
-            var (user, newRefreshToken, newExpiry) = await authService.RefreshTokenAsync(oldRefreshToken);
-            SetRefreshTokenCookie(newRefreshToken, newExpiry);
-            return Ok(ApiResponse<UserDto>.SuccessResult(user, "Làm mới token thành công."));
+            var result = await authService.RefreshTokenAsync(
+                oldRefreshToken,
+                ExtractClientInfo(),
+                cancellationToken);
+            if (!string.IsNullOrEmpty(result.RefreshToken) && result.RefreshTokenExpiry.HasValue)
+            {
+                SetRefreshTokenCookie(result.RefreshToken, result.RefreshTokenExpiry.Value);
+            }
+            return Ok(ApiResponse<UserDto>.SuccessResult(result.User, "Làm mới token thành công."));
         }
         catch (UnauthorizedAccessException)
         {
@@ -45,13 +67,13 @@ public class AuthController(
     }
 
     [HttpPost("logout")]
-    public async Task<ActionResult<ApiResponse>> Logout()
+    public async Task<ActionResult<ApiResponse>> Logout(CancellationToken cancellationToken)
     {
         var refreshToken = Request.Cookies["refreshToken"];
 
-        if (!string.IsNullOrEmpty(refreshToken))
+        if (!string.IsNullOrEmpty(refreshToken) || CurrentSessionId.HasValue)
         {
-            await authService.RevokeTokenAsync(refreshToken);
+            await authService.RevokeTokenAsync(refreshToken, CurrentSessionId, cancellationToken);
         }
 
         Response.Cookies.Delete("refreshToken", new CookieOptions

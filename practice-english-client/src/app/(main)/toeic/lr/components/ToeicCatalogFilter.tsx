@@ -10,7 +10,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Search, RotateCcw, Calendar, BookOpen } from "lucide-react";
-import { TOEIC_SOURCE_LABELS, ToeicExamSource } from "@/types/toeic";
+import {
+  TOEIC_FILTER_YEARS,
+  TOEIC_SOURCE_LABELS,
+  ToeicExamSource,
+} from "@/types/toeic";
 import { ToeicCatalogFilterState } from "../hooks/useToeicCatalog";
 
 interface ToeicCatalogFilterProps {
@@ -21,7 +25,7 @@ interface ToeicCatalogFilterProps {
   totalCount: number;
 }
 
-const YEARS: ("ALL" | number)[] = ["ALL", 2024, 2023, 2022, 2021, 2020];
+const YEARS: ("ALL" | number)[] = ["ALL", ...TOEIC_FILTER_YEARS];
 const SOURCES: ("ALL" | ToeicExamSource)[] = [
   "ALL",
   ToeicExamSource.ETS,

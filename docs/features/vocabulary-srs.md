@@ -1,6 +1,6 @@
 # Phân hệ Quản lý Bộ thẻ Từ vựng & Thuật toán SM-2 (Vocabulary & SRS)
 
-> Last verified: 2026-11-18 (commit `27598f2`)
+> Last verified: 2026-11-22 (pending commit)
 
 Phân hệ quản lý kho từ vựng tiếng Anh theo bộ thẻ (Decks) và chủ đề (Topics), tích hợp thuật toán lặp lại ngắt quãng **SuperMemo SM-2** để tối ưu hóa khả năng ghi nhớ dài hạn của người học.
 
@@ -35,6 +35,8 @@ Phân hệ quản lý kho từ vựng tiếng Anh theo bộ thẻ (Decks) và ch
 5. **Ranh giới Sở hữu Bộ thẻ (`DeckService.EnsureOwnership`)**:
    - Bộ thẻ hệ thống (`IsSystem = true`) chỉ nhân sự có quyền `Decks.CreateSystem` / `UpdateSystem` / `DeleteSystem` / `Publish` được phép thao tác.
    - Bộ thẻ cá nhân (`IsSystem = false`) chỉ chính chủ sở hữu (`CreatedByUserId`) mới được sửa/xóa hoặc thêm/bớt từ; ngay cả Admin cũng không được sửa/xóa bộ thẻ cá nhân của người dùng khác.
+6. **Giới hạn Từ vựng Cá nhân (`MaxPersonalWordsPerUser = 500`)**:
+   - Tổng số từ vựng trong toàn bộ các bộ thẻ cá nhân (`IsSystem = false`) của mỗi tài khoản **chỉ mang vai trò `User`** không được vượt quá **500 từ** (kiểm tra tập trung tại [DeckService.cs](../../PracticeEnglish.Api/Services/DeckService.cs) qua `IUserSecurityCacheService` cho mọi luồng thêm từ đơn lẻ và hàng loạt). Các vai trò quản trị/biên tập cấp cao hơn không bị giới hạn này.
 
 ---
 

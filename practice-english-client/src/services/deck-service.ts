@@ -13,7 +13,6 @@ import {
   CreateDeckDto,
   UpdateDeckDto,
   AddWordsToDeckDto,
-  AddWordsByIdsDto,
   RecordStudyRatingDto,
   ReorderDeckWordsDto,
   CreateVocabularyDto,
@@ -74,17 +73,6 @@ export const deckService = {
     );
     if (!res.data.data) {
       throw new Error(res.data.message || "Không thể thêm danh sách từ vựng vào bộ thẻ.");
-    }
-    return res.data.data;
-  },
-
-  async addWordsByIdsToDeck(deckId: string, payload: AddWordsByIdsDto): Promise<DeckWordDto[]> {
-    const res = await apiClient.post<ApiResponse<DeckWordDto[]>>(
-      `${BASE_URL}/${deckId}/words/from-vocabularies`,
-      payload
-    );
-    if (!res.data.data) {
-      throw new Error(res.data.message || "Không thể thêm từ vựng vào bộ thẻ.");
     }
     return res.data.data;
   },

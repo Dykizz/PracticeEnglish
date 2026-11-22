@@ -103,17 +103,6 @@ public class DecksController(
 
     [Authorize]
     [EnableRateLimiting(RateLimitPolicies.WriteMutation)]
-    [HttpPost("{id:guid}/words/from-vocabularies")]
-    public async Task<ActionResult<ApiResponse<IReadOnlyList<DeckWordDto>>>> AddWordsFromVocabularies(
-        Guid id, [FromBody] AddWordsByIdsDto request, CancellationToken ct)
-    {
-        var isAdmin = await securityCache.HasPermissionAsync(CurrentUserId, AppPermissions.Decks.UpdateSystem, ct);
-        var added = await deckService.AddWordsByIdsToDeckAsync(id, CurrentUserId, isAdmin, request, ct);
-        return Ok(ApiResponse<IReadOnlyList<DeckWordDto>>.SuccessResult(added, $"Đã thêm {added.Count} từ vựng vào bộ thẻ thành công."));
-    }
-
-    [Authorize]
-    [EnableRateLimiting(RateLimitPolicies.WriteMutation)]
     [HttpPost("{id:guid}/words/single")]
     public async Task<ActionResult<ApiResponse<DeckWordDto>>> AddSingleWord(
         Guid id, [FromBody] DTOs.Vocabularies.CreateVocabularyDto request, CancellationToken ct)

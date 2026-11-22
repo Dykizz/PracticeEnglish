@@ -130,7 +130,7 @@ export async function signInWithNativeGoogle(
 
   const response = await socialLogin.login({
     provider: "google",
-    options: { scopes: ["email", "profile"] },
+    options: {},
   });
 
   const idToken = response?.result?.idToken;

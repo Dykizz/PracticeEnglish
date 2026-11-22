@@ -4,13 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       build_type:
-        description: "Loại bản build Android (chọn debug để cài thử trực tiếp)"
+        description: "Loại bản build Android (release cần cấu hình GitHub Secrets keystore)"
         required: true
-        default: "debug"
+        default: "release"
         type: choice
         options:
-          - debug
           - release
+          - debug
 
 jobs:
   build-android:
@@ -36,6 +36,20 @@ jobs:
           distribution: "temurin"
           java-version: "21"
 
+      - name: Prepare Release Keystore
+        if: ${{ inputs.build_type == 'release' }}
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ] || [ -z "$ANDROID_KEYSTORE_PASSWORD" ] || [ -z "$ANDROID_KEY_ALIAS" ] || [ -z "$ANDROID_KEY_PASSWORD" ]; then
+            echo "::error::Thiếu GitHub Secrets (ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD) để ký bản release."
+            exit 1
+          fi
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > /tmp/release.keystore
+
       - name: Install mobile dependencies
         run: npm ci
 
@@ -43,6 +57,11 @@ jobs:
         run: npx cap sync android
 
       - name: Build Android APK
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ inputs.build_type == 'release' && '/tmp/release.keystore' || '' }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           cd android
           chmod +x gradlew
@@ -52,12 +71,23 @@ jobs:
             ./gradlew assembleDebug
           fi
 
-      - name: Print Debug Keystore SHA-1 (for Google Cloud Console)
-        if: ${{ inputs.build_type == 'debug' }}
+      - name: Print Keystore SHA-1 (for Google Cloud Console)
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
-          if [ -f "$HOME/.android/debug.keystore" ]; then
-            SHA1=$(keytool -list -v -keystore "$HOME/.android/debug.keystore" -alias androiddebugkey -storepass android -keypass android | grep -m1 "SHA1:" | sed 's/.*SHA1: //')
-            echo "### Android Debug Keystore SHA-1" >> "$GITHUB_STEP_SUMMARY"
+          if [ "${{ inputs.build_type }}" = "release" ]; then
+            KEYSTORE="/tmp/release.keystore"
+            ALIAS="$ANDROID_KEY_ALIAS"
+            PASS="$ANDROID_KEYSTORE_PASSWORD"
+          else
+            KEYSTORE="$HOME/.android/debug.keystore"
+            ALIAS="androiddebugkey"
+            PASS="android"
+          fi
+          if [ -f "$KEYSTORE" ]; then
+            SHA1=$(keytool -list -v -keystore "$KEYSTORE" -alias "$ALIAS" -storepass "$PASS" | grep -m1 "SHA1:" | sed 's/.*SHA1: //')
+            echo "### Android Keystore SHA-1 (${{ inputs.build_type }})" >> "$GITHUB_STEP_SUMMARY"
             echo "" >> "$GITHUB_STEP_SUMMARY"
             echo "Dùng mã SHA-1 sau để khai báo Android OAuth Client ID (\`app.practiceenglish.mobile\`) trên Google Cloud Console:" >> "$GITHUB_STEP_SUMMARY"
             echo "" >> "$GITHUB_STEP_SUMMARY"

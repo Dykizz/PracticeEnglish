@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import { toast } from "sonner";
 import { authService } from "@/services/auth-service";
@@ -10,6 +11,7 @@ export function useAuth() {
   const [loading, setLoading] = useState(false);
   const setUser = useAuthStore((state) => state.setUser);
   const logoutState = useAuthStore((state) => state.logoutState);
+  const queryClient = useQueryClient();
   const router = useRouter();
 
   const handleGoogleSuccess = async (
@@ -59,8 +61,9 @@ export function useAuth() {
       console.error("Logout Error:", err);
     } finally {
       logoutState();
+      queryClient.clear();
       setLoading(false);
-      router.push("/dashboard");
+      router.replace("/");
     }
   };
 

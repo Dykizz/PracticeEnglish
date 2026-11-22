@@ -59,11 +59,26 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "vi_VN",
-    url: "https://practice-english.app",
     siteName: "PracticeEnglish",
     title: "PracticeEnglish — Luyện Tiếng Anh Thông Minh",
     description:
       "Nền tảng luyện tập tiếng Anh toàn diện: TOEIC L&R, Nghe chép, Đọc viết với AI & SRS.",
+    images: [
+      {
+        url: "/images/og-cover.png",
+        width: 1200,
+        height: 630,
+        alt: "PracticeEnglish — Luyện Tiếng Anh Thông Minh",
+        type: "image/png",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "PracticeEnglish — Luyện Tiếng Anh Thông Minh",
+    description:
+      "Nền tảng luyện tập tiếng Anh toàn diện: TOEIC L&R, Nghe chép, Đọc viết với AI & SRS.",
+    images: ["/images/og-cover.png"],
   },
 };
 

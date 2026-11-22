@@ -11,6 +11,11 @@ public interface IAnalyticsService
         StudyHeartbeatDto dto,
         CancellationToken cancellationToken = default);
 
+    Task RecordGuestStudyHeartbeatAsync(
+        string guestId,
+        StudyHeartbeatDto dto,
+        CancellationToken cancellationToken = default);
+
     Task<AdminAnalyticsOverviewDto> GetAdminOverviewAsync(
         int days = 7,
         DateOnly? fromDate = null,

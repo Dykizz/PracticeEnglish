@@ -10,6 +10,25 @@ import {
 
 const HEARTBEAT_INTERVAL_MS = 30_000;
 const IDLE_THRESHOLD_MS = 120_000;
+const GUEST_ID_STORAGE_KEY = "pe_guest_id";
+
+function getOrCreateGuestId(): string | undefined {
+  if (typeof window === "undefined") return undefined;
+  try {
+    const existing = window.localStorage.getItem(GUEST_ID_STORAGE_KEY);
+    if (existing && /^[a-zA-Z0-9_-]{8,64}$/.test(existing)) {
+      return existing;
+    }
+    const generated =
+      typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID()
+        : `g_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+    window.localStorage.setItem(GUEST_ID_STORAGE_KEY, generated);
+    return generated;
+  } catch {
+    return undefined;
+  }
+}
 
 function resolveStudyModule(pathname: string): StudyActivityModule | null {
   if (/^\/toeic\/lr\/[^/]+$/.test(pathname)) return "toeic_lr";
@@ -30,7 +49,10 @@ export function StudyHeartbeatTracker() {
   const lastInteractionRef = useRef<number>(0);
 
   useEffect(() => {
-    if (!user || !studyModule) return;
+    if (!studyModule) return;
+
+    const guestId = user ? undefined : getOrCreateGuestId();
+    if (!user && !guestId) return;
 
     lastInteractionRef.current = Date.now();
 
@@ -56,9 +78,11 @@ export function StudyHeartbeatTracker() {
       );
       if (idleMs > IDLE_THRESHOLD_MS && !hasActiveAudio) return;
 
-      analyticsService.sendHeartbeat(studyModule, elapsedSeconds).catch(() => {
-        // Không làm gián đoạn quá trình học nếu request tracking thất bại
-      });
+      analyticsService
+        .sendHeartbeat(studyModule, elapsedSeconds, guestId)
+        .catch(() => {
+          // Không làm gián đoạn quá trình học nếu request tracking thất bại
+        });
     };
 
     sendPing(15);

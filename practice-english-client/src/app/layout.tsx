@@ -4,6 +4,7 @@ import AuthInitializer from "@/components/common/AuthInitializer";
 import { NativeAppBridge } from "@/components/common/NativeAppBridge";
 import { PwaRegistrar } from "@/components/common/PwaRegistrar";
 import GoogleProvider from "@/providers/google-provider";
+import { PostHogProvider } from "@/providers/PostHogProvider";
 import QueryProvider from "@/providers/QueryProvider";
 import { ThemeProvider } from "@/providers/ThemeProvider";
 import { Toaster } from "@/components/ui/sonner";
@@ -103,10 +104,12 @@ export default function RootLayout({
           <QueryProvider>
             <GoogleProvider>
               <AuthInitializer>
-                <PwaRegistrar />
-                <NativeAppBridge />
-                {children}
-                <Toaster richColors />
+                <PostHogProvider>
+                  <PwaRegistrar />
+                  <NativeAppBridge />
+                  {children}
+                  <Toaster richColors />
+                </PostHogProvider>
               </AuthInitializer>
             </GoogleProvider>
           </QueryProvider>

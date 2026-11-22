@@ -143,6 +143,8 @@ export function AdminAnalyticsSection() {
         : false,
   });
 
+  const guestMinutesToday = data?.guestStudyMinutesToday ?? 0;
+
   return (
     <section className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -301,8 +303,8 @@ export function AdminAnalyticsSection() {
                 <p className="text-[11px] text-muted-foreground tabular-nums truncate">
                   {data?.activeLearnersToday ?? 0} học viên ·{" "}
                   {data?.totalReviewsToday ?? 0} lượt ôn
-                  {(data?.guestStudyMinutesToday ?? 0) > 0
-                    ? ` · +${formatDurationMinutes(data!.guestStudyMinutesToday)} ẩn danh`
+                  {guestMinutesToday > 0
+                    ? ` · +${formatDurationMinutes(guestMinutesToday)} ẩn danh`
                     : ""}
                 </p>
               </>

@@ -10,7 +10,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { TOEIC_SOURCE_LABELS, ToeicExamSource } from "@/types/toeic";
+import {
+  TOEIC_FILTER_YEARS,
+  TOEIC_SOURCE_LABELS,
+  ToeicExamSource,
+} from "@/types/toeic";
 import { ToeicStatusFilter } from "./builder/toeic-builder-utils";
 
 const SOURCE_LABELS: Record<string, string> = {
@@ -20,12 +24,12 @@ const SOURCE_LABELS: Record<string, string> = {
 
 const YEAR_OPTIONS: Record<string, string> = {
   all: "Tất cả năm",
-  "2026": "Năm 2026",
-  "2025": "Năm 2025",
-  "2024": "Năm 2024",
-  "2023": "Năm 2023",
-  "2022": "Năm 2022",
+  ...Object.fromEntries(
+    TOEIC_FILTER_YEARS.map((y) => [String(y), `Năm ${y}`])
+  ),
 };
+
+const YEAR_KEYS: string[] = ["all", ...TOEIC_FILTER_YEARS.map(String)];
 
 const STATUS_LABELS: Record<string, string> = {
   [ToeicStatusFilter.All]: "Tất cả trạng thái",
@@ -103,9 +107,9 @@ export function ToeicToolbar({
             </SelectValue>
           </SelectTrigger>
           <SelectContent className="rounded-xl">
-            {Object.entries(YEAR_OPTIONS).map(([val, label]) => (
+            {YEAR_KEYS.map((val) => (
               <SelectItem key={val} value={val} className="rounded-lg">
-                {label}
+                {YEAR_OPTIONS[val]}
               </SelectItem>
             ))}
           </SelectContent>

@@ -41,6 +41,8 @@ export const TOEIC_SOURCE_LABELS: Record<ToeicExamSource, string> = {
   [ToeicExamSource.Custom]: "Tự biên soạn",
 };
 
+export const TOEIC_FILTER_YEARS: readonly number[] = [2026, 2024, 2023];
+
 export enum ToeicExamMode {
   Full = "full",
   Practice = "practice",

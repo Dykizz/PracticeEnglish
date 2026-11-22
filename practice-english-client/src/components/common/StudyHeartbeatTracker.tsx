@@ -45,11 +45,12 @@ function resolveStudyModule(pathname: string): StudyActivityModule | null {
 export function StudyHeartbeatTracker() {
   const pathname = usePathname();
   const user = useAuthStore((state) => state.user);
+  const isAuthLoading = useAuthStore((state) => state.isLoading);
   const studyModule = resolveStudyModule(pathname);
   const lastInteractionRef = useRef<number>(0);
 
   useEffect(() => {
-    if (!studyModule) return;
+    if (isAuthLoading || !studyModule) return;
 
     const guestId = user ? undefined : getOrCreateGuestId();
     if (!user && !guestId) return;
@@ -95,7 +96,7 @@ export function StudyHeartbeatTracker() {
       window.clearInterval(timer);
       events.forEach((evt) => window.removeEventListener(evt, markInteraction));
     };
-  }, [user, studyModule]);
+  }, [isAuthLoading, user, studyModule]);
 
   return null;
 }

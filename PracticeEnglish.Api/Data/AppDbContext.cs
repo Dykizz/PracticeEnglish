@@ -13,6 +13,7 @@ public class AppDbContext : IdentityDbContext<AppUser, AppRole, string>
 
     public DbSet<Permission> Permissions => Set<Permission>();
     public DbSet<RolePermission> RolePermissions => Set<RolePermission>();
+    public DbSet<UserSession> UserSessions => Set<UserSession>();
 
     public DbSet<Topic> Topics => Set<Topic>();
     public DbSet<Article> Articles => Set<Article>();
@@ -53,6 +54,27 @@ public class AppDbContext : IdentityDbContext<AppUser, AppRole, string>
                   .WithMany()
                   .HasForeignKey(u => u.LockedById)
                   .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        builder.Entity<UserSession>(entity =>
+        {
+            entity.HasIndex(s => s.TokenHash).IsUnique();
+            entity.HasIndex(s => s.PreviousTokenHash);
+            entity.HasIndex(s => new { s.UserId, s.RevokedAt, s.ExpiresAt });
+
+            entity.Property(s => s.TokenHash).HasMaxLength(64).IsRequired();
+            entity.Property(s => s.PreviousTokenHash).HasMaxLength(64);
+            entity.Property(s => s.DeviceName).HasMaxLength(150).IsRequired();
+            entity.Property(s => s.Browser).HasMaxLength(64);
+            entity.Property(s => s.OperatingSystem).HasMaxLength(64);
+            entity.Property(s => s.UserAgent).HasMaxLength(512);
+            entity.Property(s => s.IpAddress).HasMaxLength(64);
+            entity.Property(s => s.RevokedReason).HasMaxLength(64);
+
+            entity.HasOne(s => s.User)
+                  .WithMany(u => u.Sessions)
+                  .HasForeignKey(s => s.UserId)
+                  .OnDelete(DeleteBehavior.Cascade);
         });
 
         builder.Entity<AppRole>(entity =>

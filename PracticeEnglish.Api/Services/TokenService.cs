@@ -17,13 +17,14 @@ public class TokenService(IConfiguration config) : ITokenService
         )
     );
 
-    public string CreateToken(AppUser user, IList<string>? roles = null)
+    public string CreateToken(AppUser user, Guid sessionId, IList<string>? roles = null)
     {
         var claims = new List<Claim>
         {
             new(ClaimTypes.NameIdentifier, user.Id),
             new(ClaimTypes.Email, user.Email ?? string.Empty),
-            new(ClaimTypes.Name, user.FullName)
+            new(ClaimTypes.Name, user.FullName),
+            new(JwtRegisteredClaimNames.Sid, sessionId.ToString("D"))
         };
 
         if (roles != null)
@@ -39,7 +40,7 @@ public class TokenService(IConfiguration config) : ITokenService
         var tokenDescriptor = new SecurityTokenDescriptor
         {
             Subject = new ClaimsIdentity(claims),
-            Expires = DateTime.UtcNow.AddMinutes(double.Parse(config["JwtSettings:DurationInMinutes"] ?? "60")),
+            Expires = DateTime.UtcNow.Add(GetAccessTokenLifetime()),
             Issuer = config["JwtSettings:Issuer"],
             Audience = config["JwtSettings:Audience"],
             SigningCredentials = creds
@@ -57,5 +58,19 @@ public class TokenService(IConfiguration config) : ITokenService
         using var rng = RandomNumberGenerator.Create();
         rng.GetBytes(randomNumber);
         return Convert.ToBase64String(randomNumber);
+    }
+
+    public string HashRefreshToken(string rawToken)
+    {
+        var hashBytes = SHA256.HashData(Encoding.UTF8.GetBytes(rawToken));
+        return Convert.ToHexStringLower(hashBytes);
+    }
+
+    public TimeSpan GetAccessTokenLifetime()
+    {
+        var minutes = double.TryParse(config["JwtSettings:DurationInMinutes"], out var parsed) && parsed > 0
+            ? parsed
+            : 60;
+        return TimeSpan.FromMinutes(minutes);
     }
 }

@@ -150,7 +150,11 @@ export const deckService = {
   async recordStudyRating(payload: RecordStudyRatingDto): Promise<UserVocabProgressDto> {
     const res = await apiClient.post<ApiResponse<UserVocabProgressDto>>(
       `${BASE_URL}/study/rate`,
-      payload
+      {
+        ...payload,
+        timezoneOffsetMinutes:
+          payload.timezoneOffsetMinutes ?? -new Date().getTimezoneOffset(),
+      }
     );
     if (!res.data.data) {
       throw new Error(res.data.message || "Không thể ghi nhận đánh giá ôn tập.");
@@ -158,8 +162,15 @@ export const deckService = {
     return res.data.data;
   },
 
-  async getStudyStreakStats(): Promise<StudyStreakDto> {
-    const res = await apiClient.get<ApiResponse<StudyStreakDto>>(`${BASE_URL}/streak-stats`);
+  async getStudyStreakStats(
+    tzOffsetMinutes: number = -new Date().getTimezoneOffset()
+  ): Promise<StudyStreakDto> {
+    const res = await apiClient.get<ApiResponse<StudyStreakDto>>(
+      `${BASE_URL}/streak-stats`,
+      {
+        params: { tzOffsetMinutes },
+      }
+    );
     if (!res.data.data) {
       throw new Error(res.data.message || "Không thể tải thống kê chuỗi học tập.");
     }

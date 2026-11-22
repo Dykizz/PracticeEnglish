@@ -133,7 +133,7 @@ public sealed class ApiIntegrationFixture : WebApplicationFactory<Program>, IAsy
 
         await userManager.AddToRoleAsync(user, role);
         var roles = await userManager.GetRolesAsync(user);
-        var token = tokenService.CreateToken(user, roles);
+        var token = tokenService.CreateToken(user, Guid.NewGuid(), roles);
         return (user, token);
     }
 

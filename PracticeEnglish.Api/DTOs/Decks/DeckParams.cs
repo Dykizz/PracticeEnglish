@@ -6,7 +6,7 @@ public class DeckParams : PaginationParams
 {
     private string? _searchTerm;
     private string? _category;
-    private string? _sortBy = "createdat";
+    private string? _sortBy = "title";
 
     public int Page
     {
@@ -32,8 +32,8 @@ public class DeckParams : PaginationParams
     public string? SortBy
     {
         get => _sortBy;
-        set => _sortBy = string.IsNullOrWhiteSpace(value) ? "createdat" : value.Trim().ToLower();
+        set => _sortBy = string.IsNullOrWhiteSpace(value) ? "title" : value.Trim().ToLower();
     }
 
-    public bool IsDescending { get; set; } = true;
+    public bool IsDescending { get; set; } = false;
 }

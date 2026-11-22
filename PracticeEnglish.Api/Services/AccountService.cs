@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using PracticeEnglish.Api.Constants;
 using PracticeEnglish.Api.Data;
 using PracticeEnglish.Api.DTOs.Account;
 using PracticeEnglish.Api.Exceptions;
@@ -8,7 +9,9 @@ namespace PracticeEnglish.Api.Services;
 
 public class AccountService(
     AppDbContext context,
-    IUserSecurityCacheService securityCache) : IAccountService
+    IUserSecurityCacheService securityCache,
+    IRedisCacheService redisCache,
+    ITokenService tokenService) : IAccountService
 {
     public async Task<AccountProfileDto> GetProfileAsync(string userId, CancellationToken cancellationToken = default)
     {
@@ -75,5 +78,90 @@ public class AccountService(
 
         await context.SaveChangesAsync(cancellationToken);
         return await GetProfileAsync(userId, cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<UserSessionDto>> GetSessionsAsync(
+        string userId,
+        Guid? currentSessionId,
+        CancellationToken cancellationToken = default)
+    {
+        var now = DateTime.UtcNow;
+        var sessions = await context.UserSessions
+            .AsNoTracking()
+            .Where(s => s.UserId == userId && s.RevokedAt == null && s.ExpiresAt > now)
+            .OrderByDescending(s => currentSessionId.HasValue && s.Id == currentSessionId.Value)
+            .ThenByDescending(s => s.LastUsedAt)
+            .Select(s => new UserSessionDto(
+                s.Id,
+                s.DeviceName,
+                s.Browser,
+                s.OperatingSystem,
+                s.IpAddress,
+                s.CreatedAt,
+                s.LastUsedAt,
+                s.ExpiresAt,
+                currentSessionId.HasValue && s.Id == currentSessionId.Value))
+            .ToListAsync(cancellationToken);
+
+        return sessions;
+    }
+
+    public async Task RevokeSessionAsync(
+        string userId,
+        Guid sessionId,
+        CancellationToken cancellationToken = default)
+    {
+        var session = await context.UserSessions
+            .FirstOrDefaultAsync(s => s.Id == sessionId && s.UserId == userId, cancellationToken)
+            ?? throw new NotFoundException("Không tìm thấy phiên đăng nhập.");
+
+        if (session.RevokedAt == null)
+        {
+            session.RevokedAt = DateTime.UtcNow;
+            session.RevokedReason = "RevokedByUser";
+            await context.SaveChangesAsync(cancellationToken);
+        }
+
+        await redisCache.SetAsync(
+            CacheKeys.Security.RevokedSession(session.Id),
+            "1",
+            tokenService.GetAccessTokenLifetime(),
+            ct: cancellationToken);
+    }
+
+    public async Task<int> RevokeOtherSessionsAsync(
+        string userId,
+        Guid? currentSessionId,
+        CancellationToken cancellationToken = default)
+    {
+        var now = DateTime.UtcNow;
+        var otherSessions = await context.UserSessions
+            .Where(s => s.UserId == userId
+                     && s.RevokedAt == null
+                     && s.ExpiresAt > now
+                     && (!currentSessionId.HasValue || s.Id != currentSessionId.Value))
+            .ToListAsync(cancellationToken);
+
+        if (otherSessions.Count == 0) return 0;
+
+        var accessTokenTtl = tokenService.GetAccessTokenLifetime();
+        foreach (var session in otherSessions)
+        {
+            session.RevokedAt = now;
+            session.RevokedReason = "RevokedOtherSessions";
+        }
+
+        await context.SaveChangesAsync(cancellationToken);
+
+        foreach (var session in otherSessions)
+        {
+            await redisCache.SetAsync(
+                CacheKeys.Security.RevokedSession(session.Id),
+                "1",
+                accessTokenTtl,
+                ct: cancellationToken);
+        }
+
+        return otherSessions.Count;
     }
 }

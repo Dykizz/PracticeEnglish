@@ -183,6 +183,7 @@ export interface RecordStudyRatingDto {
   vocabularyId: string;
   rating: SrsRating;
   deckId?: string;
+  timezoneOffsetMinutes?: number;
 }
 
 export interface ReorderDeckWordsDto {

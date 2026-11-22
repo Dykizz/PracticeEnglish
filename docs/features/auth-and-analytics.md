@@ -1,6 +1,6 @@
 # Phân hệ Xác thực, Tài khoản & Phân cấp Quyền (Auth, Account & RBAC)
 
-> Last verified: 2026-11-21 (pending commit)
+> Last verified: 2026-11-22 (pending commit)
 
 Phân hệ quản lý định danh người dùng qua **Google OAuth 2.0**, cơ chế bảo mật kết hợp **JWT trên RAM**, **HttpOnly Refresh Cookie**, **Hierarchical RBAC (`IMemoryCache`)**, quản lý tài khoản (Admin & Cá nhân) và thống kê học tập hàng ngày (`UserDailyStudyStat`).
 
@@ -31,7 +31,7 @@ Phân hệ quản lý định danh người dùng qua **Google OAuth 2.0**, cơ 
 4. **Nhất quán Múi giờ & Ghi Nhật ký Đồng thời**: `UserDailyStudyStat` dùng `(UserId, StudyDate)` Unique Index kết hợp PostgreSQL `ON CONFLICT DO UPDATE` (Safe UPSERT) khi ghi đồng thời.
 5. **Tracking DAU & Heartbeat không làm chậm hệ thống**:
    - `UserStatusMiddleware` dùng cờ Redis `analytics:dau:synced:{date}:{userId}` (TTL 26h) để chỉ UPSERT `LastActiveAt` xuống PostgreSQL **tối đa 1 lần/user/ngày**.
-   - [StudyHeartbeatTracker.tsx](../../practice-english-client/src/components/common/StudyHeartbeatTracker.tsx) gửi `POST /api/analytics/heartbeat` mỗi 30s khi tab đang mở và có tương tác gần đây; Backend kiểm tra delta tối thiểu 15s qua Redis `analytics:hb:last:{userId}` để chống spam/mở nhiều tab và cập nhật `analytics:online:learners` (`ZSET`).
+   - [StudyHeartbeatTracker.tsx](../../practice-english-client/src/components/common/StudyHeartbeatTracker.tsx) gửi `POST /api/analytics/heartbeat` mỗi 30s khi tab đang mở và có tương tác gần đây (hỗ trợ cả học viên đã đăng nhập lẫn khách ẩn danh thông qua `guestId` lưu trong `localStorage` để không đếm trùng nhiều tab); Backend kiểm tra delta tối thiểu 15s qua Redis `analytics:hb:last:{actorKey}` để chống spam và cập nhật `analytics:online:learners` (`ZSET`), `analytics:online:modules` (`HASH`) cùng tổng giây học ẩn danh trong ngày trên Redis.
 
 ---
 

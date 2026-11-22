@@ -211,8 +211,11 @@ export function AdminAnalyticsSection() {
                 <div className="text-xl sm:text-3xl font-extrabold tracking-tight text-foreground tabular-nums">
                   {data?.onlineLearnersNow ?? 0}
                 </div>
-                <p className="text-[11px] text-muted-foreground line-clamp-1">
+                <p className="text-[11px] text-muted-foreground line-clamp-1 tabular-nums">
                   90 giây gần nhất
+                  {(data?.onlineGuestsNow ?? 0) > 0
+                    ? ` · ${data?.onlineGuestsNow} ẩn danh`
+                    : ""}
                 </p>
               </>
             )}
@@ -298,6 +301,9 @@ export function AdminAnalyticsSection() {
                 <p className="text-[11px] text-muted-foreground tabular-nums truncate">
                   {data?.activeLearnersToday ?? 0} học viên ·{" "}
                   {data?.totalReviewsToday ?? 0} lượt ôn
+                  {(data?.guestStudyMinutesToday ?? 0) > 0
+                    ? ` · +${formatDurationMinutes(data!.guestStudyMinutesToday)} ẩn danh`
+                    : ""}
                 </p>
               </>
             )}

@@ -19,6 +19,7 @@ export interface AdminDailyAnalyticsPointDto {
 
 export interface AdminAnalyticsOverviewDto {
   onlineLearnersNow: number;
+  onlineGuestsNow: number;
   onlineByModule: Record<string, number>;
   registrationsToday: number;
   registrationsYesterday: number;
@@ -27,6 +28,7 @@ export interface AdminAnalyticsOverviewDto {
   activeUsers7Days: number;
   activeLearnersToday: number;
   totalStudyMinutesToday: number;
+  guestStudyMinutesToday: number;
   avgStudyMinutesPerLearnerToday: number;
   totalReviewsToday: number;
   dailySeries: AdminDailyAnalyticsPointDto[];
@@ -36,12 +38,14 @@ export const analyticsService = {
   async sendHeartbeat(
     module: StudyActivityModule,
     elapsedSeconds = 30,
+    guestId?: string,
     timezoneOffsetMinutes = -new Date().getTimezoneOffset()
   ): Promise<void> {
     await apiClient.post<ApiResponse>("/analytics/heartbeat", {
       module,
       elapsedSeconds,
       timezoneOffsetMinutes,
+      ...(guestId ? { guestId } : {}),
     });
   },
 

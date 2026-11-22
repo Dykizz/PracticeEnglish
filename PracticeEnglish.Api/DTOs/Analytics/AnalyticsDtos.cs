@@ -13,11 +13,15 @@ public class StudyHeartbeatDto
 
     [Range(-720, 840)]
     public int TimezoneOffsetMinutes { get; set; } = 420;
+
+    [MaxLength(64)]
+    public string? GuestId { get; set; }
 }
 
 public class AdminAnalyticsOverviewDto
 {
     public int OnlineLearnersNow { get; set; }
+    public int OnlineGuestsNow { get; set; }
     public Dictionary<string, int> OnlineByModule { get; set; } = new(StringComparer.Ordinal);
 
     public int RegistrationsToday { get; set; }
@@ -29,6 +33,7 @@ public class AdminAnalyticsOverviewDto
 
     public int ActiveLearnersToday { get; set; }
     public int TotalStudyMinutesToday { get; set; }
+    public int GuestStudyMinutesToday { get; set; }
     public int AvgStudyMinutesPerLearnerToday { get; set; }
     public int TotalReviewsToday { get; set; }
 

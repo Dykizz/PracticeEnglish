@@ -12,6 +12,12 @@ public class RecordStudyRatingDto : IValidatableObject
 
     public Guid? DeckId { get; set; }
 
+    /// <summary>
+    /// Độ lệch múi giờ của người dùng so với UTC tính bằng phút (ví dụ: 420 cho UTC+7).
+    /// </summary>
+    [Range(-720, 840, ErrorMessage = "Độ lệch múi giờ phải nằm trong khoảng -720 đến 840 phút.")]
+    public required int TimezoneOffsetMinutes { get; set; }
+
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         if (VocabularyId == Guid.Empty)

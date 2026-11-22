@@ -72,9 +72,9 @@ public class DeckService(
         var isDesc = queryParams.IsDescending;
         query = queryParams.SortBy switch
         {
-            "title" => isDesc ? query.OrderByDescending(d => d.Title) : query.OrderBy(d => d.Title),
+            "createdat" => isDesc ? query.OrderByDescending(d => d.CreatedAt) : query.OrderBy(d => d.CreatedAt),
             "learnercount" => isDesc ? query.OrderByDescending(d => d.LearnerCount) : query.OrderBy(d => d.LearnerCount),
-            _ => isDesc ? query.OrderByDescending(d => d.CreatedAt) : query.OrderBy(d => d.CreatedAt),
+            _ => isDesc ? query.OrderByDescending(d => d.Title) : query.OrderBy(d => d.Title),
         };
 
         var totalItems = await query.CountAsync(ct);

@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -181,9 +182,10 @@ public class DecksController(
 
     [Authorize]
     [HttpGet("streak-stats")]
-    public async Task<ActionResult<ApiResponse<StudyStreakDto>>> GetStreakStats(CancellationToken ct)
+    public async Task<ActionResult<ApiResponse<StudyStreakDto>>> GetStreakStats(
+        [FromQuery, Required, Range(-720, 840)] int? tzOffsetMinutes, CancellationToken ct = default)
     {
-        var stats = await srsService.GetStreakStatsAsync(CurrentUserId!, ct);
+        var stats = await srsService.GetStreakStatsAsync(CurrentUserId!, tzOffsetMinutes!.Value, ct);
         return Ok(ApiResponse<StudyStreakDto>.SuccessResult(stats));
     }
 

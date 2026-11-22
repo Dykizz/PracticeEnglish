@@ -92,14 +92,20 @@ public class SrsStudyService(
             join prog in context.UserVocabProgresses.AsNoTracking().Where(p => p.UserId == userId)
                 on dv.VocabularyId equals prog.VocabularyId into progGroup
             from p in progGroup.DefaultIfEmpty()
-            select new DeckStudyRow(dv.OrderIndex, dv.Vocabulary, p);
+            select new DeckStudyRow
+            {
+                OrderIndex = dv.OrderIndex,
+                Vocabulary = dv.Vocabulary,
+                Progress = p
+            };
 
         return filter switch
         {
             StudyQueueFilter.Learned => await FetchStudyCardsAsync(
                 baseQuery
                     .Where(x => x.Progress != null && x.Progress.State != SrsState.New)
-                    .OrderBy(x => x.Progress!.NextReviewAt ?? DateTime.MaxValue)
+                    .OrderBy(x => x.Progress!.NextReviewAt == null)
+                    .ThenBy(x => x.Progress!.NextReviewAt)
                     .ThenBy(x => x.OrderIndex)
                     .Take(limit),
                 userId, now, ct),
@@ -170,8 +176,8 @@ public class SrsStudyService(
             progress.AgainCount += 1;
         }
 
-        // Ghi nhận nhật ký lượt học vào UserDailyStudyStats (UPSERT an toàn với concurrency)
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        // Ghi nhận nhật ký lượt học vào UserDailyStudyStats theo ngày cục bộ của người dùng (UPSERT an toàn với concurrency)
+        var today = ResolveStudyDate(DateTime.UtcNow, request.TimezoneOffsetMinutes);
         var dailyStat = await context.UserDailyStudyStats
             .FirstOrDefaultAsync(s => s.UserId == userId && s.StudyDate == today, ct);
 
@@ -314,9 +320,11 @@ public class SrsStudyService(
         progress.LastReviewedAt = now;
     }
 
-    public async Task<StudyStreakDto> GetStreakStatsAsync(string userId, CancellationToken ct = default)
+    public async Task<StudyStreakDto> GetStreakStatsAsync(
+        string userId, int tzOffsetMinutes, CancellationToken ct = default)
     {
-        var oneYearAgo = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-StreakHistoryDays));
+        var today = ResolveStudyDate(DateTime.UtcNow, tzOffsetMinutes);
+        var oneYearAgo = today.AddDays(-StreakHistoryDays);
 
         var stats = await context.UserDailyStudyStats
             .AsNoTracking()
@@ -360,9 +368,8 @@ public class SrsStudyService(
 
         var activeDaysCount = stats.Count(s => s.ReviewCount > 0);
 
-        var (currentStreak, longestStreak) = CalculateStreaks(stats.Select(s => s.StudyDate).ToList());
+        var (currentStreak, longestStreak) = CalculateStreaks(stats.Select(s => s.StudyDate).ToList(), today);
 
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
         var todayReviews = stats.FirstOrDefault(s => s.StudyDate == today)?.ReviewCount ?? 0;
 
         var rawGoal = await context.Users
@@ -399,7 +406,12 @@ public class SrsStudyService(
 
     // --- Các hàm phụ trợ ---
 
-    private sealed record DeckStudyRow(int OrderIndex, Vocabulary Vocabulary, UserVocabProgress? Progress);
+    private sealed class DeckStudyRow
+    {
+        public int OrderIndex { get; init; }
+        public Vocabulary Vocabulary { get; init; } = null!;
+        public UserVocabProgress? Progress { get; init; }
+    }
 
     private static async Task<List<StudyCardDto>> FetchStudyCardsAsync(
         IQueryable<DeckStudyRow> query,
@@ -471,13 +483,14 @@ public class SrsStudyService(
         // Nếu chưa đủ limit và không còn từ đến hạn/từ mới, lấy các từ đang học để ôn
         if (result.Count < limit)
         {
-            var alreadyIds = result.Select(r => r.Vocabulary.Id).ToHashSet();
+            var alreadyIds = result.Select(r => r.Vocabulary.Id).ToList();
             var learningCards = await FetchStudyCardsAsync(
                 baseQuery
                     .Where(x => !alreadyIds.Contains(x.Vocabulary.Id)
                              && x.Progress != null
                              && (x.Progress.State == SrsState.Learning || x.Progress.State == SrsState.Review))
-                    .OrderBy(x => x.Progress!.NextReviewAt ?? DateTime.MaxValue)
+                    .OrderBy(x => x.Progress!.NextReviewAt == null)
+                    .ThenBy(x => x.Progress!.NextReviewAt)
                     .ThenBy(x => x.OrderIndex)
                     .Take(limit - result.Count),
                 userId, now, ct);
@@ -487,12 +500,17 @@ public class SrsStudyService(
         return result;
     }
 
-    private static (int currentStreak, int longestStreak) CalculateStreaks(List<DateOnly> sortedDates)
+    private static DateOnly ResolveStudyDate(DateTime utcNow, int tzOffsetMinutes)
+    {
+        var clampedOffset = Math.Clamp(tzOffsetMinutes, -720, 840);
+        return DateOnly.FromDateTime(utcNow + TimeSpan.FromMinutes(clampedOffset));
+    }
+
+    private static (int currentStreak, int longestStreak) CalculateStreaks(List<DateOnly> sortedDates, DateOnly today)
     {
         if (sortedDates.Count == 0) return (0, 0);
 
         var dateSet = sortedDates.ToHashSet();
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
         var yesterday = today.AddDays(-1);
 
         // Tính CurrentStreak: đếm ngược từ today hoặc yesterday

@@ -14,6 +14,7 @@ interface ToeicSplitWorkspaceProps {
   mobileLayout?: MobileWorkspaceLayout;
   mobileLeftLabel?: string;
   mobileRightLabel?: string;
+  resetKey?: string;
 }
 
 /**
@@ -28,10 +29,17 @@ export default function ToeicSplitWorkspace({
   mobileLayout = "tabs",
   mobileLeftLabel = "Đoạn văn",
   mobileRightLabel = "Câu hỏi",
+  resetKey,
 }: ToeicSplitWorkspaceProps) {
   const [splitPercent, setSplitPercent] = useState<number>(defaultSplitPercent);
   const [isDraggingSplitter, setIsDraggingSplitter] = useState<boolean>(false);
-  const [mobileTab, setMobileTab] = useState<"left" | "right">("left");
+  const [tabSelection, setTabSelection] = useState<{
+    key: string | undefined;
+    tab: "left" | "right";
+  }>({ key: resetKey, tab: "left" });
+  const mobileTab = tabSelection.key === resetKey ? tabSelection.tab : "left";
+  const setMobileTab = (tab: "left" | "right") =>
+    setTabSelection({ key: resetKey, tab });
   const workspaceRef = useRef<HTMLDivElement>(null);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {

@@ -306,6 +306,7 @@ export function ToeicExamPreviewPane({
         {hasLeftStimulus && (
           <div className="lg:col-span-6 rounded-2xl border border-border/70 bg-card overflow-hidden">
             <ToeicContextPane
+              key={clientGroup.id}
               group={clientGroup}
               isPracticeMode={reviewMode}
               isAnswersRevealed={reviewMode}
@@ -322,6 +323,7 @@ export function ToeicExamPreviewPane({
           )}
         >
           <ToeicQuestionPane
+            key={clientGroup.id}
             questions={clientGroup.questions}
             currentQuestionNumber={currentQuestionNumber}
             answers={effectiveAnswers}

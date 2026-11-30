@@ -122,6 +122,32 @@ export function useToeicExamSession({
     );
   }, [allExamQuestions, initialParts]);
 
+  const activeGroups = useMemo(() => {
+    const groupMap = new Map<
+      string,
+      {
+        group: ToeicExamGroupDto;
+        questions: ToeicExamQuestionDto[];
+        firstQuestionNumber: number;
+        partNumber: ToeicPartNumber;
+      }
+    >();
+    activeQuestions.forEach(({ question, group }) => {
+      const existing = groupMap.get(group.id);
+      if (existing) {
+        existing.questions.push(question);
+      } else {
+        groupMap.set(group.id, {
+          group,
+          questions: [question],
+          firstQuestionNumber: question.questionNumber,
+          partNumber: question.partNumber,
+        });
+      }
+    });
+    return Array.from(groupMap.values());
+  }, [activeQuestions]);
+
   const isPracticeMode = initialMode === ToeicExamMode.Practice;
 
   const [currentQuestionNumber, setCurrentQuestionNumber] = useState<number>(() => {
@@ -555,29 +581,47 @@ export function useToeicExamSession({
     setCurrentQuestionNumber(qNum);
   }, []);
 
-  const currentIndex = useMemo(() => {
+  const rawIndex = useMemo(() => {
     return activeQuestions.findIndex(
       (item) => item.question.questionNumber === currentQuestionNumber
     );
   }, [activeQuestions, currentQuestionNumber]);
 
-  const currentItem = activeQuestions[currentIndex] ?? activeQuestions[0];
+  const currentIndex = rawIndex >= 0 ? rawIndex : 0;
+  const currentItem = activeQuestions[currentIndex];
+  const resolvedQuestionNumber =
+    currentItem?.question.questionNumber ?? currentQuestionNumber;
+
+  const currentGroupIndex = useMemo(() => {
+    if (!currentItem) return 0;
+    const idx = activeGroups.findIndex((g) => g.group.id === currentItem.group.id);
+    return idx >= 0 ? idx : 0;
+  }, [activeGroups, currentItem]);
+
+  const prevGroupItem =
+    currentGroupIndex > 0 ? activeGroups[currentGroupIndex - 1] : null;
+  const nextGroupItem =
+    currentGroupIndex < activeGroups.length - 1
+      ? activeGroups[currentGroupIndex + 1]
+      : null;
+  const hasPrevGroup = prevGroupItem !== null;
+  const hasNextGroup = nextGroupItem !== null;
 
   useEffect(() => {
     currentPartRef.current = currentItem?.group.partNumber ?? null;
   }, [currentItem]);
 
-  const nextQuestion = useCallback(() => {
-    if (currentIndex < activeQuestions.length - 1) {
-      setCurrentQuestionNumber(activeQuestions[currentIndex + 1].question.questionNumber);
+  const nextGroup = useCallback(() => {
+    if (nextGroupItem) {
+      setCurrentQuestionNumber(nextGroupItem.firstQuestionNumber);
     }
-  }, [currentIndex, activeQuestions]);
+  }, [nextGroupItem]);
 
-  const prevQuestion = useCallback(() => {
-    if (currentIndex > 0) {
-      setCurrentQuestionNumber(activeQuestions[currentIndex - 1].question.questionNumber);
+  const prevGroup = useCallback(() => {
+    if (prevGroupItem) {
+      setCurrentQuestionNumber(prevGroupItem.firstQuestionNumber);
     }
-  }, [currentIndex, activeQuestions]);
+  }, [prevGroupItem]);
 
   const answeredCount = useMemo(() => {
     return activeQuestions.filter((item) => {
@@ -598,8 +642,11 @@ export function useToeicExamSession({
     exam,
     activeQuestions,
     currentItem,
-    currentQuestionNumber,
+    currentQuestionNumber: resolvedQuestionNumber,
     currentIndex,
+    nextGroupItem,
+    hasPrevGroup,
+    hasNextGroup,
     answers,
     flags,
     remainingTime,
@@ -615,8 +662,8 @@ export function useToeicExamSession({
     handleSelectAnswer,
     handleToggleFlag,
     jumpToQuestion,
-    nextQuestion,
-    prevQuestion,
+    nextGroup,
+    prevGroup,
     handleSubmitExamDirect,
     handleAbandonSession,
     answeredCount,

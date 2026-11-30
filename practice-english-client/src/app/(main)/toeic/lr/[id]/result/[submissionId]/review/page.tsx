@@ -70,7 +70,10 @@ export default function ToeicSubmissionReviewPage({
   const [mobilePaletteOpen, setMobilePaletteOpen] = useState<boolean>(false);
   const isPaletteOpen = isDesktopLg ? desktopPaletteOpen : mobilePaletteOpen;
   const setIsPaletteOpen = isDesktopLg ? setDesktopPaletteOpen : setMobilePaletteOpen;
-  const [focusedEvidenceQNum, setFocusedEvidenceQNum] = useState<number | null>(null);
+  const [focusedEvidence, setFocusedEvidence] = useState<{
+    groupId: string;
+    qNum: number;
+  } | null>(null);
 
   const flagsMap = useMemo(() => {
     const map: Record<number, boolean> = {};
@@ -113,35 +116,49 @@ export default function ToeicSubmissionReviewPage({
     );
   }, [filteredQuestions, activeQuestionNumber]);
 
-  const activeFilteredIndex = useMemo(() => {
+  const filteredGroups = useMemo(() => {
+    const seen = new Set<string>();
+    const list: { groupId: string; firstQuestionNumber: number }[] = [];
+    filteredQuestions.forEach(({ group, question }) => {
+      if (!seen.has(group.id)) {
+        seen.add(group.id);
+        list.push({ groupId: group.id, firstQuestionNumber: question.questionNumber });
+      }
+    });
+    return list;
+  }, [filteredQuestions]);
+
+  const activeGroupIndex = useMemo(() => {
     if (!activeItem) return -1;
-    return filteredQuestions.findIndex(
-      (item) =>
-        item.question.questionNumber === activeItem.question.questionNumber
-    );
-  }, [filteredQuestions, activeItem]);
+    return filteredGroups.findIndex((g) => g.groupId === activeItem.group.id);
+  }, [filteredGroups, activeItem]);
+
+  const prevGroupTarget =
+    activeGroupIndex > 0 ? filteredGroups[activeGroupIndex - 1] : null;
+  const nextGroupTarget =
+    activeGroupIndex >= 0 && activeGroupIndex < filteredGroups.length - 1
+      ? filteredGroups[activeGroupIndex + 1]
+      : null;
+
+  const activeEvidenceQNum =
+    activeItem && focusedEvidence?.groupId === activeItem.group.id
+      ? focusedEvidence.qNum
+      : null;
 
   const handlePrev = () => {
-    if (activeFilteredIndex > 0) {
-      setFocusedEvidenceQNum(null);
-      setActiveQuestionNumber(
-        filteredQuestions[activeFilteredIndex - 1].question.questionNumber
-      );
+    if (prevGroupTarget) {
+      setActiveQuestionNumber(prevGroupTarget.firstQuestionNumber);
     }
   };
 
   const handleNext = () => {
-    if (activeFilteredIndex < filteredQuestions.length - 1) {
-      setFocusedEvidenceQNum(null);
-      setActiveQuestionNumber(
-        filteredQuestions[activeFilteredIndex + 1].question.questionNumber
-      );
+    if (nextGroupTarget) {
+      setActiveQuestionNumber(nextGroupTarget.firstQuestionNumber);
     }
   };
 
   const handleSelectFilter = (nextFilter: ReviewFilterType) => {
     setFilter(nextFilter);
-    setFocusedEvidenceQNum(null);
   };
 
   if (isPending) {
@@ -329,6 +346,7 @@ export default function ToeicSubmissionReviewPage({
         </div>
       ) : (
         <ToeicSplitWorkspace
+          resetKey={activeItem.group.id}
           mobileLayout={
             activeItem.question.partNumber >= 6 ? "tabs" : "stack"
           }
@@ -336,16 +354,18 @@ export default function ToeicSubmissionReviewPage({
           mobileRightLabel={`Câu hỏi (${activeItem.group.questions.length})`}
           leftPane={
             <ToeicContextPane
+              key={activeItem.group.id}
               group={activeItem.group}
               isContinuousSimulation={false}
               isPracticeMode={true}
               isAnswersRevealed={true}
-              focusedEvidenceQNum={focusedEvidenceQNum}
+              focusedEvidenceQNum={activeEvidenceQNum}
               onSelectQuestion={jumpToQuestion}
             />
           }
           rightPane={
             <ToeicQuestionPane
+              key={activeItem.group.id}
               questions={activeItem.group.questions}
               currentQuestionNumber={activeItem.question.questionNumber}
               answers={answersMap}
@@ -355,10 +375,15 @@ export default function ToeicSubmissionReviewPage({
               onSelectQuestion={jumpToQuestion}
               isPracticeMode={true}
               isReviewMode={true}
-              focusedEvidenceQNum={focusedEvidenceQNum}
-              onFocusEvidence={(qNum) =>
-                setFocusedEvidenceQNum((prev) => (prev === qNum ? null : qNum))
-              }
+              focusedEvidenceQNum={activeEvidenceQNum}
+              onFocusEvidence={(qNum) => {
+                const groupId = activeItem.group.id;
+                setFocusedEvidence((prev) =>
+                  prev?.groupId === groupId && prev.qNum === qNum
+                    ? null
+                    : { groupId, qNum }
+                );
+              }}
               groupVocabularies={activeItem.group.vocabularies}
             />
           }
@@ -368,10 +393,7 @@ export default function ToeicSubmissionReviewPage({
               currentQuestionNumber={activeItem.question.questionNumber}
               answers={answersMap}
               flags={flagsMap}
-              onJumpToQuestion={(qNum) => {
-                setFocusedEvidenceQNum(null);
-                jumpToQuestion(qNum);
-              }}
+              onJumpToQuestion={jumpToQuestion}
               isOpen={isPaletteOpen}
               onClose={() => setIsPaletteOpen(false)}
               isReviewMode={true}
@@ -383,11 +405,8 @@ export default function ToeicSubmissionReviewPage({
       <ToeicExamBottomBar
         onPrev={handlePrev}
         onNext={handleNext}
-        hasPrev={activeFilteredIndex > 0}
-        hasNext={
-          activeFilteredIndex >= 0 &&
-          activeFilteredIndex < filteredQuestions.length - 1
-        }
+        hasPrev={prevGroupTarget !== null}
+        hasNext={nextGroupTarget !== null}
         isFlagged={false}
         onToggleFlag={() => {}}
         onToggleReview={() => setIsPaletteOpen((prev) => !prev)}

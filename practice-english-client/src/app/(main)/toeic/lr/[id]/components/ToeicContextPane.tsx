@@ -247,6 +247,10 @@ export default function ToeicContextPane({
 }: ToeicContextPaneProps) {
   const partNumber = group.partNumber;
   const [isBilingualActive, setIsBilingualActive] = useState<boolean>(true);
+  // Cố định autoPlay tại thời điểm mount nhóm để không làm ngắt/phát lại audio khi đáp án vừa mở ra
+  const [shouldAutoPlayOnMount] = useState<boolean>(
+    () => isContinuousSimulation || (isPracticeMode && !isAnswersRevealed)
+  );
 
   const fontClass = "text-sm sm:text-base leading-relaxed";
   const audio = group.audioUrl;
@@ -327,7 +331,7 @@ export default function ToeicContextPane({
         <ToeicAudioPlayer
           audioUrl={audio}
           isContinuousSimulation={isContinuousSimulation}
-          autoPlay={isContinuousSimulation || (isPracticeMode && !isAnswersRevealed)}
+          autoPlay={shouldAutoPlayOnMount}
           volume={audioVolume}
           onEnded={isContinuousSimulation ? onListeningAudioEnded : undefined}
         />
@@ -413,8 +417,10 @@ export default function ToeicContextPane({
         <div className="space-y-6">
           {group.documents && group.documents.length > 0 ? (
             <div className="bg-card rounded-none border border-border/80 p-5 sm:p-7 lg:p-8 shadow-xs space-y-6">
-              {group.documents.map((doc, pIdx) => (
-                <div key={doc.id || pIdx} className="space-y-4">
+              {group.documents.map((doc, pIdx) => {
+                const docKey = `${group.id}-${doc.id || pIdx}`;
+                return (
+                <div key={docKey} className="space-y-4">
                   {pIdx > 0 && (
                     <div className="py-2" aria-hidden="true">
                       <div className="w-full border-t border-border/70" />
@@ -436,6 +442,7 @@ export default function ToeicContextPane({
                   {doc.contentHtmlEn ? (
                     <div className="space-y-4">
                       <ToeicHtmlStimulus
+                        key={`${docKey}-en`}
                         htmlContent={doc.contentHtmlEn}
                         evidenceMap={evidenceMap}
                         focusedEvidenceQNum={focusedEvidenceQNum}
@@ -449,6 +456,7 @@ export default function ToeicContextPane({
                             <span>Bản dịch tiếng Việt</span>
                           </div>
                           <ToeicHtmlStimulus
+                            key={`${docKey}-vi`}
                             htmlContent={doc.contentHtmlVi}
                             evidenceMap={evidenceMap}
                             focusedEvidenceQNum={focusedEvidenceQNum}
@@ -460,7 +468,8 @@ export default function ToeicContextPane({
                     </div>
                   ) : null}
                 </div>
-              ))}
+                );
+              })}
             </div>
           ) : group.transcriptSentences && group.transcriptSentences.length > 0 ? (
             <div className="bg-card rounded-none border border-border/80 p-5 sm:p-7 lg:p-8 shadow-xs space-y-4">

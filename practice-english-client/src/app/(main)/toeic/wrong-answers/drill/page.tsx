@@ -278,11 +278,13 @@ function ToeicWrongAnswerDrillContent() {
       </header>
 
       <ToeicSplitWorkspace
+        resetKey={currentGroup.id}
         mobileLayout={currentGroup.partNumber >= 6 ? "tabs" : "stack"}
         mobileLeftLabel="Đoạn văn"
         mobileRightLabel={`Câu hỏi (${currentGroup.questions.length})`}
         leftPane={
           <ToeicContextPane
+            key={currentGroup.id}
             group={currentGroup}
             isPracticeMode={isCurrentGroupSubmitted}
             isAnswersRevealed={isCurrentGroupSubmitted}
@@ -292,6 +294,7 @@ function ToeicWrongAnswerDrillContent() {
         }
         rightPane={
           <ToeicQuestionPane
+            key={currentGroup.id}
             questions={currentGroup.questions}
             currentQuestionNumber={currentQuestionNumber}
             answers={groupAnswers}

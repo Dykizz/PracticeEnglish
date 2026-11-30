@@ -150,16 +150,40 @@ function ToeicExamSessionContent({
   const router = useRouter();
 
   // Khi khác null, cột trái hiển thị hướng dẫn Part và đồng hồ tạm dừng
-  const [activeDirectionsPart, setActiveDirectionsPart] = useState<ToeicPartNumber | null>(() => {
+  const [directions, setDirections] = useState<{
+    part: ToeicPartNumber;
+    targetQuestionNumber: number | null;
+  } | null>(() => {
     if (hasActiveSessionProgress(initialSession)) return null;
-    return (partsParam[0] as ToeicPartNumber) ?? 1;
+    const firstPart =
+      exam.groups
+        .filter((g) => partsParam.length === 0 || partsParam.includes(g.partNumber))
+        .sort((a, b) => a.partNumber - b.partNumber || a.orderIndex - b.orderIndex)[0]
+        ?.partNumber ?? (partsParam[0] as ToeicPartNumber) ?? ToeicPartNumber.Part1;
+    return { part: firstPart, targetQuestionNumber: null };
   });
+
+  const [seenDirectionsParts, setSeenDirectionsParts] = useState<Set<ToeicPartNumber>>(() => {
+    if (hasActiveSessionProgress(initialSession)) {
+      const savedQ = initialSession?.currentQuestionNumber;
+      const resumed = savedQ
+        ? exam.groups.find((g) => g.questions.some((q) => q.questionNumber === savedQ))
+        : null;
+      return new Set(resumed ? [resumed.partNumber] : []);
+    }
+    return new Set(directions ? [directions.part] : []);
+  });
+
+  const activeDirectionsPart = directions?.part ?? null;
 
   const {
     activeQuestions,
     currentItem,
     currentQuestionNumber,
     currentIndex,
+    nextGroupItem,
+    hasPrevGroup,
+    hasNextGroup,
     answers,
     flags,
     remainingTime,
@@ -175,8 +199,8 @@ function ToeicExamSessionContent({
     handleSelectAnswer,
     handleToggleFlag,
     jumpToQuestion,
-    nextQuestion,
-    prevQuestion,
+    nextGroup,
+    prevGroup,
     handleSubmitExamDirect,
     handleAbandonSession,
     answeredCount,
@@ -189,43 +213,73 @@ function ToeicExamSessionContent({
     initialMode: modeParam,
     initialParts: partsParam,
     initialDurationMinutes: durationParam,
-    isTimerPaused: activeDirectionsPart !== null,
+    isTimerPaused: directions !== null,
   });
 
-  const handleNext = useCallback(() => {
-    if (activeDirectionsPart !== null) {
-      setActiveDirectionsPart(null);
+  const markPartDirectionsSeen = useCallback((part: ToeicPartNumber) => {
+    setSeenDirectionsParts((prev) => {
+      if (prev.has(part)) return prev;
+      const next = new Set(prev);
+      next.add(part);
+      return next;
+    });
+  }, []);
+
+  const handleStartDirectionsPart = useCallback(() => {
+    if (!directions) return;
+    markPartDirectionsSeen(directions.part);
+    if (directions.targetQuestionNumber !== null) {
+      jumpToQuestion(directions.targetQuestionNumber);
+    }
+    setDirections(null);
+  }, [directions, markPartDirectionsSeen, jumpToQuestion]);
+
+  const advanceToNextGroup = useCallback(() => {
+    if (!nextGroupItem || !currentItem) return;
+    if (
+      nextGroupItem.partNumber !== currentItem.question.partNumber &&
+      !seenDirectionsParts.has(nextGroupItem.partNumber)
+    ) {
+      setDirections({
+        part: nextGroupItem.partNumber,
+        targetQuestionNumber: nextGroupItem.firstQuestionNumber,
+      });
       return;
     }
+    nextGroup();
+  }, [nextGroupItem, currentItem, seenDirectionsParts, nextGroup]);
 
-    if (currentIndex < activeQuestions.length - 1) {
-      const nextItem = activeQuestions[currentIndex + 1];
-      if (nextItem && nextItem.question.partNumber !== currentItem.question.partNumber) {
-        setActiveDirectionsPart(nextItem.question.partNumber);
-        jumpToQuestion(nextItem.question.questionNumber);
-        return;
-      }
-      nextQuestion();
+  const handleNext = useCallback(() => {
+    if (directions !== null) {
+      handleStartDirectionsPart();
+      return;
     }
-  }, [
-    activeDirectionsPart,
-    currentIndex,
-    activeQuestions,
-    currentItem,
-    jumpToQuestion,
-    nextQuestion,
-  ]);
+    advanceToNextGroup();
+  }, [directions, handleStartDirectionsPart, advanceToNextGroup]);
 
   const handlePrev = useCallback(() => {
-    if (activeDirectionsPart !== null) {
-      if (currentIndex > 0) {
-        setActiveDirectionsPart(null);
-        prevQuestion();
+    if (directions !== null) {
+      if (directions.targetQuestionNumber !== null) {
+        setDirections(null);
       }
       return;
     }
-    prevQuestion();
-  }, [activeDirectionsPart, currentIndex, prevQuestion]);
+    if (hasPrevGroup) {
+      prevGroup();
+    }
+  }, [directions, hasPrevGroup, prevGroup]);
+
+  const handleJumpToQuestionFromPalette = useCallback(
+    (qNum: number) => {
+      const target = activeQuestions.find((item) => item.question.questionNumber === qNum);
+      if (target) {
+        markPartDirectionsSeen(target.question.partNumber);
+      }
+      setDirections(null);
+      jumpToQuestion(qNum);
+    },
+    [activeQuestions, markPartDirectionsSeen, jumpToQuestion]
+  );
 
   const isContinuous = modeParam === ToeicExamMode.Full;
   const isFullTestListeningLocked =
@@ -261,44 +315,32 @@ function ToeicExamSessionContent({
   const [isPaletteOpen, setIsPaletteOpen] = useState<boolean>(false);
   const [audioVolume, setAudioVolume] = useState<number>(0.8);
 
-  // Câu hỏi đang được chọn để liên kết dẫn chứng hai chiều (Part 3, 4, 6, 7)
-  const [focusedEvidenceQNum, setFocusedEvidenceQNum] = useState<number | null>(null);
-  const activeEvidenceQNum = useMemo(() => {
-    if (!focusedEvidenceQNum || !currentItem) return null;
-    const existsInGroup = currentItem.group.questions.some(
-      (q) => q.questionNumber === focusedEvidenceQNum
-    );
-    return existsInGroup ? focusedEvidenceQNum : null;
-  }, [focusedEvidenceQNum, currentItem]);
+  // Câu hỏi đang được chọn để liên kết dẫn chứng hai chiều (tự động reset khi đổi nhóm)
+  const [focusedEvidence, setFocusedEvidence] = useState<{
+    groupId: string;
+    qNum: number;
+  } | null>(null);
+  const activeEvidenceQNum =
+    currentItem && focusedEvidence?.groupId === currentItem.group.id
+      ? focusedEvidence.qNum
+      : null;
 
-  const handleFocusEvidence = useCallback((qNum: number) => {
-    setFocusedEvidenceQNum((prev) => (prev === qNum ? null : qNum));
-  }, []);
+  const handleFocusEvidence = useCallback(
+    (qNum: number) => {
+      if (!currentItem) return;
+      const groupId = currentItem.group.id;
+      setFocusedEvidence((prev) =>
+        prev?.groupId === groupId && prev.qNum === qNum ? null : { groupId, qNum }
+      );
+    },
+    [currentItem]
+  );
 
   // Tự động chuyển nhóm câu nghe tiếp theo khi hết audio ở chế độ thi liên tục
   const handleListeningAudioEnded = useCallback(() => {
-    if (!isContinuous || activeDirectionsPart !== null || !currentItem) return;
-    const nextGroupItem = activeQuestions
-      .slice(currentIndex + 1)
-      .find((item) => item.group.id !== currentItem.group.id);
-
-    if (!nextGroupItem) return;
-
-    if (nextGroupItem.question.partNumber !== currentItem.question.partNumber) {
-      setActiveDirectionsPart(nextGroupItem.question.partNumber);
-      jumpToQuestion(nextGroupItem.question.questionNumber);
-      return;
-    }
-
-    jumpToQuestion(nextGroupItem.question.questionNumber);
-  }, [
-    isContinuous,
-    activeDirectionsPart,
-    activeQuestions,
-    currentIndex,
-    currentItem,
-    jumpToQuestion,
-  ]);
+    if (!isContinuous || directions !== null) return;
+    advanceToNextGroup();
+  }, [isContinuous, directions, advanceToNextGroup]);
 
   if (!currentItem) {
     return (
@@ -317,7 +359,7 @@ function ToeicExamSessionContent({
 
   const isListeningSection = currentItem.question.partNumber <= 4;
   // Theo chuẩn ETS CBT: trong phần Listening liên tục, thí sinh không được quay lại
-  const canGoBack = currentIndex > 0 && !(isContinuous && isListeningSection);
+  const canGoBack = hasPrevGroup && !(isContinuous && isListeningSection);
 
   const isClusteredGroup = currentItem.group.questions.length > 1;
   const isGroupAllAnswered = isClusteredGroup && currentItem.group.questions.every(
@@ -349,6 +391,7 @@ function ToeicExamSessionContent({
       />
 
       <ToeicSplitWorkspace
+        resetKey={activeDirectionsPart !== null ? `dir-${activeDirectionsPart}` : currentItem.group.id}
         mobileLayout={
           activeDirectionsPart !== null
             ? "left-only"
@@ -361,13 +404,15 @@ function ToeicExamSessionContent({
         leftPane={
           activeDirectionsPart !== null ? (
             <ToeicPartDirectionsView
+              key={`directions-${activeDirectionsPart}`}
               partNumber={activeDirectionsPart}
-              onStartPart={() => setActiveDirectionsPart(null)}
+              onStartPart={handleStartDirectionsPart}
               isContinuousSimulation={isContinuous}
               audioVolume={audioVolume}
             />
           ) : (
             <ToeicContextPane
+              key={currentItem.group.id}
               group={currentItem.group}
               isContinuousSimulation={isContinuous}
               audioVolume={audioVolume}
@@ -388,6 +433,7 @@ function ToeicExamSessionContent({
             />
           ) : (
             <ToeicQuestionPane
+              key={currentItem.group.id}
               questions={currentItem.group.questions}
               currentQuestionNumber={currentQuestionNumber}
               answers={answers}
@@ -413,10 +459,7 @@ function ToeicExamSessionContent({
             currentQuestionNumber={currentQuestionNumber}
             answers={answers}
             flags={flags}
-            onJumpToQuestion={(qNum) => {
-              setActiveDirectionsPart(null);
-              jumpToQuestion(qNum);
-            }}
+            onJumpToQuestion={handleJumpToQuestionFromPalette}
             isOpen={isPaletteOpen && !(isContinuous && isListeningSection)}
             onClose={() => setIsPaletteOpen(false)}
             isPracticeMode={isPracticeMode}
@@ -430,14 +473,14 @@ function ToeicExamSessionContent({
         hasPrev={
           isFullTestListeningLocked
             ? false
-            : activeDirectionsPart !== null
-              ? currentIndex > 0
+            : directions !== null
+              ? directions.targetQuestionNumber !== null
               : canGoBack
         }
         hasNext={
           isFullTestListeningLocked
             ? false
-            : activeDirectionsPart !== null || currentIndex < activeQuestions.length - 1
+            : directions !== null || hasNextGroup
         }
         isFlagged={!!flags[currentQuestionNumber]}
         onToggleFlag={() => handleToggleFlag(currentQuestionNumber)}

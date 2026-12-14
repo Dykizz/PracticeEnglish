@@ -33,7 +33,10 @@ export function FlashcardContainer({
       >
         <div
           onClick={onFlip}
-          className="absolute inset-0 w-full h-full backface-hidden rounded-3xl border-2 border-border/80 bg-card shadow-lg hover:shadow-xl hover:border-primary/40 transition-shadow duration-300 overflow-hidden backdrop-blur-md cursor-pointer"
+          className={cn(
+            "absolute inset-0 w-full h-full backface-hidden rounded-3xl border-2 border-border/80 bg-card shadow-lg hover:shadow-xl hover:border-primary/40 transition-shadow duration-300 overflow-hidden backdrop-blur-md cursor-pointer",
+            isFlipped && "pointer-events-none"
+          )}
         >
           <div className="absolute -top-16 -right-16 size-48 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
           <div className="absolute -bottom-16 -left-16 size-48 rounded-full bg-teal-500/10 blur-3xl pointer-events-none" />
@@ -47,7 +50,10 @@ export function FlashcardContainer({
 
         <div
           onClick={onFlip}
-          className="absolute inset-0 w-full h-full backface-hidden rotate-y-180 rounded-3xl border-2 border-border/80 bg-card shadow-lg hover:shadow-xl hover:border-primary/40 transition-shadow duration-300 overflow-hidden backdrop-blur-md cursor-pointer"
+          className={cn(
+            "absolute inset-0 w-full h-full backface-hidden rotate-y-180 rounded-3xl border-2 border-border/80 bg-card shadow-lg hover:shadow-xl hover:border-primary/40 transition-shadow duration-300 overflow-hidden backdrop-blur-md cursor-pointer",
+            !isFlipped && "pointer-events-none"
+          )}
         >
           <div className="absolute -top-16 -left-16 size-48 rounded-full bg-amber-500/10 blur-3xl pointer-events-none" />
           <div className="absolute -bottom-16 -right-16 size-48 rounded-full bg-primary/10 blur-3xl pointer-events-none" />

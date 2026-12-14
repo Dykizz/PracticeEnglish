@@ -32,7 +32,9 @@ export default function AdminArticleDetailPage({
     playingSentenceId,
     playingWordId,
     playingExampleId,
+    isPlayingAll,
     handlePlaySentence,
+    handlePlayAllSentences,
     handlePlayWord,
     handlePlayExample,
   } = useArticleDetailAudio();
@@ -122,7 +124,7 @@ export default function AdminArticleDetailPage({
             </Badge>
             <LevelBadge level={article.level} className="rounded-lg" />
             <span className="text-xs text-muted-foreground font-medium">
-              ~{wordCount} từ • {article.readTimeMinutes} phút đọc
+              ~{wordCount} từ • {totalSentences} câu • {article.readTimeMinutes} phút đọc
               {totalGrammarCount > 0 && ` • ${totalGrammarCount} điểm ngữ pháp`}
             </span>
           </div>
@@ -196,7 +198,9 @@ export default function AdminArticleDetailPage({
           <ArticleBilingualSection
             paragraphs={paragraphs}
             playingSentenceId={playingSentenceId}
+            isPlayingAll={isPlayingAll}
             onPlaySentence={handlePlaySentence}
+            onPlayAll={() => handlePlayAllSentences(sentences ?? [])}
           />
         </TabsContent>
 

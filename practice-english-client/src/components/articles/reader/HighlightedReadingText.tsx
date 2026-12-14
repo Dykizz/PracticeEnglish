@@ -10,16 +10,16 @@ interface HighlightedReadingTextProps {
   rawText: string;
   vocabularyList: VocabularyItem[];
   activeVocabId: string | null;
-  lookupWordHoverClass: string;
+  lookupWordHoverClass?: string;
   onSelectVocab: (id: string) => void;
-  onLookupWord?: (word: string, rect: DOMRect) => void;
+  onLookupWord?: (word: string, rect: DOMRect, contextSentence?: string) => void;
 }
 
 export function HighlightedReadingText({
   rawText,
   vocabularyList,
   activeVocabId,
-  lookupWordHoverClass,
+  lookupWordHoverClass = "hover:bg-primary/10 hover:text-primary",
   onSelectVocab,
   onLookupWord,
 }: HighlightedReadingTextProps) {
@@ -50,9 +50,11 @@ export function HighlightedReadingText({
             role="button"
             tabIndex={0}
             onClick={(e) => {
+              const sel = window.getSelection();
+              if (sel && !sel.isCollapsed) return;
               e.stopPropagation();
               const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-              onLookupWord?.(tok, rect);
+              onLookupWord?.(tok, rect, rawText);
             }}
             title="Nhấp để tra từ này"
             className={cn(

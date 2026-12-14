@@ -3,151 +3,224 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { toast } from "sonner";
 import { ArticleSentenceDto } from "@/types/article";
+import { speakWord, stopSpeech } from "@/lib/speech";
+
+export type ReaderPlaybackRate = 0.75 | 1 | 1.25;
+const PLAYBACK_RATE_ORDER: readonly ReaderPlaybackRate[] = [1, 1.25, 0.75];
 
 interface QueueItem {
   id: string;
-  audioUrl: string;
+  audioUrl?: string | null;
+  englishText: string;
 }
 
 export function useReaderAudioPlayer() {
   const [playingSentenceId, setPlayingSentenceId] = useState<string | null>(null);
   const [playingParagraphId, setPlayingParagraphId] = useState<string | null>(null);
+  const [isPlayingArticle, setIsPlayingArticle] = useState<boolean>(false);
+  const [playbackRate, setPlaybackRate] = useState<ReaderPlaybackRate>(1);
 
   const activeAudioRef = useRef<HTMLAudioElement | null>(null);
-  const queueRef = useRef<QueueItem[]>([]);
-  const queueIndexRef = useRef<number>(0);
+  const playbackRateRef = useRef<ReaderPlaybackRate>(1);
+  const sessionTokenRef = useRef<number>(0);
 
-  // Dừng phát âm thanh hiện tại và đặt lại hàng đợi
-  const stopAudio = useCallback(() => {
+  const releaseCurrentAudio = useCallback(() => {
+    sessionTokenRef.current += 1;
     if (activeAudioRef.current) {
       activeAudioRef.current.pause();
       activeAudioRef.current.onended = null;
       activeAudioRef.current.onerror = null;
       activeAudioRef.current = null;
     }
-    queueRef.current = [];
-    queueIndexRef.current = 0;
+    stopSpeech();
+  }, []);
+
+  const stopAudio = useCallback(() => {
+    releaseCurrentAudio();
     setPlayingSentenceId(null);
     setPlayingParagraphId(null);
-  }, []);
+    setIsPlayingArticle(false);
+  }, [releaseCurrentAudio]);
 
-  // Tự động giải phóng tài nguyên âm thanh khi component unmount
   useEffect(() => {
     return () => {
-      if (activeAudioRef.current) {
-        activeAudioRef.current.pause();
-        activeAudioRef.current.onended = null;
-        activeAudioRef.current.onerror = null;
-        activeAudioRef.current = null;
-      }
+      releaseCurrentAudio();
     };
+  }, [releaseCurrentAudio]);
+
+  const cyclePlaybackRate = useCallback(() => {
+    setPlaybackRate((prev) => {
+      const idx = PLAYBACK_RATE_ORDER.indexOf(prev);
+      const next = PLAYBACK_RATE_ORDER[(idx + 1) % PLAYBACK_RATE_ORDER.length];
+      playbackRateRef.current = next;
+      if (activeAudioRef.current) {
+        activeAudioRef.current.playbackRate = next;
+      }
+      return next;
+    });
   }, []);
 
-  // Phát âm thanh từng câu riêng lẻ
-  const playSentenceAudio = useCallback(
-    (sentenceId: string, audioUrl?: string | null) => {
-      // Nhấp lại vào câu đang phát để dừng
-      if (playingSentenceId === sentenceId && !playingParagraphId) {
-        stopAudio();
-        return;
-      }
-
-      stopAudio();
-
-      if (!audioUrl) {
-        toast.info("Câu này chưa có file audio phát âm.");
-        return;
-      }
-
-      const audio = new Audio(audioUrl);
-      activeAudioRef.current = audio;
-      setPlayingSentenceId(sentenceId);
-      setPlayingParagraphId(null);
-
-      audio.onended = () => {
-        setPlayingSentenceId(null);
-        activeAudioRef.current = null;
-      };
-
-      audio.onerror = () => {
-        setPlayingSentenceId(null);
-        activeAudioRef.current = null;
-        toast.error("Không thể phát file âm thanh này.");
-      };
-
-      audio.play().catch((err) => {
-        console.error("Audio playback error:", err);
-        setPlayingSentenceId(null);
-        activeAudioRef.current = null;
-      });
-    },
-    [playingSentenceId, playingParagraphId, stopAudio]
-  );
-
-  // Phát lần lượt các câu trong đoạn văn theo thứ tự
-  const playParagraphAudio = useCallback(
-    (paragraphId: string, sentences: ArticleSentenceDto[]) => {
-      // Nhấp lại vào đoạn đang phát để dừng
-      if (playingParagraphId === paragraphId) {
-        stopAudio();
-        return;
-      }
-
-      stopAudio();
-
+  const playQueue = useCallback(
+    (sentences: ArticleSentenceDto[]) => {
       const validQueue: QueueItem[] = (sentences || [])
-        .filter((s) => Boolean(s.audioUrl))
-        .map((s) => ({ id: s.id, audioUrl: s.audioUrl! }));
+        .filter((s) => Boolean(s.audioUrl || s.englishText?.trim()))
+        .map((s) => ({
+          id: s.id,
+          audioUrl: s.audioUrl,
+          englishText: s.englishText?.trim() ?? "",
+        }));
 
       if (validQueue.length === 0) {
-        toast.info("Đoạn văn này chưa có file audio phát âm.");
+        toast.info("Chưa có nội dung âm thanh để phát.");
+        stopAudio();
         return;
       }
 
-      queueRef.current = validQueue;
-      queueIndexRef.current = 0;
-      setPlayingParagraphId(paragraphId);
+      const token = sessionTokenRef.current;
 
       const playNext = (index: number) => {
-        if (index >= queueRef.current.length) {
+        if (token !== sessionTokenRef.current) return;
+        if (index >= validQueue.length) {
           stopAudio();
           return;
         }
 
-        const currentItem = queueRef.current[index];
-        setPlayingSentenceId(currentItem.id);
+        const item = validQueue[index];
+        setPlayingSentenceId(item.id);
 
-        const audio = new Audio(currentItem.audioUrl);
-        activeAudioRef.current = audio;
+        if (item.audioUrl) {
+          const audio = new Audio(item.audioUrl);
+          audio.playbackRate = playbackRateRef.current;
+          activeAudioRef.current = audio;
 
-        audio.onended = () => {
-          queueIndexRef.current = index + 1;
-          playNext(index + 1);
-        };
+          audio.onended = () => {
+            if (token === sessionTokenRef.current) playNext(index + 1);
+          };
+          audio.onerror = () => {
+            if (token === sessionTokenRef.current) playNext(index + 1);
+          };
+          audio.play().catch(() => {
+            if (token === sessionTokenRef.current) {
+              speakWord(item.englishText, playbackRateRef.current).finally(() => {
+                if (token === sessionTokenRef.current) playNext(index + 1);
+              });
+            }
+          });
+          return;
+        }
 
-        audio.onerror = () => {
-          console.error("Audio error for item:", currentItem.id);
-          queueIndexRef.current = index + 1;
-          playNext(index + 1);
-        };
-
-        audio.play().catch((err) => {
-          console.error("Audio playback error:", err);
-          stopAudio();
+        speakWord(item.englishText, playbackRateRef.current).finally(() => {
+          if (token === sessionTokenRef.current) playNext(index + 1);
         });
       };
 
       playNext(0);
     },
-    [playingParagraphId, stopAudio]
+    [stopAudio]
+  );
+
+  const playSentenceAudio = useCallback(
+    (sentenceId: string, audioUrl?: string | null, englishText?: string) => {
+      if (
+        playingSentenceId === sentenceId &&
+        !playingParagraphId &&
+        !isPlayingArticle
+      ) {
+        stopAudio();
+        return;
+      }
+
+      stopAudio();
+      const token = sessionTokenRef.current;
+      const fallbackText = englishText?.trim() ?? "";
+
+      if (!audioUrl) {
+        if (!fallbackText) {
+          toast.info("Câu này chưa có dữ liệu phát âm.");
+          return;
+        }
+        setPlayingSentenceId(sentenceId);
+        speakWord(fallbackText, playbackRateRef.current).finally(() => {
+          if (token === sessionTokenRef.current) {
+            setPlayingSentenceId(null);
+          }
+        });
+        return;
+      }
+
+      const audio = new Audio(audioUrl);
+      audio.playbackRate = playbackRateRef.current;
+      activeAudioRef.current = audio;
+      setPlayingSentenceId(sentenceId);
+
+      audio.onended = () => {
+        if (token === sessionTokenRef.current) {
+          setPlayingSentenceId(null);
+          activeAudioRef.current = null;
+        }
+      };
+
+      audio.onerror = () => {
+        if (token !== sessionTokenRef.current) return;
+        activeAudioRef.current = null;
+        if (fallbackText) {
+          speakWord(fallbackText, playbackRateRef.current).finally(() => {
+            if (token === sessionTokenRef.current) setPlayingSentenceId(null);
+          });
+        } else {
+          setPlayingSentenceId(null);
+          toast.error("Không thể phát file âm thanh này.");
+        }
+      };
+
+      audio.play().catch(() => {
+        if (token === sessionTokenRef.current) {
+          setPlayingSentenceId(null);
+          activeAudioRef.current = null;
+        }
+      });
+    },
+    [playingSentenceId, playingParagraphId, isPlayingArticle, stopAudio]
+  );
+
+  const playParagraphAudio = useCallback(
+    (paragraphId: string, sentences: ArticleSentenceDto[]) => {
+      if (playingParagraphId === paragraphId && !isPlayingArticle) {
+        stopAudio();
+        return;
+      }
+
+      stopAudio();
+      setPlayingParagraphId(paragraphId);
+      setIsPlayingArticle(false);
+      playQueue(sentences);
+    },
+    [playingParagraphId, isPlayingArticle, stopAudio, playQueue]
+  );
+
+  const playArticleAudio = useCallback(
+    (sentences: ArticleSentenceDto[]) => {
+      if (isPlayingArticle) {
+        stopAudio();
+        return;
+      }
+
+      stopAudio();
+      setIsPlayingArticle(true);
+      playQueue(sentences);
+    },
+    [isPlayingArticle, stopAudio, playQueue]
   );
 
   return {
     playingSentenceId,
     playingParagraphId,
+    isPlayingArticle,
+    playbackRate,
+    cyclePlaybackRate,
     playSentenceAudio,
     playParagraphAudio,
+    playArticleAudio,
     stopAudio,
   };
 }
-

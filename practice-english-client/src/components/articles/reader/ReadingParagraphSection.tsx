@@ -1,13 +1,13 @@
 "use client";
 
-import { Volume2, VolumeX } from "lucide-react";
+import { Fragment, useState } from "react";
+import { Volume2, VolumeX, Languages } from "lucide-react";
 import { VocabularyItem } from "@/types/vocabulary";
 import {
   ArticleParagraph,
   ArticleSentenceDto,
   BilingualMode,
 } from "@/types/article";
-import { ReaderThemeStyle } from "./reader-theme";
 import { HighlightedReadingText } from "./HighlightedReadingText";
 import { SentenceSubtitleRow } from "./SentenceSubtitleRow";
 import { cn } from "@/lib/utils";
@@ -16,7 +16,6 @@ interface ReadingParagraphSectionProps {
   paragraph: ArticleParagraph;
   index: number;
   bilingualMode: BilingualMode;
-  themeStyle: ReaderThemeStyle;
   fontSizeClass: string;
   playingSentenceId: string | null;
   playingParagraphId: string | null;
@@ -24,17 +23,27 @@ interface ReadingParagraphSectionProps {
   vocabularyList: VocabularyItem[];
   activeVocabId: string | null;
   onHoverSentence: (id: string | null) => void;
-  onPlaySentenceAudio: (sentenceId: string, audioUrl?: string | null) => void;
-  onPlayParagraphAudio: (paragraphId: string, sentences: ArticleSentenceDto[]) => void;
+  onPlaySentenceAudio: (
+    sentenceId: string,
+    audioUrl?: string | null,
+    englishText?: string
+  ) => void;
+  onPlayParagraphAudio: (
+    paragraphId: string,
+    sentences: ArticleSentenceDto[]
+  ) => void;
   onSelectVocab: (id: string) => void;
-  onLookupWord?: (word: string, rect: DOMRect) => void;
+  onLookupWord?: (
+    word: string,
+    rect: DOMRect,
+    contextSentence?: string
+  ) => void;
 }
 
 export function ReadingParagraphSection({
   paragraph,
   index,
   bilingualMode,
-  themeStyle,
   fontSizeClass,
   playingSentenceId,
   playingParagraphId,
@@ -47,35 +56,54 @@ export function ReadingParagraphSection({
   onSelectVocab,
   onLookupWord,
 }: ReadingParagraphSectionProps) {
+  const [revealedSentenceIds, setRevealedSentenceIds] = useState<Set<string>>(
+    () => new Set()
+  );
+
   const isParagraphPlaying = playingParagraphId === paragraph.id;
-  const hasAudio = paragraph.sentences?.some((s) => Boolean(s.audioUrl));
+  const hasPlayableSentences = paragraph.sentences?.some((s) =>
+    Boolean(s.audioUrl || s.englishText?.trim())
+  );
+
+  const toggleSentenceTranslation = (sentenceId: string) => {
+    setRevealedSentenceIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(sentenceId)) {
+        next.delete(sentenceId);
+      } else {
+        next.add(sentenceId);
+      }
+      return next;
+    });
+  };
 
   return (
     <section className="relative group/para">
       {/* Thanh phân chia đoạn & nút nghe cả đoạn */}
-      <div className="flex items-center justify-between mb-3 text-xs opacity-85">
+      <div className="flex items-center justify-between mb-3 text-xs">
         <div className="flex items-center gap-2">
-          <span
-            className={cn(
-              "font-heading font-bold text-xs uppercase tracking-wider",
-              themeStyle.paragraphBadgeClass
-            )}
-          >
+          <span className="font-heading font-bold text-xs uppercase tracking-wider text-primary/90">
             Đoạn {index + 1}
           </span>
-          <div className={cn("w-12 h-[1px]", themeStyle.sectionDividerClass)} />
+          <div className="w-12 h-[1px] bg-border" />
         </div>
 
-        {hasAudio && (
+        {hasPlayableSentences && (
           <button
             type="button"
-            onClick={() => onPlayParagraphAudio(paragraph.id, paragraph.sentences)}
-            title={isParagraphPlaying ? "Dừng đọc đoạn này" : "Nghe toàn bộ đoạn văn này (AI Audio)"}
-            className={cn(
-              "flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-xs font-medium transition-all cursor-pointer",
+            onClick={() =>
+              onPlayParagraphAudio(paragraph.id, paragraph.sentences)
+            }
+            title={
               isParagraphPlaying
-                ? themeStyle.audioBtnActive
-                : themeStyle.audioBtnHover
+                ? "Dừng đọc đoạn này"
+                : "Nghe toàn bộ đoạn văn này"
+            }
+            className={cn(
+              "flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer",
+              isParagraphPlaying
+                ? "bg-primary text-primary-foreground shadow-xs"
+                : "text-muted-foreground hover:text-primary hover:bg-primary/10"
             )}
           >
             {isParagraphPlaying ? (
@@ -93,7 +121,7 @@ export function ReadingParagraphSection({
         )}
       </div>
 
-      {/* CHẾ ĐỘ 1: SONG NGỮ DÒNG PHỤ ĐỀ (Inline Subtitle) */}
+      {/* CHẾ ĐỘ 1: SONG NGỮ */}
       {bilingualMode === "bilingual" && (
         <div className="space-y-1.5 sm:space-y-2">
           {paragraph.sentences.map((sent) => (
@@ -101,17 +129,17 @@ export function ReadingParagraphSection({
               key={sent.id}
               sentence={sent}
               isHighlighted={
-                hoveredSentenceId === sent.id ||
-                playingSentenceId === sent.id
+                hoveredSentenceId === sent.id || playingSentenceId === sent.id
               }
               isSentPlaying={playingSentenceId === sent.id}
-              themeStyle={themeStyle}
               fontSizeClass={fontSizeClass}
               vocabularyList={vocabularyList}
               activeVocabId={activeVocabId}
               onMouseEnter={() => onHoverSentence(sent.id)}
               onMouseLeave={() => onHoverSentence(null)}
-              onPlayAudio={() => onPlaySentenceAudio(sent.id, sent.audioUrl)}
+              onPlayAudio={() =>
+                onPlaySentenceAudio(sent.id, sent.audioUrl, sent.englishText)
+              }
               onSelectVocab={onSelectVocab}
               onLookupWord={onLookupWord}
             />
@@ -119,28 +147,69 @@ export function ReadingParagraphSection({
         </div>
       )}
 
-      {/* CHẾ ĐỘ 2: 100% TIẾNG ANH (Immersion) */}
+      {/* CHẾ ĐỘ 2: TIẾNG ANH LIỀN MẠCH (có highlight theo câu đang phát & xem nhanh nghĩa ngay sau từng câu) */}
       {bilingualMode === "english-only" && (
         <div
           className={cn(
-            "font-normal tracking-wide leading-relaxed space-y-3",
-            themeStyle.textEnClass,
+            "font-normal tracking-wide leading-relaxed text-foreground",
             fontSizeClass
           )}
         >
-          <p>
-            <HighlightedReadingText
-              rawText={paragraph.englishText}
-              vocabularyList={vocabularyList}
-              activeVocabId={activeVocabId}
-              lookupWordHoverClass={themeStyle.lookupWordHoverClass}
-              onSelectVocab={onSelectVocab}
-              onLookupWord={onLookupWord}
-            />
-          </p>
+          {paragraph.sentences.map((sent, sIdx) => {
+            const isPlaying = playingSentenceId === sent.id;
+            const isRevealed = revealedSentenceIds.has(sent.id);
+            const hasVi = Boolean(sent.vietnameseText?.trim());
+
+            return (
+              <Fragment key={sent.id}>
+                <span
+                  data-sentence-en="true"
+                  className={cn(
+                    "rounded px-0.5 transition-colors box-decoration-clone",
+                    isPlaying && "bg-primary/15 ring-1 ring-primary/25",
+                    isRevealed && !isPlaying && "bg-muted/60"
+                  )}
+                >
+                  <HighlightedReadingText
+                    rawText={sent.englishText || ""}
+                    vocabularyList={
+                      sent.vocabularies && sent.vocabularies.length > 0
+                        ? [...sent.vocabularies, ...vocabularyList]
+                        : vocabularyList
+                    }
+                    activeVocabId={activeVocabId}
+                    onSelectVocab={onSelectVocab}
+                    onLookupWord={onLookupWord}
+                  />
+                </span>
+                {hasVi && (
+                  <button
+                    type="button"
+                    onClick={() => toggleSentenceTranslation(sent.id)}
+                    title={isRevealed ? "Ẩn bản dịch câu này" : "Xem nhanh nghĩa câu này"}
+                    aria-label={isRevealed ? "Ẩn bản dịch" : "Xem nhanh nghĩa"}
+                    className={cn(
+                      "inline-flex items-center justify-center align-middle mx-1 p-1 rounded-md transition-colors cursor-pointer",
+                      isRevealed
+                        ? "bg-primary/15 text-primary"
+                        : "text-muted-foreground/50 hover:text-primary hover:bg-primary/10"
+                    )}
+                  >
+                    <Languages className="size-3.5" />
+                  </button>
+                )}
+                {isRevealed && hasVi ? (
+                  <div className="my-2 pl-3 py-0.5 border-l-2 border-primary/35 text-xs sm:text-sm text-muted-foreground italic leading-relaxed">
+                    {sent.vietnameseText}
+                  </div>
+                ) : sIdx < paragraph.sentences.length - 1 ? (
+                  " "
+                ) : null}
+              </Fragment>
+            );
+          })}
         </div>
       )}
     </section>
   );
 }
-

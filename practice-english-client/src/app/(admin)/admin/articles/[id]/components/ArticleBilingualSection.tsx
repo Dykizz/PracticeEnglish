@@ -1,6 +1,6 @@
 "use client";
 
-import { Volume2, Sparkles } from "lucide-react";
+import { Volume2, VolumeX, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -10,13 +10,17 @@ import { cn } from "@/lib/utils";
 interface ArticleBilingualSectionProps {
   paragraphs: ArticleParagraph[];
   playingSentenceId: string | null;
+  isPlayingAll?: boolean;
   onPlaySentence: (sentId: string, audioUrl?: string | null) => void;
+  onPlayAll?: () => void;
 }
 
 export function ArticleBilingualSection({
   paragraphs,
   playingSentenceId,
+  isPlayingAll = false,
   onPlaySentence,
+  onPlayAll,
 }: ArticleBilingualSectionProps) {
   if (!paragraphs || paragraphs.length === 0) {
     return (
@@ -28,6 +32,33 @@ export function ArticleBilingualSection({
 
   return (
     <Card className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 shadow-xs space-y-8">
+      {onPlayAll && (
+        <div className="flex items-center justify-between gap-3 pb-4 border-b border-border/60">
+          <span className="text-xs font-medium text-muted-foreground">
+            Nghe duyệt tuần tự từng câu trong bài để kiểm tra chất lượng phát âm và ngắt nghỉ
+          </span>
+          <Button
+            type="button"
+            variant={isPlayingAll ? "default" : "outline"}
+            size="sm"
+            onClick={onPlayAll}
+            className="rounded-xl h-8 px-3 gap-1.5 text-xs font-semibold shrink-0 cursor-pointer"
+          >
+            {isPlayingAll ? (
+              <>
+                <VolumeX className="size-3.5" />
+                <span>Dừng nghe</span>
+              </>
+            ) : (
+              <>
+                <Volume2 className="size-3.5 text-primary" />
+                <span>Nghe toàn bài</span>
+              </>
+            )}
+          </Button>
+        </div>
+      )}
+
       {paragraphs.map((para, pIdx) => (
         <section key={para.id || pIdx} className="space-y-4">
           <div className="flex items-center gap-2">
@@ -49,7 +80,12 @@ export function ArticleBilingualSection({
               return (
                 <div
                   key={sent.id || sIdx}
-                  className="py-3 px-4 rounded-xl border border-border/60 bg-muted/15 hover:bg-muted/30 transition-all flex items-start justify-between gap-4 group"
+                  className={cn(
+                    "py-3 px-4 rounded-xl border transition-all flex items-start justify-between gap-4 group",
+                    isPlaying
+                      ? "border-primary/40 bg-primary/5 ring-1 ring-primary/20"
+                      : "border-border/60 bg-muted/15 hover:bg-muted/30"
+                  )}
                 >
                   <div className="flex-1 space-y-2">
                     <div className="flex items-start gap-2">

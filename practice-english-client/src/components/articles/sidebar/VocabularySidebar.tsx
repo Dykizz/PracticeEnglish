@@ -2,13 +2,10 @@
 
 import React, { useState, useRef, useEffect, useMemo } from "react";
 import { VocabularyItem } from "@/types/vocabulary";
-import {
-  Search,
-  Sparkles,
-  Layers,
-  PanelRightClose,
-} from "lucide-react";
+import { Search, Sparkles, Plus, BookmarkPlus } from "lucide-react";
 import { speakWord } from "@/lib/speech";
+import { Button } from "@/components/ui/button";
+import { SaveToDeckModal } from "@/components/decks/dialogs/SaveToDeckModal";
 import { cn } from "@/lib/utils";
 import { SidebarVocabularyCard } from "./SidebarVocabularyCard";
 
@@ -16,7 +13,7 @@ interface VocabularySidebarProps {
   vocabularyList: VocabularyItem[];
   activeVocabId: string | null;
   onSelectVocab: (id: string) => void;
-  onCollapse?: () => void;
+  onOpenAddCustomWord?: () => void;
   className?: string;
 }
 
@@ -24,12 +21,13 @@ export function VocabularySidebar({
   vocabularyList,
   activeVocabId,
   onSelectVocab,
-  onCollapse,
+  onOpenAddCustomWord,
   className,
 }: VocabularySidebarProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [expandedCardId, setExpandedCardId] = useState<string | null>(null);
   const [playingWordId, setPlayingWordId] = useState<string | null>(null);
+  const [isBulkSaveOpen, setIsBulkSaveOpen] = useState(false);
 
   const cardRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
@@ -51,69 +49,76 @@ export function VocabularySidebar({
     });
   };
 
-  const items = vocabularyList;
-  const totalWords = items.length;
+  const totalWords = vocabularyList.length;
 
   const filteredItems = useMemo(() => {
-    if (!searchQuery.trim()) return items;
+    if (!searchQuery.trim()) return vocabularyList;
     const q = searchQuery.toLowerCase();
-    return items.filter(
+    return vocabularyList.filter(
       (item) =>
         item.word.toLowerCase().includes(q) ||
         item.vietnameseMeaning.toLowerCase().includes(q)
     );
-  }, [items, searchQuery]);
+  }, [vocabularyList, searchQuery]);
 
   return (
-    <div className={cn("flex flex-col gap-3 pt-3", className)}>
-      <div className="rounded-2xl border border-border/80 bg-card/60 backdrop-blur-sm p-3.5 shadow-xs space-y-2.5">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="size-8 rounded-xl bg-primary/15 text-primary flex items-center justify-center font-bold">
-              <Layers className="size-4" />
-            </div>
-            <div>
-              <h2 className="font-heading font-bold text-sm sm:text-base text-foreground leading-tight">
-                Từ vựng mục tiêu
-              </h2>
-              <p className="text-[11px] text-muted-foreground font-medium">
-                {totalWords} từ vựng trong bài
-              </p>
-            </div>
-          </div>
+    <div className={cn("flex flex-col gap-3", className)}>
+      <div className="space-y-2.5 pb-2 border-b border-border/60">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <span className="text-xs font-medium text-muted-foreground">
+            {totalWords} từ vựng trong bài
+          </span>
 
           <div className="flex items-center gap-1.5">
-            <span className="px-2.5 py-1 rounded-xl bg-primary/10 text-primary text-xs font-bold border border-primary/20">
-              {totalWords} từ
-            </span>
-            {onCollapse && (
-              <button
+            {onOpenAddCustomWord && (
+              <Button
                 type="button"
-                onClick={onCollapse}
-                aria-label="Thu gọn sổ từ vựng"
-                title="Thu gọn cột từ vựng để mở rộng không gian đọc"
-                className="hidden lg:flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/80 transition-colors cursor-pointer"
+                variant="outline"
+                size="sm"
+                onClick={onOpenAddCustomWord}
+                className="h-8 px-2.5 rounded-xl text-xs font-semibold gap-1 cursor-pointer"
               >
-                <PanelRightClose className="size-4" />
-              </button>
+                <Plus className="size-3.5" />
+                <span>Tự thêm từ</span>
+              </Button>
+            )}
+
+            {totalWords > 0 && (
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => setIsBulkSaveOpen(true)}
+                className="h-8 px-2.5 rounded-xl text-xs font-semibold gap-1 cursor-pointer"
+              >
+                <BookmarkPlus className="size-3.5" />
+                <span>Lưu tất cả</span>
+              </Button>
             )}
           </div>
         </div>
 
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Tìm nhanh từ vựng hoặc nghĩa..."
-            className="w-full pl-8.5 pr-3 py-1.5 rounded-xl border border-border/80 bg-background/80 text-xs placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all"
-          />
-        </div>
+        {totalWords > 0 && (
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Tìm nhanh từ vựng hoặc nghĩa..."
+              className="w-full pl-8.5 pr-3 py-1.5 rounded-xl border border-border/80 bg-background/80 text-xs placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all"
+            />
+          </div>
+        )}
       </div>
 
       <div className="space-y-2.5 pb-6">
-        {filteredItems.length === 0 ? (
+        {totalWords === 0 ? (
+          <div className="p-6 text-center rounded-2xl border border-dashed border-border/80 bg-muted/20 text-muted-foreground space-y-2">
+            <p className="text-xs leading-relaxed">
+              Bài viết này chưa có từ vựng mục tiêu soạn sẵn. Bạn có thể nhấp vào từ trên bài hoặc bấm &ldquo;Tự thêm từ&rdquo; để lưu vào bộ thẻ cá nhân.
+            </p>
+          </div>
+        ) : filteredItems.length === 0 ? (
           <div className="p-8 text-center rounded-2xl border border-dashed border-border/80 bg-card/40 text-muted-foreground">
             <Sparkles className="size-6 mx-auto mb-2 opacity-50" />
             <p className="text-xs">Không tìm thấy từ vựng phù hợp</p>
@@ -145,6 +150,12 @@ export function VocabularySidebar({
           })
         )}
       </div>
+
+      <SaveToDeckModal
+        isOpen={isBulkSaveOpen}
+        onClose={() => setIsBulkSaveOpen(false)}
+        vocabularies={vocabularyList}
+      />
     </div>
   );
 }

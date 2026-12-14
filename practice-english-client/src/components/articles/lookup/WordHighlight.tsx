@@ -57,6 +57,8 @@ export function WordHighlight({
   };
 
   const handleClickWord = (e: React.MouseEvent) => {
+    const sel = window.getSelection();
+    if (sel && !sel.isCollapsed) return;
     e.stopPropagation();
     onSelectWord?.(vocab.id);
   };

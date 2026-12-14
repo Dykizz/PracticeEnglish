@@ -25,7 +25,12 @@ export interface WordLookupResult {
   isPhrase?: boolean;
 }
 
-// Bảng ưu tiên lựa chọn từ loại chính
+interface ViTranslationResponse {
+  vietnameseMeaning: string;
+  phonetic?: string;
+  posMeanings: Record<string, string[]>;
+}
+
 const POS_PRIORITY: PartOfSpeech[] = [
   PartOfSpeech.Adjective,
   PartOfSpeech.Verb,
@@ -76,20 +81,50 @@ export function parsePartOfSpeech(rawPos?: string | null): PartOfSpeech {
   }
 }
 
-// Hàm viết hoa chữ cái đầu tiên (Sentence case tiếng Việt chuẩn)
 function toSentenceCase(text: string): string {
   if (!text) return "";
   const trimmed = text.trim();
   return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
 }
 
+async function fetchVietnameseTranslation(
+  cleanText: string
+): Promise<ViTranslationResponse> {
+  try {
+    const res = await fetch(
+      `/api/dictionary/vi?q=${encodeURIComponent(cleanText)}`
+    );
+    if (!res.ok) return { vietnameseMeaning: "", posMeanings: {} };
+
+    const payload = (await res.json()) as Partial<ViTranslationResponse>;
+    return {
+      vietnameseMeaning: payload.vietnameseMeaning ?? "",
+      phonetic: payload.phonetic,
+      posMeanings: payload.posMeanings ?? {},
+    };
+  } catch {
+    return { vietnameseMeaning: "", posMeanings: {} };
+  }
+}
+
+function resolveMeaningForPos(
+  rawPos: string,
+  posMeanings: Record<string, string[]>,
+  fallbackGeneral: string
+): string | undefined {
+  const list = posMeanings[rawPos.toLowerCase()];
+  if (list && list.length > 0) {
+    return toSentenceCase(list.slice(0, 3).join(", "));
+  }
+  return fallbackGeneral ? toSentenceCase(fallbackGeneral) : undefined;
+}
+
 /**
- * Tra cứu nghĩa từ hoặc cụm từ qua FreeDictionary API và Google Translate song song
+ * Tra cứu nghĩa từ hoặc cụm từ qua Dictionary API và dịch nghĩa tiếng Việt song song
  */
 export async function lookupEnglishWord(
   rawText: string
 ): Promise<WordLookupResult> {
-  // Chuẩn hóa văn bản: giữ lại khoảng trắng cho cụm từ, loại bỏ ký tự lạ
   const cleanText = cleanLookupWord(rawText);
 
   if (!cleanText) {
@@ -98,31 +133,27 @@ export async function lookupEnglishWord(
 
   const isPhrase = cleanText.includes(" ");
   let phonetic = "";
-  let partOfSpeech: PartOfSpeech = isPhrase ? PartOfSpeech.Phrase : PartOfSpeech.Noun;
+  let partOfSpeech: PartOfSpeech = isPhrase
+    ? PartOfSpeech.Phrase
+    : PartOfSpeech.Noun;
   let englishDefinition = "";
   let example: string | undefined = undefined;
   let audioUrl: string | undefined = undefined;
-  let vietnameseMeaning = "";
   const meanings: MeaningItem[] = [];
 
-  // 1. Fetch Google Translate song song với Dictionary
-  const transPromise = fetch(
-    `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=vi&dt=t&dt=bd&q=${encodeURIComponent(
-      cleanText
-    )}`
-  )
-    .then(async (res) => {
-      if (!res.ok) return null;
-      return res.json();
-    })
-    .catch(() => null);
-
-  // 2. Nếu là từ đơn: Tra cứu FreeDictionaryAPI với fallback api.dictionaryapi.dev
   const dictPromise = !isPhrase
-    ? fetch(`https://freedictionaryapi.com/api/v1/entries/en/${encodeURIComponent(cleanText)}`)
+    ? fetch(
+        `https://freedictionaryapi.com/api/v1/entries/en/${encodeURIComponent(
+          cleanText
+        )}`
+      )
         .then(async (res) => {
           if (!res.ok) {
-            return fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(cleanText)}`)
+            return fetch(
+              `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(
+                cleanText
+              )}`
+            )
               .then((r) => (r.ok ? r.json() : null))
               .catch(() => null);
           }
@@ -131,51 +162,39 @@ export async function lookupEnglishWord(
         .catch(() => null)
     : Promise.resolve(null);
 
-  const [transData, dictData] = await Promise.all([
-    transPromise,
+  const [viResult, dictData] = await Promise.all([
+    fetchVietnameseTranslation(cleanText),
     dictPromise,
   ]);
 
-  // A. Xử lý dữ liệu dịch từ Google Translate
-  if (Array.isArray(transData) && Array.isArray(transData[0])) {
-    const translationPieces = transData[0].map(
-      (piece: [string]) => piece[0] || ""
-    );
-    vietnameseMeaning = translationPieces.join("").trim();
-  }
+  let vietnameseMeaning = viResult.vietnameseMeaning;
+  const posMeanings = viResult.posMeanings;
 
-  // B. Xử lý nghĩa theo từng từ loại từ Google Translate (data[1]) nếu có
-  const googlePosDict = new Map<string, string[]>();
-  if (Array.isArray(transData) && Array.isArray(transData[1])) {
-    for (const item of transData[1]) {
-      if (Array.isArray(item) && typeof item[0] === "string" && Array.isArray(item[1])) {
-        googlePosDict.set(item[0].toLowerCase(), item[1]);
-      }
-    }
-  }
-
-  // C. Xử lý dữ liệu từ Free Dictionary API / dictionaryapi.dev
   if (dictData) {
     if (Array.isArray(dictData.entries) && dictData.entries.length > 0) {
       for (const entry of dictData.entries) {
         const rawPos = entry.partOfSpeech || "noun";
         const pos = parsePartOfSpeech(rawPos);
         const entryPhonetic =
-          entry.pronunciations?.find((p: { text?: string }) => p.text)?.text || "";
+          entry.pronunciations?.find((p: { text?: string }) => p.text)?.text ||
+          "";
         if (!phonetic && entryPhonetic) phonetic = entryPhonetic;
 
         if (Array.isArray(entry.senses) && entry.senses.length > 0) {
           const firstSense = entry.senses[0];
           const def = firstSense.definition || "";
           const eg = firstSense.examples?.[0] || undefined;
-          const viForPos = googlePosDict.get(rawPos.toLowerCase())?.slice(0, 3).join(", ");
 
           if (def && !meanings.some((m) => m.partOfSpeech === pos)) {
             meanings.push({
               partOfSpeech: pos,
               definition: def,
               example: eg,
-              vietnameseMeaning: viForPos ? toSentenceCase(viForPos) : undefined,
+              vietnameseMeaning: resolveMeaningForPos(
+                rawPos,
+                posMeanings,
+                vietnameseMeaning
+              ),
             });
           }
         }
@@ -195,13 +214,19 @@ export async function lookupEnglishWord(
           const rawPos = m.partOfSpeech || "noun";
           const pos = parsePartOfSpeech(rawPos);
           const firstDef = m.definitions?.[0];
-          if (firstDef?.definition && !meanings.some((item) => item.partOfSpeech === pos)) {
-            const viForPos = googlePosDict.get(rawPos.toLowerCase())?.slice(0, 3).join(", ");
+          if (
+            firstDef?.definition &&
+            !meanings.some((item) => item.partOfSpeech === pos)
+          ) {
             meanings.push({
               partOfSpeech: pos,
               definition: firstDef.definition,
               example: firstDef.example,
-              vietnameseMeaning: viForPos ? toSentenceCase(viForPos) : undefined,
+              vietnameseMeaning: resolveMeaningForPos(
+                rawPos,
+                posMeanings,
+                vietnameseMeaning
+              ),
             });
           }
         }
@@ -209,7 +234,6 @@ export async function lookupEnglishWord(
     }
   }
 
-  // D. Chọn từ loại & định nghĩa ưu tiên thông minh
   if (meanings.length > 0) {
     meanings.sort((a, b) => {
       const idxA = POS_PRIORITY.indexOf(a.partOfSpeech);
@@ -225,7 +249,6 @@ export async function lookupEnglishWord(
     }
   } else if (isPhrase) {
     partOfSpeech = PartOfSpeech.Phrase;
-    phonetic = "[Cụm từ / Phrase]";
     englishDefinition = `Cụm từ / Collocation tiếng Anh: "${cleanText}".`;
     meanings.push({
       partOfSpeech: PartOfSpeech.Phrase,
@@ -234,12 +257,15 @@ export async function lookupEnglishWord(
     });
   }
 
-  // Chuẩn hóa kết quả (nếu không có nghĩa tiếng Việt thì để trống, tuyệt đối không gán từ tiếng Anh vào nghĩa tiếng Việt)
-  const finalVietnamese = vietnameseMeaning ? toSentenceCase(vietnameseMeaning) : "";
-  const finalPhonetic = phonetic || (isPhrase ? "[Cụm từ]" : `/${cleanText}/`);
+  const finalVietnamese = vietnameseMeaning
+    ? toSentenceCase(vietnameseMeaning)
+    : "";
+  const finalPhonetic = (phonetic || viResult.phonetic || "").trim();
   const finalDefinition =
     englishDefinition ||
-    (isPhrase ? "English phrase or collocation in context." : `An English ${partOfSpeech}.`);
+    (isPhrase
+      ? "English phrase or collocation in context."
+      : `An English ${partOfSpeech}.`);
 
   return {
     word: cleanText,

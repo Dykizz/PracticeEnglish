@@ -77,6 +77,7 @@ interface ToeicQuestionPaneProps {
   isPreviewMode?: boolean;
   isReviewMode?: boolean;
   hideMark?: boolean;
+  onOpenAddCustomWord?: () => void;
 }
 
 export default function ToeicQuestionPane({
@@ -94,6 +95,7 @@ export default function ToeicQuestionPane({
   isPreviewMode = false,
   isReviewMode = false,
   hideMark = false,
+  onOpenAddCustomWord,
 }: ToeicQuestionPaneProps) {
   useEffect(() => {
     if (questions.length <= 1) return;
@@ -136,7 +138,7 @@ export default function ToeicQuestionPane({
     <div
       className={cn(
         "flex-1 h-full overflow-y-auto p-3 sm:p-5 lg:p-6 flex flex-col justify-between space-y-4 bg-background scroll-smooth",
-        isReviewMode ? "select-text" : "select-none"
+        isGroupRevealedInPractice && !isPreviewMode ? "select-text" : "select-none"
       )}
     >
       <div className="space-y-4 w-full">
@@ -183,12 +185,15 @@ export default function ToeicQuestionPane({
           );
         })}
 
-        {isGroupRevealedInPractice && resolvedGroupVocabularies.length > 0 && (
-          <ToeicGroupVocabularyCard
-            vocabularies={resolvedGroupVocabularies}
-            isPreviewMode={isPreviewMode}
-          />
-        )}
+        {isGroupRevealedInPractice &&
+          !isPreviewMode &&
+          (resolvedGroupVocabularies.length > 0 || Boolean(onOpenAddCustomWord)) && (
+            <ToeicGroupVocabularyCard
+              vocabularies={resolvedGroupVocabularies}
+              isPreviewMode={isPreviewMode}
+              onOpenAddCustomWord={onOpenAddCustomWord}
+            />
+          )}
       </div>
     </div>
   );

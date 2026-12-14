@@ -24,12 +24,13 @@ export function useToeicShortcuts({
     if (!enabled || typeof window === "undefined") return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Không kích hoạt phím tắt khi người dùng đang gõ trong ô nhập liệu
+      // Không kích hoạt phím tắt khi người dùng đang gõ trong ô nhập liệu hoặc đang mở dialog
       const target = e.target as HTMLElement;
       if (
         target.tagName === "INPUT" ||
         target.tagName === "TEXTAREA" ||
-        target.isContentEditable
+        target.isContentEditable ||
+        document.querySelector('[role="dialog"]')
       ) {
         return;
       }

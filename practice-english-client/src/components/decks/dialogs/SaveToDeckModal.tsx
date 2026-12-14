@@ -1,15 +1,17 @@
 "use client";
 
-import { useState, useMemo } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMemo } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import { toast } from "sonner";
-import { Loader2, Bookmark, FolderPlus, BookOpen } from "lucide-react";
+import { Loader2, Bookmark, BookOpen } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Input } from "@/components/ui/input";
-import { useAuthStore } from "@/store/use-auth-store";
+import {
+  PersonalDeckPicker,
+  rememberLastUsedPersonalDeck,
+  usePersonalDeckSelection,
+} from "@/components/decks/dialogs/PersonalDeckPicker";
 import { deckService } from "@/services/deck-service";
 import { deckKeys } from "@/app/(main)/decks/hooks/useDecksDashboard";
 import { VocabularyItem } from "@/types/vocabulary";
@@ -51,41 +53,7 @@ export function SaveToDeckModal({
   onSuccess,
 }: SaveToDeckModalProps) {
   const queryClient = useQueryClient();
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-  const isAuthLoading = useAuthStore((state) => state.isLoading);
-
-  const [selectedDeckId, setSelectedDeckId] = useState<string>("");
-  const [isCreatingNew, setIsCreatingNew] = useState(false);
-  const [newDeckTitle, setNewDeckTitle] = useState("Từ vựng bài đọc");
-
-  const { data: decksRes, isLoading: isDecksLoading } = useQuery({
-    queryKey: deckKeys.list({ isSystem: false, pageSize: 100 }),
-    queryFn: () => deckService.getDecks({ isSystem: false, pageSize: 100 }),
-    enabled: Boolean(isOpen && isAuthenticated && !isAuthLoading),
-    staleTime: 60 * 1000,
-  });
-
-  const personalDecks = useMemo(
-    () => decksRes?.items.filter((d) => !d.isSystem) ?? [],
-    [decksRes]
-  );
-
-  const defaultDeckId = useMemo(() => {
-    if (personalDecks.length === 0) return "";
-    const saved = typeof window !== "undefined" ? localStorage.getItem("last_used_personal_deck_id") : null;
-    if (saved && personalDecks.some((d) => d.id === saved)) return saved;
-    return personalDecks[0]?.id || "";
-  }, [personalDecks]);
-
-  const activeDeckId =
-    selectedDeckId && personalDecks.some((d) => d.id === selectedDeckId)
-      ? selectedDeckId
-      : defaultDeckId;
-  const isCreateMode = !isDecksLoading && (isCreatingNew || personalDecks.length === 0);
-  const selectedDeck = useMemo(
-    () => personalDecks.find((d) => d.id === activeDeckId),
-    [personalDecks, activeDeckId]
-  );
+  const deckSelection = usePersonalDeckSelection(isOpen, "Từ vựng bài đọc");
 
   const itemsToSave = useMemo(() => {
     if (vocabularies && vocabularies.length > 0) return vocabularies;
@@ -98,22 +66,8 @@ export function SaveToDeckModal({
     mutationFn: async () => {
       if (itemsToSave.length === 0) throw new Error("Không có từ vựng để lưu.");
 
-      let targetDeckId = activeDeckId;
-      let createdDeckId: string | null = null;
-      if (isCreateMode) {
-        if (newDeckTitle.trim().length < 2) {
-          throw new Error("Tên bộ thẻ mới phải có ít nhất 2 ký tự.");
-        }
-        const newDeck = await deckService.createDeck({
-          title: newDeckTitle.trim(),
-          description: "Bộ thẻ cá nhân lưu từ bài học",
-          isSystem: false,
-        });
-        targetDeckId = newDeck.id;
-        createdDeckId = newDeck.id;
-      }
-
-      if (!targetDeckId) throw new Error("Vui lòng chọn hoặc tạo một bộ thẻ.");
+      const { targetDeckId, createdDeckId } =
+        await deckSelection.resolveTargetDeckId("Bộ thẻ cá nhân lưu từ bài học");
 
       const payloadWords = itemsToSave.map(toCreateVocabularyPayload);
       try {
@@ -132,13 +86,9 @@ export function SaveToDeckModal({
       }
     },
     onSuccess: ({ count, word, targetDeckId }) => {
-      if (typeof window !== "undefined" && targetDeckId) {
-        localStorage.setItem("last_used_personal_deck_id", targetDeckId);
-      }
+      rememberLastUsedPersonalDeck(targetDeckId);
       queryClient.invalidateQueries({ queryKey: deckKeys.lists() });
-      if (targetDeckId) {
-        queryClient.invalidateQueries({ queryKey: deckKeys.detail(targetDeckId) });
-      }
+      queryClient.invalidateQueries({ queryKey: deckKeys.detail(targetDeckId) });
       toast.success(
         count === 1 && word
           ? `Đã thêm từ "${word}" vào bộ thẻ SRS của bạn!`
@@ -211,88 +161,14 @@ export function SaveToDeckModal({
           )}
         </div>
 
-        {!isAuthenticated && !isAuthLoading ? (
-          <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-700 dark:text-amber-300">
-            Vui lòng sử dụng nút <strong>Đăng nhập Google</strong> ở thanh trên cùng để lưu từ vựng vào bộ thẻ cá nhân.
-          </div>
-        ) : (
-          <div className="space-y-3 pt-1">
-            {isDecksLoading ? (
-              <div className="flex items-center gap-2 py-3 text-xs text-muted-foreground">
-                <Loader2 className="size-3.5 animate-spin" />
-                <span>Đang tải danh sách bộ thẻ cá nhân...</span>
-              </div>
-            ) : !isCreateMode ? (
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <label className="text-xs font-semibold text-foreground">
-                    Chọn bộ thẻ cá nhân:
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => setIsCreatingNew(true)}
-                    className="text-[11px] text-primary hover:underline flex items-center gap-1 cursor-pointer font-medium"
-                  >
-                    <FolderPlus className="size-3" />
-                    Tạo bộ thẻ mới
-                  </button>
-                </div>
-                <Select
-                  value={activeDeckId}
-                  onValueChange={(val) => val && setSelectedDeckId(val)}
-                  disabled={addWordMutation.isPending}
-                >
-                  <SelectTrigger className="w-full rounded-xl text-xs h-9">
-                    <SelectValue placeholder="Chọn bộ thẻ...">
-                      {() =>
-                        selectedDeck
-                          ? `${selectedDeck.title} (${selectedDeck.counts?.total ?? 0} từ)`
-                          : "Chọn bộ thẻ..."
-                      }
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent className="rounded-xl">
-                    {personalDecks.map((d) => (
-                      <SelectItem key={d.id} value={d.id}>
-                        {d.title} ({d.counts?.total ?? 0} từ)
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            ) : (
-              <div className="space-y-1.5">
-                {personalDecks.length === 0 && (
-                  <p className="text-[11px] text-muted-foreground">
-                    Bạn chưa có bộ thẻ cá nhân nào. Nhập tên bên dưới để tạo nhanh và lưu từ vựng:
-                  </p>
-                )}
-                <div className="flex items-center justify-between">
-                  <label className="text-xs font-semibold text-foreground">
-                    Tên bộ thẻ mới:
-                  </label>
-                  {personalDecks.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => setIsCreatingNew(false)}
-                      className="text-[11px] text-primary hover:underline cursor-pointer font-medium"
-                    >
-                      Chọn bộ thẻ có sẵn
-                    </button>
-                  )}
-                </div>
-                <Input
-                  value={newDeckTitle}
-                  onChange={(e) => setNewDeckTitle(e.target.value)}
-                  maxLength={200}
-                  placeholder="Ví dụ: Từ vựng IELTS, Bài đọc hàng ngày..."
-                  className="rounded-xl text-xs h-9"
-                  disabled={addWordMutation.isPending}
-                />
-              </div>
-            )}
-          </div>
-        )}
+        <div className="pt-1">
+          <PersonalDeckPicker
+            selection={deckSelection}
+            disabled={addWordMutation.isPending}
+            newDeckPlaceholder="Ví dụ: Từ vựng IELTS, Bài đọc hàng ngày..."
+            emptyPrompt="Bạn chưa có bộ thẻ cá nhân nào. Nhập tên bên dưới để tạo nhanh và lưu từ vựng:"
+          />
+        </div>
 
         <DialogFooter className="pt-2 gap-2.5 sm:gap-2.5">
           <Button
@@ -304,16 +180,11 @@ export function SaveToDeckModal({
           >
             Hủy
           </Button>
-          {isAuthenticated && (
+          {deckSelection.isAuthenticated && (
             <Button
               type="button"
               onClick={() => addWordMutation.mutate()}
-              disabled={
-                addWordMutation.isPending ||
-                isDecksLoading ||
-                (!isCreateMode && !activeDeckId) ||
-                (isCreateMode && newDeckTitle.trim().length < 2)
-              }
+              disabled={addWordMutation.isPending || !deckSelection.canSubmitDeck}
               className="rounded-xl text-xs h-9 font-semibold gap-1.5 cursor-pointer bg-primary text-primary-foreground hover:bg-primary/90"
             >
               {addWordMutation.isPending ? (

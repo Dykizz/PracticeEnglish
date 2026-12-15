@@ -16,6 +16,12 @@ import { UserDto } from '@/types/auth';
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5176/api';
 
+export const buildHubUrl = (hubPath: string): string => {
+  const baseWithoutApi = API_BASE_URL.replace(/\/api\/?$/, '');
+  const normalizedPath = hubPath.startsWith('/') ? hubPath : `/${hubPath}`;
+  return `${baseWithoutApi}${normalizedPath}`;
+};
+
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
   headers: { 'Content-Type': 'application/json' },

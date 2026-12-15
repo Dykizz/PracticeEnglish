@@ -342,7 +342,12 @@ export default function AdminUsersPage() {
                       <TableRow key={u.id} className="hover:bg-muted/30 transition-colors">
                         <TableCell className="pl-5 py-3.5">
                           <div className="flex items-center gap-3 min-w-0">
-                            <UserAvatar fullName={u.fullName} email={u.email} avatarUrl={u.avatarUrl} />
+                            <UserAvatar
+                              fullName={u.fullName}
+                              email={u.email}
+                              avatarUrl={u.avatarUrl}
+                              isOnline={u.isOnline}
+                            />
                             <div className="min-w-0">
                               <div className="flex items-center gap-2">
                                 <span className="font-semibold text-sm text-foreground truncate">

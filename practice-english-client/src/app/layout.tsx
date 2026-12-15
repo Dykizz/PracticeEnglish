@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Lora } from "next/font/google";
 import AuthInitializer from "@/components/common/AuthInitializer";
 import { NativeAppBridge } from "@/components/common/NativeAppBridge";
+import { NotificationRealtimeProvider } from "@/components/common/NotificationRealtimeProvider";
 import { PwaRegistrar } from "@/components/common/PwaRegistrar";
 import GoogleProvider from "@/providers/google-provider";
 import { PostHogProvider } from "@/providers/PostHogProvider";
@@ -104,6 +105,7 @@ export default function RootLayout({
           <QueryProvider>
             <GoogleProvider>
               <AuthInitializer>
+                <NotificationRealtimeProvider />
                 <PostHogProvider>
                   <PwaRegistrar />
                   <NativeAppBridge />

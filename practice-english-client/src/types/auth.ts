@@ -77,6 +77,16 @@ export const AppPermissions = {
     UpdateSettings: "AiCredits.UpdateSettings",
     Bypass: "AiCredits.Bypass",
   },
+  Feedbacks: {
+    View: "Feedbacks.View",
+    Manage: "Feedbacks.Manage",
+    Delete: "Feedbacks.Delete",
+  },
+  Notifications: {
+    View: "Notifications.View",
+    Send: "Notifications.Send",
+    Delete: "Notifications.Delete",
+  },
 } as const;
 
 export interface UserDto {

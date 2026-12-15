@@ -1,6 +1,6 @@
 # Sơ đồ Cơ sở Dữ liệu & Quy ước Mô hình Hóa
 
-> Last verified: 2026-11-18 (commit `27598f2`)
+> Last verified: 2026-12-15 (commit `ff7af53`)
 
 Hệ thống sử dụng **PostgreSQL 16** kết hợp **Entity Framework Core 10 (Npgsql)**. Tài liệu này tổng hợp cấu trúc bảng, quan hệ thực thể và các pattern dữ liệu đặc thù.
 
@@ -150,6 +150,14 @@ erDiagram
     AppRole ||--o{ RolePermission : "cấp quyền"
     Permission ||--o{ RolePermission : "thuộc vai trò"
     AppUser ||--o| AppUser : "khóa bởi (LockedById)"
+    AppUser ||--o{ Feedback : "gửi góp ý (UserId, nullable)"
+    AppUser ||--o{ Feedback : "xử lý góp ý (HandledById, nullable)"
+    Feedback ||--o{ FeedbackMessage : "chuỗi trao đổi (Cascade)"
+    AppUser ||--o{ FeedbackMessage : "gửi tin nhắn (SenderUserId, SetNull)"
+    AppUser ||--o{ Notification : "nhận thông báo cá nhân (UserId, Cascade)"
+    AppUser ||--o{ Notification : "tạo bởi quản trị viên (CreatedById, SetNull)"
+    AppUser ||--o{ UserBroadcastNotificationRead : "đánh dấu đã đọc Broadcast"
+    Notification ||--o{ UserBroadcastNotificationRead : "biên nhận đọc Broadcast (Cascade)"
 
     AppUser {
         string Id PK
@@ -179,6 +187,49 @@ erDiagram
     RolePermission {
         string RoleId PK,FK
         string PermissionCode PK,FK
+    }
+    Feedback {
+        uuid Id PK
+        string UserId FK
+        string Category
+        string Status
+        string Content
+        string ContactEmail
+        string PageUrl
+        jsonb AttachmentUrls
+        string HandledById FK
+        datetime RepliedAt
+        datetime UserLastReadAt
+        datetime AdminLastReadAt
+        datetime CreatedAt
+    }
+    FeedbackMessage {
+        uuid Id PK
+        uuid FeedbackId FK
+        string SenderUserId FK
+        bool IsFromAdmin
+        string Content
+        jsonb AttachmentUrls
+        datetime CreatedAt
+    }
+    Notification {
+        uuid Id PK
+        string UserId FK
+        string Type
+        string Title
+        string Content
+        string ActionUrl
+        string GroupKey
+        bool IsRead
+        datetime ReadAt
+        string CreatedById FK
+        datetime CreatedAt
+    }
+    UserBroadcastNotificationRead {
+        string UserId PK,FK
+        uuid NotificationId PK,FK
+        datetime ReadAt
+        bool IsDismissed
     }
 ```
 

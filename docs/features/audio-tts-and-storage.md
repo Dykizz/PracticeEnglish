@@ -1,6 +1,6 @@
 # Phân hệ Tổng hợp Giọng đọc & Lưu trữ Media (Audio TTS & Storage)
 
-> Last verified: 2026-11-20 (commit `cbc370d`)
+> Last verified: 2026-12-16 (commit `ff7af53`)
 
 Phân hệ đảm nhiệm việc tạo giọng phát âm tự nhiên bằng mô hình **Kokoro ONNX**, nén âm thanh chuẩn **OGG/Opus** qua thư viện C# thuần `Concentus`, điều phối hàng đợi sinh audio nền đa luồng và lưu trữ đám mây qua **Cloudflare R2**.
 
@@ -50,10 +50,10 @@ flowchart TD
         Kokoro --> Concentus["Concentus nén thành OGG Opus"]
         Concentus --> UploadR2["R2StorageService tải lên Cloudflare R2"]
         UploadR2 --> UpdateDB["Cập nhật AudioUrl vào CSDL"]
-        UpdateDB --> UpdateProgress["Cập nhật tiến độ vào AudioJobStateStore"]
+        UpdateDB --> UpdateProgress["Cập nhật AudioJobStateStore & đẩy SignalR AudioJobUpdated"]
     end
     
-    ReturnClient -.->|Polling GET /api/audio-jobs/{jobId}| PollProgress["Client cập nhật thanh % tiến độ"]
+    ReturnClient -.->|SignalR /hubs/notifications (AudioJobUpdated)| PollProgress["Client cập nhật thanh % tiến độ tức thì"]
 ```
 
 ---

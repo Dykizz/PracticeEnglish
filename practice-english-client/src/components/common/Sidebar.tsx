@@ -15,6 +15,8 @@ import {
   GraduationCap,
   Headphones,
   BookmarkX,
+  MessageSquarePlus,
+  MessageSquareText,
 } from "lucide-react";
 import {
   Tooltip,
@@ -24,6 +26,7 @@ import {
 } from "@/components/ui/tooltip";
 import { useSidebarCollapse } from "@/hooks/useSidebarCollapse";
 import { useAuthStore } from "@/store/use-auth-store";
+import { useFeedbackModalStore } from "@/store/use-feedback-modal-store";
 
 const navItems: Array<{
   title: string;
@@ -89,11 +92,21 @@ const navItems: Array<{
     iconColor: "text-rose-500",
     requiresAuth: true,
   },
+  {
+    title: "Góp ý của tôi",
+    href: "/feedbacks",
+    icon: MessageSquareText,
+    iconColor: "text-cyan-500",
+    requiresAuth: true,
+  },
 ];
 
 export default function Sidebar() {
   const pathname = usePathname();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const openFeedbackModal = useFeedbackModalStore(
+    (state) => state.openFeedbackModal
+  );
   const [isCollapsed, toggleSidebar] = useSidebarCollapse(
     "client_sidebar_collapsed"
   );
@@ -191,6 +204,40 @@ export default function Sidebar() {
               );
             })}
           </nav>
+
+          {/* Mục Góp ý & Báo lỗi đặt nối tiếp danh sách điều hướng để dễ nhìn */}
+          <div className="pt-3 border-t border-border/60">
+            {isCollapsed ? (
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <button
+                      type="button"
+                      onClick={() => openFeedbackModal()}
+                      aria-label="Góp ý & Báo lỗi"
+                      className="flex items-center justify-center size-11 rounded-2xl transition-all duration-200 cursor-pointer mx-auto group text-muted-foreground hover:bg-muted/70 hover:text-foreground"
+                    >
+                      <MessageSquarePlus className="size-5 text-cyan-500 transition-transform duration-200 group-hover:scale-110" />
+                    </button>
+                  }
+                />
+                <TooltipContent side="right" sideOffset={12}>
+                  <div className="font-semibold">Gửi góp ý nhanh</div>
+                </TooltipContent>
+              </Tooltip>
+            ) : (
+              <button
+                type="button"
+                onClick={() => openFeedbackModal()}
+                className="group w-full flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-semibold text-muted-foreground hover:bg-muted/60 hover:text-foreground hover:translate-x-1 transition-all duration-200 cursor-pointer"
+              >
+                <div className="size-8 rounded-xl bg-muted/60 text-cyan-500 flex items-center justify-center shrink-0">
+                  <MessageSquarePlus className="size-4.5" />
+                </div>
+                <span className="truncate">Gửi góp ý nhanh</span>
+              </button>
+            )}
+          </div>
         </div>
       </aside>
     </TooltipProvider>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowLeft, Volume2, Keyboard } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ReportContentButton } from "@/components/common/ReportContentButton";
 import { Progress } from "@/components/ui/progress";
 import {
   Tooltip,
@@ -19,6 +20,7 @@ interface StudyHeaderProps {
   deckTitle?: string;
   deckCategory?: string;
   backHref?: string;
+  currentWord?: string;
 }
 
 export function StudyHeader({
@@ -29,6 +31,7 @@ export function StudyHeader({
   deckTitle,
   deckCategory,
   backHref,
+  currentWord,
 }: StudyHeaderProps) {
   const displayIndex = Math.min(currentIndex + 1, totalCards);
 
@@ -76,8 +79,17 @@ export function StudyHeader({
           )}
         </div>
 
-        {/* Vùng phải: Âm thanh, Phím tắt Tooltip & Bộ đếm thẻ */}
+        {/* Vùng phải: Âm thanh, Báo lỗi, Phím tắt Tooltip & Bộ đếm thẻ */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <ReportContentButton
+            contextLabel={
+              currentWord
+                ? `Từ vựng SRS: "${currentWord}"${deckTitle ? ` (${deckTitle})` : ""}`
+                : `Học từ vựng SRS${deckTitle ? `: ${deckTitle}` : ""}`
+            }
+            title="Báo lỗi từ vựng hoặc audio"
+          />
+
           <Button
             variant="ghost"
             size="icon"

@@ -8,6 +8,7 @@ import {
 } from "@/types/toeic-dto";
 import { Button } from "@/components/ui/button";
 import { Flag } from "lucide-react";
+import { ReportContentButton } from "@/components/common/ReportContentButton";
 import { cn } from "@/lib/utils";
 import { getEvidenceColor } from "../constants/evidence-colors";
 import ToeicGroupVocabularyCard from "./ToeicGroupVocabularyCard";
@@ -289,6 +290,16 @@ function ToeicQuestionCard({
               />
               <span>Dẫn chứng</span>
             </button>
+          )}
+
+          {!isPreviewMode && (
+            <ReportContentButton
+              contextLabel={`TOEIC Part ${question.partNumber} • Câu ${qNum}`}
+              title={`Báo lỗi câu ${qNum}`}
+              showLabel
+              labelClassName="hidden sm:inline"
+              className="h-6.5 px-2 rounded-lg text-xs gap-1"
+            />
           )}
 
           {!isPreviewMode && !isReviewMode && !hideMark && (

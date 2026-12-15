@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowLeft, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { ReportContentButton } from "@/components/common/ReportContentButton";
 import { SentenceProgressSelector } from "@/components/practice/SentenceProgressSelector";
 
 interface PicturePracticeHeaderProps {
@@ -58,7 +59,12 @@ export function PicturePracticeHeader({
           </div>
         </div>
 
-        <div className="flex items-center gap-3 text-sm font-semibold">
+        <div className="flex items-center gap-2 sm:gap-3 text-sm font-semibold">
+          <ReportContentButton
+            contextLabel={`Miêu tả tranh: ${title} • Câu ${currentIndex}/${totalQuestions}`}
+            showLabel
+            title="Báo lỗi câu miêu tả tranh"
+          />
           <span className="text-muted-foreground">
             Câu <span className="text-foreground">{currentIndex}</span>/{totalQuestions}
           </span>

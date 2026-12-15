@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowLeft, Eye, PenTool, Copy, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { ReportContentButton } from "@/components/common/ReportContentButton";
 import { cn } from "@/lib/utils";
 
 interface SpeakingPracticeHeaderProps {
@@ -78,6 +79,12 @@ export function SpeakingPracticeHeader({
               <span>Tự thực hành</span>
             </button>
           </div>
+
+          <ReportContentButton
+            contextLabel={`Luyện Speaking: ${title}`}
+            title="Báo lỗi bài luyện nói"
+            className="h-9 w-9"
+          />
 
           <Button
             variant="outline"

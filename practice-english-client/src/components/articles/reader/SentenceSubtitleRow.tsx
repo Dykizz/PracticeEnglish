@@ -1,9 +1,11 @@
 "use client";
 
-import { Volume2 } from "lucide-react";
+import { MessageSquareWarning, Volume2 } from "lucide-react";
 import { VocabularyItem } from "@/types/vocabulary";
 import { ArticleSentenceDto } from "@/types/article";
 import { HighlightedReadingText } from "./HighlightedReadingText";
+import { useFeedbackModalStore } from "@/store/use-feedback-modal-store";
+import { FeedbackCategory } from "@/types/feedback";
 import { cn } from "@/lib/utils";
 
 interface SentenceSubtitleRowProps {
@@ -37,7 +39,9 @@ export function SentenceSubtitleRow({
   onSelectVocab,
   onLookupWord,
 }: SentenceSubtitleRowProps) {
+  const openFeedbackModal = useFeedbackModalStore((s) => s.openFeedbackModal);
   const canSpeak = Boolean(sentence.audioUrl || sentence.englishText?.trim());
+  const previewText = sentence.englishText?.trim().slice(0, 70);
 
   return (
     <div
@@ -71,8 +75,8 @@ export function SentenceSubtitleRow({
           />
         </div>
 
-        {canSpeak && (
-          <div className="shrink-0">
+        <div className="shrink-0 flex items-center gap-0.5">
+          {canSpeak && (
             <button
               type="button"
               onClick={onPlayAudio}
@@ -89,8 +93,22 @@ export function SentenceSubtitleRow({
                 className={cn("size-3.5", isSentPlaying && "animate-pulse")}
               />
             </button>
-          </div>
-        )}
+          )}
+          <button
+            type="button"
+            onClick={() =>
+              openFeedbackModal({
+                category: FeedbackCategory.ContentIssue,
+                contextLabel: `Bài đọc • Câu #${sentence.orderIndex}${previewText ? `: "${previewText}"` : ""}`,
+              })
+            }
+            title="Báo lỗi câu này"
+            aria-label="Báo lỗi câu này"
+            className="size-8 sm:size-7 rounded-lg flex items-center justify-center transition-all cursor-pointer opacity-75 sm:opacity-0 sm:group-hover/line:opacity-100 text-muted-foreground hover:bg-amber-500/10 hover:text-amber-600 dark:hover:text-amber-400"
+          >
+            <MessageSquareWarning className="size-3.5" />
+          </button>
+        </div>
       </div>
 
       {sentence.vietnameseText && (

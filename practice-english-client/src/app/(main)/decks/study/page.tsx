@@ -166,6 +166,7 @@ function StudySessionContent({ deckId, filter }: StudySessionContentProps) {
           deckTitle={deck?.title}
           deckCategory={deck?.category}
           backHref={backHref}
+          currentWord={currentCard.vocabulary.word}
         />
 
         <StudyModeTabs

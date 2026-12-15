@@ -19,7 +19,13 @@ public class AdminAnalyticsController(IAnalyticsService analyticsService) : Base
         [FromQuery] int tzOffset = 420,
         CancellationToken cancellationToken = default)
     {
-        var result = await analyticsService.GetAdminOverviewAsync(days, from, to, tzOffset, cancellationToken);
+        var result = await analyticsService.GetAdminOverviewAsync(
+            days,
+            from,
+            to,
+            tzOffset,
+            excludeUserId: CurrentUserId,
+            cancellationToken: cancellationToken);
         return Ok(ApiResponse<AdminAnalyticsOverviewDto>.SuccessResult(result));
     }
 }

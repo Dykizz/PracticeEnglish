@@ -6,14 +6,12 @@ public interface IAnalyticsService
 {
     Task RecordDailyActiveAsync(string userId, CancellationToken cancellationToken = default);
 
-    Task RecordStudyHeartbeatAsync(
-        string userId,
-        StudyHeartbeatDto dto,
-        CancellationToken cancellationToken = default);
-
-    Task RecordGuestStudyHeartbeatAsync(
-        string guestId,
-        StudyHeartbeatDto dto,
+    Task RecordStudyTimeOnlyAsync(
+        string actorId,
+        bool isGuest,
+        string module,
+        int elapsedSeconds,
+        int timezoneOffsetMinutes,
         CancellationToken cancellationToken = default);
 
     Task<AdminAnalyticsOverviewDto> GetAdminOverviewAsync(
@@ -21,5 +19,6 @@ public interface IAnalyticsService
         DateOnly? fromDate = null,
         DateOnly? toDate = null,
         int tzOffsetMinutes = 420,
+        string? excludeUserId = null,
         CancellationToken cancellationToken = default);
 }

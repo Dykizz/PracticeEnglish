@@ -12,6 +12,7 @@ public sealed class PayloadEncryptionSettings
         "/health",
         "/api/crypto/handshake",
         "/api/tts",
-        "/api/media"
+        "/api/media",
+        "/hubs"
     ];
 }

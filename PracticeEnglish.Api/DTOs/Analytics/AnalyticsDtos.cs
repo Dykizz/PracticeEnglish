@@ -1,25 +1,8 @@
-using System.ComponentModel.DataAnnotations;
-
 namespace PracticeEnglish.Api.DTOs.Analytics;
-
-public class StudyHeartbeatDto
-{
-    [Required]
-    [MaxLength(40)]
-    public string Module { get; set; } = string.Empty;
-
-    [Range(1, 120)]
-    public int ElapsedSeconds { get; set; } = 30;
-
-    [Range(-720, 840)]
-    public int TimezoneOffsetMinutes { get; set; } = 420;
-
-    [MaxLength(64)]
-    public string? GuestId { get; set; }
-}
 
 public class AdminAnalyticsOverviewDto
 {
+    public int OnlineUsersNow { get; set; }
     public int OnlineLearnersNow { get; set; }
     public int OnlineGuestsNow { get; set; }
     public Dictionary<string, int> OnlineByModule { get; set; } = new(StringComparer.Ordinal);

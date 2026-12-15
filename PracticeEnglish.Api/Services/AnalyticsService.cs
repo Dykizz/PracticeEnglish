@@ -14,6 +14,7 @@ public class AnalyticsService(
     IRedisCacheService cache,
     IOptions<RedisSettings> redisSettings,
     ILogger<AnalyticsService> logger,
+    StudyPresenceTracker? presenceTracker = null,
     IConnectionMultiplexer? mux = null) : IAnalyticsService
 {
     private static readonly TimeSpan DefaultVietnamOffset = TimeSpan.FromMinutes(420);
@@ -69,82 +70,64 @@ public class AnalyticsService(
 
     private const string GuestActorPrefix = "guest:";
 
-    public async Task RecordStudyHeartbeatAsync(
-        string userId,
-        StudyHeartbeatDto dto,
+    public async Task RecordStudyTimeOnlyAsync(
+        string actorId,
+        bool isGuest,
+        string module,
+        int elapsedSeconds,
+        int timezoneOffsetMinutes,
         CancellationToken cancellationToken = default)
     {
-        if (string.IsNullOrWhiteSpace(userId))
+        if (string.IsNullOrWhiteSpace(actorId))
+            return;
+
+        if (isGuest && !IsRedisConnected)
             return;
 
         var nowUtc = DateTime.UtcNow;
-        var offset = TimeSpan.FromMinutes(Math.Clamp(dto.TimezoneOffsetMinutes, -720, 840));
+        var offset = TimeSpan.FromMinutes(Math.Clamp(timezoneOffsetMinutes, -720, 840));
         var studyDate = DateOnly.FromDateTime(nowUtc + offset);
-        var module = NormalizeModule(dto.Module);
+        var normalizedModule = NormalizeModule(module);
+        var trimmedId = actorId.Trim();
+        var throttleKey = isGuest ? $"{GuestActorPrefix}{trimmedId}" : trimmedId;
 
         try
         {
-            var (shouldIncrement, safeSeconds) = await RecordRedisHeartbeatAsync(
-                userId,
-                module,
-                dto.ElapsedSeconds);
+            var (shouldIncrement, safeSeconds) = await TryConsumeStudyPingQuotaAsync(throttleKey, elapsedSeconds);
+            if (!shouldIncrement)
+                return;
 
-            if (shouldIncrement)
-            {
-                await UpsertDailyActivityAsync(userId, studyDate, safeSeconds, nowUtc, cancellationToken);
-
-                if (IsRedisConnected)
-                {
-                    var db = mux!.GetDatabase();
-                    var syncedKey = Prefix(CacheKeys.Analytics.DauSynced(studyDate, userId));
-                    await db.StringSetAsync(syncedKey, "1", CacheKeys.Analytics.DauSyncedTtl);
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-            logger.LogWarning(ex, "Failed to record study heartbeat for user {UserId}.", userId);
-        }
-    }
-
-    public async Task RecordGuestStudyHeartbeatAsync(
-        string guestId,
-        StudyHeartbeatDto dto,
-        CancellationToken cancellationToken = default)
-    {
-        if (string.IsNullOrWhiteSpace(guestId) || !IsRedisConnected)
-            return;
-
-        var nowUtc = DateTime.UtcNow;
-        var offset = TimeSpan.FromMinutes(Math.Clamp(dto.TimezoneOffsetMinutes, -720, 840));
-        var studyDate = DateOnly.FromDateTime(nowUtc + offset);
-        var module = NormalizeModule(dto.Module);
-        var actorKey = $"{GuestActorPrefix}{guestId.Trim()}";
-
-        try
-        {
-            var (shouldIncrement, safeSeconds) = await RecordRedisHeartbeatAsync(
-                actorKey,
-                module,
-                dto.ElapsedSeconds);
-
-            if (shouldIncrement)
+            if (isGuest)
             {
                 var db = mux!.GetDatabase();
                 var guestSecKey = Prefix(CacheKeys.Analytics.GuestStudySeconds(studyDate));
                 await db.StringIncrementAsync(guestSecKey, safeSeconds);
                 await db.KeyExpireAsync(guestSecKey, CacheKeys.Analytics.GuestStudySecondsTtl);
+                return;
+            }
+
+            await UpsertDailyActivityAsync(trimmedId, studyDate, safeSeconds, nowUtc, cancellationToken);
+
+            if (IsRedisConnected)
+            {
+                var db = mux!.GetDatabase();
+                var syncedKey = Prefix(CacheKeys.Analytics.DauSynced(studyDate, trimmedId));
+                await db.StringSetAsync(syncedKey, "1", CacheKeys.Analytics.DauSyncedTtl);
             }
         }
         catch (Exception ex)
         {
-            logger.LogWarning(ex, "Failed to record study heartbeat for guest {GuestId}.", guestId);
+            logger.LogWarning(
+                ex,
+                "Failed to record study time for {ActorType} {ActorId} (module {Module}).",
+                isGuest ? "guest" : "user",
+                trimmedId,
+                normalizedModule);
         }
     }
 
-    private async Task<(bool ShouldIncrement, int SafeSeconds)> RecordRedisHeartbeatAsync(
+    private async Task<(bool ShouldIncrement, int SafeSeconds)> TryConsumeStudyPingQuotaAsync(
         string actorKey,
-        string module,
         int elapsedSeconds)
     {
         var safeSeconds = Math.Clamp(elapsedSeconds, 1, 60);
@@ -171,16 +154,6 @@ public class AnalyticsService(
         }
 
         await db.StringSetAsync(lastPingKey, nowUnix.ToString(), CacheKeys.Analytics.HeartbeatLastPingTtl);
-
-        var zsetKey = Prefix(CacheKeys.Analytics.OnlineLearnersZSet);
-        var hashKey = Prefix(CacheKeys.Analytics.OnlineLearnerModulesHash);
-        var batch = db.CreateBatch();
-        var t1 = batch.SortedSetAddAsync(zsetKey, actorKey, nowUnix);
-        var t2 = batch.HashSetAsync(hashKey, actorKey, module);
-        var t3 = batch.KeyExpireAsync(hashKey, TimeSpan.FromHours(24));
-        batch.Execute();
-        await Task.WhenAll(t1, t2, t3);
-
         return (shouldIncrement, safeSeconds);
     }
 
@@ -189,6 +162,7 @@ public class AnalyticsService(
         DateOnly? fromDate = null,
         DateOnly? toDate = null,
         int tzOffsetMinutes = 420,
+        string? excludeUserId = null,
         CancellationToken cancellationToken = default)
     {
         var clampedOffset = Math.Clamp(tzOffsetMinutes, -720, 840);
@@ -226,10 +200,11 @@ public class AnalyticsService(
             CacheKeys.Analytics.AdminOverviewTtl,
             ct: cancellationToken) ?? new AdminAnalyticsOverviewDto();
 
-        var (onlineCount, guestCount, onlineByModule) = await GetLiveOnlineLearnersAsync();
-        overview.OnlineLearnersNow = onlineCount;
-        overview.OnlineGuestsNow = guestCount;
-        overview.OnlineByModule = onlineByModule;
+        var liveSnapshot = presenceTracker?.GetSnapshot(excludeActorKey: excludeUserId) ?? new LiveLearnersSnapshotDto();
+        overview.OnlineUsersNow = liveSnapshot.OnlineUsersNow;
+        overview.OnlineLearnersNow = liveSnapshot.OnlineLearnersNow;
+        overview.OnlineGuestsNow = liveSnapshot.OnlineGuestsNow;
+        overview.OnlineByModule = liveSnapshot.OnlineByModule;
         overview.GuestStudyMinutesToday = await GetGuestStudyMinutesAsync(today);
 
         return overview;
@@ -331,53 +306,6 @@ public class AnalyticsService(
         };
     }
 
-    private async Task<(int Count, int GuestCount, Dictionary<string, int> ByModule)> GetLiveOnlineLearnersAsync()
-    {
-        var byModule = new Dictionary<string, int>(StringComparer.Ordinal);
-        if (!IsRedisConnected)
-            return (0, 0, byModule);
-
-        try
-        {
-            var db = mux!.GetDatabase();
-            var zsetKey = Prefix(CacheKeys.Analytics.OnlineLearnersZSet);
-            var hashKey = Prefix(CacheKeys.Analytics.OnlineLearnerModulesHash);
-            var cutoff = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
-                - (long)CacheKeys.Analytics.OnlineLearnerWindow.TotalSeconds;
-
-            var expiredMembers = await db.SortedSetRangeByScoreAsync(zsetKey, double.NegativeInfinity, cutoff);
-            if (expiredMembers.Length > 0)
-            {
-                await db.SortedSetRemoveRangeByScoreAsync(zsetKey, double.NegativeInfinity, cutoff);
-                await db.HashDeleteAsync(hashKey, expiredMembers);
-            }
-            var activeMembers = await db.SortedSetRangeByScoreAsync(zsetKey);
-
-            if (activeMembers.Length == 0)
-                return (0, 0, byModule);
-
-            var guestCount = activeMembers.Count(m =>
-            {
-                var key = (string?)m;
-                return key is not null && key.StartsWith(GuestActorPrefix, StringComparison.Ordinal);
-            });
-
-            var moduleValues = await db.HashGetAsync(hashKey, activeMembers);
-            foreach (var modVal in moduleValues)
-            {
-                var modName = modVal.IsNullOrEmpty ? "other" : (string)modVal!;
-                byModule[modName] = byModule.GetValueOrDefault(modName) + 1;
-            }
-
-            return (activeMembers.Length, guestCount, byModule);
-        }
-        catch (Exception ex)
-        {
-            logger.LogWarning(ex, "Failed to read live online learners from Redis.");
-            return (0, 0, byModule);
-        }
-    }
-
     private async Task<int> GetGuestStudyMinutesAsync(DateOnly date)
     {
         if (!IsRedisConnected)
@@ -417,12 +345,22 @@ public class AnalyticsService(
             """, cancellationToken);
     }
 
-    private static string NormalizeModule(string? module)
+    public static bool TryNormalizeStudyModule(string? module, out string normalizedModule)
     {
-        if (string.IsNullOrWhiteSpace(module))
-            return "other";
+        if (!string.IsNullOrWhiteSpace(module))
+        {
+            var candidate = module.Trim().ToLowerInvariant();
+            if (AllowedModules.Contains(candidate))
+            {
+                normalizedModule = candidate;
+                return true;
+            }
+        }
 
-        var normalized = module.Trim().ToLowerInvariant();
-        return AllowedModules.Contains(normalized) ? normalized : "other";
+        normalizedModule = string.Empty;
+        return false;
     }
+
+    public static string NormalizeModule(string? module)
+        => TryNormalizeStudyModule(module, out var normalized) ? normalized : "other";
 }

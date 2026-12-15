@@ -1,5 +1,7 @@
 using System.Collections.Concurrent;
+using Microsoft.AspNetCore.SignalR;
 using PracticeEnglish.Api.DTOs.AudioJobs;
+using PracticeEnglish.Api.Hubs;
 
 namespace PracticeEnglish.Api.Services.Background;
 
@@ -33,9 +35,34 @@ public class AudioJobTracker
     );
 }
 
-public class AudioJobStateStore
+public class AudioJobStateStore(
+    IHubContext<NotificationHub, INotificationClient>? hubContext = null,
+    ILogger<AudioJobStateStore>? logger = null)
 {
     private readonly ConcurrentDictionary<Guid, AudioJobTracker> _jobs = new();
+
+    public void PublishUpdate(AudioJobTracker tracker)
+    {
+        if (hubContext is null)
+            return;
+
+        var dto = tracker.ToDto();
+        _ = PublishUpdateAsync(dto);
+    }
+
+    private async Task PublishUpdateAsync(AudioJobStatusDto dto)
+    {
+        try
+        {
+            await hubContext!.Clients
+                .Group(NotificationHub.AudioJobsStaffGroup)
+                .AudioJobUpdated(dto);
+        }
+        catch (Exception ex)
+        {
+            logger?.LogWarning(ex, "Không thể đẩy tiến độ AudioJob {JobId} qua SignalR.", dto.JobId);
+        }
+    }
 
     public AudioJobTracker CreateJob(Guid jobId, AudioJobTargetType targetType, Guid targetId, int total)
     {
@@ -54,6 +81,7 @@ public class AudioJobStateStore
 
         _jobs[jobId] = tracker;
         CleanOldJobs();
+        PublishUpdate(tracker);
         return tracker;
     }
 
@@ -95,6 +123,7 @@ public class AudioJobStateStore
                 tracker.Cts.Cancel();
                 tracker.Status = AudioJobStatus.Cancelled;
                 tracker.CompletedAt = DateTime.UtcNow;
+                PublishUpdate(tracker);
                 return true;
             }
         }
@@ -113,6 +142,7 @@ public class AudioJobStateStore
             active.Cts.Cancel();
             active.Status = AudioJobStatus.Cancelled;
             active.CompletedAt = DateTime.UtcNow;
+            PublishUpdate(active);
             return true;
         }
 

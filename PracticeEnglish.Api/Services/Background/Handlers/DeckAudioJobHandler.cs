@@ -15,6 +15,7 @@ public class DeckAudioJobHandler(
     IStorageService storageService,
     IConfiguration configuration,
     IRedisCacheService cache,
+    AudioJobStateStore stateStore,
     ILogger<DeckAudioJobHandler> logger) : IAudioJobHandler
 {
     public AudioJobTargetType TargetType => AudioJobTargetType.Deck;
@@ -54,10 +55,12 @@ public class DeckAudioJobHandler(
             {
                 tracker.Status = AudioJobStatus.Completed;
                 tracker.CompletedAt = DateTime.UtcNow;
+                stateStore.PublishUpdate(tracker);
                 return;
             }
 
             tracker.Status = AudioJobStatus.Processing;
+            stateStore.PublishUpdate(tracker);
 
             var configuredParallelism = configuration.GetValue("AudioJobSettings:MaxDegreeOfParallelism", 2);
             var maxParallelism = Math.Clamp(configuredParallelism, 1, 8);
@@ -146,6 +149,7 @@ public class DeckAudioJobHandler(
 
                     var currentCompleted = Interlocked.Increment(ref completedCount);
                     tracker.Completed = currentCompleted;
+                    stateStore.PublishUpdate(tracker);
                 }
                 catch (OperationCanceledException) when (token.IsCancellationRequested)
                 {
@@ -155,6 +159,7 @@ public class DeckAudioJobHandler(
                 {
                     var currentFailed = Interlocked.Increment(ref failedCount);
                     tracker.Failed = currentFailed;
+                    stateStore.PublishUpdate(tracker);
                     logger.LogError(ex, "Lỗi khi sinh audio cho từ '{Word}' (ID: {VocabId}) trong bộ thẻ {DeckId}",
                         target.Word, target.Id, request.TargetId);
                 }
@@ -163,12 +168,14 @@ public class DeckAudioJobHandler(
             tracker.Status = AudioJobStatus.Completed;
             tracker.CompletedAt = DateTime.UtcNow;
             tracker.CurrentItemName = null;
+            stateStore.PublishUpdate(tracker);
             await cache.RemoveByTagAsync(CacheKeys.Decks.DeckTag(request.TargetId), CancellationToken.None);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
             tracker.Status = AudioJobStatus.Cancelled;
             tracker.CompletedAt = DateTime.UtcNow;
+            stateStore.PublishUpdate(tracker);
             logger.LogInformation("Job {JobId} (Deck {DeckId}) đã được dừng thành công theo yêu cầu.",
                 request.JobId, request.TargetId);
         }
@@ -177,6 +184,7 @@ public class DeckAudioJobHandler(
             tracker.Status = AudioJobStatus.Failed;
             tracker.ErrorMessage = ex.Message;
             tracker.CompletedAt = DateTime.UtcNow;
+            stateStore.PublishUpdate(tracker);
             logger.LogError(ex, "Sự cố trong quá trình thực thi job sinh audio cho bộ thẻ {DeckId}", request.TargetId);
         }
     }

@@ -1,5 +1,8 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using PracticeEnglish.Api.Entities;
 using PracticeEnglish.Api.Entities.Enums;
 
@@ -41,6 +44,10 @@ public class AppDbContext : IdentityDbContext<AppUser, AppRole, string>
     public DbSet<UserCreditWallet> UserCreditWallets => Set<UserCreditWallet>();
     public DbSet<CreditTransaction> CreditTransactions => Set<CreditTransaction>();
     public DbSet<AiCreditSetting> AiCreditSettings => Set<AiCreditSetting>();
+    public DbSet<Feedback> Feedbacks => Set<Feedback>();
+    public DbSet<FeedbackMessage> FeedbackMessages => Set<FeedbackMessage>();
+    public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<UserBroadcastNotificationRead> UserBroadcastNotificationReads => Set<UserBroadcastNotificationRead>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -628,5 +635,139 @@ public class AppDbContext : IdentityDbContext<AppUser, AppRole, string>
             entity.Property(s => s.MinRequiredBalance).HasPrecision(18, 4);
             entity.Property(s => s.SignupBonusCredits).HasPrecision(18, 4);
         });
+
+        var stringListConverter = new ValueConverter<List<string>, string>(
+            v => JsonSerializer.Serialize(v, (JsonSerializerOptions?)null),
+            v => DeserializeStringList(v));
+
+        var stringListComparer = new ValueComparer<List<string>>(
+            (c1, c2) => (c1 ?? new List<string>()).SequenceEqual(c2 ?? new List<string>()),
+            c => c.Aggregate(0, (a, v) => HashCode.Combine(a, v.GetHashCode())),
+            c => c.ToList());
+
+        builder.Entity<Feedback>(entity =>
+        {
+            entity.HasIndex(f => new { f.Status, f.CreatedAt });
+            entity.HasIndex(f => new { f.Category, f.CreatedAt });
+            entity.HasIndex(f => new { f.UserId, f.CreatedAt });
+
+            entity.Property(f => f.Category)
+                  .HasConversion<string>()
+                  .HasMaxLength(30)
+                  .IsRequired();
+
+            entity.Property(f => f.Status)
+                  .HasConversion<string>()
+                  .HasMaxLength(30)
+                  .IsRequired();
+
+            entity.Property(f => f.Content).HasMaxLength(3000).IsRequired();
+            entity.Property(f => f.ContactEmail).HasMaxLength(254);
+            entity.Property(f => f.PageUrl).HasMaxLength(500);
+            entity.Property(f => f.UserAgent).HasMaxLength(512);
+
+            entity.Property(f => f.AttachmentUrls)
+                  .HasConversion(stringListConverter, stringListComparer)
+                  .HasColumnType("jsonb")
+                  .IsRequired();
+
+            entity.HasOne(f => f.User)
+                  .WithMany()
+                  .HasForeignKey(f => f.UserId)
+                  .OnDelete(DeleteBehavior.SetNull);
+
+            entity.HasOne(f => f.HandledBy)
+                  .WithMany()
+                  .HasForeignKey(f => f.HandledById)
+                  .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        builder.Entity<FeedbackMessage>(entity =>
+        {
+            entity.HasIndex(m => new { m.FeedbackId, m.CreatedAt });
+
+            entity.Property(m => m.Content).HasMaxLength(2000).IsRequired();
+
+            entity.Property(m => m.AttachmentUrls)
+                  .HasConversion(stringListConverter, stringListComparer)
+                  .HasColumnType("jsonb")
+                  .IsRequired();
+
+            entity.HasOne(m => m.Feedback)
+                  .WithMany(f => f.Messages)
+                  .HasForeignKey(m => m.FeedbackId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(m => m.SenderUser)
+                  .WithMany()
+                  .HasForeignKey(m => m.SenderUserId)
+                  .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        builder.Entity<Notification>(entity =>
+        {
+            entity.HasIndex(n => new { n.UserId, n.IsRead, n.CreatedAt });
+            entity.HasIndex(n => new { n.UserId, n.GroupKey });
+            entity.HasIndex(n => n.CreatedAt);
+
+            entity.Property(n => n.Type)
+                  .HasConversion<string>()
+                  .HasMaxLength(32)
+                  .IsRequired();
+
+            entity.Property(n => n.Title).HasMaxLength(150).IsRequired();
+            entity.Property(n => n.Content).HasMaxLength(1000).IsRequired();
+            entity.Property(n => n.ActionUrl).HasMaxLength(500);
+            entity.Property(n => n.GroupKey).HasMaxLength(100);
+
+            entity.HasOne(n => n.User)
+                  .WithMany()
+                  .HasForeignKey(n => n.UserId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(n => n.CreatedBy)
+                  .WithMany()
+                  .HasForeignKey(n => n.CreatedById)
+                  .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        builder.Entity<UserBroadcastNotificationRead>(entity =>
+        {
+            entity.HasKey(r => new { r.UserId, r.NotificationId });
+            entity.HasIndex(r => new { r.UserId, r.IsDismissed, r.ReadAt });
+
+            entity.HasOne(r => r.User)
+                  .WithMany()
+                  .HasForeignKey(r => r.UserId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(r => r.Notification)
+                  .WithMany(n => n.BroadcastReads)
+                  .HasForeignKey(r => r.NotificationId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+    }
+
+    private static List<string> DeserializeStringList(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return [];
+        }
+
+        var trimmed = json.Trim();
+        if (!trimmed.StartsWith('['))
+        {
+            return [];
+        }
+
+        try
+        {
+            return JsonSerializer.Deserialize<List<string>>(trimmed, (JsonSerializerOptions?)null) ?? [];
+        }
+        catch (JsonException)
+        {
+            return [];
+        }
     }
 }

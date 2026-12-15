@@ -24,11 +24,7 @@ export function useActiveAudioJobs(targetType?: AudioJobTargetType) {
   return useQuery<AudioJobStatusDto[]>({
     queryKey: audioJobKeys.active(targetType),
     queryFn: () => audioJobService.getActiveJobs(targetType),
-    refetchInterval: (query) => {
-      const hasActive = (query.state.data?.length ?? 0) > 0;
-      return hasActive ? 2000 : 10000;
-    },
-    staleTime: 1000,
+    staleTime: 30_000,
   });
 }
 
@@ -55,11 +51,7 @@ export function useAudioJob(
     queryKey: audioJobKeys.byTarget(targetType, targetId),
     queryFn: () => audioJobService.getActiveJobByTarget(targetType, targetId),
     enabled: Boolean(targetId),
-    refetchInterval: (query) => {
-      const status = query.state.data?.status;
-      return isAudioJobRunning(status) ? 1000 : false;
-    },
-    staleTime: 500,
+    staleTime: 30_000,
   });
 
   const isRunning = isAudioJobRunning(job?.status);

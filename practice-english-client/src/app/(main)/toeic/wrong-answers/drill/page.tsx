@@ -1,12 +1,13 @@
 "use client";
 
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
+  Plus,
 } from "lucide-react";
 import { toast } from "sonner";
 import { DetailErrorState } from "@/components/common/DetailErrorState";
@@ -19,6 +20,7 @@ import { ToeicWrongAnswerAttemptItemResultDto } from "@/types/toeic-dto";
 import ToeicContextPane from "@/app/(main)/toeic/lr/[id]/components/ToeicContextPane";
 import ToeicQuestionPane from "@/app/(main)/toeic/lr/[id]/components/ToeicQuestionPane";
 import ToeicSplitWorkspace from "@/app/(main)/toeic/lr/components/ToeicSplitWorkspace";
+import { ToeicQuickWordOverlay } from "@/app/(main)/toeic/lr/components/ToeicQuickWordOverlay";
 import {
   useSubmitWrongAnswerAttempt,
   useToeicWrongAnswerDrill,
@@ -62,6 +64,8 @@ function ToeicWrongAnswerDrillContent() {
   const [focusedEvidenceQNum, setFocusedEvidenceQNum] = useState<number | null>(
     null
   );
+  const [isManualAddWordOpen, setIsManualAddWordOpen] = useState(false);
+  const workspaceContainerRef = useRef<HTMLDivElement>(null);
 
   const groups = useMemo(() => data?.groups ?? [], [data?.groups]);
   const safeIndex = Math.min(currentGroupIndex, Math.max(0, groups.length - 1));
@@ -265,6 +269,19 @@ function ToeicWrongAnswerDrillContent() {
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3 text-xs text-muted-foreground shrink-0 tabular-nums">
+          {isCurrentGroupSubmitted && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setIsManualAddWordOpen(true)}
+              className="h-8 px-2.5 rounded-lg text-xs gap-1 cursor-pointer text-foreground"
+              title="Tự thêm từ vựng mới vào bộ thẻ cá nhân"
+            >
+              <Plus className="size-3.5" />
+              <span className="hidden sm:inline">Thêm từ</span>
+            </Button>
+          )}
           <span>
             Nhóm {safeIndex + 1}/{groups.length}
             <span className="hidden sm:inline"> ({totalDrillQuestions} câu)</span>
@@ -277,42 +294,49 @@ function ToeicWrongAnswerDrillContent() {
         </div>
       </header>
 
-      <ToeicSplitWorkspace
-        resetKey={currentGroup.id}
-        mobileLayout={currentGroup.partNumber >= 6 ? "tabs" : "stack"}
-        mobileLeftLabel="Đoạn văn"
-        mobileRightLabel={`Câu hỏi (${currentGroup.questions.length})`}
-        leftPane={
-          <ToeicContextPane
-            key={currentGroup.id}
-            group={currentGroup}
-            isPracticeMode={isCurrentGroupSubmitted}
-            isAnswersRevealed={isCurrentGroupSubmitted}
-            focusedEvidenceQNum={focusedEvidenceQNum}
-            onSelectQuestion={(qNum) => setFocusedQuestionNumber(qNum)}
-          />
-        }
-        rightPane={
-          <ToeicQuestionPane
-            key={currentGroup.id}
-            questions={currentGroup.questions}
-            currentQuestionNumber={currentQuestionNumber}
-            answers={groupAnswers}
-            flags={EMPTY_FLAGS}
-            onSelectAnswer={handleSelectAnswer}
-            onToggleFlag={() => {}}
-            onSelectQuestion={(qNum) => setFocusedQuestionNumber(qNum)}
-            isPracticeMode={false}
-            isReviewMode={isCurrentGroupSubmitted}
-            hideMark={true}
-            focusedEvidenceQNum={focusedEvidenceQNum}
-            onFocusEvidence={(qNum) =>
-              setFocusedEvidenceQNum((prev) => (prev === qNum ? null : qNum))
-            }
-            groupVocabularies={currentGroup.vocabularies}
-          />
-        }
-      />
+      <div ref={workspaceContainerRef} className="flex-1 flex overflow-hidden min-h-0">
+        <ToeicSplitWorkspace
+          resetKey={currentGroup.id}
+          mobileLayout={currentGroup.partNumber >= 6 ? "tabs" : "stack"}
+          mobileLeftLabel="Đoạn văn"
+          mobileRightLabel={`Câu hỏi (${currentGroup.questions.length})`}
+          leftPane={
+            <ToeicContextPane
+              key={currentGroup.id}
+              group={currentGroup}
+              isPracticeMode={isCurrentGroupSubmitted}
+              isAnswersRevealed={isCurrentGroupSubmitted}
+              focusedEvidenceQNum={focusedEvidenceQNum}
+              onSelectQuestion={(qNum) => setFocusedQuestionNumber(qNum)}
+            />
+          }
+          rightPane={
+            <ToeicQuestionPane
+              key={currentGroup.id}
+              questions={currentGroup.questions}
+              currentQuestionNumber={currentQuestionNumber}
+              answers={groupAnswers}
+              flags={EMPTY_FLAGS}
+              onSelectAnswer={handleSelectAnswer}
+              onToggleFlag={() => {}}
+              onSelectQuestion={(qNum) => setFocusedQuestionNumber(qNum)}
+              isPracticeMode={false}
+              isReviewMode={isCurrentGroupSubmitted}
+              hideMark={true}
+              focusedEvidenceQNum={focusedEvidenceQNum}
+              onFocusEvidence={(qNum) =>
+                setFocusedEvidenceQNum((prev) => (prev === qNum ? null : qNum))
+              }
+              groupVocabularies={currentGroup.vocabularies}
+              onOpenAddCustomWord={
+                isCurrentGroupSubmitted
+                  ? () => setIsManualAddWordOpen(true)
+                  : undefined
+              }
+            />
+          }
+        />
+      </div>
 
       <footer className="h-14 shrink-0 border-t border-border/70 bg-card/95 backdrop-blur-md px-3 sm:px-6 flex items-center justify-between gap-2.5 sm:gap-3 z-30 shadow-xs">
         <Button
@@ -355,6 +379,13 @@ function ToeicWrongAnswerDrillContent() {
           )}
         </div>
       </footer>
+
+      <ToeicQuickWordOverlay
+        containerRef={workspaceContainerRef}
+        enabled={isCurrentGroupSubmitted}
+        isManualOpen={isManualAddWordOpen}
+        onCloseManual={() => setIsManualAddWordOpen(false)}
+      />
     </div>
   );
 }

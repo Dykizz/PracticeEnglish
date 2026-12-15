@@ -13,6 +13,7 @@ interface InstantLookupPopoverProps {
   word: string;
   rect: DOMRect | null;
   isAlreadyInList: boolean;
+  onSaveToDeck?: (word: string) => void;
   onClose: () => void;
 }
 
@@ -20,6 +21,7 @@ export function InstantLookupPopover({
   word,
   rect,
   isAlreadyInList,
+  onSaveToDeck,
   onClose,
 }: InstantLookupPopoverProps) {
   const isClient = useIsClient();
@@ -57,6 +59,7 @@ export function InstantLookupPopover({
         onSelectMeaningIndex={setSelectedMeaningIndex}
         isAlreadyInList={isAlreadyInList}
         onPlayAudio={handlePlayAudio}
+        onSaveToDeck={onSaveToDeck}
         onClose={onClose}
       />
     </div>,

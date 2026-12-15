@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useState, useMemo, useCallback } from "react";
+import { use, useState, useMemo, useCallback, useRef } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useToeicExamData, useToeicExamSession } from "./hooks/useToeicExamSession";
 import { useToeicShortcuts } from "./hooks/useToeicShortcuts";
@@ -12,6 +12,7 @@ import ToeicQuestionPalette from "./components/ToeicQuestionPalette";
 import ToeicSubmitDialog from "./components/ToeicSubmitDialog";
 import ToeicPartDirectionsView from "./components/ToeicPartDirectionsView";
 import ToeicSplitWorkspace from "../components/ToeicSplitWorkspace";
+import { ToeicQuickWordOverlay } from "../components/ToeicQuickWordOverlay";
 import { hasActiveSessionProgress } from "../utils/toeic-session-utils";
 import { ALL_TOEIC_PARTS, ToeicExamMode, ToeicPartNumber } from "@/types/toeic";
 import { ToeicExamDetailDto, ToeicSessionStateDto } from "@/types/toeic-dto";
@@ -314,6 +315,8 @@ function ToeicExamSessionContent({
 
   const [isPaletteOpen, setIsPaletteOpen] = useState<boolean>(false);
   const [audioVolume, setAudioVolume] = useState<number>(0.8);
+  const [isManualAddWordOpen, setIsManualAddWordOpen] = useState<boolean>(false);
+  const workspaceContainerRef = useRef<HTMLDivElement>(null);
 
   // Câu hỏi đang được chọn để liên kết dẫn chứng hai chiều (tự động reset khi đổi nhóm)
   const [focusedEvidence, setFocusedEvidence] = useState<{
@@ -370,6 +373,7 @@ function ToeicExamSessionContent({
       ? (answers[currentItem.question.questionNumber] !== null && answers[currentItem.question.questionNumber] !== undefined)
       : isGroupAllAnswered
   );
+  const canQuickAddWord = isPracticeMode && isAnswersRevealed && activeDirectionsPart === null;
 
   return (
     <div className="fixed inset-0 h-dvh z-50 bg-background flex flex-col overflow-hidden select-none animate-fade-in font-sans">
@@ -390,82 +394,87 @@ function ToeicExamSessionContent({
         isAbandoning={isAbandoning}
       />
 
-      <ToeicSplitWorkspace
-        resetKey={activeDirectionsPart !== null ? `dir-${activeDirectionsPart}` : currentItem.group.id}
-        mobileLayout={
-          activeDirectionsPart !== null
-            ? "left-only"
-            : currentItem.question.partNumber >= 6
-              ? "tabs"
-              : "stack"
-        }
-        mobileLeftLabel="Đoạn văn"
-        mobileRightLabel={`Câu hỏi (${currentItem.group.questions.length})`}
-        leftPane={
-          activeDirectionsPart !== null ? (
-            <ToeicPartDirectionsView
-              key={`directions-${activeDirectionsPart}`}
-              partNumber={activeDirectionsPart}
-              onStartPart={handleStartDirectionsPart}
-              isContinuousSimulation={isContinuous}
-              audioVolume={audioVolume}
-            />
-          ) : (
-            <ToeicContextPane
-              key={currentItem.group.id}
-              group={currentItem.group}
-              isContinuousSimulation={isContinuous}
-              audioVolume={audioVolume}
-              isPracticeMode={isPracticeMode}
-              isAnswersRevealed={isAnswersRevealed}
-              focusedEvidenceQNum={activeEvidenceQNum}
-              onSelectQuestion={jumpToQuestion}
-              onListeningAudioEnded={handleListeningAudioEnded}
-            />
-          )
-        }
-        rightPane={
-          activeDirectionsPart !== null ? (
-            <div
-              role="presentation"
-              aria-hidden="true"
-              className="h-full w-full bg-background select-none"
-            />
-          ) : (
-            <ToeicQuestionPane
-              key={currentItem.group.id}
-              questions={currentItem.group.questions}
+      <div ref={workspaceContainerRef} className="flex-1 flex overflow-hidden min-h-0">
+        <ToeicSplitWorkspace
+          resetKey={activeDirectionsPart !== null ? `dir-${activeDirectionsPart}` : currentItem.group.id}
+          mobileLayout={
+            activeDirectionsPart !== null
+              ? "left-only"
+              : currentItem.question.partNumber >= 6
+                ? "tabs"
+                : "stack"
+          }
+          mobileLeftLabel="Đoạn văn"
+          mobileRightLabel={`Câu hỏi (${currentItem.group.questions.length})`}
+          leftPane={
+            activeDirectionsPart !== null ? (
+              <ToeicPartDirectionsView
+                key={`directions-${activeDirectionsPart}`}
+                partNumber={activeDirectionsPart}
+                onStartPart={handleStartDirectionsPart}
+                isContinuousSimulation={isContinuous}
+                audioVolume={audioVolume}
+              />
+            ) : (
+              <ToeicContextPane
+                key={currentItem.group.id}
+                group={currentItem.group}
+                isContinuousSimulation={isContinuous}
+                audioVolume={audioVolume}
+                isPracticeMode={isPracticeMode}
+                isAnswersRevealed={isAnswersRevealed}
+                focusedEvidenceQNum={activeEvidenceQNum}
+                onSelectQuestion={jumpToQuestion}
+                onListeningAudioEnded={handleListeningAudioEnded}
+              />
+            )
+          }
+          rightPane={
+            activeDirectionsPart !== null ? (
+              <div
+                role="presentation"
+                aria-hidden="true"
+                className="h-full w-full bg-background select-none"
+              />
+            ) : (
+              <ToeicQuestionPane
+                key={currentItem.group.id}
+                questions={currentItem.group.questions}
+                currentQuestionNumber={currentQuestionNumber}
+                answers={answers}
+                flags={flags}
+                onSelectAnswer={handleSelectAnswer}
+                onToggleFlag={handleToggleFlag}
+                onSelectQuestion={jumpToQuestion}
+                isPracticeMode={isPracticeMode}
+                focusedEvidenceQNum={activeEvidenceQNum}
+                onFocusEvidence={handleFocusEvidence}
+                groupVocabularies={currentItem.group.vocabularies}
+                hideMark={isContinuous && isListeningSection}
+                onOpenAddCustomWord={
+                  canQuickAddWord ? () => setIsManualAddWordOpen(true) : undefined
+                }
+              />
+            )
+          }
+          sidebar={
+            <ToeicQuestionPalette
+              questions={
+                isContinuous
+                  ? activeQuestions.filter((item) => item.question.partNumber >= 5)
+                  : activeQuestions
+              }
               currentQuestionNumber={currentQuestionNumber}
               answers={answers}
               flags={flags}
-              onSelectAnswer={handleSelectAnswer}
-              onToggleFlag={handleToggleFlag}
-              onSelectQuestion={jumpToQuestion}
+              onJumpToQuestion={handleJumpToQuestionFromPalette}
+              isOpen={isPaletteOpen && !(isContinuous && isListeningSection)}
+              onClose={() => setIsPaletteOpen(false)}
               isPracticeMode={isPracticeMode}
-              focusedEvidenceQNum={activeEvidenceQNum}
-              onFocusEvidence={handleFocusEvidence}
-              groupVocabularies={currentItem.group.vocabularies}
-              hideMark={isContinuous && isListeningSection}
             />
-          )
-        }
-        sidebar={
-          <ToeicQuestionPalette
-            questions={
-              isContinuous
-                ? activeQuestions.filter((item) => item.question.partNumber >= 5)
-                : activeQuestions
-            }
-            currentQuestionNumber={currentQuestionNumber}
-            answers={answers}
-            flags={flags}
-            onJumpToQuestion={handleJumpToQuestionFromPalette}
-            isOpen={isPaletteOpen && !(isContinuous && isListeningSection)}
-            onClose={() => setIsPaletteOpen(false)}
-            isPracticeMode={isPracticeMode}
-          />
-        }
-      />
+          }
+        />
+      </div>
 
       <ToeicExamBottomBar
         onPrev={handlePrev}
@@ -508,6 +517,13 @@ function ToeicExamSessionContent({
         isPracticeMode={isPracticeMode}
         isTimeUp={isFullTestTimeUp}
         isSubmitting={isSubmitting}
+      />
+
+      <ToeicQuickWordOverlay
+        containerRef={workspaceContainerRef}
+        enabled={canQuickAddWord}
+        isManualOpen={isManualAddWordOpen}
+        onCloseManual={() => setIsManualAddWordOpen(false)}
       />
     </div>
   );

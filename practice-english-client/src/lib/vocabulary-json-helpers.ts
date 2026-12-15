@@ -130,15 +130,80 @@ function normalizeRawVocabularyItem(rawItem: unknown): VocabularyItem | null {
 }
 
 /**
- * Phân tích chuỗi JSON thành danh sách từ vựng VocabularyItem hợp lệ (1D array),
+ * Bóc tách chuỗi JSON thuần từ văn bản do AI trả về (hỗ trợ markdown ```json ... ``` hoặc văn bản bao quanh).
+ */
+export function extractJsonFromText(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return "";
+
+  const fenceMatch = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  const candidate = (fenceMatch?.[1] ?? trimmed).trim();
+
+  if (candidate.startsWith("[") || candidate.startsWith("{")) {
+    return candidate;
+  }
+
+  const firstArrayIdx = candidate.indexOf("[");
+  const firstObjIdx = candidate.indexOf("{");
+  const startCandidates = [firstArrayIdx, firstObjIdx].filter((i) => i !== -1);
+  if (startCandidates.length === 0) return candidate;
+
+  const startIdx = Math.min(...startCandidates);
+  const openChar = candidate[startIdx];
+  const closeChar = openChar === "[" ? "]" : "}";
+  const endIdx = candidate.lastIndexOf(closeChar);
+
+  return endIdx > startIdx ? candidate.slice(startIdx, endIdx + 1).trim() : candidate;
+}
+
+/**
+ * Sinh prompt tiếng Việt chuẩn hóa để người học copy sang ChatGPT/Gemini tạo dữ liệu từ vựng JSON.
+ */
+export function buildAiVocabPrompt(
+  word?: string,
+  contextSentence?: string
+): string {
+  const cleanWord = word?.trim();
+  const cleanContext = contextSentence?.trim();
+
+  const targetLine = cleanWord
+    ? `- Từ/Cụm từ: "${cleanWord}"`
+    : `- Danh sách từ/cụm từ cần tra: [Điền 1 hoặc nhiều từ vào đây]`;
+  const contextLine = cleanContext
+    ? `\n- Ngữ cảnh câu TOEIC: "${cleanContext}"`
+    : "";
+
+  return [
+    "Hãy đóng vai chuyên gia luyện thi TOEIC. Tạo dữ liệu từ vựng tiếng Anh dạng JSON hợp lệ (CHỈ trả về JSON thuần, không giải thích thêm) cho từ/cụm từ sau:",
+    `${targetLine}${contextLine}`,
+    "",
+    "Yêu cầu trả về đúng cấu trúc JSON sau (nếu có nhiều từ thì trả về mảng [...]):",
+    "{",
+    '  "word": "từ hoặc cụm từ tiếng Anh chuẩn",',
+    '  "phonetic": "/phiên âm IPA chuẩn Mỹ/",',
+    '  "partOfSpeech": "chỉ chọn 1 trong: Noun, Verb, Adjective, Adverb, Phrase, PhrasalVerb, Idiom, Preposition, Conjunction",',
+    '  "cefrLevel": "chỉ chọn 1 trong: A1, A2, B1, B2, C1, C2",',
+    '  "vietnameseMeaning": "nghĩa tiếng Việt ngắn gọn, sát ngữ cảnh TOEIC nhất",',
+    '  "englishDefinition": "định nghĩa tiếng Anh ngắn gọn",',
+    '  "example": "câu ví dụ tiếng Anh hoàn chỉnh (ưu tiên hoàn thiện câu ngữ cảnh ở trên nếu có)",',
+    '  "exampleVi": "dịch tiếng Việt câu ví dụ",',
+    '  "collocations": ["cụm từ đi kèm 1", "cụm từ đi kèm 2"],',
+    '  "mnemonic": "mẹo ghi nhớ ngắn gọn (hoặc để trống)"',
+    "}",
+  ].join("\n");
+}
+
+/**
+ * Phân tích chuỗi JSON thành danh sách từ vựng VocabularyItem hợp lệ (1 object hoặc mảng [...]),
  * chuẩn hóa theo đúng cấu trúc DTO backend (CreateVocabularyDto / VocabularyDto).
  */
 export function parseVocabularyJson(jsonString: string): { items: VocabularyItem[]; error?: string } {
-  if (!jsonString.trim()) return { items: [] };
+  const extracted = extractJsonFromText(jsonString);
+  if (!extracted) return { items: [] };
 
   let parsed: unknown;
   try {
-    parsed = JSON.parse(jsonString);
+    parsed = JSON.parse(extracted);
   } catch (err: unknown) {
     const errorMsg = err instanceof Error ? err.message : "Cú pháp không hợp lệ";
     return { items: [], error: `Cú pháp JSON không hợp lệ: ${errorMsg}` };
@@ -149,18 +214,27 @@ export function parseVocabularyJson(jsonString: string): { items: VocabularyItem
     rawList = parsed;
   } else if (parsed && typeof parsed === "object") {
     const record = parsed as Record<string, unknown>;
-    const possibleArray =
-      record.vocabularies ||
-      record.words ||
-      Object.values(record).find((v) => Array.isArray(v));
 
-    if (Array.isArray(possibleArray)) {
-      rawList = possibleArray;
+    if (typeof record.word === "string" && record.word.trim().length > 0) {
+      rawList = [record];
     } else {
-      return {
-        items: [],
-        error: "Dữ liệu JSON phải là một mảng danh sách từ vựng (ví dụ: [ { \"word\": \"...\" } ]) hoặc chứa thuộc tính 'vocabularies' / 'words'",
-      };
+      const possibleArray =
+        record.vocabularies ||
+        record.words ||
+        Object.values(record).find(
+          (v) =>
+            Array.isArray(v) &&
+            v.some((item) => item && typeof item === "object" && !Array.isArray(item))
+        );
+
+      if (Array.isArray(possibleArray)) {
+        rawList = possibleArray;
+      } else {
+        return {
+          items: [],
+          error: "Dữ liệu JSON phải là một đối tượng từ vựng ({ \"word\": \"...\" }) hoặc một mảng danh sách từ vựng ([...]).",
+        };
+      }
     }
   } else {
     return { items: [], error: "Dữ liệu JSON không hợp lệ" };

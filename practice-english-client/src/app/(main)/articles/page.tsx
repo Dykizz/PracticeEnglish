@@ -1,7 +1,7 @@
 "use client";
 
-import { Suspense, useState, useMemo } from "react";
-import { useSearchParams } from "next/navigation";
+import { Suspense, useState, useMemo, useCallback } from "react";
+import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import {
   Layers,
   RotateCcw,
@@ -30,7 +30,7 @@ import {
 import { VocabularyPageHeader } from "@/components/articles/article-list/VocabularyPageHeader";
 import { cn } from "@/lib/utils";
 
-const PAGE_SIZE = 6;
+const PAGE_SIZE = 9;
 
 const LEVEL_FILTER_ITEMS: Record<string, string> = {
   all: "Tất cả cấp độ",
@@ -50,27 +50,41 @@ const TYPE_FILTER_TABS: {
   { value: ArticleType.Email, label: "Email công sở", icon: Mail },
 ];
 
+function parseArticleType(raw: string | null): ArticleType | "all" {
+  if (
+    raw === ArticleType.Reading ||
+    raw === ArticleType.Essay ||
+    raw === ArticleType.Email
+  ) {
+    return raw;
+  }
+  return "all";
+}
+
+function parseArticleLevel(raw: string | null): ArticleLevel | "all" {
+  if (
+    raw === ArticleLevel.Beginner ||
+    raw === ArticleLevel.Intermediate ||
+    raw === ArticleLevel.Advanced
+  ) {
+    return raw;
+  }
+  return "all";
+}
+
 function ArticlesListContent() {
+  const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
-  const typeParam = searchParams.get("type");
 
-  const [userSelectedType, setUserSelectedType] = useState<ArticleType | "all" | null>(null);
-
-  const selectedType: ArticleType | "all" =
-    userSelectedType ??
-    (typeParam === ArticleType.Reading
-      ? ArticleType.Reading
-      : typeParam === ArticleType.Essay
-      ? ArticleType.Essay
-      : typeParam === ArticleType.Email
-      ? ArticleType.Email
-      : "all");
+  const selectedType = parseArticleType(searchParams.get("type"));
+  const selectedTopicId = searchParams.get("topic") || "all";
+  const selectedLevel = parseArticleLevel(searchParams.get("level"));
+  const parsedPage = Number(searchParams.get("page"));
+  const pageNumber = Number.isInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1;
 
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 300);
-  const [selectedTopicId, setSelectedTopicId] = useState("all");
-  const [selectedLevel, setSelectedLevel] = useState<ArticleLevel | "all">("all");
-  const [pageNumber, setPageNumber] = useState(1);
 
   const { data: topics = [] } = useTopics();
   const { data: stats } = useArticleStats();
@@ -82,6 +96,22 @@ function ArticlesListContent() {
     });
     return map;
   }, [topics]);
+
+  const updateUrlParams = useCallback(
+    (updates: Record<string, string | null>) => {
+      const params = new URLSearchParams(searchParams.toString());
+      Object.entries(updates).forEach(([key, val]) => {
+        if (!val || val === "all") {
+          params.delete(key);
+        } else {
+          params.set(key, val);
+        }
+      });
+      const qs = params.toString();
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    },
+    [searchParams, pathname, router]
+  );
 
   const { data, isPending: isLoading } = useArticles({
     isPublished: true,
@@ -106,10 +136,7 @@ function ArticlesListContent() {
 
   const handleResetFilters = () => {
     setSearch("");
-    setUserSelectedType("all");
-    setSelectedTopicId("all");
-    setSelectedLevel("all");
-    setPageNumber(1);
+    router.replace(pathname, { scroll: false });
   };
 
   const isFiltered =
@@ -126,7 +153,7 @@ function ArticlesListContent() {
         avgReadTime={stats?.averageReadTimeMinutes ?? 0}
       />
 
-      {/* 1. Bộ lọc Phân loại thể loại bài học (Segmented Control phong cách hiện đại) */}
+      {/* 1. Bộ lọc phân loại thể loại bài học */}
       <div className="flex items-center gap-1 sm:gap-1.5 p-1 sm:p-1.5 bg-muted/60 dark:bg-muted/30 rounded-2xl border border-border/70 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden w-full sm:w-fit max-w-full shadow-2xs">
         {TYPE_FILTER_TABS.map((tab) => {
           const Icon = tab.icon;
@@ -135,10 +162,12 @@ function ArticlesListContent() {
             <button
               key={tab.value}
               type="button"
-              onClick={() => {
-                setUserSelectedType(tab.value);
-                setPageNumber(1);
-              }}
+              onClick={() =>
+                updateUrlParams({
+                  type: tab.value === "all" ? null : tab.value,
+                  page: null,
+                })
+              }
               className={cn(
                 "flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0",
                 isActive
@@ -146,20 +175,27 @@ function ArticlesListContent() {
                   : "text-muted-foreground hover:text-foreground hover:bg-background/40"
               )}
             >
-              <Icon className={cn("size-3.5 sm:size-4", isActive ? "text-primary" : "text-muted-foreground")} />
+              <Icon
+                className={cn(
+                  "size-3.5 sm:size-4",
+                  isActive ? "text-primary" : "text-muted-foreground"
+                )}
+              />
               <span>{tab.label}</span>
             </button>
           );
         })}
       </div>
 
-      {/* 2. Thanh công cụ tìm kiếm và lọc gọn trên 1 dòng */}
+      {/* 2. Thanh tìm kiếm và lọc */}
       <div className="flex flex-col md:flex-row gap-2.5 items-stretch md:items-center justify-between">
         <SearchInput
           value={search}
           onChange={(val) => {
             setSearch(val);
-            setPageNumber(1);
+            if (pageNumber !== 1) {
+              updateUrlParams({ page: null });
+            }
           }}
           placeholder="Tìm kiếm bài học, từ khóa..."
           containerClassName="flex-1 w-full"
@@ -171,8 +207,10 @@ function ArticlesListContent() {
             value={selectedTopicId}
             onValueChange={(val) => {
               if (val) {
-                setSelectedTopicId(val);
-                setPageNumber(1);
+                updateUrlParams({
+                  topic: val === "all" ? null : val,
+                  page: null,
+                });
               }
             }}
           >
@@ -195,8 +233,10 @@ function ArticlesListContent() {
             value={selectedLevel}
             onValueChange={(val) => {
               if (val) {
-                setSelectedLevel(val as ArticleLevel | "all");
-                setPageNumber(1);
+                updateUrlParams({
+                  level: val === "all" ? null : val,
+                  page: null,
+                });
               }
             }}
           >
@@ -229,7 +269,7 @@ function ArticlesListContent() {
         </div>
       </div>
 
-      {/* 3. Nội dung danh sách bài học */}
+      {/* 3. Danh sách bài học */}
       {isLoading ? (
         <div className="flex flex-col items-center justify-center min-h-[260px] gap-3">
           <Loader2 className="size-8 animate-spin text-primary" />
@@ -248,7 +288,9 @@ function ArticlesListContent() {
             totalPages={totalPages}
             totalItems={totalItems}
             itemName="bài học"
-            onPageChange={(page) => setPageNumber(page)}
+            onPageChange={(page) =>
+              updateUrlParams({ page: page > 1 ? String(page) : null })
+            }
           />
         </div>
       ) : (

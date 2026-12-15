@@ -1,25 +1,21 @@
 "use client";
 
-import { useState } from "react";
-import { BookOpen, SlidersHorizontal, Maximize2 } from "lucide-react";
-import {
-  BilingualMode,
-  ReadingPaperTheme,
-  ReadingFontFamily,
-} from "@/types/article";
+import { BookOpen, Volume2, VolumeX } from "lucide-react";
+import { BilingualMode } from "@/types/article";
+import { ReaderPlaybackRate } from "../hooks/useReaderAudioPlayer";
 import { cn } from "@/lib/utils";
-import { ReaderAppearanceControls } from "./ReaderAppearanceControls";
 
 interface ReaderSettingsBarProps {
   bilingualMode: BilingualMode;
   onModeChange: (mode: BilingualMode) => void;
-  fontSize: "sm" | "base" | "lg";
-  onFontSizeChange: (size: "sm" | "base" | "lg") => void;
-  fontFamily: ReadingFontFamily;
-  onFontFamilyChange: (family: ReadingFontFamily) => void;
-  paperTheme: ReadingPaperTheme;
-  onPaperThemeChange: (theme: ReadingPaperTheme) => void;
-  onToggleZen: () => void;
+  canDecreaseFont: boolean;
+  canIncreaseFont: boolean;
+  onStepFontSize: (delta: -1 | 1) => void;
+  isPlayingArticle: boolean;
+  hasPlayableAudio: boolean;
+  playbackRate: ReaderPlaybackRate;
+  onTogglePlayArticle: () => void;
+  onCyclePlaybackRate: () => void;
   totalVocabCount: number;
   isVocabDrawerOpen?: boolean;
   onToggleVocabDrawer?: () => void;
@@ -28,29 +24,28 @@ interface ReaderSettingsBarProps {
 export function ReaderSettingsBar({
   bilingualMode,
   onModeChange,
-  fontSize,
-  onFontSizeChange,
-  fontFamily,
-  onFontFamilyChange,
-  paperTheme,
-  onPaperThemeChange,
-  onToggleZen,
+  canDecreaseFont,
+  canIncreaseFont,
+  onStepFontSize,
+  isPlayingArticle,
+  hasPlayableAudio,
+  playbackRate,
+  onTogglePlayArticle,
+  onCyclePlaybackRate,
   totalVocabCount,
   isVocabDrawerOpen = false,
   onToggleVocabDrawer,
 }: ReaderSettingsBarProps) {
-  const [showMobileAppearance, setShowMobileAppearance] = useState(false);
-
   return (
-    <div className="pt-3 sm:pt-4 border-t border-border/60 space-y-2.5 sm:space-y-0 sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
-      {/* Hàng chính trên mobile: Chế độ đọc + nút mở Từ vựng + nút Giao diện (Aa) */}
-      <div className="flex items-center justify-between gap-2 flex-wrap">
+    <div className="pt-3 sm:pt-4 border-t border-border/60 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2.5">
+      {/* Hàng 1 trên mobile: Chế độ Song ngữ / Tiếng Anh + Mở sổ Từ vựng */}
+      <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1 p-1 bg-muted/60 rounded-xl">
           <button
             type="button"
             onClick={() => onModeChange("bilingual")}
             className={cn(
-              "px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap",
+              "px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap",
               bilingualMode === "bilingual"
                 ? "bg-primary text-primary-foreground shadow-xs"
                 : "text-muted-foreground hover:text-foreground hover:bg-muted/80"
@@ -63,7 +58,7 @@ export function ReaderSettingsBar({
             type="button"
             onClick={() => onModeChange("english-only")}
             className={cn(
-              "px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap",
+              "px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap",
               bilingualMode === "english-only"
                 ? "bg-primary text-primary-foreground shadow-xs"
                 : "text-muted-foreground hover:text-foreground hover:bg-muted/80"
@@ -73,94 +68,108 @@ export function ReaderSettingsBar({
           </button>
         </div>
 
-        <div className="flex items-center gap-1.5 sm:hidden">
-          {onToggleVocabDrawer && totalVocabCount > 0 && (
-            <button
-              type="button"
-              onClick={onToggleVocabDrawer}
-              className={cn(
-                "px-2.5 py-1.5 rounded-xl font-bold text-xs transition-all shadow-xs cursor-pointer flex items-center gap-1 whitespace-nowrap",
-                isVocabDrawerOpen
-                  ? "bg-primary text-primary-foreground shadow-xs"
-                  : "bg-muted text-muted-foreground hover:text-foreground"
-              )}
-            >
-              <BookOpen className="size-3.5" />
-              <span>Từ vựng ({totalVocabCount})</span>
-            </button>
-          )}
-
+        {onToggleVocabDrawer && (
           <button
             type="button"
-            onClick={onToggleZen}
-            title="Mở chế độ đọc tập trung toàn màn hình"
-            className="px-2.5 py-1.5 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/20 font-bold text-xs transition-all shadow-xs cursor-pointer flex items-center gap-1 whitespace-nowrap"
-          >
-            <Maximize2 className="size-3.5" />
-            <span>Tập trung</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setShowMobileAppearance((prev) => !prev)}
-            aria-label="Tùy chỉnh cỡ chữ và màu nền"
+            data-vocab-trigger="true"
+            onClick={onToggleVocabDrawer}
             className={cn(
-              "p-2 rounded-xl border transition-all cursor-pointer shrink-0",
-              showMobileAppearance
-                ? "bg-primary/10 border-primary/40 text-primary"
-                : "bg-muted/60 border-border/60 text-muted-foreground hover:text-foreground"
+              "sm:hidden px-3 py-1.5 rounded-xl font-bold text-xs transition-all shadow-xs cursor-pointer flex items-center gap-1.5 whitespace-nowrap",
+              isVocabDrawerOpen
+                ? "bg-primary text-primary-foreground"
+                : "bg-muted text-foreground hover:bg-muted/80"
             )}
           >
-            <SlidersHorizontal className="size-3.5" />
+            <BookOpen className="size-3.5" />
+            <span>
+              Từ vựng{totalVocabCount > 0 ? ` (${totalVocabCount})` : ""}
+            </span>
           </button>
-        </div>
+        )}
       </div>
 
-      {/* Bộ điều chỉnh font/nền: luôn hiện trên sm+, thu gọn trên mobile */}
-      <div
-        className={cn(
-          "flex-wrap items-center justify-between gap-2.5 sm:contents",
-          showMobileAppearance ? "flex pt-2 border-t border-border/40 sm:pt-0 sm:border-t-0" : "hidden sm:flex"
-        )}
-      >
-        <ReaderAppearanceControls
-          fontSize={fontSize}
-          onFontSizeChange={onFontSizeChange}
-          fontFamily={fontFamily}
-          onFontFamilyChange={onFontFamilyChange}
-          paperTheme={paperTheme}
-          onPaperThemeChange={onPaperThemeChange}
-        />
-
-        {/* Hành động trên desktop: Bật sổ từ vựng và Đọc tập trung */}
-        <div className="hidden sm:flex items-center gap-2">
-          {onToggleVocabDrawer && totalVocabCount > 0 && (
+      {/* Hàng 2 trên mobile / Cụm phải trên desktop: Audio toàn bài + Tốc độ + Cỡ chữ + Từ vựng */}
+      <div className="flex items-center justify-between sm:justify-end gap-2 flex-wrap">
+        {hasPlayableAudio && (
+          <div className="flex items-center gap-1">
             <button
               type="button"
+              onClick={onTogglePlayArticle}
+              className={cn(
+                "h-8.5 px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap border",
+                isPlayingArticle
+                  ? "bg-primary text-primary-foreground border-primary shadow-xs"
+                  : "bg-background hover:bg-muted text-foreground border-border/80"
+              )}
+            >
+              {isPlayingArticle ? (
+                <>
+                  <VolumeX className="size-3.5" />
+                  <span>Dừng nghe</span>
+                </>
+              ) : (
+                <>
+                  <Volume2 className="size-3.5 text-primary" />
+                  <span>Nghe toàn bài</span>
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={onCyclePlaybackRate}
+              title="Đổi tốc độ đọc (1x / 1.25x / 0.75x)"
+              className="h-8.5 px-2.5 rounded-xl text-xs font-mono font-bold border border-border/80 bg-background hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer tabular-nums"
+            >
+              {playbackRate}x
+            </button>
+          </div>
+        )}
+
+        <div className="flex items-center gap-2">
+          <div className="flex items-center gap-0.5 p-0.5 bg-muted/60 rounded-xl border border-border/60">
+            <button
+              type="button"
+              disabled={!canDecreaseFont}
+              onClick={() => onStepFontSize(-1)}
+              title="Thu nhỏ cỡ chữ"
+              aria-label="Thu nhỏ cỡ chữ"
+              className="h-7.5 px-2.5 rounded-lg text-xs font-bold text-foreground hover:bg-card disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            >
+              A-
+            </button>
+            <button
+              type="button"
+              disabled={!canIncreaseFont}
+              onClick={() => onStepFontSize(1)}
+              title="Phóng to cỡ chữ"
+              aria-label="Phóng to cỡ chữ"
+              className="h-7.5 px-2.5 rounded-lg text-xs font-bold text-foreground hover:bg-card disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            >
+              A+
+            </button>
+          </div>
+
+          {onToggleVocabDrawer && (
+            <button
+              type="button"
+              data-vocab-trigger="true"
               onClick={onToggleVocabDrawer}
               className={cn(
-                "px-3 py-1.5 rounded-xl font-bold text-xs transition-all shadow-xs cursor-pointer flex items-center gap-1.5",
+                "hidden sm:inline-flex h-8.5 px-3 rounded-xl font-bold text-xs transition-all shadow-xs cursor-pointer items-center gap-1.5 whitespace-nowrap",
                 isVocabDrawerOpen
-                  ? "bg-primary text-primary-foreground shadow-xs"
-                  : "bg-muted text-muted-foreground hover:text-foreground"
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-muted text-foreground hover:bg-muted/80"
               )}
             >
               <BookOpen className="size-3.5" />
-              <span>Từ vựng ({totalVocabCount})</span>
+              <span>
+                Từ vựng{totalVocabCount > 0 ? ` (${totalVocabCount})` : ""}
+              </span>
             </button>
           )}
-
-          <button
-            type="button"
-            onClick={onToggleZen}
-            className="px-3.5 py-1.5 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/20 font-bold text-xs transition-all shadow-xs cursor-pointer flex items-center gap-1.5"
-          >
-            <Maximize2 className="size-3.5" />
-            <span>Đọc tập trung</span>
-          </button>
         </div>
       </div>
     </div>
   );
 }
-

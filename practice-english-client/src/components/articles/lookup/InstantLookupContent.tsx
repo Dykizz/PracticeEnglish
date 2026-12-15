@@ -2,7 +2,8 @@
 
 import { WordLookupResult } from "@/lib/dictionary";
 import { getPartOfSpeechLabel } from "@/lib/vocabulary-json-helpers";
-import { Volume2, Check, X, Loader2, Sparkles, Layers } from "lucide-react";
+import { Volume2, Check, X, Loader2, Layers, BookmarkPlus } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 interface InstantLookupContentProps {
@@ -14,6 +15,7 @@ interface InstantLookupContentProps {
   isAlreadyInList: boolean;
   onSelectMeaningIndex: (index: number) => void;
   onPlayAudio: () => void;
+  onSaveToDeck?: (word: string) => void;
   onClose: () => void;
 }
 
@@ -26,6 +28,7 @@ export function InstantLookupContent({
   isAlreadyInList,
   onSelectMeaningIndex,
   onPlayAudio,
+  onSaveToDeck,
   onClose,
 }: InstantLookupContentProps) {
   const activeMeaning =
@@ -155,16 +158,28 @@ export function InstantLookupContent({
       </div>
 
       <div className="pt-2.5 border-t border-border/60 flex items-center justify-between gap-2 flex-wrap">
-        <span className="text-[10px] text-muted-foreground flex items-center gap-1">
-          <Sparkles className="size-3 text-amber-500" />
-          {data?.isPhrase ? "Tra cụm từ tức thì" : "Tra từ tức thì"}
-        </span>
-
-        {isAlreadyInList && (
-          <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-semibold border border-emerald-500/20">
+        {isAlreadyInList ? (
+          <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[11px] font-semibold border border-emerald-500/20">
             <Check className="size-3" />
             <span>Từ vựng mục tiêu</span>
           </div>
+        ) : (
+          <span className="text-[11px] text-muted-foreground">
+            {data?.isPhrase ? "Tra cụm từ" : "Tra từ nhanh"}
+          </span>
+        )}
+
+        {onSaveToDeck && (
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => onSaveToDeck(word)}
+            className="h-8 px-2.5 rounded-xl text-xs font-semibold gap-1.5 text-primary border-primary/30 hover:bg-primary/10 cursor-pointer ml-auto"
+          >
+            <BookmarkPlus className="size-3.5" />
+            <span>Lưu vào bộ thẻ</span>
+          </Button>
         )}
       </div>
     </>

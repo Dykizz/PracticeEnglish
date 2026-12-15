@@ -12,6 +12,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { ReportContentButton } from "@/components/common/ReportContentButton";
 import {
   Dialog,
   DialogContent,
@@ -187,6 +188,11 @@ export default function ToeicDictationPracticePage() {
                 <h1 className="text-base sm:text-lg font-bold text-foreground truncate">
                   {exam.title}
                 </h1>
+                <ReportContentButton
+                  contextLabel={`Nghe chép TOEIC: ${exam.title} • Part ${activePart}${activeSentence ? ` • Câu ${activeSentenceIndex + 1}` : ""}`}
+                  title="Báo lỗi audio hoặc transcript câu này"
+                  className="h-7 w-7"
+                />
                 {isLoggedIn && completedSet.size > 0 && (
                   <Button
                     type="button"

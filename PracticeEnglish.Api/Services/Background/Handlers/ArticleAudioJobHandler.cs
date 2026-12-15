@@ -26,6 +26,7 @@ public partial class ArticleAudioJobHandler(
     IStorageService storageService,
     IRedisCacheService cache,
     IConfiguration configuration,
+    AudioJobStateStore stateStore,
     ILogger<ArticleAudioJobHandler> logger) : IAudioJobHandler
 {
     public AudioJobTargetType TargetType => AudioJobTargetType.Article;
@@ -86,10 +87,12 @@ public partial class ArticleAudioJobHandler(
             {
                 tracker.Status = AudioJobStatus.Completed;
                 tracker.CompletedAt = DateTime.UtcNow;
+                stateStore.PublishUpdate(tracker);
                 return;
             }
 
             tracker.Status = AudioJobStatus.Processing;
+            stateStore.PublishUpdate(tracker);
 
             var configuredParallelism = configuration.GetValue("AudioJobSettings:MaxDegreeOfParallelism", 2);
             var maxParallelism = Math.Clamp(configuredParallelism, 1, 8);
@@ -129,10 +132,15 @@ public partial class ArticleAudioJobHandler(
 
                             sentenceAudioByText.TryAdd(NormalizeText(targetSentence.EnglishText), secureUrl);
                         },
-                        onSuccess: () => tracker.Completed = Interlocked.Increment(ref completedCount),
+                        onSuccess: () =>
+                        {
+                            tracker.Completed = Interlocked.Increment(ref completedCount);
+                            stateStore.PublishUpdate(tracker);
+                        },
                         onFailure: ex =>
                         {
                             tracker.Failed = Interlocked.Increment(ref failedCount);
+                            stateStore.PublishUpdate(tracker);
                             logger.LogError(ex, "Lỗi khi sinh audio cho câu {OrderIndex} (ID: {SentenceId}) của bài học {ArticleId}",
                                 targetSentence.OrderIndex, targetSentence.Id, request.TargetId);
                         },
@@ -155,6 +163,7 @@ public partial class ArticleAudioJobHandler(
                             allGeneratedVocabUrls[id] = reusedSentenceAudioUrl;
                             tracker.Completed = Interlocked.Increment(ref completedCount);
                         }
+                        stateStore.PublishUpdate(tracker);
                         continue;
                     }
 
@@ -192,10 +201,12 @@ public partial class ArticleAudioJobHandler(
                                 {
                                     var updated = Interlocked.Add(ref completedCount, group.VocabIds.Count);
                                     tracker.Completed = updated;
+                                    stateStore.PublishUpdate(tracker);
                                 },
                                 onFailure: ex =>
                                 {
                                     tracker.Failed = Interlocked.Add(ref failedCount, group.VocabIds.Count);
+                                    stateStore.PublishUpdate(tracker);
                                     logger.LogError(ex, "Lỗi khi sinh audio cho từ vựng '{Word}' (ID: {VocabId}) của bài học {ArticleId}",
                                         group.RepresentativeWord, group.RepresentativeId, request.TargetId);
                                 },
@@ -238,12 +249,14 @@ public partial class ArticleAudioJobHandler(
             tracker.Status = AudioJobStatus.Completed;
             tracker.CompletedAt = DateTime.UtcNow;
             tracker.CurrentItemName = null;
+            stateStore.PublishUpdate(tracker);
             await cache.RemoveByTagAsync(CacheKeys.Articles.AllArticlesTag, CancellationToken.None);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
             tracker.Status = AudioJobStatus.Cancelled;
             tracker.CompletedAt = DateTime.UtcNow;
+            stateStore.PublishUpdate(tracker);
             logger.LogInformation("Job {JobId} (Article {ArticleId}) đã được dừng thành công theo yêu cầu.",
                 request.JobId, request.TargetId);
         }
@@ -252,6 +265,7 @@ public partial class ArticleAudioJobHandler(
             tracker.Status = AudioJobStatus.Failed;
             tracker.ErrorMessage = ex.Message;
             tracker.CompletedAt = DateTime.UtcNow;
+            stateStore.PublishUpdate(tracker);
             logger.LogError(ex, "Sự cố trong quá trình thực thi job sinh audio cho bài học {ArticleId}", request.TargetId);
         }
     }

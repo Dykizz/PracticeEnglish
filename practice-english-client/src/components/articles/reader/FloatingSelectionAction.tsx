@@ -3,13 +3,22 @@
 import { createPortal } from "react-dom";
 import { Search } from "lucide-react";
 
+const POPOVER_HALF_WIDTH = 110;
+const POPOVER_TOP_THRESHOLD = 56;
+const MAX_DISPLAY_LENGTH = 22;
+
 interface FloatingSelectionActionProps {
   selectedPhrase: {
     text: string;
+    contextSentence?: string;
     rect: DOMRect;
   } | null;
   onClear: () => void;
-  onLookupWord?: (word: string, rect: DOMRect) => void;
+  onLookupWord?: (
+    word: string,
+    rect: DOMRect,
+    contextSentence?: string
+  ) => void;
 }
 
 export function FloatingSelectionAction({
@@ -19,13 +28,29 @@ export function FloatingSelectionAction({
 }: FloatingSelectionActionProps) {
   if (!selectedPhrase || typeof document === "undefined") return null;
 
+  const { rect, text, contextSentence } = selectedPhrase;
+  const viewportWidth =
+    typeof window !== "undefined" ? window.innerWidth : 1024;
+  const clampedLeft = Math.min(
+    viewportWidth - POPOVER_HALF_WIDTH,
+    Math.max(POPOVER_HALF_WIDTH, rect.left + rect.width / 2)
+  );
+  const topPos =
+    rect.top < POPOVER_TOP_THRESHOLD
+      ? rect.bottom + 8
+      : Math.max(12, rect.top - 46);
+  const displayLabel =
+    text.length > MAX_DISPLAY_LENGTH
+      ? `${text.slice(0, MAX_DISPLAY_LENGTH)}…`
+      : text;
+
   return createPortal(
     <div
       data-selection-popover="true"
       style={{
         position: "fixed",
-        top: `${Math.max(12, selectedPhrase.rect.top - 46)}px`,
-        left: `${selectedPhrase.rect.left + selectedPhrase.rect.width / 2}px`,
+        top: `${topPos}px`,
+        left: `${clampedLeft}px`,
         transform: "translateX(-50%)",
         zIndex: 115,
       }}
@@ -40,19 +65,16 @@ export function FloatingSelectionAction({
         }}
         onClick={(e) => {
           e.stopPropagation();
-          onLookupWord?.(selectedPhrase.text, selectedPhrase.rect);
+          onLookupWord?.(text, rect, contextSentence);
           onClear();
           window.getSelection()?.removeAllRanges();
         }}
         className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary hover:bg-primary/95 text-primary-foreground text-xs font-bold shadow-2xl border border-primary/20 hover:scale-105 active:scale-95 transition-all cursor-pointer whitespace-nowrap"
       >
         <Search className="size-3.5 opacity-90" />
-        <span>
-          Tra cụm từ: &ldquo;{selectedPhrase.text.length > 22 ? selectedPhrase.text.slice(0, 22) + "…" : selectedPhrase.text}&rdquo;
-        </span>
+        <span>Tra: &ldquo;{displayLabel}&rdquo;</span>
       </button>
     </div>,
     document.body
   );
 }
-

@@ -137,10 +137,6 @@ export function AdminAnalyticsSection() {
         isCustomActive ? { from: fromStr, to: toStr } : { days: daysNum }
       ),
     staleTime: 30_000,
-    refetchInterval: () =>
-      typeof document !== "undefined" && document.visibilityState === "visible"
-        ? 60_000
-        : false,
   });
 
   const guestMinutesToday = data?.guestStudyMinutesToday ?? 0;
@@ -153,7 +149,7 @@ export function AdminAnalyticsSection() {
             Hoạt động Hệ thống &amp; Người học
           </h2>
           <p className="text-xs text-muted-foreground">
-            Tự động cập nhật mỗi 60 giây · Đã loại trừ tài khoản quản trị
+            Trực tuyến đếm tất cả trừ bạn · Biểu đồ lịch sử loại trừ tài khoản quản trị
           </p>
         </div>
 
@@ -214,7 +210,7 @@ export function AdminAnalyticsSection() {
                   {data?.onlineLearnersNow ?? 0}
                 </div>
                 <p className="text-[11px] text-muted-foreground line-clamp-1 tabular-nums">
-                  90 giây gần nhất
+                  {data?.onlineUsersNow ?? 0} đang online
                   {(data?.onlineGuestsNow ?? 0) > 0
                     ? ` · ${data?.onlineGuestsNow} ẩn danh`
                     : ""}
@@ -569,7 +565,7 @@ function OnlineModulesCard({
           </div>
         ) : entries.length === 0 ? (
           <div className="py-8 text-center text-xs text-muted-foreground">
-            Chưa có học viên nào đang mở bài học trong 90 giây qua.
+            Hiện chưa có học viên nào đang ở màn hình học.
           </div>
         ) : (
           <div className="space-y-3">

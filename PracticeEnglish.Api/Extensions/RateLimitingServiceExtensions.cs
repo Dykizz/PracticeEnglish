@@ -87,6 +87,11 @@ public static class RateLimitingServiceExtensions
                     return RateLimitPartition.GetNoLimiter("cors-preflight");
                 }
 
+                if (httpContext.Request.Path.StartsWithSegments("/hubs", StringComparison.OrdinalIgnoreCase))
+                {
+                    return RateLimitPartition.GetNoLimiter("signalr-hub");
+                }
+
                 if (httpContext.GetEndpoint()?.Metadata.GetMetadata<DisableRateLimitingAttribute>() is not null)
                 {
                     return RateLimitPartition.GetNoLimiter("endpoint-disabled");
@@ -121,6 +126,12 @@ public static class RateLimitingServiceExtensions
                     httpContext,
                     RateLimitPolicies.WriteMutation,
                     settings.WriteMutation));
+
+            options.AddPolicy(RateLimitPolicies.FeedbackSubmit, httpContext =>
+                CreateSlidingWindowPartition(
+                    httpContext,
+                    RateLimitPolicies.FeedbackSubmit,
+                    settings.FeedbackSubmit));
         });
 
         return services;
@@ -265,6 +276,8 @@ public static class RateLimitingServiceExtensions
             $"Bạn đã đạt giới hạn lượt tạo âm thanh. Vui lòng đợi {retryAfterSeconds} giây trước khi thử lại.",
         RateLimitPolicies.WriteMutation =>
             $"Bạn gửi quá nhiều yêu cầu lưu/nộp dữ liệu trong thời gian ngắn. Vui lòng thử lại sau {retryAfterSeconds} giây.",
+        RateLimitPolicies.FeedbackSubmit =>
+            $"Bạn đã gửi quá nhiều góp ý trong thời gian ngắn. Vui lòng thử lại sau {retryAfterSeconds} giây.",
         _ =>
             $"Hệ thống đang nhận quá nhiều yêu cầu từ bạn. Vui lòng chậm lại và thử lại sau {retryAfterSeconds} giây."
     };

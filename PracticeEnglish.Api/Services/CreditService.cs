@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using Microsoft.EntityFrameworkCore;
 using PracticeEnglish.Api.Constants;
@@ -15,6 +16,7 @@ public class CreditService(
     AppDbContext context,
     IRedisCacheService cache,
     IUserSecurityCacheService securityCache,
+    INotificationService notificationService,
     ILogger<CreditService> logger) : ICreditService
 {
     public async Task EnsureWalletExistsAsync(string userId, CancellationToken cancellationToken = default)
@@ -415,6 +417,17 @@ public class CreditService(
 
         await context.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
+
+        var formattedAmount = Math.Abs(amount).ToString("0.##", CultureInfo.InvariantCulture);
+        var verb = amount > 0m ? "được cộng" : "bị trừ";
+        await notificationService.SendPersonalNotificationAsync(
+            request.UserId,
+            NotificationType.CreditAdjusted,
+            amount > 0m ? "Ví AI Credit được cộng thêm" : "Ví AI Credit vừa được điều chỉnh",
+            $"Tài khoản của bạn vừa {verb} {formattedAmount} AI Credit. Lý do: {request.Description.Trim()}",
+            actionUrl: "/credits",
+            createdById: actorId,
+            cancellationToken: cancellationToken);
 
         return new AdminUserWalletDto
         {

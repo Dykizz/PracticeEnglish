@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
 import {
   LayoutDashboard,
   Layers,
   Image as ImageIcon,
+  Megaphone,
   Mic,
   BookMarked,
   BookA,
@@ -14,6 +16,7 @@ import {
   Users,
   Shield,
   Coins,
+  MessageSquareText,
   LogOut,
   ChevronLeft,
   ChevronRight,
@@ -30,6 +33,7 @@ import { useAuthStore } from "@/store/use-auth-store";
 import { useAuth } from "@/hooks/use-auth";
 import { usePermissions } from "@/hooks/use-permissions";
 import { useSidebarCollapse } from "@/hooks/useSidebarCollapse";
+import { feedbackService } from "@/services/feedback-service";
 import { AppPermissions } from "@/types/auth";
 
 const adminNavItems: Array<{
@@ -145,6 +149,20 @@ const adminNavItems: Array<{
       AppPermissions.ToeicExams.Publish,
     ],
   },
+  {
+    title: "Góp ý người dùng",
+    href: "/admin/feedbacks",
+    icon: MessageSquareText,
+    iconColor: "text-cyan-500",
+    requiredPermissions: [AppPermissions.Feedbacks.View],
+  },
+  {
+    title: "Thông báo hệ thống",
+    href: "/admin/notifications",
+    icon: Megaphone,
+    iconColor: "text-amber-500",
+    requiredPermissions: [AppPermissions.Notifications.View],
+  },
 ];
 
 interface AdminSidebarProps {
@@ -159,10 +177,19 @@ export function AdminSidebar({
   const pathname = usePathname();
   const user = useAuthStore((state) => state.user);
   const { handleLogout, loading } = useAuth();
-  const { hasAnyPermission } = usePermissions();
+  const { hasAnyPermission, hasPermission } = usePermissions();
   const [isCollapsed, toggleSidebar] = useSidebarCollapse(
     "admin_sidebar_collapsed"
   );
+
+  const canViewFeedbacks = hasPermission(AppPermissions.Feedbacks.View);
+  const { data: unreadFeedbackData } = useQuery({
+    queryKey: ["admin", "feedbacks", "unread-count"],
+    queryFn: () => feedbackService.getAdminUnreadCount(),
+    enabled: canViewFeedbacks,
+    staleTime: 30 * 1000,
+  });
+  const unreadFeedbackCount = unreadFeedbackData?.unreadCount ?? 0;
 
   const visibleNavItems = adminNavItems.filter(
     (item) => !item.requiredPermissions || hasAnyPermission(item.requiredPermissions)
@@ -284,6 +311,11 @@ export function AdminSidebar({
                     : pathname === item.href ||
                       pathname.startsWith(`${item.href}/`);
 
+                  const isFeedbackItem = item.href === "/admin/feedbacks";
+                  const feedbackBadgeCount = isFeedbackItem
+                    ? unreadFeedbackCount
+                    : 0;
+
                   if (effectiveCollapsed) {
                     return (
                       <Tooltip key={item.href}>
@@ -305,11 +337,20 @@ export function AdminSidebar({
                                   !isActive && item.iconColor
                                 )}
                               />
+                              {feedbackBadgeCount > 0 && (
+                                <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-card tabular-nums">
+                                  {feedbackBadgeCount > 99
+                                    ? "99+"
+                                    : feedbackBadgeCount}
+                                </span>
+                              )}
                             </Link>
                           }
                         />
                         <TooltipContent side="right" sideOffset={12}>
-                          {item.title}
+                          {feedbackBadgeCount > 0
+                            ? `${item.title} (${feedbackBadgeCount} chưa đọc)`
+                            : item.title}
                         </TooltipContent>
                       </Tooltip>
                     );
@@ -321,16 +362,16 @@ export function AdminSidebar({
                       href={item.href}
                       onClick={onCloseMobile}
                       className={cn(
-                        "group flex items-center justify-between rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer relative",
+                        "group flex items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer relative",
                         isActive
                           ? "bg-primary text-primary-foreground shadow-md shadow-primary/20 scale-[1.02]"
                           : "text-muted-foreground hover:bg-muted/60 hover:text-foreground hover:translate-x-1"
                       )}
                     >
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
                         <div
                           className={cn(
-                            "size-8 rounded-xl flex items-center justify-center transition-all duration-200",
+                            "size-8 rounded-xl flex items-center justify-center transition-all duration-200 shrink-0",
                             isActive
                               ? "bg-white/20 text-white"
                               : cn("bg-muted/60", item.iconColor)
@@ -340,6 +381,18 @@ export function AdminSidebar({
                         </div>
                         <span className="truncate">{item.title}</span>
                       </div>
+                      {feedbackBadgeCount > 0 && (
+                        <span
+                          className={cn(
+                            "min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold flex items-center justify-center tabular-nums shrink-0",
+                            isActive
+                              ? "bg-white text-primary"
+                              : "bg-rose-500 text-white"
+                          )}
+                        >
+                          {feedbackBadgeCount > 99 ? "99+" : feedbackBadgeCount}
+                        </span>
+                      )}
                     </Link>
                   );
                 })}

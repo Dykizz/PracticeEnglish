@@ -3,6 +3,7 @@ import { apiClient } from "@/lib/api-client";
 export interface SynthesizeSpeechRequest {
   text: string;
   speed?: number;
+  format?: "opus" | "wav";
 }
 
 const audioUrlCache = new Map<string, string>();
@@ -17,7 +18,8 @@ export const ttsService = {
 
   async synthesizeToUrl(params: SynthesizeSpeechRequest): Promise<string> {
     const speed = params.speed ?? 1.0;
-    const cacheKey = `${speed}:${params.text}`;
+    const format = params.format ?? "opus";
+    const cacheKey = `${format}:${speed}:${params.text}`;
 
     const cachedUrl = audioUrlCache.get(cacheKey);
     if (cachedUrl) {
@@ -30,8 +32,8 @@ export const ttsService = {
     return url;
   },
 
-  getCachedUrl(text: string, speed = 1.0): string | undefined {
-    return audioUrlCache.get(`${speed}:${text}`);
+  getCachedUrl(text: string, speed = 1.0, format: "opus" | "wav" = "opus"): string | undefined {
+    return audioUrlCache.get(`${format}:${speed}:${text}`);
   },
 
   clearCache(): void {

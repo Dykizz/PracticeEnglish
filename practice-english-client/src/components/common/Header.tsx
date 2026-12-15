@@ -1,16 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useQuery } from "@tanstack/react-query";
 import {
-  Bell,
   ChevronDown,
   Coins,
   History,
-  Layers,
   LogOut,
+  MessageSquarePlus,
   ShieldCheck,
-  TriangleAlert,
   User as UserIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -20,18 +17,18 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { ThemeToggle } from "@/components/common/ThemeToggle";
+import { NotificationBellPopover } from "@/components/common/NotificationBellPopover";
 import {
   InstallAppGuideDialog,
   InstallAppMenuItem,
   usePwaInstall,
 } from "@/components/common/InstallAppButton";
 import { useAuthStore } from "@/store/use-auth-store";
+import { useFeedbackModalStore } from "@/store/use-feedback-modal-store";
 import { useLoginModalStore } from "@/store/use-login-modal-store";
 import { useAuth } from "@/hooks/use-auth";
 import { usePermissions } from "@/hooks/use-permissions";
 import { useMyCreditWallet } from "@/hooks/useCredits";
-import { deckService } from "@/services/deck-service";
-import { toeicService } from "@/services/toeic-service";
 
 export default function Header() {
   const user = useAuthStore((state) => state.user);
@@ -41,29 +38,11 @@ export default function Header() {
   const { data: creditWallet } = useMyCreditWallet();
   const { handleLogout, loading } = useAuth();
   const openLoginModal = useLoginModalStore((state) => state.openLoginModal);
+  const openFeedbackModal = useFeedbackModalStore(
+    (state) => state.openFeedbackModal
+  );
   const { canShowInstall, guideOpen, setGuideOpen, triggerInstall } =
     usePwaInstall();
-
-  const { data: streakStats } = useQuery({
-    queryKey: ["header", "srs-streak", user?.id],
-    queryFn: () => deckService.getStudyStreakStats(),
-    enabled: isLoggedIn,
-    staleTime: 60 * 1000,
-  });
-
-  const { data: wrongSummary } = useQuery({
-    queryKey: ["header", "toeic-wrong-summary", user?.id],
-    queryFn: () => toeicService.getWrongAnswerSummary(),
-    enabled: isLoggedIn,
-    staleTime: 60 * 1000,
-  });
-
-  const remainingSrsCards = streakStats
-    ? Math.max(0, streakStats.dailyGoal - streakStats.todayReviews)
-    : 0;
-  const wrongQuestionCount = wrongSummary?.totalCount ?? 0;
-  const hasStudyReminder =
-    isLoggedIn && (remainingSrsCards > 0 || wrongQuestionCount > 0);
 
   return (
     <header className="pt-[env(safe-area-inset-top)] border-b border-border/70 bg-background/85 backdrop-blur-md sticky top-0 z-30 transition-all">
@@ -119,85 +98,21 @@ export default function Header() {
 
         <ThemeToggle />
 
-        {/* Popover Nhắc nhở học tập */}
-        <Popover>
-          <PopoverTrigger
-            render={
-              <Button
-                variant="ghost"
-                size="icon"
-                className="relative rounded-full size-9 text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-all cursor-pointer"
-                aria-label="Nhắc nhở học tập"
-              />
-            }
-          >
-            <Bell className="size-4.5" />
-            {hasStudyReminder && (
-              <>
-                <span className="absolute top-1.5 right-1.5 size-2 bg-emerald-500 rounded-full ring-2 ring-background motion-safe:animate-ping" />
-                <span className="absolute top-1.5 right-1.5 size-2 bg-emerald-500 rounded-full ring-2 ring-background" />
-              </>
-            )}
-          </PopoverTrigger>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => openFeedbackModal()}
+          aria-label="Gửi góp ý"
+          title="Góp ý & Báo lỗi"
+          className="h-9 rounded-full px-2.5 sm:px-3.5 gap-1.5 border-border/80 bg-muted/40 hover:bg-muted text-foreground font-medium cursor-pointer transition-all"
+        >
+          <MessageSquarePlus className="size-4 text-primary shrink-0" />
+          <span className="hidden sm:inline text-xs sm:text-sm">Góp ý</span>
+        </Button>
 
-          <PopoverContent align="end" className="w-76 p-3 space-y-2.5">
-            <div className="flex items-center justify-between border-b border-border/60 pb-2">
-              <span className="text-xs font-bold text-foreground">
-                Nhắc nhở học tập hôm nay
-              </span>
-            </div>
-
-            {!isLoggedIn ? (
-              <p className="text-xs text-muted-foreground py-1">
-                Đăng nhập để theo dõi mục tiêu thẻ SRS và sổ tay câu sai mỗi ngày.
-              </p>
-            ) : !hasStudyReminder ? (
-              <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium py-1">
-                Tuyệt vời! Bạn đã hoàn thành mục tiêu hôm nay.
-              </p>
-            ) : (
-              <div className="space-y-1.5">
-                {remainingSrsCards > 0 && (
-                  <Link
-                    href="/decks/study"
-                    className="flex items-center justify-between gap-2 rounded-lg p-2 hover:bg-muted/70 transition-colors"
-                  >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <Layers className="size-4 text-amber-500 shrink-0" />
-                      <div className="text-xs">
-                        <div className="font-semibold text-foreground">
-                          Ôn thẻ từ vựng SRS
-                        </div>
-                        <div className="text-muted-foreground tabular-nums">
-                          Còn {remainingSrsCards} thẻ để đạt mục tiêu
-                        </div>
-                      </div>
-                    </div>
-                  </Link>
-                )}
-
-                {wrongQuestionCount > 0 && (
-                  <Link
-                    href="/toeic/wrong-answers"
-                    className="flex items-center justify-between gap-2 rounded-lg p-2 hover:bg-muted/70 transition-colors"
-                  >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <TriangleAlert className="size-4 text-rose-500 shrink-0" />
-                      <div className="text-xs">
-                        <div className="font-semibold text-foreground">
-                          Sổ tay câu sai TOEIC
-                        </div>
-                        <div className="text-muted-foreground tabular-nums">
-                          {wrongQuestionCount} câu đang chờ ôn lại
-                        </div>
-                      </div>
-                    </div>
-                  </Link>
-                )}
-              </div>
-            )}
-          </PopoverContent>
-        </Popover>
+        {/* Popover Thông báo & Nhắc nhở học tập */}
+        <NotificationBellPopover userId={user?.id} isLoggedIn={isLoggedIn} />
 
         {/* User Menu Popover hoặc Nút đăng nhập */}
         {isLoggedIn && user ? (
@@ -275,6 +190,14 @@ export default function Header() {
               >
                 <History className="size-3.5 text-muted-foreground" />
                 <span>Lịch sử bài viết</span>
+              </Link>
+
+              <Link
+                href="/feedbacks"
+                className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-foreground hover:bg-muted transition-colors"
+              >
+                <MessageSquarePlus className="size-3.5 text-primary" />
+                <span>Góp ý của tôi</span>
               </Link>
 
               {canShowInstall && (

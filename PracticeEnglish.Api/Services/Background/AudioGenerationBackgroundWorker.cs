@@ -41,6 +41,7 @@ public class AudioGenerationBackgroundWorker(
                     tracker.Status = AudioJobStatus.Failed;
                     tracker.ErrorMessage = $"Không tìm thấy handler xử lý cho loại tác vụ: {request.TargetType}";
                     tracker.CompletedAt = DateTime.UtcNow;
+                    stateStore.PublishUpdate(tracker);
                     logger.LogError("Không tìm thấy handler xử lý cho loại tác vụ: {TargetType}", request.TargetType);
                     continue;
                 }

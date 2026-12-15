@@ -7,6 +7,7 @@ public static class RateLimitPolicies
     public const string AiHeavy = "ai-heavy";
     public const string TtsSynthesis = "tts-synthesis";
     public const string WriteMutation = "write-mutation";
+    public const string FeedbackSubmit = "feedback-submit";
 
     public const string RateLimitExceededCode = "RATE_LIMIT_EXCEEDED";
     public const string SecuritySnapshotItemKey = "PE_UserSecuritySnapshot";

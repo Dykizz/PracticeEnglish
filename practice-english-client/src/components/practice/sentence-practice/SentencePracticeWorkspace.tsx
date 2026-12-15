@@ -9,6 +9,7 @@ import { PracticeHintsSidebar } from "./PracticeHintsSidebar";
 import { GrammarHint, SentenceEvaluationResult } from "@/types/practice";
 import { VocabularyDto } from "@/types/vocabulary";
 import { Badge } from "@/components/ui/badge";
+import { ReportContentButton } from "@/components/common/ReportContentButton";
 import { cn } from "@/lib/utils";
 
 interface SentencePracticeWorkspaceProps {
@@ -58,6 +59,11 @@ export function SentencePracticeWorkspace({
               >
                 Câu {currentIndex}/{totalSentences}
               </Badge>
+              <ReportContentButton
+                contextLabel={`Luyện dịch câu ${currentIndex}/${totalSentences}: "${currentSentence.vietnameseText.slice(0, 70)}"`}
+                showLabel
+                className="h-7 px-2 text-[11px]"
+              />
             </div>
 
             {/* Sub-mode switcher đặt gọn gàng ngay góc trên bên phải của card bài tập */}

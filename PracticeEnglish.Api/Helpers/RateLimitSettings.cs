@@ -50,6 +50,16 @@ public sealed class RateLimitSettings
         Staff = 50,
         Admin = 100
     };
+
+    public SlidingWindowTierOptions FeedbackSubmit { get; set; } = new()
+    {
+        WindowSeconds = 600,
+        SegmentsPerWindow = 5,
+        Guest = 3,
+        Member = 10,
+        Staff = 30,
+        Admin = 60
+    };
 }
 
 public sealed class FixedIpSlidingWindowOptions

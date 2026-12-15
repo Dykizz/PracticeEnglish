@@ -13,6 +13,8 @@ import {
   Layers,
   LayoutDashboard,
   Menu,
+  MessageSquarePlus,
+  MessageSquareText,
   Mic,
 } from "lucide-react";
 import {
@@ -22,6 +24,7 @@ import {
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store/use-auth-store";
+import { useFeedbackModalStore } from "@/store/use-feedback-modal-store";
 
 const primaryMobileItems = [
   {
@@ -80,11 +83,20 @@ const moreMobileItems: Array<{
     icon: History,
     requiresAuth: true,
   },
+  {
+    title: "Góp ý của tôi",
+    href: "/feedbacks",
+    icon: MessageSquareText,
+    requiresAuth: true,
+  },
 ];
 
 export function MobileNav() {
   const pathname = usePathname();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const openFeedbackModal = useFeedbackModalStore(
+    (state) => state.openFeedbackModal
+  );
   const [moreOpen, setMoreOpen] = useState(false);
 
   const visibleMoreItems = moreMobileItems.filter(
@@ -189,6 +201,20 @@ export function MobileNav() {
                 </Link>
               );
             })}
+
+            <div className="pt-1 mt-1 border-t border-border/60">
+              <button
+                type="button"
+                onClick={() => {
+                  setMoreOpen(false);
+                  openFeedbackModal();
+                }}
+                className="w-full flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-xs font-medium text-foreground hover:bg-muted transition-colors min-h-[40px] cursor-pointer"
+              >
+                <MessageSquarePlus className="size-4 shrink-0" />
+                <span>Góp ý & Báo lỗi</span>
+              </button>
+            </div>
           </PopoverContent>
         </Popover>
       </div>

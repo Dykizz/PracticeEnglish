@@ -93,6 +93,20 @@ public static class AppPermissions
         public const string Bypass = "AiCredits.Bypass";
     }
 
+    public static class Feedbacks
+    {
+        public const string View = "Feedbacks.View";
+        public const string Manage = "Feedbacks.Manage";
+        public const string Delete = "Feedbacks.Delete";
+    }
+
+    public static class Notifications
+    {
+        public const string View = "Notifications.View";
+        public const string Send = "Notifications.Send";
+        public const string Delete = "Notifications.Delete";
+    }
+
     public sealed record PermissionDefinition(
         string Code,
         string Module,
@@ -169,7 +183,17 @@ public static class AppPermissions
         new(AiCredits.View, "AiCredits", "Xem ví & lịch sử AI Credit", "Xem danh sách ví người dùng, cấu hình tỷ giá và lịch sử giao dịch AI Credit.", 100),
         new(AiCredits.Adjust, "AiCredits", "Điều chỉnh AI Credit", "Cộng hoặc trừ AI Credit thủ công cho tài khoản người dùng.", 101),
         new(AiCredits.UpdateSettings, "AiCredits", "Cấu hình tỷ giá AI Credit", "Chỉnh sửa tỷ giá quy đổi token, ngưỡng tối thiểu và mức tặng đăng ký.", 102),
-        new(AiCredits.Bypass, "AiCredits", "Miễn trừ AI Credit", "Bỏ qua kiểm tra và không bị trừ AI Credit khi sử dụng các tính năng AI.", 103)
+        new(AiCredits.Bypass, "AiCredits", "Miễn trừ AI Credit", "Bỏ qua kiểm tra và không bị trừ AI Credit khi sử dụng các tính năng AI.", 103),
+
+        // Góp ý người dùng
+        new(Feedbacks.View, "Feedbacks", "Xem góp ý người dùng", "Xem danh sách và chi tiết góp ý từ người dùng và khách ẩn danh.", 110),
+        new(Feedbacks.Manage, "Feedbacks", "Xử lý & phản hồi góp ý", "Cập nhật trạng thái xử lý và gửi phản hồi cho góp ý.", 111),
+        new(Feedbacks.Delete, "Feedbacks", "Xóa góp ý", "Xóa góp ý và dọn tệp ảnh đính kèm tương ứng.", 112),
+
+        // Thông báo hệ thống
+        new(Notifications.View, "Notifications", "Xem thông báo hệ thống", "Xem lịch sử các thông báo hệ thống đã phát hành.", 120),
+        new(Notifications.Send, "Notifications", "Phát thông báo hệ thống", "Gửi thông báo tới toàn bộ người dùng hoặc tài khoản cụ thể.", 121),
+        new(Notifications.Delete, "Notifications", "Xóa thông báo hệ thống", "Thu hồi và xóa thông báo đã gửi khỏi hệ thống.", 122)
     ];
 
     public static readonly IReadOnlySet<string> AllCodes =
@@ -224,7 +248,10 @@ public static class AppPermissions
                 Decks.ViewAll,
                 Decks.UpdateSystem,
                 Decks.DeleteSystem,
-                Decks.Publish
+                Decks.Publish,
+                Feedbacks.View,
+                Feedbacks.Manage,
+                Notifications.View
             ],
             _ => []
         };

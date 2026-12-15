@@ -579,6 +579,170 @@ namespace PracticeEnglish.Api.Migrations
                     b.ToTable("DeckVocabularies");
                 });
 
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.Feedback", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("AdminLastReadAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("AttachmentUrls")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<string>("ContactEmail")
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasMaxLength(3000)
+                        .HasColumnType("character varying(3000)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("HandledById")
+                        .HasColumnType("text");
+
+                    b.Property<string>("PageUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTime?>("RepliedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UserAgent")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("UserLastReadAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("HandledById");
+
+                    b.HasIndex("Category", "CreatedAt");
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.HasIndex("UserId", "CreatedAt");
+
+                    b.ToTable("Feedbacks");
+                });
+
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.FeedbackMessage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AttachmentUrls")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("FeedbackId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsFromAdmin")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("SenderUserId")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SenderUserId");
+
+                    b.HasIndex("FeedbackId", "CreatedAt");
+
+                    b.ToTable("FeedbackMessages");
+                });
+
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.Notification", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ActionUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedById")
+                        .HasColumnType("text");
+
+                    b.Property<string>("GroupKey")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("ReadAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("UserId", "GroupKey");
+
+                    b.HasIndex("UserId", "IsRead", "CreatedAt");
+
+                    b.ToTable("Notifications");
+                });
+
             modelBuilder.Entity("PracticeEnglish.Api.Entities.Permission", b =>
                 {
                     b.Property<string>("Code")
@@ -1178,6 +1342,29 @@ namespace PracticeEnglish.Api.Migrations
                         .IsUnique();
 
                     b.ToTable("UserArticleProgresses");
+                });
+
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.UserBroadcastNotificationRead", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("NotificationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsDismissed")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("ReadAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("UserId", "NotificationId");
+
+                    b.HasIndex("NotificationId");
+
+                    b.HasIndex("UserId", "IsDismissed", "ReadAt");
+
+                    b.ToTable("UserBroadcastNotificationReads");
                 });
 
             modelBuilder.Entity("PracticeEnglish.Api.Entities.UserCreditWallet", b =>
@@ -1843,6 +2030,58 @@ namespace PracticeEnglish.Api.Migrations
                     b.Navigation("Deck");
 
                     b.Navigation("Vocabulary");
+                });
+
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.Feedback", b =>
+                {
+                    b.HasOne("PracticeEnglish.Api.Entities.AppUser", "HandledBy")
+                        .WithMany()
+                        .HasForeignKey("HandledById")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("PracticeEnglish.Api.Entities.AppUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("HandledBy");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.FeedbackMessage", b =>
+                {
+                    b.HasOne("PracticeEnglish.Api.Entities.Feedback", "Feedback")
+                        .WithMany("Messages")
+                        .HasForeignKey("FeedbackId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("PracticeEnglish.Api.Entities.AppUser", "SenderUser")
+                        .WithMany()
+                        .HasForeignKey("SenderUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Feedback");
+
+                    b.Navigation("SenderUser");
+                });
+
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.Notification", b =>
+                {
+                    b.HasOne("PracticeEnglish.Api.Entities.AppUser", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("PracticeEnglish.Api.Entities.AppUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("PracticeEnglish.Api.Entities.PicturePracticeSet", b =>
@@ -2617,6 +2856,25 @@ namespace PracticeEnglish.Api.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.UserBroadcastNotificationRead", b =>
+                {
+                    b.HasOne("PracticeEnglish.Api.Entities.Notification", "Notification")
+                        .WithMany("BroadcastReads")
+                        .HasForeignKey("NotificationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("PracticeEnglish.Api.Entities.AppUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Notification");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("PracticeEnglish.Api.Entities.UserCreditWallet", b =>
                 {
                     b.HasOne("PracticeEnglish.Api.Entities.AppUser", "User")
@@ -2767,6 +3025,16 @@ namespace PracticeEnglish.Api.Migrations
             modelBuilder.Entity("PracticeEnglish.Api.Entities.Deck", b =>
                 {
                     b.Navigation("DeckVocabularies");
+                });
+
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.Feedback", b =>
+                {
+                    b.Navigation("Messages");
+                });
+
+            modelBuilder.Entity("PracticeEnglish.Api.Entities.Notification", b =>
+                {
+                    b.Navigation("BroadcastReads");
                 });
 
             modelBuilder.Entity("PracticeEnglish.Api.Entities.Permission", b =>

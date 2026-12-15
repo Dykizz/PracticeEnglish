@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/common/ThemeToggle";
+import { ReportContentButton } from "@/components/common/ReportContentButton";
 import {
   Dialog,
   DialogContent,
@@ -173,6 +174,12 @@ export default function ToeicExamHeader({
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-2">
+          <ReportContentButton
+            contextLabel={`${examTitle || "Bài thi TOEIC"} • Part ${partNumber} • Câu ${currentQuestionNumber}`}
+            title="Báo lỗi câu hỏi hoặc gửi góp ý"
+            className="rounded-xl"
+          />
+
           <div className="hidden sm:inline-flex">
             <ThemeToggle />
           </div>

@@ -21,6 +21,8 @@ docs/
 │   ├── picture-practice.md                # Luyện mô tả tranh & AI đánh giá câu
 │   ├── speaking-practice.md               # Luyện nói phản xạ, STT Whisper & AI chấm phát âm
 │   ├── audio-tts-and-storage.md           # Kokoro TTS in-process, Audio Queue Worker & Cloudflare R2
+│   ├── feedback.md                        # Góp ý người dùng & khách ẩn danh (Ảnh R2, Rate Limit, Admin)
+│   ├── notifications.md                   # Hệ thống Thông báo Realtime (SignalR, Broadcast, Staff Badge)
 │   └── mobile-pwa-and-capacitor.md        # Ứng dụng di động: PWA Standalone & Vỏ Native Capacitor 7
 └── decisions/                             # Architecture Decision Records (ADR)
     ├── 001-hybrid-toeic-session-save.md   # Lưu phiên làm bài 2 tầng (localStorage 5s + DB 1m + keepalive + 6h)
@@ -33,7 +35,8 @@ docs/
     ├── 008-role-based-rate-limiting.md        # Rate Limiting phân tầng theo Role (.NET 10)
     ├── 009-single-node-ec2-deployment.md      # Triển khai Single-Node EC2 + Backup R2 (PA1.5)
     ├── 010-session-payload-encryption.md      # Mã hóa Payload theo phiên (ECDH P-256 + AES-256-GCM)
-    └── 011-pwa-and-capacitor-remote-url.md    # Kiến trúc di động 2 tầng: PWA Standalone + Capacitor Remote URL
+    ├── 011-pwa-and-capacitor-remote-url.md    # Kiến trúc di động 2 tầng: PWA Standalone + Capacitor Remote URL
+    └── 012-realtime-notifications-signalr.md  # Hệ thống Thông báo Realtime (SignalR, Broadcast, Coalescing)
 ```
 
 ---

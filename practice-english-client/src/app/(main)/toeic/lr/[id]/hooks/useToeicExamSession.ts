@@ -41,6 +41,11 @@ export function useToeicExamData({
   initialParts = ALL_TOEIC_PARTS,
 }: UseToeicExamDataProps) {
   const user = useAuthStore((state) => state.user);
+  const isAuthLoading = useAuthStore((state) => state.isLoading);
+  const lastInteractiveLoginAt = useAuthStore(
+    (state) => state.lastInteractiveLoginAt
+  );
+  const [mountTimestamp] = useState(() => Date.now());
   const partsKey = initialParts.join(",");
 
   const examQuery = useQuery({
@@ -54,31 +59,39 @@ export function useToeicExamData({
     enabled: Boolean(examId),
   });
 
+  // Nếu người dùng mới đăng nhập ngay trên trang làm bài (từ tư cách khách),
+  // không tải đè session cũ để tránh unmount mất đáp án hiện tại và modal đang mở.
+  const loggedInDuringThisPage =
+    lastInteractiveLoginAt !== null && lastInteractiveLoginAt >= mountTimestamp;
+  const shouldRestoreSession =
+    Boolean(user) && !isAuthLoading && !loggedInDuringThisPage;
+
   const sessionQuery = useQuery({
     queryKey: ["toeic", "session", examId, initialMode],
     queryFn: () => toeicService.getSession(examId, initialMode),
-    enabled: Boolean(examId) && Boolean(user),
+    enabled: Boolean(examId) && shouldRestoreSession,
     staleTime: 0,
     retry: false,
   });
 
   const resolvedExamId = examQuery.data?.id;
   const initialSession = useMemo(() => {
-    if (!user || !resolvedExamId) return null;
+    if (!shouldRestoreSession || !resolvedExamId) return null;
     return resolveRestoredToeicSession(
-      user.id,
+      user!.id,
       resolvedExamId,
       initialMode,
       sessionQuery.data ?? null
     );
-  }, [user, resolvedExamId, initialMode, sessionQuery.data]);
+  }, [shouldRestoreSession, user, resolvedExamId, initialMode, sessionQuery.data]);
 
   return {
     exam: examQuery.data ?? null,
     initialSession,
     isPending:
       examQuery.isPending ||
-      (Boolean(user) && sessionQuery.isPending),
+      isAuthLoading ||
+      (shouldRestoreSession && sessionQuery.isPending),
     isError: examQuery.isError,
     refetch: examQuery.refetch,
   };

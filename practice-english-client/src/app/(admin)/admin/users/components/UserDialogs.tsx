@@ -112,6 +112,7 @@ export function UserDetailDialog({
                     email={detail.email}
                     avatarUrl={detail.avatarUrl}
                     sizeClass="size-12"
+                    isOnline={detail.isOnline}
                   />
                   <div className="min-w-0 space-y-0.5">
                     <div className="font-bold text-base text-foreground truncate">

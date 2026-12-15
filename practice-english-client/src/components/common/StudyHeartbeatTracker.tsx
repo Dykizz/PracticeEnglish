@@ -2,11 +2,18 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
-import { useAuthStore } from "@/store/use-auth-store";
 import {
-  analyticsService,
+  HubConnection,
+  HubConnectionBuilder,
+  HubConnectionState,
+  LogLevel,
+} from "@microsoft/signalr";
+import { buildHubUrl, getAccessToken } from "@/lib/api-client";
+import {
+  resolveStudyModule,
   StudyActivityModule,
 } from "@/services/analytics-service";
+import { useAuthStore } from "@/store/use-auth-store";
 
 const HEARTBEAT_INTERVAL_MS = 30_000;
 const IDLE_THRESHOLD_MS = 120_000;
@@ -30,30 +37,42 @@ function getOrCreateGuestId(): string | undefined {
   }
 }
 
-function resolveStudyModule(pathname: string): StudyActivityModule | null {
-  if (/^\/toeic\/lr\/[^/]+$/.test(pathname)) return "toeic_lr";
-  if (pathname.startsWith("/toeic/dictation")) return "toeic_dictation";
-  if (pathname.startsWith("/toeic/wrong-answers/drill")) return "toeic_drill";
-  if (pathname.startsWith("/decks/study")) return "srs";
-  if (/^\/articles\/[^/]+$/.test(pathname)) return "article";
-  if (/^\/picture-practice\/[^/]+$/.test(pathname)) return "picture";
-  if (/^\/speaking-practice\/[^/]+$/.test(pathname)) return "speaking";
-  return null;
-}
-
-/** Theo dõi thời gian học và trạng thái đang học ở các màn hình luyện tập. */
+/**
+ * Theo dõi sự hiện diện đang học & truy cập ẩn danh realtime qua /hubs/presence.
+ * - Tài khoản đã đăng nhập (kể cả user có chức): /hubs/notifications lo online toàn trang, chỉ nối /hubs/presence khi học.
+ * - Khách ẩn danh: nối /hubs/presence toàn trang (module = "browse" hoặc module học cụ thể).
+ */
 export function StudyHeartbeatTracker() {
   const pathname = usePathname();
-  const user = useAuthStore((state) => state.user);
+  const userId = useAuthStore((state) => state.user?.id);
   const isAuthLoading = useAuthStore((state) => state.isLoading);
+
   const studyModule = resolveStudyModule(pathname);
+  const presenceModule = studyModule ?? "browse";
+  const shouldConnectPresence =
+    !isAuthLoading && (!userId || Boolean(studyModule));
+
+  const studyModuleRef = useRef<StudyActivityModule | null>(studyModule);
+  const presenceModuleRef = useRef<string>(presenceModule);
+  const connectionRef = useRef<HubConnection | null>(null);
   const lastInteractionRef = useRef<number>(0);
 
   useEffect(() => {
-    if (isAuthLoading || !studyModule) return;
+    studyModuleRef.current = studyModule;
+    presenceModuleRef.current = presenceModule;
 
-    const guestId = user ? undefined : getOrCreateGuestId();
-    if (!user && !guestId) return;
+    const conn = connectionRef.current;
+    if (conn && conn.state === HubConnectionState.Connected) {
+      void conn.invoke("UpdateModule", presenceModule).catch(() => {});
+    }
+  }, [studyModule, presenceModule]);
+
+  useEffect(() => {
+    const initialModule = presenceModuleRef.current;
+    if (!shouldConnectPresence) return;
+
+    const guestId = userId ? undefined : getOrCreateGuestId();
+    if (!userId && !guestId) return;
 
     lastInteractionRef.current = Date.now();
 
@@ -71,32 +90,62 @@ export function StudyHeartbeatTracker() {
       window.addEventListener(evt, markInteraction, { passive: true })
     );
 
-    const sendPing = (elapsedSeconds: number) => {
-      if (document.visibilityState !== "visible") return;
+    const queryParams = new URLSearchParams({ module: initialModule });
+    if (guestId) {
+      queryParams.set("guestId", guestId);
+    }
+
+    const connection = new HubConnectionBuilder()
+      .withUrl(
+        buildHubUrl(`/hubs/presence?${queryParams.toString()}`),
+        userId ? { accessTokenFactory: () => getAccessToken() ?? "" } : {}
+      )
+      .withAutomaticReconnect([0, 2000, 5000, 15000, 30000])
+      .configureLogging(LogLevel.Warning)
+      .build();
+
+    connectionRef.current = connection;
+
+    connection.onreconnected(() => {
+      void connection
+        .invoke("UpdateModule", presenceModuleRef.current)
+        .catch(() => {});
+    });
+
+    const reportStudyTime = (elapsedSeconds: number) => {
+      const activeModule = studyModuleRef.current;
+      if (!activeModule || document.visibilityState !== "visible") return;
+      if (connection.state !== HubConnectionState.Connected) return;
+
       const idleMs = Date.now() - lastInteractionRef.current;
       const hasActiveAudio = Array.from(document.querySelectorAll("audio")).some(
         (audio) => !audio.paused && !audio.ended
       );
       if (idleMs > IDLE_THRESHOLD_MS && !hasActiveAudio) return;
 
-      analyticsService
-        .sendHeartbeat(studyModule, elapsedSeconds, guestId)
-        .catch(() => {
-          // Không làm gián đoạn quá trình học nếu request tracking thất bại
-        });
+      const tzOffset = -new Date().getTimezoneOffset();
+      void connection
+        .invoke("ReportStudyTime", activeModule, elapsedSeconds, tzOffset)
+        .catch(() => {});
     };
 
-    sendPing(15);
+    connection.start().catch(() => {
+      // Sẽ tự động thử kết nối lại qua automaticReconnect
+    });
 
     const timer = window.setInterval(() => {
-      sendPing(HEARTBEAT_INTERVAL_MS / 1000);
+      reportStudyTime(HEARTBEAT_INTERVAL_MS / 1000);
     }, HEARTBEAT_INTERVAL_MS);
 
     return () => {
       window.clearInterval(timer);
       events.forEach((evt) => window.removeEventListener(evt, markInteraction));
+      if (connectionRef.current === connection) {
+        connectionRef.current = null;
+      }
+      void connection.stop();
     };
-  }, [isAuthLoading, user, studyModule]);
+  }, [shouldConnectPresence, userId]);
 
   return null;
 }

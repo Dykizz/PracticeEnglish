@@ -16,6 +16,7 @@ using PracticeEnglish.Api.DTOs.Common;
 using PracticeEnglish.Api.Entities;
 using PracticeEnglish.Api.Extensions;
 using PracticeEnglish.Api.Helpers;
+using PracticeEnglish.Api.Hubs;
 using PracticeEnglish.Api.Interfaces;
 using PracticeEnglish.Api.Middlewares;
 using PracticeEnglish.Api.Services;
@@ -97,7 +98,16 @@ builder.Services.AddScoped<ISpeakingPracticeService, SpeakingPracticeService>();
 builder.Services.AddScoped<IToeicExamService, ToeicExamService>();
 builder.Services.AddScoped<IToeicAnalyticsService, ToeicAnalyticsService>();
 builder.Services.AddScoped<IToeicWrongAnswerService, ToeicWrongAnswerService>();
+builder.Services.AddSingleton<StudyPresenceTracker>();
 builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
+builder.Services.AddScoped<IFeedbackService, FeedbackService>();
+builder.Services.AddScoped<INotificationService, NotificationService>();
+
+builder.Services.AddSignalR()
+    .AddJsonProtocol(options =>
+    {
+        options.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    });
 
 // Cấu hình Cloudflare R2 Storage (Options Pattern & IAmazonS3 Singleton)
 builder.Services.Configure<R2Settings>(builder.Configuration.GetSection(R2Settings.SectionName));
@@ -142,6 +152,7 @@ builder.Services.AddSingleton<AudioGenerationQueue>();
 builder.Services.AddScoped<IAudioJobHandler, DeckAudioJobHandler>();
 builder.Services.AddScoped<IAudioJobHandler, ArticleAudioJobHandler>();
 builder.Services.AddHostedService<AudioGenerationBackgroundWorker>();
+builder.Services.AddHostedService<NotificationCleanupWorker>();
 
 // Cấu hình Microsoft Semantic Kernel đa nhà cung cấp (Multi-provider)
 var activeProvider = builder.Configuration["AiSettings:ActiveProvider"]?.ToLowerInvariant() ?? "gemini";
@@ -190,6 +201,21 @@ builder.Services.AddAuthentication(options =>
         ValidAudience = jwtSettings["Audience"],
         ValidateLifetime = true,
         ClockSkew = TimeSpan.Zero
+    };
+
+    options.Events = new JwtBearerEvents
+    {
+        OnMessageReceived = context =>
+        {
+            var accessToken = context.Request.Query["access_token"];
+            if (!string.IsNullOrEmpty(accessToken) &&
+                context.HttpContext.Request.Path.StartsWithSegments("/hubs", StringComparison.OrdinalIgnoreCase))
+            {
+                context.Token = accessToken;
+            }
+
+            return Task.CompletedTask;
+        }
     };
 });
 
@@ -245,6 +271,8 @@ app.UseMiddleware<UserStatusMiddleware>();
 app.UseRateLimiter();
 app.UseAuthorization();
 app.MapControllers();
+app.MapHub<NotificationHub>("/hubs/notifications");
+app.MapHub<PresenceHub>("/hubs/presence");
 app.MapAppHealthChecks();
 
 if (builder.Configuration.GetValue("Database:AutoMigrate", true))

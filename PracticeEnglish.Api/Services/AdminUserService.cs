@@ -1,5 +1,6 @@
 using System.Net;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using PracticeEnglish.Api.Constants;
 using PracticeEnglish.Api.Data;
@@ -7,9 +8,11 @@ using PracticeEnglish.Api.DTOs.Account;
 using PracticeEnglish.Api.DTOs.AdminUsers;
 using PracticeEnglish.Api.DTOs.Auth;
 using PracticeEnglish.Api.DTOs.Common;
+using PracticeEnglish.Api.DTOs.Notifications;
 using PracticeEnglish.Api.Entities;
 using PracticeEnglish.Api.Exceptions;
 using PracticeEnglish.Api.Extensions;
+using PracticeEnglish.Api.Hubs;
 using PracticeEnglish.Api.Interfaces;
 
 namespace PracticeEnglish.Api.Services;
@@ -19,7 +22,10 @@ public class AdminUserService(
     UserManager<AppUser> userManager,
     IUserSecurityCacheService securityCache,
     IRedisCacheService redisCache,
-    ITokenService tokenService) : IAdminUserService
+    ITokenService tokenService,
+    IHubContext<NotificationHub, INotificationClient> hubContext,
+    ILogger<AdminUserService> logger,
+    StudyPresenceTracker? presenceTracker = null) : IAdminUserService
 {
     public async Task<PagedResult<AdminUserListItemDto>> GetUsersAsync(
         string actorId,
@@ -76,6 +82,7 @@ public class AdminUserService(
 
         var pageUserIds = pageUsers.Select(u => u.Id).ToList();
         var rolesByUserId = await GetRolesByUserIdsAsync(pageUserIds, cancellationToken);
+        var onlineUserIds = presenceTracker?.GetOnlineUserIds();
 
         var items = pageUsers.Select(u =>
         {
@@ -90,6 +97,7 @@ public class AdminUserService(
                 FullName = u.FullName,
                 AvatarUrl = u.AvatarUrl,
                 IsActive = u.IsActive,
+                IsOnline = onlineUserIds?.Contains(u.Id) == true,
                 IsGoogleLinked = u.IsGoogleLinked,
                 LockedReason = u.LockedReason,
                 LockedAt = u.LockedAt,
@@ -164,6 +172,7 @@ public class AdminUserService(
             AvatarUrl = user.AvatarUrl,
             DailyGoal = user.DailyGoal,
             IsActive = user.IsActive,
+            IsOnline = presenceTracker?.IsUserOnline(user.Id) == true,
             IsGoogleLinked = user.IsGoogleLinked,
             LockedReason = user.LockedReason,
             LockedAt = user.LockedAt,
@@ -382,6 +391,14 @@ public class AdminUserService(
         await userManager.UpdateAsync(targetUser);
         await securityCache.InvalidateUserAsync(targetUserId, cancellationToken);
 
+        if (!dto.IsActive)
+        {
+            await TryForceLogoutAsync(
+                targetUserId,
+                targetUser.LockedReason ?? "Tài khoản của bạn đã bị khóa bởi quản trị viên.",
+                isAccountLocked: true);
+        }
+
         return await GetUserDetailAsync(actorId, targetUserId, cancellationToken);
     }
 
@@ -398,6 +415,29 @@ public class AdminUserService(
 
         await RevokeAllUserSessionsAsync(targetUserId, "RevokedByAdmin", cancellationToken);
         await securityCache.InvalidateUserAsync(targetUserId, cancellationToken);
+
+        await TryForceLogoutAsync(
+            targetUserId,
+            "Phiên đăng nhập của bạn đã bị thu hồi bởi quản trị viên. Vui lòng đăng nhập lại.",
+            isAccountLocked: false);
+    }
+
+    private async Task TryForceLogoutAsync(string targetUserId, string reason, bool isAccountLocked)
+    {
+        try
+        {
+            await hubContext.Clients
+                .User(targetUserId)
+                .ForceLogout(new ForceLogoutEventDto
+                {
+                    Reason = reason,
+                    IsAccountLocked = isAccountLocked
+                });
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Không thể đẩy sự kiện ForceLogout tới user {UserId}.", targetUserId);
+        }
     }
 
     private async Task RevokeAllUserSessionsAsync(

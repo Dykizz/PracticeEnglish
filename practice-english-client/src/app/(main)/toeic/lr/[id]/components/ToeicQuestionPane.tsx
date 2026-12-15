@@ -8,6 +8,7 @@ import {
 } from "@/types/toeic-dto";
 import { Button } from "@/components/ui/button";
 import { Flag } from "lucide-react";
+import { ReportContentButton } from "@/components/common/ReportContentButton";
 import { cn } from "@/lib/utils";
 import { getEvidenceColor } from "../constants/evidence-colors";
 import ToeicGroupVocabularyCard from "./ToeicGroupVocabularyCard";
@@ -77,6 +78,7 @@ interface ToeicQuestionPaneProps {
   isPreviewMode?: boolean;
   isReviewMode?: boolean;
   hideMark?: boolean;
+  onOpenAddCustomWord?: () => void;
 }
 
 export default function ToeicQuestionPane({
@@ -94,6 +96,7 @@ export default function ToeicQuestionPane({
   isPreviewMode = false,
   isReviewMode = false,
   hideMark = false,
+  onOpenAddCustomWord,
 }: ToeicQuestionPaneProps) {
   useEffect(() => {
     if (questions.length <= 1) return;
@@ -136,7 +139,7 @@ export default function ToeicQuestionPane({
     <div
       className={cn(
         "flex-1 h-full overflow-y-auto p-3 sm:p-5 lg:p-6 flex flex-col justify-between space-y-4 bg-background scroll-smooth",
-        isReviewMode ? "select-text" : "select-none"
+        isGroupRevealedInPractice && !isPreviewMode ? "select-text" : "select-none"
       )}
     >
       <div className="space-y-4 w-full">
@@ -183,12 +186,15 @@ export default function ToeicQuestionPane({
           );
         })}
 
-        {isGroupRevealedInPractice && resolvedGroupVocabularies.length > 0 && (
-          <ToeicGroupVocabularyCard
-            vocabularies={resolvedGroupVocabularies}
-            isPreviewMode={isPreviewMode}
-          />
-        )}
+        {isGroupRevealedInPractice &&
+          !isPreviewMode &&
+          (resolvedGroupVocabularies.length > 0 || Boolean(onOpenAddCustomWord)) && (
+            <ToeicGroupVocabularyCard
+              vocabularies={resolvedGroupVocabularies}
+              isPreviewMode={isPreviewMode}
+              onOpenAddCustomWord={onOpenAddCustomWord}
+            />
+          )}
       </div>
     </div>
   );
@@ -284,6 +290,16 @@ function ToeicQuestionCard({
               />
               <span>Dẫn chứng</span>
             </button>
+          )}
+
+          {!isPreviewMode && (
+            <ReportContentButton
+              contextLabel={`TOEIC Part ${question.partNumber} • Câu ${qNum}`}
+              title={`Báo lỗi câu ${qNum}`}
+              showLabel
+              labelClassName="hidden sm:inline"
+              className="h-6.5 px-2 rounded-lg text-xs gap-1"
+            />
           )}
 
           {!isPreviewMode && !isReviewMode && !hideMark && (

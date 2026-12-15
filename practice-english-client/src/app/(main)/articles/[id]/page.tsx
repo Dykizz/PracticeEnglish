@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, use, Suspense } from "react";
+import { useState, use, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
@@ -11,7 +11,7 @@ import {
   PenTool,
   Lightbulb,
 } from "lucide-react";
-import { ArticleType, BilingualMode } from "@/types/article";
+import { ArticleType } from "@/types/article";
 import {
   useArticleDetail,
   useEvaluateSentence,
@@ -23,7 +23,6 @@ import { usePracticeSession } from "./hooks/usePracticeSession";
 import { useAuthStore } from "@/store/use-auth-store";
 import { useLoginModalStore } from "@/store/use-login-modal-store";
 import { ArticleReader } from "@/components/articles/reader/ArticleReader";
-import { InstantLookupPopover } from "@/components/articles/lookup/InstantLookupPopover";
 import { DetailErrorState } from "@/components/common/DetailErrorState";
 import { LevelBadge } from "@/components/common/LevelBadge";
 import { Button } from "@/components/ui/button";
@@ -69,13 +68,7 @@ function ArticleDetailContent({ id }: { id: string }) {
       : undefined;
 
   const queryClient = useQueryClient();
-  const [bilingualMode, setBilingualMode] = useState<BilingualMode>("bilingual");
   const [activeVocabId, setActiveVocabId] = useState<string | null>(null);
-
-  const [lookupTarget, setLookupTarget] = useState<{
-    word: string;
-    rect: DOMRect;
-  } | null>(null);
 
   const evaluateSentenceMutation = useEvaluateSentence(article?.id || id);
   const evaluateFullMutation = useEvaluateFullWriting(article?.id || id);
@@ -163,10 +156,6 @@ function ArticleDetailContent({ id }: { id: string }) {
     }
   };
 
-  const targetWordsSet = useMemo(() => {
-    return new Set((article?.vocabularies || []).map((v) => v.word.toLowerCase()));
-  }, [article?.vocabularies]);
-
   if (isLoading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[400px] gap-3">
@@ -186,10 +175,6 @@ function ArticleDetailContent({ id }: { id: string }) {
       />
     );
   }
-
-  const handleLookupWord = (word: string, rect: DOMRect) => {
-    setLookupTarget({ word, rect });
-  };
 
   const handleSelectVocab = (vocabId: string) => {
     setActiveVocabId(vocabId);
@@ -241,26 +226,12 @@ function ArticleDetailContent({ id }: { id: string }) {
       </div>
 
       {activeTab === "reader" ? (
-        <>
-          <ArticleReader
-            article={article}
-            bilingualMode={bilingualMode}
-            onModeChange={setBilingualMode}
-            activeVocabId={activeVocabId}
-            onSelectVocab={handleSelectVocab}
-            onLookupWord={handleLookupWord}
-          />
-
-          {lookupTarget && (
-            <InstantLookupPopover
-              key={lookupTarget.word}
-              word={lookupTarget.word}
-              rect={lookupTarget.rect}
-              isAlreadyInList={targetWordsSet.has(lookupTarget.word.toLowerCase())}
-              onClose={() => setLookupTarget(null)}
-            />
-          )}
-        </>
+        <ArticleReader
+          article={article}
+          activeVocabId={activeVocabId}
+          onSelectVocab={handleSelectVocab}
+          onGoToPractice={() => handleTabChange("practice")}
+        />
       ) : (
         <div className="space-y-4 sm:space-y-5">
           {/* Header tóm tắt & Chuyển chế độ luyện tập tinh gọn */}

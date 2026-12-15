@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { X, BookOpen } from "lucide-react";
 import { VocabularyItem } from "@/types/vocabulary";
 import { VocabularySidebar } from "../sidebar/VocabularySidebar";
@@ -11,6 +12,7 @@ interface VocabularyPushSidebarProps {
   vocabularyList: VocabularyItem[];
   activeVocabId: string | null;
   onSelectVocab: (id: string) => void;
+  onOpenAddCustomWord?: () => void;
   className?: string;
   backdropClassName?: string;
 }
@@ -21,9 +23,36 @@ export function VocabularyPushSidebar({
   vocabularyList,
   activeVocabId,
   onSelectVocab,
+  onOpenAddCustomWord,
   className,
   backdropClassName,
 }: VocabularyPushSidebarProps) {
+  const asideRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleDocumentClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+      if (asideRef.current?.contains(target)) return;
+      if (
+        target.closest(
+          '[data-vocab-trigger="true"], [role="dialog"], [data-selection-popover="true"]'
+        )
+      ) {
+        return;
+      }
+      const selection = window.getSelection();
+      if (selection && !selection.isCollapsed) return;
+
+      onClose();
+    };
+
+    document.addEventListener("click", handleDocumentClick);
+    return () => document.removeEventListener("click", handleDocumentClick);
+  }, [isOpen, onClose]);
+
   return (
     <>
       {/* Lớp phủ làm mờ nền trên màn hình nhỏ khi mở sổ từ vựng */}
@@ -38,6 +67,7 @@ export function VocabularyPushSidebar({
         />
       )}
       <aside
+        ref={asideRef}
         className={cn(
           "fixed z-50 lg:z-40 bg-card border-border shadow-2xl flex flex-col transition-transform duration-300 ease-in-out",
           // Mobile: Bottom Sheet trượt từ dưới lên, không bị Header hay MobileNav che
@@ -74,6 +104,7 @@ export function VocabularyPushSidebar({
           vocabularyList={vocabularyList}
           activeVocabId={activeVocabId}
           onSelectVocab={onSelectVocab}
+          onOpenAddCustomWord={onOpenAddCustomWord}
         />
       </div>
     </aside>

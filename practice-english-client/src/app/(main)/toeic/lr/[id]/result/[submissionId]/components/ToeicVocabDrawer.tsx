@@ -7,6 +7,7 @@ import { ToeicVocabularyItemDto } from "@/types/toeic-dto";
 import { CefrLevel, PartOfSpeech } from "@/types/vocabulary";
 import { CreateVocabularyDto } from "@/types/deck";
 import { SaveToDeckModal } from "@/components/decks/dialogs/SaveToDeckModal";
+import { QuickAddWordToDeckModal } from "@/components/decks/dialogs/QuickAddWordToDeckModal";
 import {
   Dialog,
   DialogContent,
@@ -60,6 +61,7 @@ export default function ToeicVocabDrawer({
     single?: ToeicVocabularyItemDto;
     bulk?: ToeicVocabularyItemDto[];
   } | null>(null);
+  const [isCustomAddOpen, setIsCustomAddOpen] = useState(false);
 
   const uniqueVocabs = useMemo(() => {
     const map = new Map<string, ToeicVocabularyItemDto>();
@@ -96,7 +98,7 @@ export default function ToeicVocabDrawer({
       <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
         <DialogContent className="sm:max-w-2xl max-h-[85vh] flex flex-col rounded-3xl p-6 sm:p-7 select-none">
           <DialogHeader className="space-y-2 shrink-0">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
               <div className="flex items-center gap-2">
                 <div className="size-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
                   <BookMarked className="size-5" />
@@ -111,15 +113,28 @@ export default function ToeicVocabDrawer({
                 </div>
               </div>
 
-              <Button
-                size="sm"
-                disabled={uniqueVocabs.length === 0}
-                onClick={() => setPendingSaveTarget({ bulk: uniqueVocabs })}
-                className="rounded-xl text-xs font-semibold shadow-xs bg-primary text-primary-foreground cursor-pointer"
-              >
-                <Sparkles className="size-3.5 mr-1.5" />
-                <span>Lưu tất cả vào Deck</span>
-              </Button>
+              <div className="flex items-center gap-2 shrink-0">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setIsCustomAddOpen(true)}
+                  className="rounded-xl text-xs font-semibold cursor-pointer gap-1"
+                >
+                  <Plus className="size-3.5" />
+                  <span>Tự thêm từ</span>
+                </Button>
+
+                <Button
+                  size="sm"
+                  disabled={uniqueVocabs.length === 0}
+                  onClick={() => setPendingSaveTarget({ bulk: uniqueVocabs })}
+                  className="rounded-xl text-xs font-semibold shadow-xs bg-primary text-primary-foreground cursor-pointer"
+                >
+                  <Sparkles className="size-3.5 mr-1.5" />
+                  <span>Lưu tất cả vào Deck</span>
+                </Button>
+              </div>
             </div>
 
             <div className="relative mt-2">
@@ -216,6 +231,11 @@ export default function ToeicVocabDrawer({
         }
         vocabularies={pendingSaveTarget?.bulk?.map(toCreateVocabularyDto)}
         onSuccess={handleSaveSuccess}
+      />
+
+      <QuickAddWordToDeckModal
+        isOpen={isCustomAddOpen}
+        onClose={() => setIsCustomAddOpen(false)}
       />
     </>
   );

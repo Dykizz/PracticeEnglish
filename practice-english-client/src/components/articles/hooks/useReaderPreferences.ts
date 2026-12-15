@@ -1,72 +1,76 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useTheme } from "next-themes";
-import {
-  ReadingPaperTheme,
-  ReadingFontFamily,
-} from "@/types/article";
-import { getReaderThemeStyles } from "../reader/reader-theme";
+import { useState, useEffect, useCallback } from "react";
+import { BilingualMode } from "@/types/article";
+
+export type ReaderFontSize = "sm" | "base" | "lg";
+
+const READER_PREFS_STORAGE_KEY = "article_reader_prefs_v1";
+const FONT_SIZE_ORDER: readonly ReaderFontSize[] = ["sm", "base", "lg"];
+
+interface StoredReaderPrefs {
+  fontSize?: ReaderFontSize;
+  bilingualMode?: BilingualMode;
+}
+
+function readStoredPrefs(): StoredReaderPrefs {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = localStorage.getItem(READER_PREFS_STORAGE_KEY);
+    if (!raw) return {};
+    return JSON.parse(raw) as StoredReaderPrefs;
+  } catch {
+    return {};
+  }
+}
 
 export function useReaderPreferences() {
-  const { setTheme, resolvedTheme } = useTheme();
+  const [fontSize, setFontSize] = useState<ReaderFontSize>(() => {
+    const saved = readStoredPrefs().fontSize;
+    return saved && FONT_SIZE_ORDER.includes(saved) ? saved : "base";
+  });
 
-  const [fontSize, setFontSize] = useState<"sm" | "base" | "lg">("base");
-  const [userSelectedTheme, setUserSelectedTheme] = useState<ReadingPaperTheme | null>(null);
-  const [fontFamily, setFontFamily] = useState<ReadingFontFamily>("sans");
-  const [isZenMode, setIsZenMode] = useState(false);
+  const [bilingualMode, setBilingualMode] = useState<BilingualMode>(() => {
+    const saved = readStoredPrefs().bilingualMode;
+    return saved === "english-only" || saved === "bilingual"
+      ? saved
+      : "bilingual";
+  });
+
   const [isVocabDrawerOpen, setIsVocabDrawerOpen] = useState(false);
 
-  const paperTheme: ReadingPaperTheme =
-    userSelectedTheme ?? (resolvedTheme === "dark" ? "charcoal" : "modern");
-
-  const handleSelectPaperTheme = (newTheme: ReadingPaperTheme) => {
-    setUserSelectedTheme(newTheme);
-    if (newTheme === "charcoal") {
-      setTheme("dark");
-    } else if (newTheme === "modern") {
-      setTheme("light");
-    }
-  };
-
-  const handleToggleZen = () => {
-    if (!isZenMode) {
-      setIsZenMode(true);
-      if (paperTheme === "modern") {
-        setUserSelectedTheme("sepia");
-      }
-    } else {
-      setIsZenMode(false);
-      setIsVocabDrawerOpen(false);
-    }
-  };
-
   useEffect(() => {
-    if (isZenMode) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "auto";
+    if (typeof window === "undefined") return;
+    try {
+      localStorage.setItem(
+        READER_PREFS_STORAGE_KEY,
+        JSON.stringify({ fontSize, bilingualMode })
+      );
+    } catch {
+      // Bỏ qua lỗi quota localStorage
     }
-    return () => {
-      document.body.style.overflow = "auto";
-    };
-  }, [isZenMode]);
+  }, [fontSize, bilingualMode]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        if (isVocabDrawerOpen) {
-          setIsVocabDrawerOpen(false);
-        } else if (isZenMode) {
-          setIsZenMode(false);
-        }
+      if (e.key === "Escape" && isVocabDrawerOpen) {
+        setIsVocabDrawerOpen(false);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isZenMode, isVocabDrawerOpen]);
+  }, [isVocabDrawerOpen]);
 
-  const themeStyle = getReaderThemeStyles(paperTheme, fontFamily);
+  const stepFontSize = useCallback((delta: -1 | 1) => {
+    setFontSize((prev) => {
+      const idx = FONT_SIZE_ORDER.indexOf(prev);
+      const nextIdx = Math.min(
+        FONT_SIZE_ORDER.length - 1,
+        Math.max(0, idx + delta)
+      );
+      return FONT_SIZE_ORDER[nextIdx];
+    });
+  }, []);
 
   const fontSizeClass = {
     sm: "text-sm leading-relaxed",
@@ -76,17 +80,13 @@ export function useReaderPreferences() {
 
   return {
     fontSize,
-    setFontSize,
-    fontFamily,
-    setFontFamily,
-    paperTheme,
-    handleSelectPaperTheme,
-    isZenMode,
-    handleToggleZen,
+    canDecreaseFont: fontSize !== "sm",
+    canIncreaseFont: fontSize !== "lg",
+    stepFontSize,
+    bilingualMode,
+    setBilingualMode,
     isVocabDrawerOpen,
     setIsVocabDrawerOpen,
-    themeStyle,
     fontSizeClass,
   };
 }
-

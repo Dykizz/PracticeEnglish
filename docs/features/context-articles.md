@@ -1,6 +1,6 @@
 # Phân hệ Đọc hiểu & Viết lại theo Ngữ cảnh (Context Articles)
 
-> Last verified: 2026-11-15 (commit `4e006c1`)
+> Last verified: 2026-12-14
 
 Phân hệ cung cấp các bài viết theo chủ đề (Topics) và trình độ CEFR (A1–C2), giúp người học vừa luyện đọc hiểu vừa thực hành viết dịch/viết lại từng câu với sự chấm điểm và phản hồi ngữ pháp tức thì từ AI.
 
@@ -24,6 +24,11 @@ Phân hệ cung cấp các bài viết theo chủ đề (Topics) và trình đ�
    - Ghi nhận `CompletedSentencesCount`, `IsCompleted` và `LastPracticedAt` cho từng người dùng trên mỗi bài viết.
 3. **Sinh Âm thanh Nền (Audio Job Integration)**:
    - Khi Admin kích hoạt `POST /api/articles/{id}/generate-audio-job`, `ArticleAudioJobHandler` sẽ tạo audio cho từng câu văn bằng Kokoro TTS, nén sang OGG Opus và cập nhật đường dẫn `AudioUrl` vào CSDL.
+4. **Trải nghiệm Đọc, Nghe & Lưu Từ vựng SRS**:
+   - Người đọc có thể chuyển đổi giữa chế độ **Song ngữ** và **Tiếng Anh** (chèn xem nhanh nghĩa ngay bên dưới từng câu), điều chỉnh cỡ chữ (`A-`/`A+`), nghe từng câu/đoạn/toàn bài kèm tốc độ phát (`0.75x`/`1x`/`1.25x`) với fallback Web Speech / Backend TTS khi thiếu file audio. Tùy chọn đọc được lưu tại `localStorage` (`article_reader_prefs_v1`).
+   - Tra từ tức thì qua click từ hoặc bôi đen cụm từ (`InstantLookupPopover`) cho phép lưu trực tiếp từ/cụm từ kèm câu ngữ cảnh vào Bộ thẻ cá nhân qua `QuickAddWordToDeckModal`; thanh sổ từ vựng bài học (`VocabularyPushSidebar`) hỗ trợ click ra ngoài để đóng, tự thêm từ và lưu tất cả từ mục tiêu vào Deck.
+   - Trang danh sách `/articles` hiển thị 9 bài/trang và đồng bộ các bộ lọc (`type`, `topic`, `level`, `page`) lên URL query parameters.
+   - Trang chi tiết Admin (`/admin/articles/[id]`) hiển thị tổng số câu và hỗ trợ **Nghe toàn bài** tuần tự để kiểm tra chất lượng phát âm AI/fallback.
 
 ---
 
@@ -70,7 +75,7 @@ sequenceDiagram
   - [ArticleEvaluationService.cs](file:///d:/PracticeEnglish/PracticeEnglish.Api/Services/ArticleEvaluationService.cs): Prompt chấm điểm câu văn.
 - **Frontend Pages**:
   - Danh sách bài đọc: [src/app/(main)/articles/page.tsx](file:///d:/PracticeEnglish/practice-english-client/src/app/%28main%29/articles/page.tsx)
-  - Phòng đọc & viết: `src/app/(main)/articles/[id]/page.tsx`
+  - Phòng đọc & viết: [src/app/(main)/articles/[id]/page.tsx](file:///d:/PracticeEnglish/practice-english-client/src/app/%28main%29/articles/%5Bid%5D/page.tsx) & [ArticleReader.tsx](file:///d:/PracticeEnglish/practice-english-client/src/components/articles/reader/ArticleReader.tsx)
   - Quản trị bài viết: `src/app/(admin)/admin/articles/page.tsx`
 
 ---

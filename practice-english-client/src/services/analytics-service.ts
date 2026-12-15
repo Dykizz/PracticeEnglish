@@ -10,6 +10,31 @@ export type StudyActivityModule =
   | "picture"
   | "speaking";
 
+const STUDY_ROUTE_MODULE_RULES: ReadonlyArray<
+  readonly [pattern: RegExp, module: StudyActivityModule]
+> = [
+  [/^\/toeic\/lr\/[^/]+$/, "toeic_lr"],
+  [/^\/toeic\/wrong-answers\/drill(?:\/|$)/, "toeic_drill"],
+  [/^\/toeic\/dictation\/[^/]+$/, "toeic_dictation"],
+  [/^\/decks\/study(?:\/|$)/, "srs"],
+  [/^\/articles\/[^/]+$/, "article"],
+  [/^\/picture-practice\/[^/]+$/, "picture"],
+  [/^\/speaking-practice\/[^/]+$/, "speaking"],
+];
+
+export function resolveStudyModule(
+  pathname: string
+): StudyActivityModule | null {
+  const matched = STUDY_ROUTE_MODULE_RULES.find(([pattern]) =>
+    pattern.test(pathname)
+  );
+  return matched ? matched[1] : null;
+}
+
+export function isStudyPracticeRoute(pathname: string): boolean {
+  return resolveStudyModule(pathname) !== null;
+}
+
 export interface AdminDailyAnalyticsPointDto {
   date: string;
   registrations: number;
@@ -17,7 +42,15 @@ export interface AdminDailyAnalyticsPointDto {
   studyMinutes: number;
 }
 
+export interface LiveLearnersSnapshotDto {
+  onlineUsersNow: number;
+  onlineLearnersNow: number;
+  onlineGuestsNow: number;
+  onlineByModule: Record<string, number>;
+}
+
 export interface AdminAnalyticsOverviewDto {
+  onlineUsersNow: number;
   onlineLearnersNow: number;
   onlineGuestsNow: number;
   onlineByModule: Record<string, number>;
@@ -35,20 +68,6 @@ export interface AdminAnalyticsOverviewDto {
 }
 
 export const analyticsService = {
-  async sendHeartbeat(
-    module: StudyActivityModule,
-    elapsedSeconds = 30,
-    guestId?: string,
-    timezoneOffsetMinutes = -new Date().getTimezoneOffset()
-  ): Promise<void> {
-    await apiClient.post<ApiResponse>("/analytics/heartbeat", {
-      module,
-      elapsedSeconds,
-      timezoneOffsetMinutes,
-      ...(guestId ? { guestId } : {}),
-    });
-  },
-
   async getAdminOverview({
     days = 7,
     from,

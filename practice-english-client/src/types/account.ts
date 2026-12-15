@@ -57,6 +57,7 @@ export interface AdminUserListItemDto {
   fullName: string;
   avatarUrl?: string | null;
   isActive: boolean;
+  isOnline: boolean;
   isGoogleLinked: boolean;
   lockedReason?: string | null;
   lockedAt?: string | null;

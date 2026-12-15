@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useMemo, useState } from "react";
+import { use, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -12,6 +12,7 @@ import ToeicQuestionPane from "../../../components/ToeicQuestionPane";
 import ToeicQuestionPalette from "../../../components/ToeicQuestionPalette";
 import ToeicExamBottomBar from "../../../components/ToeicExamBottomBar";
 import ToeicSplitWorkspace from "../../../../components/ToeicSplitWorkspace";
+import { ToeicQuickWordOverlay } from "../../../../components/ToeicQuickWordOverlay";
 import ToeicVocabDrawer from "../components/ToeicVocabDrawer";
 import { ToeicExamMode, ToeicVocabularyItemDto } from "@/types/toeic-dto";
 import { Button } from "@/components/ui/button";
@@ -20,6 +21,7 @@ import {
   ArrowLeft,
   BookOpen,
   Loader2,
+  Plus,
   RotateCw,
 } from "lucide-react";
 
@@ -74,6 +76,8 @@ export default function ToeicSubmissionReviewPage({
     groupId: string;
     qNum: number;
   } | null>(null);
+  const [isManualAddWordOpen, setIsManualAddWordOpen] = useState(false);
+  const workspaceContainerRef = useRef<HTMLDivElement>(null);
 
   const flagsMap = useMemo(() => {
     const map: Record<number, boolean> = {};
@@ -271,6 +275,17 @@ export default function ToeicSubmissionReviewPage({
               </button>
             </div>
 
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsManualAddWordOpen(true)}
+              className="h-8 px-2.5 rounded-lg text-xs gap-1 cursor-pointer shrink-0"
+              title="Tự thêm từ vựng mới vào bộ thẻ cá nhân"
+            >
+              <Plus className="size-3.5" />
+              <span className="hidden sm:inline">Thêm từ</span>
+            </Button>
+
             {allExamVocabularies.length > 0 && (
               <Button
                 variant="outline"
@@ -345,61 +360,67 @@ export default function ToeicSubmissionReviewPage({
           </Button>
         </div>
       ) : (
-        <ToeicSplitWorkspace
-          resetKey={activeItem.group.id}
-          mobileLayout={
-            activeItem.question.partNumber >= 6 ? "tabs" : "stack"
-          }
-          mobileLeftLabel="Đoạn văn &amp; Giải thích"
-          mobileRightLabel={`Câu hỏi (${activeItem.group.questions.length})`}
-          leftPane={
-            <ToeicContextPane
-              key={activeItem.group.id}
-              group={activeItem.group}
-              isContinuousSimulation={false}
-              isPracticeMode={true}
-              isAnswersRevealed={true}
-              focusedEvidenceQNum={activeEvidenceQNum}
-              onSelectQuestion={jumpToQuestion}
-            />
-          }
-          rightPane={
-            <ToeicQuestionPane
-              key={activeItem.group.id}
-              questions={activeItem.group.questions}
-              currentQuestionNumber={activeItem.question.questionNumber}
-              answers={answersMap}
-              flags={flagsMap}
-              onSelectAnswer={() => {}}
-              onToggleFlag={() => {}}
-              onSelectQuestion={jumpToQuestion}
-              isPracticeMode={true}
-              isReviewMode={true}
-              focusedEvidenceQNum={activeEvidenceQNum}
-              onFocusEvidence={(qNum) => {
-                const groupId = activeItem.group.id;
-                setFocusedEvidence((prev) =>
-                  prev?.groupId === groupId && prev.qNum === qNum
-                    ? null
-                    : { groupId, qNum }
-                );
-              }}
-              groupVocabularies={activeItem.group.vocabularies}
-            />
-          }
-          sidebar={
-            <ToeicQuestionPalette
-              questions={filteredQuestions}
-              currentQuestionNumber={activeItem.question.questionNumber}
-              answers={answersMap}
-              flags={flagsMap}
-              onJumpToQuestion={jumpToQuestion}
-              isOpen={isPaletteOpen}
-              onClose={() => setIsPaletteOpen(false)}
-              isReviewMode={true}
-            />
-          }
-        />
+        <div
+          ref={workspaceContainerRef}
+          className="flex-1 flex overflow-hidden min-h-0"
+        >
+          <ToeicSplitWorkspace
+            resetKey={activeItem.group.id}
+            mobileLayout={
+              activeItem.question.partNumber >= 6 ? "tabs" : "stack"
+            }
+            mobileLeftLabel="Đoạn văn &amp; Giải thích"
+            mobileRightLabel={`Câu hỏi (${activeItem.group.questions.length})`}
+            leftPane={
+              <ToeicContextPane
+                key={activeItem.group.id}
+                group={activeItem.group}
+                isContinuousSimulation={false}
+                isPracticeMode={true}
+                isAnswersRevealed={true}
+                focusedEvidenceQNum={activeEvidenceQNum}
+                onSelectQuestion={jumpToQuestion}
+              />
+            }
+            rightPane={
+              <ToeicQuestionPane
+                key={activeItem.group.id}
+                questions={activeItem.group.questions}
+                currentQuestionNumber={activeItem.question.questionNumber}
+                answers={answersMap}
+                flags={flagsMap}
+                onSelectAnswer={() => {}}
+                onToggleFlag={() => {}}
+                onSelectQuestion={jumpToQuestion}
+                isPracticeMode={true}
+                isReviewMode={true}
+                focusedEvidenceQNum={activeEvidenceQNum}
+                onFocusEvidence={(qNum) => {
+                  const groupId = activeItem.group.id;
+                  setFocusedEvidence((prev) =>
+                    prev?.groupId === groupId && prev.qNum === qNum
+                      ? null
+                      : { groupId, qNum }
+                  );
+                }}
+                groupVocabularies={activeItem.group.vocabularies}
+                onOpenAddCustomWord={() => setIsManualAddWordOpen(true)}
+              />
+            }
+            sidebar={
+              <ToeicQuestionPalette
+                questions={filteredQuestions}
+                currentQuestionNumber={activeItem.question.questionNumber}
+                answers={answersMap}
+                flags={flagsMap}
+                onJumpToQuestion={jumpToQuestion}
+                isOpen={isPaletteOpen}
+                onClose={() => setIsPaletteOpen(false)}
+                isReviewMode={true}
+              />
+            }
+          />
+        </div>
       )}
 
       <ToeicExamBottomBar
@@ -431,6 +452,13 @@ export default function ToeicSubmissionReviewPage({
         vocabularies={allExamVocabularies}
         onSavedIds={markSavedIds}
         isVocabSaved={isSaved}
+      />
+
+      <ToeicQuickWordOverlay
+        containerRef={workspaceContainerRef}
+        enabled={Boolean(activeItem)}
+        isManualOpen={isManualAddWordOpen}
+        onCloseManual={() => setIsManualAddWordOpen(false)}
       />
     </div>
   );

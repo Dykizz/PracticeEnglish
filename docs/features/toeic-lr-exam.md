@@ -1,6 +1,6 @@
 # Phân hệ TOEIC Listening & Reading Exam
 
-> Last verified: 2026-11-15 (commit `4e006c1`)
+> Last verified: 2026-12-14 (pending commit)
 
 Phân hệ TOEIC Listening & Reading (L&R) cung cấp trải nghiệm luyện thi tiêu chuẩn 7 Part (Part 1 đến Part 7) theo format đề thi ETS, hỗ trợ đầy đủ 2 chế độ thi, cơ chế lưu nháp chống mất bài 2 tầng và phân tích kết quả chuyên sâu.
 
@@ -32,6 +32,9 @@ Phân hệ TOEIC Listening & Reading (L&R) cung cấp trải nghiệm luyện th
    - Raw score Listening (0–100) và Reading (0–100) được tính độc lập và tra cứu qua bảng quy đổi điểm chuẩn ETS để ra điểm thành phần (5–495) và tổng điểm (10–990).
 5. **Xóa Cache Thống kê (Cache Invalidation)**:
    - Khi nộp bài thi thành công, hệ thống tăng số epoch trong `ToeicAnalyticsCacheEpochStore` để làm mới bộ nhớ cache của các báo cáo phân tích đề thi mà không cần xóa toàn bộ memory cache.
+6. **Tự thêm & Định nghĩa Từ vựng Cá nhân khi học TOEIC**:
+   - Ở giao diện **Review bài làm**, **Practice Mode** (sau khi lộ đáp án), **Sổ từ vựng bài thi** và **Sổ tay câu sai (Drill)** (sau khi kiểm tra đáp án), học viên có thể bôi đen từ/cụm từ tiếng Anh (1–6 từ) hoặc nhấn nút **"+ Thêm từ"** / **"+ Tự thêm từ"** để mở modal [QuickAddWordToDeckModal.tsx](file:///d:/PracticeEnglish/practice-english-client/src/components/decks/dialogs/QuickAddWordToDeckModal.tsx).
+   - Hỗ trợ 2 chế độ: **Tự nhập nghĩa** (tự động gợi ý qua `/api/dictionary/vi` + thanh tra cứu nhanh **Cambridge** / **Oxford**) và **Nhờ AI soạn giúp** (sao chép câu lệnh mẫu kèm từ & ngữ cảnh TOEIC, dán kết quả từ ChatGPT/Gemini) rồi lưu vào bộ thẻ cá nhân SRS (`POST /api/decks/{id}/words/single` hoặc `POST /api/decks/{id}/words`). Tính năng này tắt trong **Full Test**.
 
 ---
 
@@ -94,6 +97,7 @@ sequenceDiagram
   - Danh mục đề thi: [src/app/(main)/toeic/lr/page.tsx](file:///d:/PracticeEnglish/practice-english-client/src/app/%28main%29/toeic/lr/page.tsx)
   - Phòng thi: [src/app/(main)/toeic/lr/[id]/page.tsx](file:///d:/PracticeEnglish/practice-english-client/src/app/%28main%29/toeic/lr/%5Bid%5D/page.tsx)
   - Session Hook: [useToeicExamSession.ts](file:///d:/PracticeEnglish/practice-english-client/src/app/%28main%29/toeic/lr/%5Bid%5D/hooks/useToeicExamSession.ts)
+  - Lưu từ vựng tự định nghĩa: [useToeicTextSelection.ts](file:///d:/PracticeEnglish/practice-english-client/src/app/%28main%29/toeic/lr/hooks/useToeicTextSelection.ts), [ToeicQuickWordOverlay.tsx](file:///d:/PracticeEnglish/practice-english-client/src/app/%28main%29/toeic/lr/components/ToeicQuickWordOverlay.tsx), [QuickAddWordToDeckModal.tsx](file:///d:/PracticeEnglish/practice-english-client/src/components/decks/dialogs/QuickAddWordToDeckModal.tsx)
   - Tiện ích Session & Local Draft: [toeic-session-utils.ts](file:///d:/PracticeEnglish/practice-english-client/src/app/%28main%29/toeic/lr/utils/toeic-session-utils.ts)
   - API Service Client: [toeic-service.ts](file:///d:/PracticeEnglish/practice-english-client/src/services/toeic-service.ts)
 

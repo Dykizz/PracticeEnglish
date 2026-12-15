@@ -16,6 +16,7 @@ export function useAuth() {
 
   const handleGoogleSuccess = async (
     credentialResponse: CredentialResponse,
+    redirectToDashboard = true,
   ): Promise<boolean> => {
     if (!credentialResponse.credential) {
       toast.error("Không nhận được Google ID Token hợp lệ.");
@@ -29,9 +30,11 @@ export function useAuth() {
         credentialResponse.credential,
       );
 
-      setUser(user);
+      setUser(user, { isInteractive: true });
       toast.success(`Đăng nhập thành công! Chào mừng ${user.fullName}`);
-      router.push("/dashboard");
+      if (redirectToDashboard) {
+        router.push("/dashboard");
+      }
       return true;
     } catch (err: unknown) {
       console.error("Google Login Error:", err);
